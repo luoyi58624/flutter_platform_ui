@@ -112,7 +112,7 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
       _reported = _toContent(value);
       replaceDocument(FlatDocument(_reported));
       // 输入框和首次挂载时一致：光标在新值末尾，不继承旧记录的选择范围。
-      buffer.setSelection(TextSelection.collapsed(offset: _reported.length));
+      buffer.setSelection(.collapsed(offset: _reported.length));
     } finally {
       _syncingContent = false;
     }
@@ -152,7 +152,7 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
   void _flushText() {
     if (!_textDirty || _syncingContent || isComposing) return;
     final scheduler = SchedulerBinding.instance;
-    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+    if (scheduler.schedulerPhase == .persistentCallbacks) {
       // 构建期间的多次编辑合并到帧尾，届时重新检查组字状态和最新正文。
       if (_flushScheduled) return;
       _flushScheduled = true;
@@ -218,11 +218,6 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
         : caret >= diff.end
         ? caret + next.length - previous.length
         : diff.start + diff.text.length;
-    buffer.replaceRange(
-      diff.start,
-      diff.end,
-      diff.text,
-      selection: TextSelection.collapsed(offset: target.clamp(0, next.length)),
-    );
+    buffer.replaceRange(diff.start, diff.end, diff.text, selection: .collapsed(offset: target.clamp(0, next.length)));
   }
 }

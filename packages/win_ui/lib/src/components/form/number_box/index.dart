@@ -35,7 +35,7 @@ class WinInputNumberState extends InputNumberState {
     _input = const WinInputThemeData()
         .merge(StyleContext(context).getVar<InputThemeData>(Tokens.input))
         .merge(widget.themeData);
-    _frame = InputFrame(
+    _frame = .new(
       context,
       _input.style?.merge(fieldStyle) ?? fieldStyle,
       error: _input.error == true || (FormItem.maybeOf(context)?.error ?? formError)?.isNotEmpty == true,

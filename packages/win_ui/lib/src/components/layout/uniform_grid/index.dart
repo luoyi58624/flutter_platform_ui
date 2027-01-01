@@ -21,13 +21,13 @@ class const WinUniformGrid({
       builder: (context, box) {
         assert(box.hasBoundedHeight && box.hasBoundedWidth, 'WinUniformGrid 需要有界的宽高。');
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           spacing: math.min(spacing, box.maxHeight / rows),
           children: [
             for (int first = 0; first < children.length; first += columns)
               Expanded(
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: .stretch,
                   spacing: math.min(spacing, box.maxWidth / columns),
                   children: [
                     for (int i = first; i < first + columns; i++)

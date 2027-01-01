@@ -39,7 +39,7 @@ class AndroidListTileState extends ListTileState {
     final metadata = trailing is String || trailing is num || trailing is Text;
     final surface = colors.style
         .merge(
-          Style(
+          .new(
             // Row 总会占满可用宽度。明确尾注的百分比参照，避免宽松约束下错误地按外层页面限宽。
             width: metadata || trailing is Widget ? '100%' : null,
             minHeight: subtitle == null ? 56 : 72,
@@ -56,7 +56,7 @@ class AndroidListTileState extends ListTileState {
             cursor: interactive ? SystemMouseCursors.click : null,
             userSelect: interactive ? .none : null,
             transition: const [
-              .fields({.bgColor, .color, .iconColor}, Duration(milliseconds: 150), Curves.easeOut),
+              .fields({.bgColor, .color, .iconColor}, .new(milliseconds: 150), Curves.easeOut),
             ],
           ),
         )

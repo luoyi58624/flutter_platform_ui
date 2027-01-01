@@ -2,7 +2,7 @@ part of 'index.dart';
 
 extension on AndroidCardState {
   /// 抬升、填充、描边分别使用低层容器、最高层容器和页面表面。
-  Style _m3Face(StyleContext theme, bool active, Style? local) => Style(
+  Style _m3Face(StyleContext theme, bool active, Style? local) => .new(
     bgColor: switch (_variant) {
       .base => theme.cardColor,
       .flat => theme.surfaceContainerHighest,

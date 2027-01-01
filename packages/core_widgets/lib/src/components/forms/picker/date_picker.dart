@@ -28,7 +28,7 @@ class DatePicker extends PickerField<DateTime> {
   final DateTime? min, max;
 
   /// 去除时间部分，日期按日历而不是 UTC 时差比较。
-  static DateTime day(DateTime value) => DateTime(value.year, value.month, value.day);
+  static DateTime day(DateTime value) => .new(value.year, value.month, value.day);
 
   /// 供月历和默认列共用的实际显示范围。
   ({DateTime first, DateTime last}) bounds(DateTime seed) => (
@@ -38,7 +38,7 @@ class DatePicker extends PickerField<DateTime> {
 
   @override
   DateTime resolve(DateTime? requested) {
-    var result = day(requested ?? DateTime.now());
+    var result = day(requested ?? .now());
     if (min != null && result.isBefore(day(min!))) result = day(min!);
     if (max != null && result.isAfter(day(max!))) result = day(max!);
     return result;
@@ -82,7 +82,7 @@ class DatePickerState extends PickerFieldState<DateTime> {
       onChanged: (values) {
         // 改年月时按月末钳制，避免 DateTime 将 2 月 31 日溢出到 3 月。
         final lastDay = DateTime(values[0], values[1] + 1, 0).day;
-        session.select(DateTime(values[0], values[1], values[2].clamp(1, lastDay)));
+        session.select(.new(values[0], values[1], values[2].clamp(1, lastDay)));
       },
     );
   }

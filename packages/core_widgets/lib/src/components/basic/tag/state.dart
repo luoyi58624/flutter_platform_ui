@@ -175,7 +175,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
       );
       event = (event ?? const Event()).copyWith(onTap: _press, config: config.merge(event?.config));
     }
-    return Div(
+    return .new(
       disabled: disabled,
       selected: selected,
       focusNode: interactive ? widget.focusNode : null,

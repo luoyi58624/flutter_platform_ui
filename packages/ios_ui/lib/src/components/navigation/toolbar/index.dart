@@ -190,7 +190,7 @@ class _ToolbarState extends State<IosToolbar> {
         ? vars.primary
         : normal;
     return GlassSelection.item(
-      Div(
+      .new(
         disabled: !enabled,
         semantics: .new(
           container: true,

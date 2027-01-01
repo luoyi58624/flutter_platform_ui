@@ -1,6 +1,5 @@
 import 'dart:async' show Timer;
 import 'dart:math' show max, min;
-import 'dart:ui' show SemanticsRole;
 
 import 'package:core_widgets/cores.dart';
 
@@ -37,10 +36,10 @@ class Menu extends StatefulWidget {
   const Menu({
     super.key,
     required this.items,
-    this.style = const MenuStyle(),
+    this.style = const .new(),
     this.hoverIntent = defaultHoverIntent,
     this.onClose,
-    this.viewportPadding = EdgeInsets.zero,
+    this.viewportPadding = .zero,
     this.autofocus = true,
     this.touchSelection = true,
     this.onUnhandledKey,
@@ -53,11 +52,11 @@ class Menu extends StatefulWidget {
     BuildContext context, {
     required List<MenuItem> items,
     MenuStyle? style,
-    EdgeInsets viewportPadding = EdgeInsets.zero,
+    EdgeInsets viewportPadding = .zero,
   }) => Menu(
     items: items,
     viewportPadding: viewportPadding,
-    style: style ?? const MenuStyle(),
+    style: style ?? const .new(),
     onClose: Popup.of(context).close,
   );
 
@@ -244,8 +243,8 @@ class MenuState extends State<Menu> {
       final anchor = item.focusNode!;
       // 使用面板内坐标，保留列表滚动距离，不把外层的进场缩放重复计入锚点。
       final panel = anchor.nearestScope!.context!.findRenderObject()!;
-      final rect = render.localToGlobal(Offset.zero, ancestor: panel) & render.size;
-      _nextScope ??= FocusScopeNode();
+      final rect = render.localToGlobal(.zero, ancestor: panel) & render.size;
+      _nextScope ??= .new();
       final branch = (index: index, anchor: anchor, row: rect);
       setState(() => _open = branch);
       final popup = _popup.currentState!..open();
@@ -280,7 +279,7 @@ class MenuState extends State<Menu> {
     if (host == null || (root != this && host.widget.dismissOn.contains(PopupDismiss.outsidePress))) {
       panel = TapRegion(
         groupId: host ?? root,
-        behavior: HitTestBehavior.opaque,
+        behavior: .opaque,
         onTapOutside: root == this && _open != null ? (_) => _close() : null,
         child: panel,
       );

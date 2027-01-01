@@ -111,7 +111,7 @@ class TimePicker({
     }
 
     final time = Duration(microseconds: _micros(index));
-    return TimePickerResolution(
+    return .new(
       columns: [
         column(0, _count, _perHour, hourStep),
         column(index - index % _perHour, _perHour, _perMinute, minuteStep),
@@ -122,7 +122,7 @@ class TimePicker({
   }
 
   /// 组合二列/三列数据，缺少的分钟或秒按 0 处理。
-  static Duration duration(List<int> parts) => Duration(
+  static Duration duration(List<int> parts) => .new(
     hours: parts.firstOrNull ?? 0,
     minutes: parts.length > 1 ? parts[1] : 0,
     seconds: parts.length > 2 ? parts[2] : 0,
@@ -132,7 +132,7 @@ class TimePicker({
   Duration? resolve(Duration? requested) {
     // 字段显示、禁用判断和拖动只需要时间，不构建任何选项列表。
     final index = _nearest(requested);
-    return index == null ? null : Duration(microseconds: _micros(index));
+    return index == null ? null : .new(microseconds: _micros(index));
   }
 
   @override

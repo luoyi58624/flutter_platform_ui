@@ -61,7 +61,7 @@ class InputFrame {
     }
 
     final ink = local?.color ?? readable(skin.controlInk);
-    final active = readable(error ? Color(skin.dark ? 0xffff9999 : 0xffbf2727) : skin.hotEdge, minimum: 3);
+    final active = readable(error ? .new(skin.dark ? 0xffff9999 : 0xffbf2727) : skin.hotEdge, minimum: 3);
     final fluent = skin.fluent;
     final stroke = fluent || skin.contrast ? 2.0 : 1.0;
     // 多行框的清除键对齐首行字心，而不是紧贴上边框。

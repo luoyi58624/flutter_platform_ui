@@ -1,5 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, Semantics;
-import 'package:core_widgets/style.dart' show Style, Border;
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../skin/index.dart';
@@ -24,7 +24,7 @@ class const WinSelectionItem({
   Style _defaults(ControlSkin skin, bool outlined) {
     final fill = Color(skin.dark ? (active ? 0xff214865 : 0xff444444) : (active ? 0xffcce8ff : 0xffe5e5e5));
     final border = Color(skin.dark ? 0xff429ce3 : 0xff99d1ff);
-    return Style(
+    return .new(
       width: '100%',
       height: '100%',
       // 选择框占满网格，内部 Row 通常只占一行字的高度。由整块选择面居中，
@@ -36,14 +36,14 @@ class const WinSelectionItem({
       options: skin.edges.row,
       border: outlined ? .all(borderColor: skin.muted) : null,
       borderRadius: skin.edges.control,
-      onHover: Style(
-        bgColor: Color(skin.dark ? 0xff34414b : 0xffe5f3ff),
-        border: Border.all(borderColor: Color(skin.dark ? 0xff406588 : 0xffcce8ff)),
+      onHover: .new(
+        bgColor: .new(skin.dark ? 0xff34414b : 0xffe5f3ff),
+        border: .all(borderColor: .new(skin.dark ? 0xff406588 : 0xffcce8ff)),
       ),
-      onSelected: Style(
+      onSelected: .new(
         bgColor: fill,
-        border: Border.all(borderColor: active ? border : skin.edge),
-        onHover: Style(bgColor: Color(skin.dark ? 0xff2d567a : 0xffb9dcfa)),
+        border: .all(borderColor: active ? border : skin.edge),
+        onHover: .new(bgColor: .new(skin.dark ? 0xff2d567a : 0xffb9dcfa)),
       ),
     );
   }
@@ -77,7 +77,7 @@ class const WinSelectionItem({
                 onContextMenu!(e.globalPosition);
               },
       ),
-      semantics: Semantics(container: true, selected: selected, label: semanticLabel, onTap: onOpen ?? onSelect),
+      semantics: .new(container: true, selected: selected, label: semanticLabel, onTap: onOpen ?? onSelect),
       child: semanticLabel == null ? child : ExcludeSemantics(child: child),
     );
   }

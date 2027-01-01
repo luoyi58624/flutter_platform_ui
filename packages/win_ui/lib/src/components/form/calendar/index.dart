@@ -59,7 +59,7 @@ class _CalendarState extends State<WinCalendar> {
   WinDateRange? get _selection => null;
   Widget _grid(Widget days, double height) => days;
   void _resetDrag() {}
-  DateTime get _month => DateTime(_cursor.year, _cursor.month);
+  DateTime get _month => .new(_cursor.year, _cursor.month);
   int get _decade => _cursor.year - _cursor.year % 10;
   static int _id(DateTime d) => (d.year * 13 + d.month) * 32 + d.day;
   DateTime _limit(DateTime date) {
@@ -73,7 +73,7 @@ class _CalendarState extends State<WinCalendar> {
   /// 切换月份时先收回目标月末，不能让 1 月 31 日翻过整个 2 月。
   DateTime _at(int year, int month) {
     final last = DateTime(year, month + 1, 0).day;
-    return DateTime(year, month, _cursor.day.clamp(1, last));
+    return .new(year, month, _cursor.day.clamp(1, last));
   }
 
   @override
@@ -185,7 +185,7 @@ class _CalendarState extends State<WinCalendar> {
     if (page != _pageKey && _level == .day) {
       _resetDrag();
       _pageKey = page;
-      _days = List.generate(42, (i) => _DayCell(.new(month.year, month.month, i - start + 1), labels), growable: false);
+      _days = .generate(42, (i) => .new(.new(month.year, month.month, i - start + 1), labels), growable: false);
     }
     final first = widget.min == null ? null : _id(widget.min!);
     final last = widget.max == null ? null : _id(widget.max!);
@@ -337,7 +337,7 @@ class _CalendarState extends State<WinCalendar> {
               _grid(
                 SizedBox(
                   height: height * 6,
-                  child: WinUniformGrid(columns: 7, children: List.generate(42, day)),
+                  child: WinUniformGrid(columns: 7, children: .generate(42, day)),
                 ),
                 height,
               ),
@@ -345,7 +345,7 @@ class _CalendarState extends State<WinCalendar> {
           )
         : SizedBox(
             height: height * 6 + 33,
-            child: WinUniformGrid(columns: 4, children: List.generate(12, period)),
+            child: WinUniformGrid(columns: 4, children: .generate(12, period)),
           );
     return Column(
       mainAxisSize: .min,

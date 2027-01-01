@@ -83,7 +83,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
       disabled: disabled,
       focused: selected && focusVisible,
     );
-    void choose({FocusReason reason = FocusReason.programmatic}) {
+    void choose({FocusReason reason = .programmatic}) {
       // 退场和级联替换后的旧行不能再次聚焦或修改新列。
       if (!mounted ||
           !widget.enabled ||
@@ -103,8 +103,8 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
       selected: selected,
       disabled: disabled,
       style: style,
-      event: disabled ? null : Event(onTap: (_) => choose(reason: .pointer)),
-      semantics: Semantics(
+      event: disabled ? null : .new(onTap: (_) => choose(reason: .pointer)),
+      semantics: .new(
         container: true,
         mergeDescendants: true,
         button: true,
@@ -116,7 +116,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
       // 父行负责交互和配色；文本截断约束要直接落到承载文字的 Div。
       child: ExcludeSemantics(
         child: Div(
-          style: Style(
+          style: .new(
             maxLines: style.maxLines,
             textOverflow: style.textOverflow,
             softWrap: style.maxLines == 1 ? false : style.softWrap,
@@ -140,14 +140,14 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
           focusNode: widget.focusNode,
           autofocus: picker.autofocus && widget.column == 0,
           disabled: picker.disabled || widget.selected == null,
-          event: Event(
+          event: .new(
             onKeyDown: _key,
             onKeyRepeat: _key,
             onFocus: (event) {
               if (event.focusReason != .pointer) _refresh();
             },
           ),
-          semantics: Semantics(container: true, explicitChildNodes: true),
+          semantics: .new(container: true, explicitChildNodes: true),
           // 在列级 Div 下订阅一次，不让虚拟行各自监听全局输入模式。
           child: Builder(builder: _buildOptions),
         ),

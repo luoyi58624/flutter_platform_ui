@@ -153,8 +153,7 @@ class SliderState<D> extends State<Slider<D>>
   final _visibility = List<FocusVisibility?>.filled(2, null);
   bool _focusVisible = false;
 
-  FocusNode _focusFor(int index) =>
-      index == 0 ? widget.focusNode ?? (_startFocus ??= FocusNode()) : (_endFocus ??= FocusNode());
+  FocusNode _focusFor(int index) => index == 0 ? widget.focusNode ?? (_startFocus ??= .new()) : (_endFocus ??= .new());
 
   /// 只替换换绑的监听器，不影响另一端已经显示的键盘焦点环。
   void _bindFocus() {
@@ -197,14 +196,14 @@ class SliderState<D> extends State<Slider<D>>
   bool _handleKey(int index, LogicalKeyboardKey? key) {
     if (disabled || !_focusFor(index).hasPrimaryFocus) return false;
     final next = switch (key) {
-      LogicalKeyboardKey.home => widget.min,
-      LogicalKeyboardKey.end => widget.max,
-      LogicalKeyboardKey.arrowUp => _adjacent(index, true),
-      LogicalKeyboardKey.arrowDown => _adjacent(index, false),
-      LogicalKeyboardKey.arrowLeft => _adjacent(index, _rtl && !_vertical),
-      LogicalKeyboardKey.arrowRight => _adjacent(index, !_rtl || _vertical),
-      LogicalKeyboardKey.pageUp => _adjacent(index, true, page: true),
-      LogicalKeyboardKey.pageDown => _adjacent(index, false, page: true),
+      .home => widget.min,
+      .end => widget.max,
+      .arrowUp => _adjacent(index, true),
+      .arrowDown => _adjacent(index, false),
+      .arrowLeft => _adjacent(index, _rtl && !_vertical),
+      .arrowRight => _adjacent(index, !_rtl || _vertical),
+      .pageUp => _adjacent(index, true, page: true),
+      .pageDown => _adjacent(index, false, page: true),
       _ => null,
     };
     if (next == null) return false;
@@ -342,7 +341,7 @@ class SliderState<D> extends State<Slider<D>>
     final raw = updateChange(next);
     if (_drag != null) setState(() => _raw = raw);
     if (previous != _activeIndex) {
-      if (_drag == .touch) _from = Offset(_from.dy, _from.dx);
+      if (_drag == .touch) _from = .new(_from.dy, _from.dx);
       FocusUtil.requestFocus(_focusFor(_activeIndex), reason: .pointer);
     }
   }
@@ -427,7 +426,7 @@ class SliderState<D> extends State<Slider<D>>
     final main = _vertical ? constraints.maxHeight : constraints.maxWidth;
     final length = main.isFinite ? main : 144.0;
     final thickness = math.max(_skin.minHeight, math.max(_skin.trackHeight, _skin.thumbSize));
-    final size = constraints.constrain(_vertical ? Size(thickness, length) : Size(length, thickness));
+    final size = constraints.constrain(_vertical ? .new(thickness, length) : .new(length, thickness));
     _width = _vertical ? size.height : size.width;
     final cross = _vertical ? size.width : size.height;
     final points = _preview ?? _current;
@@ -444,7 +443,7 @@ class SliderState<D> extends State<Slider<D>>
       animation: _motion,
       builder: (context, _) {
         final frame = Offset.lerp(_from, target, _skin.settleCurve.transform(_motion.value))!;
-        _display = frame.dx <= frame.dy ? frame : Offset(frame.dy, frame.dx);
+        _display = frame.dx <= frame.dy ? frame : .new(frame.dy, frame.dx);
         final low = widget.isRange ? _display.dx : widget.min;
         final high = _display.dy;
         return SizedBox(
@@ -560,7 +559,7 @@ class SliderState<D> extends State<Slider<D>>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
+    final rtl = Directionality.maybeOf(context) == .rtl;
     if (_rtl != rtl && _pointer != null) _reset();
     _rtl = rtl;
   }

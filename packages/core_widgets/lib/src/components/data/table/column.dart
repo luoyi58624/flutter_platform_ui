@@ -50,13 +50,13 @@ final class TableColumnType {
   const TableColumnType._(this.name);
 
   /// 行号列：从 1 起显示展示序号，列宽按行数位数在底层自适应。
-  static const TableColumnType index = TableColumnType._('index');
+  static const TableColumnType index = ._('index');
 
   /// 行选择列：表头三态 + 行复选框。
-  static const TableColumnType checkbox = TableColumnType._('checkbox');
+  static const TableColumnType checkbox = ._('checkbox');
 
   /// 展开列：行详情展开/收起。
-  static const TableColumnType expanded = TableColumnType._('expanded');
+  static const TableColumnType expanded = ._('expanded');
 
   /// 全部内置列类型，声明顺序即此处顺序。
   static const List<TableColumnType> values = <TableColumnType>[index, checkbox, expanded];

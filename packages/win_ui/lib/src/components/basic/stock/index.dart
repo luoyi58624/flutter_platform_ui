@@ -199,20 +199,20 @@ class _StockInk(final Canvas c, final bool small) {
     }
     _fill(IconPath.parse('M8 4 L17.5 15 L19.4 21 L14.3 17 Z'), 0xffff2525, 0xffb40708);
     c.drawCircle(center, 2.3, _paint(0xff4a4a4a));
-    if (!small) c.drawCircle(const Offset(15.6, 15.5), .92, _paint(0xffeeeeee));
+    if (!small) c.drawCircle(const .new(15.6, 15.5), .92, _paint(0xffeeeeee));
   }
 
   void run() {
     const panel = Rect.fromLTRB(1, 5, 31, 27);
     c.drawRect(panel, _shade(panel, 0xffffffff, 0xffe4f2fb));
     c.drawRect(panel, _stroke(0xff647e95, 1.2));
-    c.drawRect(const Rect.fromLTRB(1, 5, 31, 10), _paint(0xff48a8e5));
-    c.drawRect(const Rect.fromLTRB(25, 6, 30, 9), _paint(0xffeb7254));
-    c.drawRect(const Rect.fromLTRB(11, 13, 28, 17), _paint(0xffffffff));
-    c.drawRect(const Rect.fromLTRB(11, 13, 28, 17), _stroke(0xff4b91bb, 1));
+    c.drawRect(const .fromLTRB(1, 5, 31, 10), _paint(0xff48a8e5));
+    c.drawRect(const .fromLTRB(25, 6, 30, 9), _paint(0xffeb7254));
+    c.drawRect(const .fromLTRB(11, 13, 28, 17), _paint(0xffffffff));
+    c.drawRect(const .fromLTRB(11, 13, 28, 17), _stroke(0xff4b91bb, 1));
     for (final x in [15.0, 22.0]) {
-      c.drawRect(Rect.fromLTWH(x, 21, 5.5, 3), _paint(0xff9ec7e2));
-      if (!small) c.drawRect(Rect.fromLTWH(x, 21, 5.5, 3), _stroke(0xff5988a7, .8));
+      c.drawRect(.fromLTWH(x, 21, 5.5, 3), _paint(0xff9ec7e2));
+      if (!small) c.drawRect(.fromLTWH(x, 21, 5.5, 3), _stroke(0xff5988a7, .8));
     }
     final arrow = IconPath.parse('M0.5 19 H6 V15 L14 22 L6 29 V25 H0.5 Z');
     c.drawPath(arrow, _shade(arrow.getBounds(), 0xff8ed74b, 0xff3c9e1a));
@@ -355,8 +355,8 @@ class _StockInk(final Canvas c, final bool small) {
     _fill(IconPath.parse('M-7 -15 H7 V-12 L5 -11 V-2 L9 1 V3 H-9 V1 L-5 -2 V-11 L-7 -12 Z'), 0xff33b9fa, 0xff0062ab);
     c.restore();
     if (crossed) {
-      c.drawLine(const Offset(4, 4), const Offset(28, 28), _stroke(0xffffffff, 5));
-      c.drawLine(const Offset(4, 4), const Offset(28, 28), _stroke(0xffca3c2a, 2.5));
+      c.drawLine(const .new(4, 4), const .new(28, 28), _stroke(0xffffffff, 5));
+      c.drawLine(const .new(4, 4), const .new(28, 28), _stroke(0xffca3c2a, 2.5));
     }
   }
 }

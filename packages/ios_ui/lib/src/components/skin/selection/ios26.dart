@@ -158,7 +158,7 @@ extension on _SelectionState {
       style: .new(
         borderRadius: .circular(widget.skin.selectionRadius),
         opacity: _selected == null ? lift.clamp(0, 1) : null,
-        bgColor: glass ? Color.lerp(rest, tint, lift.clamp(0, 1)) : rest,
+        bgColor: glass ? .lerp(rest, tint, lift.clamp(0, 1)) : rest,
         backdropFilter: glass ? glassFilter : null,
         gradient: glass ? GlassSurface.glow(plate.light, dark: dark, lift: lift) : null,
         boxShadow: glass ? GlassSurface.reflections : _restingShadow,

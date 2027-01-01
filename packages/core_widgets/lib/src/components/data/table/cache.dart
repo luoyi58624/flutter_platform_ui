@@ -5,7 +5,7 @@ const _tableStorageName = 'el_ui_tables';
 const _tableStoragePrefix = 'table.v1.';
 
 abstract final class _TableCacheBackend {
-  static final ElStorageGroup _group = ElStorageGroup(key: 'el_ui_table');
+  static final ElStorageGroup _group = .new(key: 'el_ui_table');
   static ElStorage? _storage;
   static Future<void>? _openingStorage;
   static int _users = 0;
@@ -34,8 +34,8 @@ abstract final class _TableCacheBackend {
   }
 
   static Future<void> ensureStorage() {
-    if (_storage != null && _pending.isEmpty) return Future.value();
-    return _openingStorage ??= Future.microtask(_openStorage);
+    if (_storage != null && _pending.isEmpty) return .value();
+    return _openingStorage ??= .microtask(_openStorage);
   }
 
   static Future<void> _openStorage() async {

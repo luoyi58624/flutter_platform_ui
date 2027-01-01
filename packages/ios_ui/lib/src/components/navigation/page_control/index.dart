@@ -5,7 +5,6 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart' show PageDriver, PageView;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../../skin/glass.dart';
 import '../../skin/index.dart';
@@ -215,12 +214,12 @@ class _ControlState extends State<IosPageControl> with GlassSurface {
   void _key(KeyEventDetails event) {
     if (!_interactive || event.defaultPrevented) return;
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.home) {
+    if (key == .home) {
       _select(0);
-    } else if (key == LogicalKeyboardKey.end) {
+    } else if (key == .end) {
       _select(_end);
-    } else if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.arrowRight) {
-      _select(_current + ((key == LogicalKeyboardKey.arrowRight) != _rtl ? 1 : -1));
+    } else if (key == .arrowLeft || key == .arrowRight) {
+      _select(_current + ((key == .arrowRight) != _rtl ? 1 : -1));
     } else {
       return;
     }
@@ -350,7 +349,7 @@ class _ControlState extends State<IosPageControl> with GlassSurface {
                 width: size + amount * stretch,
                 height: size,
                 borderRadius: .circular(999),
-                bgColor: Color.lerp(inactive, active, amount),
+                bgColor: .lerp(inactive, active, amount),
               ),
             ),
           ),

@@ -27,7 +27,7 @@ class const WinHotKeyBox({
 
 class _HotKeyState extends State<WinHotKeyBox> {
   FocusNode? _owned;
-  FocusNode get _focus => widget.focusNode ?? (_owned ??= FocusNode());
+  FocusNode get _focus => widget.focusNode ?? (_owned ??= .new());
   String _pending = '';
   bool _captured = false;
   static final _modifiers = <LogicalKeyboardKey>{

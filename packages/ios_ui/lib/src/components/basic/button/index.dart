@@ -87,7 +87,7 @@ class IosButtonState extends ButtonState with GlassSurface {
     final accent = vars.getColor(widget.type ?? ThemeType.primary);
     final ink = style?.color ?? (filled ? white : normalInk);
     final muted = Color(dark ? 0x61ebebf5 : 0x613c3c43);
-    return Style(
+    return .new(
       lineHeight: 22 / 17,
       textAlign: .center,
       cursor: SystemMouseCursors.click,

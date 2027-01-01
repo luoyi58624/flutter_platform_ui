@@ -55,7 +55,7 @@ class _ThumbState extends State<ControlThumb> with GlassSurface {
     final light = Alignment((travel - .5) * 1.4, -.45);
     return TweenAnimationBuilder<double>(
       tween: .new(begin: 0, end: widget.pressed ? 1.0 : 0.0),
-      duration: !motion ? .zero : Duration(milliseconds: widget.pressed ? 135 : 210),
+      duration: !motion ? .zero : .new(milliseconds: widget.pressed ? 135 : 210),
       curve: widget.pressed ? Curves.easeOutBack : Curves.easeOutCubic,
       child: widget.child,
       builder: (_, lift, child) {

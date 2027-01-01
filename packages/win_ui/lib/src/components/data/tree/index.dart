@@ -59,7 +59,7 @@ class WinTreeState extends TreeState {
         onHover: .new(bgColor: hover),
         onSelected: .new(
           bgColor: selected,
-          onHover: .new(bgColor: Color(skin.dark ? 0xff355d7e : 0xffb8ddfb)),
+          onHover: .new(bgColor: .new(skin.dark ? 0xff355d7e : 0xffb8ddfb)),
         ),
         onDisabled: .new(color: skin.muted, opacity: .6),
       ).merge(theme.rowStyle),

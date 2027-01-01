@@ -12,8 +12,7 @@ class WinDateRange {
 
   /// 按日历日计数；夏令时切换不能让一天变成零天。
   int get days =>
-      DateTime.utc(end.year, end.month, end.day).difference(DateTime.utc(start.year, start.month, start.day)).inDays +
-      1;
+      DateTime.utc(end.year, end.month, end.day).difference(.utc(start.year, start.month, start.day)).inDays + 1;
 
   @override
   bool operator ==(Object other) => other is WinDateRange && other.anchor == anchor && other.extent == extent;
@@ -93,7 +92,7 @@ class _IntervalState extends _CalendarState {
     if (limit == null || result.days <= limit) return result;
     final first = result.anchor;
     final delta = first.isBefore(result.extent) ? limit - 1 : 1 - limit;
-    return .new(first, DateTime(first.year, first.month, first.day + delta));
+    return .new(first, .new(first.year, first.month, first.day + delta));
   }
 
   void _commit(WinDateRange next) {

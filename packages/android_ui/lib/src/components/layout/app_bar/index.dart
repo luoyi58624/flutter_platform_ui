@@ -106,7 +106,7 @@ class AndroidAppBarState extends AppBarState {
       // 末尾只拉高默认图标热区，不拉长调用者给定尺寸的操作。
       actionSlot: (action) =>
           action is IconButton && action.style?.height == null || action is AndroidMoreButton && action.child == null
-          ? SizedBox(height: double.infinity, child: action)
+          ? SizedBox(height: .infinity, child: action)
           : action,
       centerTitle: theme.centerTitle!,
       middleSpacing: 12,
@@ -117,7 +117,7 @@ class AndroidAppBarState extends AppBarState {
   static Color _backdrop(BuildContext context, StyleContext vars) {
     final scope = Scaffold.maybeOf(context);
     final page = scope?.inAppBar == true ? scope!.style.resolveEnvironment(context).bgColor : null;
-    return page == null ? vars.currentBgColor : Color.alphaBlend(page, vars.currentBgColor);
+    return page == null ? vars.currentBgColor : .alphaBlend(page, vars.currentBgColor);
   }
 
   Style? _m3Under(StyleContext vars, double elevation, Style? custom) {

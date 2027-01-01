@@ -48,7 +48,7 @@ class const _ChoiceBody({
         TweenAnimationBuilder<double>(
           duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 150),
           curve: Curves.easeOutCubic,
-          tween: Tween(end: checked == false ? 0 : 1),
+          tween: .new(end: checked == false ? 0 : 1),
           builder: (context, t, _) => CustomPaint(
             size: .square(radio ? size! : 23),
             painter: _Mark(

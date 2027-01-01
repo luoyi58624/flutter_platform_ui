@@ -64,7 +64,7 @@ class AndroidMenuState extends MenuState {
             : white);
     final skin = MenuStyle(
       style: defaultPanel.merge(
-        Style(
+        .new(
           // 常规宽度是下限。标题、快捷键和箭头并列时按内容扩展，最终仍受视口限制。
           minWidth: local?.width == null ? min(width, m3 ? 112.0 : 196.0) : null,
           direction: Directionality.of(context),

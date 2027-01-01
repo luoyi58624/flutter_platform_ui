@@ -15,7 +15,7 @@ class const ContextMenu({
   final GlobalKey<PopupState>? popupKey,
 
   /// 相对指针的偏移。水平和垂直方向独立翻转，正值沿展开方向移动，负值反向。
-  final Offset offset = Offset.zero,
+  final Offset offset = .zero,
 
   /// 菜单与可用视口四边的最小间距。
   final EdgeInsets? viewportPadding,

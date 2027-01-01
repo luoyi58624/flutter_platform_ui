@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
@@ -32,7 +31,7 @@ class PreviewController extends ChangeNotifier {
   double get rotation => _state?._active.rotation ?? 0;
 
   /// 当前项中心相对视口中心的平移。
-  Offset get translation => _state?._active.offset ?? Offset.zero;
+  Offset get translation => _state?._active.offset ?? .zero;
 
   /// 立即切换到 [index] 并还原变换。
   void jumpToPage(int index) {
@@ -51,7 +50,7 @@ class PreviewController extends ChangeNotifier {
     final state = _state;
     if (state != null) return state._animateToPage(index, duration, curve);
     jumpToPage(index);
-    return Future.value();
+    return .value();
   }
 
   /// 还原当前项的缩放、旋转与平移。
@@ -176,7 +175,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   }
 
   void _attach() {
-    _controller = widget.controller ?? PreviewController();
+    _controller = widget.controller ?? .new();
     assert(_controller._state == null, '一个 PreviewController 不能同时挂载多个 Preview。');
     _controller._state = this;
     _restorePage();
@@ -229,7 +228,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
                 key: ValueKey(index),
                 listenable: _changed,
                 builder: (_, child) => Div(
-                  style: .new(transform: Transform.matrix4(_matrixFor(index), origin: .topLeft)),
+                  style: .new(transform: .matrix4(_matrixFor(index), origin: .topLeft)),
                   child: child,
                 ),
                 child: widget.itemBuilder(context, index),
@@ -259,16 +258,16 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   // 首指暂时共享，单指越过阈值才判断去向。后续触点落下时已明确是多指操作。
   final _points = <int, Offset>{};
   int? _sharedPointer;
-  Offset _localDown = Offset.zero, _globalDown = Offset.zero;
+  Offset _localDown = .zero, _globalDown = .zero;
   PointerDeviceKind _kind = .touch;
-  _Mode _mode = _Mode.idle;
-  bool get _claimed => _mode == _Mode.pan || _mode == _Mode.vertical;
+  _Mode _mode = .idle;
+  bool get _claimed => _mode == .pan || _mode == .vertical;
   bool? _rotating;
-  Offset _lastFocal = Offset.zero;
+  Offset _lastFocal = .zero;
   VelocityTracker? _tracker;
 
   // 多指基准：每次手指数量变化或模式判定时重设，保证跟手不跳变；焦点均换算到当前项坐标。
-  Offset _f0 = Offset.zero;
+  Offset _f0 = .zero;
   double _span0 = 0;
   // 手指连线相对基准累计转过的角度，逐次累加增量，超过半圈也保持连续。
   double _lastAngle = 0;
@@ -276,13 +275,13 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   double _rawScale0 = 1;
   double _s0 = 1;
   double _r0 = 0;
-  Offset _o0 = Offset.zero;
+  Offset _o0 = .zero;
 
   // 点击与双击。
   Timer? _doubleTapTimer;
-  Offset _firstTap = Offset.zero;
+  Offset _firstTap = .zero;
   double get _doubleTapSlop => switch (_kind) {
-    PointerDeviceKind.mouse || PointerDeviceKind.stylus || PointerDeviceKind.invertedStylus => 4,
+    .mouse || .stylus || .invertedStylus => 4,
     _ => kDoubleTapSlop,
   };
 
@@ -295,7 +294,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
 
   double get _page => _controller._page.value;
   int get _count => widget.itemCount;
-  Offset get _center => _size.center(Offset.zero);
+  Offset get _center => _size.center(.zero);
   double get _slop => computeHitSlop(_kind, null);
   double get _stride => _size.width + widget.pageSpacing;
   _ItemState get _active => _items[_anchor] ?? (scale: 1.0, rotation: 0.0, offset: Offset.zero);
@@ -352,12 +351,12 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   Matrix4 _matrixFor(int index) {
     final shift = _shiftOf(index);
     final item = _items[index];
-    if (item == null) return Matrix4.translationValues(shift, 0, 0);
+    if (item == null) return .translationValues(shift, 0, 0);
     final c = _center;
     return Matrix4.translationValues(shift + c.dx + item.offset.dx, c.dy + item.offset.dy, 0)
-      ..multiply(Matrix4.rotationZ(item.rotation))
-      ..multiply(Matrix4.diagonal3Values(item.scale, item.scale, 1))
-      ..multiply(Matrix4.translationValues(-c.dx, -c.dy, 0));
+      ..multiply(.rotationZ(item.rotation))
+      ..multiply(.diagonal3Values(item.scale, item.scale, 1))
+      ..multiply(.translationValues(-c.dx, -c.dy, 0));
   }
 
   void _setTransform(double scale, double rotation, Offset offset) {
@@ -371,12 +370,12 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     final sin = math.sin(rotation).abs();
     final width = _size.width * scale * cos + _size.height * scale * sin;
     final height = _size.width * scale * sin + _size.height * scale * cos;
-    return Offset(math.max(0, (width - _size.width) / 2), math.max(0, (height - _size.height) / 2));
+    return .new(math.max(0, (width - _size.width) / 2), math.max(0, (height - _size.height) / 2));
   }
 
   Offset _clampOffset(Offset offset, double scale, double rotation) {
     final range = _range(scale, rotation);
-    return Offset(offset.dx.clamp(-range.dx, range.dx), offset.dy.clamp(-range.dy, range.dy));
+    return .new(offset.dx.clamp(-range.dx, range.dx), offset.dy.clamp(-range.dy, range.dy));
   }
 
   bool get _canPan {
@@ -392,7 +391,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   static Offset _rotate(Offset v, double angle) {
     final cos = math.cos(angle);
     final sin = math.sin(angle);
-    return Offset(v.dx * cos - v.dy * sin, v.dx * sin + v.dy * cos);
+    return .new(v.dx * cos - v.dy * sin, v.dx * sin + v.dy * cos);
   }
 
   /// 松手时旋转吸附到最近的直角，落在 (-π, π]。
@@ -433,10 +432,10 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
 
   void _down(PointerEventDetails event) {
     final kind = event.pointerEvent.kind;
-    if (_panZoomPointer != null || kind == PointerDeviceKind.mouse && event.buttons != kPrimaryButton) return;
+    if (_panZoomPointer != null || kind == .mouse && event.buttons != kPrimaryButton) return;
     if (_points.isEmpty) {
       _stopMotion();
-      _mode = _Mode.idle;
+      _mode = .idle;
       _rotating = null;
       _kind = kind;
       _sharedPointer = event.pointer;
@@ -447,12 +446,12 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     }
     _points[event.pointer] = event.localPosition;
     if (_points.length >= 2) {
-      if (_mode == _Mode.vertical) _endVertical(Velocity.zero);
+      if (_mode == .vertical) _endVertical(.zero);
       if (_points.length == 2) {
         _rotating = null;
         _focusNearest();
       }
-      _mode = _Mode.pan;
+      _mode = .pan;
     }
     _rebase();
   }
@@ -468,7 +467,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
       if (simulation.isDone(t)) {
         _settleAt(target);
         // 手指已全部抬起时，接着执行松手复位（旋转吸附直角、缩放与平移收回范围）。
-        if (_points.isEmpty) _settle(Offset.zero);
+        if (_points.isEmpty) _settle(.zero);
         return false;
       }
       _setPage(simulation.x(t));
@@ -477,7 +476,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   }
 
   void _rebase() {
-    _tracker = VelocityTracker.withKind(_kind);
+    _tracker = .withKind(_kind);
     if (_points.isEmpty) return;
     _lastFocal = _focal;
     if (_points.length >= 2) _rebaseMulti(_lastFocal, _span(_lastFocal), _angle);
@@ -507,7 +506,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     }
     final delta = focal - _lastFocal;
     _lastFocal = focal;
-    if (_mode == _Mode.vertical) {
+    if (_mode == .vertical) {
       widget.onVerticalDragUpdate?.call(
         .new(
           globalPosition: event.globalPosition,
@@ -528,7 +527,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   /// 仅用当前回调认领首指，不保存旧详情。若第二指已落下，直接延续捏合或平移。
   /// 未缩放时没有纵向回调就让出纵向拖动，不提前截断祖先。
   bool _tryClaim(PointerEventDetails event) {
-    if (_mode == _Mode.ignored) return false;
+    if (_mode == .ignored) return false;
     var vertical = false;
     if (!_claimed) {
       final delta = event.localPosition - _localDown;
@@ -536,14 +535,14 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
       final free = _canPan || (_page - _anchor).abs() > 1e-6;
       vertical = !free && delta.dy.abs() > delta.dx.abs();
       if (!free && (vertical ? !_hasVertical : _count < 2)) {
-        _mode = _Mode.ignored;
+        _mode = .ignored;
         return false;
       }
     }
     if (!event.eagerGesture()) return false;
     event.lockMouseDrag();
     _sharedPointer = null;
-    _mode = vertical ? _Mode.vertical : _Mode.pan;
+    _mode = vertical ? .vertical : .pan;
     if (vertical) {
       widget.onVerticalDragStart?.call(
         .new(globalPosition: _globalDown, localPosition: _localDown, sourceTimeStamp: event.timeStamp, kind: _kind),
@@ -603,7 +602,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     }
     final paging = displacedBefore || rest.abs() > 1e-6;
     final y = paging ? item.offset.dy : _axisPan(item.offset.dy, delta.dy, range.dy).$1;
-    if (x != item.offset.dx || y != item.offset.dy) _setTransform(item.scale, item.rotation, Offset(x, y));
+    if (x != item.offset.dx || y != item.offset.dy) _setTransform(item.scale, item.rotation, .new(x, y));
     if (rest.abs() > 1e-6) _movePage(-rest / stride);
   }
 
@@ -644,7 +643,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     if (_sharedPointer == event.pointer && _claimed && !event.eagerGesture()) {
       return _removePointer(event.pointer, canceled: true);
     }
-    if (_mode == _Mode.idle && !event.defaultPrevented) _commitTap(event.localPosition);
+    if (_mode == .idle && !event.defaultPrevented) _commitTap(event.localPosition);
     _removePointer(event.pointer, canceled: false);
   }
 
@@ -670,19 +669,19 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   void _finish({required bool canceled}) {
     final claimed = _claimed;
     var velocity = Velocity.zero;
-    if (claimed && !canceled) velocity = _tracker?.getVelocity() ?? Velocity.zero;
+    if (claimed && !canceled) velocity = _tracker?.getVelocity() ?? .zero;
     velocity = velocity.clampMagnitude(0, kMaxFlingVelocity);
-    if (_mode == _Mode.vertical) _endVertical(velocity);
-    _mode = _Mode.idle;
+    if (_mode == .vertical) _endVertical(velocity);
+    _mode = .idle;
     _rotating = null;
     _tracker = null;
     // 捏合时启动的翻页吸附仍在进行，让它自然完成。
     if (_frame != null) return;
-    _settle(claimed ? velocity.pixelsPerSecond : Offset.zero);
+    _settle(claimed ? velocity.pixelsPerSecond : .zero);
   }
 
   void _endVertical(Velocity velocity) {
-    _mode = _Mode.pan;
+    _mode = .pan;
     final dy = velocity.pixelsPerSecond.dy;
     widget.onVerticalDragEnd?.call(
       .new(
@@ -706,12 +705,12 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
       widget.onPressed?.call();
     }
     _firstTap = position;
-    _doubleTapTimer = Timer(kDoubleTapTimeout, () => widget.onPressed?.call());
+    _doubleTapTimer = .new(kDoubleTapTimeout, () => widget.onPressed?.call());
   }
 
   void _toggleZoom(Offset position) {
     if (_isTransformed) {
-      _applyTransform(1, 0, Offset.zero);
+      _applyTransform(1, 0, .zero);
       return;
     }
     final scale = widget.doubleTapScale.clamp(1.0, widget.maxScale);
@@ -725,7 +724,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     if (dy == 0) return;
     final factor = math.exp(-dy * widget.wheelZoomSensitivity);
     final target = (_active.scale * factor).clamp(1.0, widget.maxScale);
-    if (target == _active.scale || event.consumePrimaryDelta(Axis.vertical, dy) == 0) return;
+    if (target == _active.scale || event.consumePrimaryDelta(.vertical, dy) == 0) return;
     _stopMotion();
     _scaleAround(event.localPosition, target);
   }
@@ -735,9 +734,9 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     _stopMotion();
     _panZoomPointer = event.pointer;
     _kind = event.pointerEvent.kind;
-    _mode = _Mode.pan;
+    _mode = .pan;
     _panZoomScale = 1;
-    _tracker = VelocityTracker.withKind(_kind);
+    _tracker = .withKind(_kind);
   }
 
   /// 缩放围绕触控板指针原点；平移仅取单笔增量，速度则使用连续的局部位置。
@@ -748,7 +747,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     if ((ratio - 1).abs() > 1e-6) {
       _scaleAround(event.pointerEvent.localPosition, (_active.scale * ratio).clamp(1.0, widget.maxScale));
     }
-    if (event.localDelta != Offset.zero) _panBy(event.localDelta);
+    if (event.localDelta != .zero) _panBy(event.localDelta);
     _tracker?.addPosition(event.timeStamp, event.localPosition);
   }
 
@@ -812,7 +811,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
       final x = FrictionSimulation(0.135, item.offset.dx, velocity.dx);
       final y = FrictionSimulation(0.135, item.offset.dy, velocity.dy);
       _startMotion((t) {
-        _setTransform(item.scale, item.rotation, _clampOffset(Offset(x.x(t), y.x(t)), item.scale, item.rotation));
+        _setTransform(item.scale, item.rotation, _clampOffset(.new(x.x(t), y.x(t)), item.scale, item.rotation));
         return !(x.isDone(t) && y.isDone(t));
       });
     }
@@ -840,7 +839,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   }
 
   Future<void> _animateToPage(int index, Duration duration, Curve curve) {
-    if (_count <= 0) return Future.value();
+    if (_count <= 0) return .value();
     final target = index.clamp(0, _count - 1);
     final from = _page;
     final seconds = duration.inMicroseconds / Duration.microsecondsPerSecond;

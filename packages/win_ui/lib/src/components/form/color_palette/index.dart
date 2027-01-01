@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show Tooltip;
 import 'package:core_widgets/cores.dart' as core show Div, Semantics;
-import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/style.dart' as skin show Border, Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -28,54 +27,54 @@ class const WinColorPalette({
 
   /// Windows 10 设置中的常用强调色，从暖色过渡到冷色和中性色。
   static const accents = <Color>[
-    Color(0xffffb900),
-    Color(0xffff8c00),
-    Color(0xfff7630c),
-    Color(0xffca5010),
-    Color(0xffda3b01),
-    Color(0xffef6950),
-    Color(0xffd13438),
-    Color(0xffff4343),
-    Color(0xffe74856),
-    Color(0xffe81123),
-    Color(0xffea005e),
-    Color(0xffc30052),
-    Color(0xffe3008c),
-    Color(0xffbf0077),
-    Color(0xffc239b3),
-    Color(0xff9a0089),
-    Color(0xff0078d4),
-    Color(0xff0063b1),
-    Color(0xff8e8cd8),
-    Color(0xff6b69d6),
-    Color(0xff8764b8),
-    Color(0xff744da9),
-    Color(0xffb146c2),
-    Color(0xff881798),
-    Color(0xff0099bc),
-    Color(0xff2d7d9a),
-    Color(0xff00b7c3),
-    Color(0xff038387),
-    Color(0xff00b294),
-    Color(0xff018574),
-    Color(0xff00cc6a),
-    Color(0xff10893e),
-    Color(0xff7a7574),
-    Color(0xff5d5a58),
-    Color(0xff68768a),
-    Color(0xff515c6b),
-    Color(0xff567c73),
-    Color(0xff486860),
-    Color(0xff498205),
-    Color(0xff107c10),
-    Color(0xff767676),
-    Color(0xff4c4a48),
-    Color(0xff69797e),
-    Color(0xff4a5459),
-    Color(0xff647c64),
-    Color(0xff525e54),
-    Color(0xff847545),
-    Color(0xff7e735f),
+    .new(0xffffb900),
+    .new(0xffff8c00),
+    .new(0xfff7630c),
+    .new(0xffca5010),
+    .new(0xffda3b01),
+    .new(0xffef6950),
+    .new(0xffd13438),
+    .new(0xffff4343),
+    .new(0xffe74856),
+    .new(0xffe81123),
+    .new(0xffea005e),
+    .new(0xffc30052),
+    .new(0xffe3008c),
+    .new(0xffbf0077),
+    .new(0xffc239b3),
+    .new(0xff9a0089),
+    .new(0xff0078d4),
+    .new(0xff0063b1),
+    .new(0xff8e8cd8),
+    .new(0xff6b69d6),
+    .new(0xff8764b8),
+    .new(0xff744da9),
+    .new(0xffb146c2),
+    .new(0xff881798),
+    .new(0xff0099bc),
+    .new(0xff2d7d9a),
+    .new(0xff00b7c3),
+    .new(0xff038387),
+    .new(0xff00b294),
+    .new(0xff018574),
+    .new(0xff00cc6a),
+    .new(0xff10893e),
+    .new(0xff7a7574),
+    .new(0xff5d5a58),
+    .new(0xff68768a),
+    .new(0xff515c6b),
+    .new(0xff567c73),
+    .new(0xff486860),
+    .new(0xff498205),
+    .new(0xff107c10),
+    .new(0xff767676),
+    .new(0xff4c4a48),
+    .new(0xff69797e),
+    .new(0xff4a5459),
+    .new(0xff647c64),
+    .new(0xff525e54),
+    .new(0xff847545),
+    .new(0xff7e735f),
   ];
 
   /// sRGB 十六进制字符，可选包含最前面的透明度字节。
@@ -91,7 +90,7 @@ class const WinColorPalette({
 class _PaletteState extends State<WinColorPalette> {
   FocusNode? _own;
   final _anchor = GlobalKey();
-  FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode(debugLabel: '颜色选择'));
+  FocusNode get _focus => widget.focusNode ?? (_own ??= .new(debugLabel: '颜色选择'));
   // 只在同一份配置内复用普通色块。带定位键的当前项始终单独构建，不放进列表。
   List<Widget?> _idle = const [];
   double? _size;
@@ -144,17 +143,17 @@ class _PaletteState extends State<WinColorPalette> {
     final rtl = Directionality.of(context) == .rtl;
     final last = widget.colors.length - 1;
     final key = e.logicalKey;
-    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space || key == LogicalKeyboardKey.numpadEnter) {
+    if (key == .enter || key == .space || key == .numpadEnter) {
       if (e is KeyDownEvent) _select(_index);
       return .handled;
     }
     final next = switch (key) {
-      LogicalKeyboardKey.arrowLeft => _index + (rtl ? 1 : -1),
-      LogicalKeyboardKey.arrowRight => _index + (rtl ? -1 : 1),
-      LogicalKeyboardKey.arrowUp => _index >= _columnCount ? _index - _columnCount : _index,
-      LogicalKeyboardKey.arrowDown => _index ~/ _columnCount < last ~/ _columnCount ? _index + _columnCount : _index,
-      LogicalKeyboardKey.home => 0,
-      LogicalKeyboardKey.end => last,
+      .arrowLeft => _index + (rtl ? 1 : -1),
+      .arrowRight => _index + (rtl ? -1 : 1),
+      .arrowUp => _index >= _columnCount ? _index - _columnCount : _index,
+      .arrowDown => _index ~/ _columnCount < last ~/ _columnCount ? _index + _columnCount : _index,
+      .home => 0,
+      .end => last,
       _ => null,
     };
     if (next == null) return .ignored;
@@ -197,7 +196,7 @@ class _PaletteState extends State<WinColorPalette> {
             opacity: enabled ? 1 : .5,
           ),
           event: enabled
-              ? Event(
+              ? .new(
                   onTap: (e) {
                     e.stopPropagation();
                     choose();
@@ -238,7 +237,7 @@ class _PaletteState extends State<WinColorPalette> {
       onFocusChange: (focused) {
         if (!mounted) return;
         setState(() {
-          _keyboard = focused && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+          _keyboard = focused && FocusManager.instance.highlightMode == .traditional;
           if (!focused) _index = start;
         });
       },

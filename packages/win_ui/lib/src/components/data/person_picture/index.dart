@@ -13,7 +13,7 @@ class WinBadgeState extends BadgeState {
   @override
   Color get bgColor {
     final accent = ControlSkin.of(context).accent;
-    return widget.bgColor ?? (accent.computeLuminance() < .3 ? accent : const Color(0xff0067b8));
+    return widget.bgColor ?? (accent.computeLuminance() < .3 ? accent : const .new(0xff0067b8));
   }
 }
 

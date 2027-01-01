@@ -143,7 +143,7 @@ class const WinCommandLink({
         : classic
         ? (skin.dark ? skin.link : const Color(0xff0078d7))
         : Color(skin.dark ? 0xff8fd2ff : 0xff003399);
-    final frame = core.Border.all(borderColor: skin.contrast ? skin.ink : Color(skin.dark ? 0xff607a8c : 0xffb9d7fc));
+    final frame = core.Border.all(borderColor: skin.contrast ? skin.ink : .new(skin.dark ? 0xff607a8c : 0xffb9d7fc));
     // 原生命令链接的边框按物理像素绘制；高分屏使用小号箭头，正文跟随系统字号。
     final dense = classic && MediaQuery.devicePixelRatioOf(context) >= 1.5;
     final style = core.Style(

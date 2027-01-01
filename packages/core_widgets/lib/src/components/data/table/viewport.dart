@@ -15,7 +15,7 @@ part of 'table.dart';
 /// 子项按整数下标惰性挂载的宿主：渲染对象在布局期声明需要哪些下标。
 abstract class const _LazyHost({required final IndexedWidgetBuilder builder}) extends RenderObjectWidget {
   @override
-  _LazyElement createElement() => _LazyElement(this);
+  _LazyElement createElement() => .new(this);
 }
 
 class _LazyElement(_LazyHost super.widget) extends RenderObjectElement {
@@ -56,7 +56,7 @@ class _LazyElement(_LazyHost super.widget) extends RenderObjectElement {
         ], slots: slots);
         _children
           ..clear()
-          ..addEntries(next.map((child) => MapEntry(child.slot! as int, child)));
+          ..addEntries(next.map((child) => .new(child.slot! as int, child)));
       } else {
         _children.removeWhere((i, child) {
           if (wanted.contains(i)) return false;
@@ -177,7 +177,7 @@ typedef _TableColumnSpec = ({double? width, double minWidth, double flex});
 /// 列按显示顺序排列：左固定列、中间列、右固定列。坐标一律是视口坐标系里的 x。
 class _TableGrid {
   List<_TableColumnSpec> _columns = const [];
-  Float64List _prefixes = Float64List(1);
+  Float64List _prefixes = .new(1);
   bool _widthsDirty = true;
   double _lastPan = .nan;
   (int, int) _middle = (0, 0);
@@ -306,7 +306,7 @@ class _TableGrid {
     liveWidths.clear();
     clearReorder();
     // 前缀和先按新列数占位，新一轮布局解析之前读取列几何不会越界。
-    _prefixes = Float64List(columns.length + 1);
+    _prefixes = .new(columns.length + 1);
     _widthsDirty = true;
     _visibleColumns = null;
     _lastPan = .nan;
@@ -474,7 +474,7 @@ class _TableGrid {
 
   // ── 表头换序：拖动的列组跟手位移，被越过的列动画让位 ──
 
-  static const Duration _reorderDuration = Duration(milliseconds: 130);
+  static const Duration _reorderDuration = .new(milliseconds: 130);
 
   int _sourceStart = -1;
   int _sourceEnd = -1;
@@ -564,7 +564,7 @@ class _TableGrid {
     _sourceTo = sourceTo ?? _sourceShift;
     _animateSource = animateSource;
     _settled = onSettled;
-    (_ticker ??= Ticker(_tick)).start();
+    (_ticker ??= .new(_tick)).start();
   }
 
   void _tick(Duration elapsed) {
@@ -677,7 +677,7 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
   @override
   Offset slotOffset(int slot, RenderBox child) {
     final (start, end) = _span(slot);
-    return Offset(_grid.x(start) + _grid.shiftOf(start, end), 0);
+    return .new(_grid.x(start) + _grid.shiftOf(start, end), 0);
   }
 
   @override
@@ -717,7 +717,7 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
       final (start, end) = _span(entry.key);
       entry.value.layout(BoxConstraints.tightFor(width: grid.widthOf(start, end), height: height));
     }
-    size = constraints.constrain(Size(grid.viewportWidth, height));
+    size = constraints.constrain(.new(grid.viewportWidth, height));
   }
 
   // 普通单元格与列一一对应；只有多级表头需要在有序、互不相交的跨列范围里找边界。
@@ -793,7 +793,7 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
         final extend = shadow.blurSigma * 3 + shadow.offset.dy.abs();
         final source = band.shift(offset + shadow.offset).inflate(shadow.spreadRadius);
         canvas.drawRect(
-          Rect.fromLTRB(source.left, source.top - extend, source.right, source.bottom + extend),
+          .fromLTRB(source.left, source.top - extend, source.right, source.bottom + extend),
           shadow.toPaint(),
         );
       }
@@ -801,9 +801,9 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
     }
 
     final pan = grid.pan;
-    if (grid.leftCount > 0 && pan > 0.5) draw(Rect.fromLTWH(0, 0, grid.leftWidth, size.height));
+    if (grid.leftCount > 0 && pan > 0.5) draw(.fromLTWH(0, 0, grid.leftWidth, size.height));
     if (grid.rightCount > 0 && pan < grid.maxPan - 0.5) {
-      draw(Rect.fromLTWH(grid.rightBandX, 0, grid.rightWidth, size.height));
+      draw(.fromLTWH(grid.rightBandX, 0, grid.rightWidth, size.height));
     }
   }
 
@@ -814,10 +814,10 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
     if (color == null || grid.dividerWidth <= 0) return;
     final paint = Paint()..color = color;
     if (grid.leftCount > 0) {
-      canvas.drawRect(Rect.fromLTWH(offset.dx + grid.leftWidth, offset.dy, grid.dividerWidth, size.height), paint);
+      canvas.drawRect(.fromLTWH(offset.dx + grid.leftWidth, offset.dy, grid.dividerWidth, size.height), paint);
     }
     if (grid.rightCount > 0) {
-      canvas.drawRect(Rect.fromLTWH(offset.dx + grid.rightBandX, offset.dy, grid.dividerWidth, size.height), paint);
+      canvas.drawRect(.fromLTWH(offset.dx + grid.rightBandX, offset.dy, grid.dividerWidth, size.height), paint);
     }
   }
 
@@ -846,7 +846,7 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
   Rect? describeApproximatePaintClip(RenderObject child) {
     final (start, end) = _span((child.parentData! as _SlotData).slot);
     if (!_inMiddle(start, end)) return null;
-    return Rect.fromLTRB(_grid.leftWidth, 0, math.max(_grid.leftWidth, _grid.rightBandX), size.height);
+    return .fromLTRB(_grid.leftWidth, 0, math.max(_grid.leftWidth, _grid.rightBandX), size.height);
   }
 }
 

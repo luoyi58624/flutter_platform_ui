@@ -65,14 +65,14 @@ class AndroidSwitchState extends SwitchState {
 
   // 过宽的主题滑块不能占满整条轨道；按指示器高度限宽，窄容器再留出至少五分之一的行程。
   static BoxConstraints _thumbBounds(BoxConstraints box) {
-    if (box.maxWidth >= 25 && box.maxHeight >= 20) return const BoxConstraints(maxWidth: 20, maxHeight: 20);
+    if (box.maxWidth >= 25 && box.maxHeight >= 20) return const .new(maxWidth: 20, maxHeight: 20);
     final side = (box.maxWidth * .8).clamp(0.0, box.maxHeight);
-    return BoxConstraints(maxWidth: side, maxHeight: side);
+    return .new(maxWidth: side, maxHeight: side);
   }
 
   /// 拖动前只解析一次两个端点。轨道和滑块都由行程插值，不让 Div 再次叠加静态选中色。
   _SwitchFill _fill(BuildContext context, Style shape, Style? overrides, {required Color off, required Color on}) {
-    if (overrides == null || widget.disabled) return _SwitchFill(shape.merge(overrides), off, on);
+    if (overrides == null || widget.disabled) return .new(shape.merge(overrides), off, on);
     final colors = Style(
       bgColor: off,
       onSelected: .new(bgColor: on),
@@ -98,7 +98,7 @@ class AndroidSwitchState extends SwitchState {
       return opacity == null ? color : color.withValues(alpha: color.a * opacity.clamp(0.0, 1.0));
     }
 
-    return _SwitchFill(shape.merge(shell), tone(normal), tone(checked));
+    return .new(shape.merge(shell), tone(normal), tone(checked));
   }
 }
 

@@ -54,11 +54,11 @@ class const AndroidToast({super.key, required final Object message, final Style?
       final messages = Notice.bottomHeightOf(notice.overlay);
       // 全部底部浮层使用同一基准线，不对键盘和底栏的实时高度再做一次补间。
       return ListenableBuilder(
-        listenable: Listenable.merge([footer, messages]),
+        listenable: .merge([footer, messages]),
         builder: (context, child) => Padding(
           padding: safe.copyWith(bottom: math.max(footer.value, safeBottom)),
           child: TweenAnimationBuilder<double>(
-            tween: Tween(end: messages.value),
+            tween: .new(end: messages.value),
             duration: fade,
             curve: Curves.easeOut,
             builder: (_, offset, child) => Padding(

@@ -5,7 +5,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
-import 'package:flutter/services.dart' show HapticFeedback, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../../../app/index.dart';
 import '../../skin/glass.dart';
@@ -250,11 +250,9 @@ class _SwipeState extends State<IosSwipeActions> with SingleTickerProviderStateM
     return CallbackShortcuts(
       bindings: {
         if (active && widget.leading.isNotEmpty)
-          SingleActivator(rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft, alt: true): () =>
-              _openFromKeyboard(.leading),
+          SingleActivator(rtl ? .arrowRight : .arrowLeft, alt: true): () => _openFromKeyboard(.leading),
         if (active && widget.trailing.isNotEmpty)
-          SingleActivator(rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight, alt: true): () =>
-              _openFromKeyboard(.trailing),
+          SingleActivator(rtl ? .arrowLeft : .arrowRight, alt: true): () => _openFromKeyboard(.trailing),
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -315,7 +313,7 @@ class _SwipeState extends State<IosSwipeActions> with SingleTickerProviderStateM
                     _settle(null);
                   },
                   child: CallbackShortcuts(
-                    bindings: {if (open) const SingleActivator(LogicalKeyboardKey.escape): () => _settle(null)},
+                    bindings: {if (open) const SingleActivator(.escape): () => _settle(null)},
                     child: Stack(
                       fit: .passthrough,
                       children: [

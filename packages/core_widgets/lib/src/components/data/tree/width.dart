@@ -58,7 +58,7 @@ class TreeWidths extends ChangeNotifier {
   }
 
   void _write(int index, double width, double revealEnd) {
-    final page = _pages[index ~/ _MeasurePage.size] ??= _MeasurePage();
+    final page = _pages[index ~/ _MeasurePage.size] ??= .new();
     final slot = (index % _MeasurePage.size) * 2;
     final old = page.data[slot];
     page.data[slot + 1] = revealEnd;
@@ -280,7 +280,7 @@ class RenderTreeRow(this._row)
     );
     final natural = fixed + label.width;
     return (
-      size: constraints.constrain(Size(natural, math.max(lead.height, label.height) + _padding.vertical)),
+      size: constraints.constrain(.new(natural, math.max(lead.height, label.height) + _padding.vertical)),
       lead: lead,
       label: label,
       // 只回报前缀和实际保留的标签，不把当前视口宽度写进缓存。
@@ -310,8 +310,8 @@ class RenderTreeRow(this._row)
     final ltr = _row.textDirection == .ltr;
     final leadX = ltr ? _padding.left : size.width - _padding.right - layout.lead.width;
     final labelX = ltr ? leadX + layout.lead.width : leadX - layout.label.width;
-    (firstChild!.parentData! as _TreeRowParentData).offset = Offset(leadX, top(layout.lead));
-    (lastChild!.parentData! as _TreeRowParentData).offset = Offset(labelX, top(layout.label));
+    (firstChild!.parentData! as _TreeRowParentData).offset = .new(leadX, top(layout.lead));
+    (lastChild!.parentData! as _TreeRowParentData).offset = .new(labelX, top(layout.label));
   }
 
   // 两个子节点横向并排，宽度相加、高度取大；标签不折行，最小宽度与自然宽度相同。
@@ -325,12 +325,12 @@ class RenderTreeRow(this._row)
   @override
   double computeMinIntrinsicHeight(double width) =>
       _padding.vertical +
-      math.max(firstChild!.getMinIntrinsicHeight(double.infinity), lastChild!.getMinIntrinsicHeight(double.infinity));
+      math.max(firstChild!.getMinIntrinsicHeight(.infinity), lastChild!.getMinIntrinsicHeight(.infinity));
 
   @override
   double computeMaxIntrinsicHeight(double width) =>
       _padding.vertical +
-      math.max(firstChild!.getMaxIntrinsicHeight(double.infinity), lastChild!.getMaxIntrinsicHeight(double.infinity));
+      math.max(firstChild!.getMaxIntrinsicHeight(.infinity), lastChild!.getMaxIntrinsicHeight(.infinity));
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>

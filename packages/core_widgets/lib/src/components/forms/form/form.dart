@@ -9,8 +9,6 @@ import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderIndexedStack, RenderOffstage, RenderSliverFillViewport, RenderViewportBase;
 import 'package:core_widgets/widgets.dart' show PageView;
-import 'package:flutter/scheduler.dart' show SchedulerPhase;
-import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import 'rule.dart' show FormRule, RequiredFormRule;
 import '../../app/index.dart' show Components, Tokens;
@@ -91,7 +89,7 @@ class FormState extends State<Form> {
   /// 区分普通重建与模型重置。即使字段值相同，编辑器也应在重置后丢弃未提交草稿。
   @internal
   Object get resetIdentity => _resetIdentity;
-  Object _resetIdentity = Object();
+  Object _resetIdentity = .new();
 
   /// 已接入字段 prop 的实时只读视图。
   late final Set<String> fields = UnmodifiableSetView(_fields);
@@ -107,7 +105,7 @@ class FormState extends State<Form> {
   @override
   void initState() {
     super.initState();
-    _initial = Map.from(widget.model);
+    _initial = .from(widget.model);
   }
 
   @override
@@ -115,8 +113,8 @@ class FormState extends State<Form> {
     super.didUpdateWidget(oldWidget);
     if (!identical(widget.model, oldWidget.model)) {
       _reveal?.stop();
-      _resetIdentity = Object();
-      _initial = Map.from(widget.model);
+      _resetIdentity = .new();
+      _initial = .from(widget.model);
       _errorMessages.clear();
     }
   }
@@ -148,7 +146,7 @@ class FormState extends State<Form> {
   void _refreshField(String prop) {
     if (_changedFields.contains(prop)) return;
     final binding = WidgetsBinding.instance;
-    if (binding.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+    if (binding.schedulerPhase == .persistentCallbacks) {
       binding.addPostFrameCallback((_) {
         if (mounted) setState(() => _changedFields.add(prop));
       });
@@ -207,7 +205,7 @@ class FormState extends State<Form> {
       if (pending != null && !identical(control, pending)) continue;
       final prop = entry.value;
       if (!_errorMessages.containsKey(prop) || !_FormReveal.canPresent(control)) continue;
-      (_reveal ??= _FormReveal()).show(control);
+      (_reveal ??= .new()).show(control);
       // 上一项已修正时，这条既有错误可能第一次成为需要读屏提示的首错。
       _refreshField(prop);
       return;
@@ -276,7 +274,7 @@ class FormState extends State<Form> {
     widget.model
       ..clear()
       ..addAll(_initial);
-    _resetIdentity = Object();
+    _resetIdentity = .new();
     _errorMessages.clear();
     setState(() => _resetFields = true);
   }

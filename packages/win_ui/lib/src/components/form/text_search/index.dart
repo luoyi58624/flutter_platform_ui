@@ -24,7 +24,7 @@ class WinTextSearch {
       final literal = RegExp.escape(term);
       // 不能用 ASCII 的单词边界来判断中文、重音组合字符和带下划线的标识符。
       const word = r'[\p{L}\p{M}\p{N}_]';
-      _compiled = RegExp(wholeWord ? '(?<!$word)$literal(?!$word)' : literal, caseSensitive: matchCase, unicode: true);
+      _compiled = .new(wholeWord ? '(?<!$word)$literal(?!$word)' : literal, caseSensitive: matchCase, unicode: true);
       _key = next;
     }
     return _compiled;

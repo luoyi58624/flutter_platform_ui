@@ -78,10 +78,10 @@ class _BubblePainter(
         ? geometry.arrowTarget.dx
         : geometry.arrowTarget.dy;
     final (startRadius, endRadius) = switch (side) {
-      AxisDirection.up => (panel.blRadiusX, panel.brRadiusX),
-      AxisDirection.down => (panel.tlRadiusX, panel.trRadiusX),
-      AxisDirection.left => (panel.trRadiusY, panel.brRadiusY),
-      AxisDirection.right => (panel.tlRadiusY, panel.blRadiusY),
+      .up => (panel.blRadiusX, panel.brRadiusX),
+      .down => (panel.tlRadiusX, panel.trRadiusX),
+      .left => (panel.trRadiusY, panel.brRadiusY),
+      .right => (panel.tlRadiusY, panel.blRadiusY),
     };
     final edgeEnd = length - endRadius;
     if (edgeEnd <= startRadius) return body;
@@ -93,10 +93,10 @@ class _BubblePainter(
     final arrowExtent = math.min(extent, math.min(along - startRadius, edgeEnd - along));
     // normal 指向目标，tangent 沿面板边缘。
     final (base, normal) = switch (side) {
-      AxisDirection.up => (Offset(along, size.height), const Offset(0, 1)),
-      AxisDirection.down => (Offset(along, 0), const Offset(0, -1)),
-      AxisDirection.left => (Offset(size.width, along), const Offset(1, 0)),
-      AxisDirection.right => (Offset(0, along), const Offset(-1, 0)),
+      .up => (Offset(along, size.height), const Offset(0, 1)),
+      .down => (Offset(along, 0), const Offset(0, -1)),
+      .left => (Offset(size.width, along), const Offset(1, 0)),
+      .right => (Offset(0, along), const Offset(-1, 0)),
     };
     final tangent = Offset(normal.dy, normal.dx) * arrowExtent;
     final tip = base + normal * arrowExtent;
@@ -112,7 +112,7 @@ class _BubblePainter(
       ..lineTo(right.dx, right.dy)
       ..lineTo(b.dx, b.dy)
       ..close();
-    return Path.combine(PathOperation.union, body, arrow);
+    return .combine(.union, body, arrow);
   }
 
   @override
@@ -126,7 +126,7 @@ class _BubblePainter(
       outline,
       Paint()
         ..color = color
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, .75 / devicePixelRatio),
+        ..maskFilter = .blur(.normal, .75 / devicePixelRatio),
     );
   }
 

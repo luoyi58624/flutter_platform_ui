@@ -15,7 +15,7 @@ class const WinSplitView({
   required final Widget child,
   required final double extent,
   required final ValueChanged<double> onChanged,
-  final Axis axis = Axis.horizontal,
+  final Axis axis = .horizontal,
   final bool trailing = false,
   final double minimum = 100,
   final double minimumRemaining = 140,
@@ -52,12 +52,12 @@ class const WinSplitView({
         final body = Expanded(child: child);
         final gap = SizedBox(width: horizontal ? gapSize : null, height: horizontal ? null : gapSize);
         return Stack(
-          fit: StackFit.expand,
+          fit: .expand,
           children: [
             Flex(
               direction: axis,
-              textDirection: TextDirection.ltr,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              textDirection: .ltr,
+              crossAxisAlignment: .stretch,
               children: trailing ? [body, gap, side] : [side, gap, body],
             ),
             if (horizontal)
@@ -78,10 +78,10 @@ class const WinSplitter({
   super.key,
   required final double extent,
   required final ValueChanged<double> onChanged,
-  final Axis axis = Axis.horizontal,
+  final Axis axis = .horizontal,
   final bool trailing = false,
   final double minimum = 0,
-  final double maximum = double.infinity,
+  final double maximum = .infinity,
   final double? resetExtent,
   final String label = '调整窗格大小',
 }) extends StatefulWidget {
@@ -110,8 +110,8 @@ class _SplitState extends State<WinSplitter> {
     final sign = widget.trailing ? -1 : 1;
     void change(double value) => widget.onChanged(value.clamp(min, max));
     return SizedBox(
-      width: horizontal ? 5 : double.infinity,
-      height: horizontal ? double.infinity : 5,
+      width: horizontal ? 5 : .infinity,
+      height: horizontal ? .infinity : 5,
       child: Div(
         semantics: .new(
           properties: .new(
@@ -184,8 +184,8 @@ class _SplitState extends State<WinSplitter> {
             ),
             child: Center(
               child: SizedBox(
-                width: horizontal ? line : double.infinity,
-                height: horizontal ? double.infinity : line,
+                width: horizontal ? line : .infinity,
+                height: horizontal ? .infinity : line,
                 child: Div(
                   style: .new(
                     options: skin.lines,

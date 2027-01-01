@@ -16,14 +16,14 @@ class _DrawerRoute<T>({
   @override
   String? get barrierLabel => null;
   @override
-  Duration get transitionDuration => Duration.zero;
+  Duration get transitionDuration => .zero;
 
   static final _spring = SpringDescription.withDampingRatio(mass: 2, stiffness: 600);
-  static const _tolerance = Tolerance(velocity: double.infinity, distance: .01);
+  static const _tolerance = Tolerance(velocity: .infinity, distance: .01);
 
   @override
   SpringSimulation? createSimulation({required bool forward}) {
-    return SpringSimulation(
+    return .new(
       _spring,
       controller!.value,
       forward ? 1 + _tolerance.distance : -_tolerance.distance,

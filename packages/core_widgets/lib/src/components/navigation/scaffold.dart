@@ -51,7 +51,7 @@ class const Scaffold({
 
   // 根浮层与页面是兄弟节点，按浮层隔离底栏信息，不持有全局页面引用。
   static final _footers = Expando<_OverlayFooters>();
-  static _OverlayFooters _footersOf(OverlayState overlay) => _footers[overlay] ??= _OverlayFooters();
+  static _OverlayFooters _footersOf(OverlayState overlay) => _footers[overlay] ??= .new();
 
   /// 供页面树外的消息等浮层监听当前页面的底栏高度，已包含底栏自身的安全区。
   static ValueListenable<double> footerHeightOf(OverlayState overlay) => _footersOf(overlay);
@@ -333,13 +333,13 @@ class _PageLayout(
     state._size = size;
     state._appBarSize = hasChild(_Slot.appBar) ? layoutChild(_Slot.appBar, bar) : null;
     final top = state._appBarSize?.height ?? 0;
-    if (state._appBarSize != null) positionChild(_Slot.appBar, Offset.zero);
+    if (state._appBarSize != null) positionChild(_Slot.appBar, .zero);
     state._footerSize = hasChild(_Slot.footer)
         ? layoutChild(_Slot.footer, bar.copyWith(maxHeight: size.height - top))
         : null;
     final bottom = state._footerSize?.height ?? 0;
     state._footers?.update(state, bottom);
-    if (state._footerSize != null) positionChild(_Slot.footer, Offset(0, size.height - bottom));
+    if (state._footerSize != null) positionChild(_Slot.footer, .new(0, size.height - bottom));
     if (!hasChild(_Slot.body)) {
       state._bodySize = null;
       return;
@@ -348,8 +348,8 @@ class _PageLayout(
     // 键盘和底栏都从页面底边算起，重叠部分只扣一次。
     final inset = extendBottom ? keyboard : math.max(keyboard, bottom);
     final height = math.max(0.0, size.height - start - inset);
-    state._bodySize = layoutChild(_Slot.body, BoxConstraints.tight(Size(size.width, height)));
-    positionChild(_Slot.body, Offset(0, start));
+    state._bodySize = layoutChild(_Slot.body, .tight(.new(size.width, height)));
+    positionChild(_Slot.body, .new(0, start));
   }
 
   @override

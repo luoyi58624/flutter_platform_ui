@@ -36,7 +36,7 @@ class const _Options({required final WidgetBuilder builder, required super.child
 
 extension _SelectPanel<T extends Object> on SelectState<T> {
   // 原位锚点与实际列表使用同一上限，避免键盘挤压后首帧跳动。
-  double get _heightLimit => Style.resolveLength(widget.panelStyle?.maxHeight, double.infinity) ?? menuMaxHeight;
+  double get _heightLimit => Style.resolveLength(widget.panelStyle?.maxHeight, .infinity) ?? menuMaxHeight;
 
   /// 仅使用业务选中值。悬停和键盘改变的是高亮，不能拖动整个面板。
   _SelectAnchor? _selectionAnchor(BuildContext context, T? value) {
@@ -46,14 +46,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
     final insets = selectedItemInsets(context);
     if (insets == null) return null;
     final direction = Directionality.of(context);
-    return _SelectAnchor(
-      index,
-      _options.length,
-      _extent(context),
-      insets.resolve(direction),
-      _heightLimit,
-      direction == .rtl,
-    );
+    return .new(index, _options.length, _extent(context), insets.resolve(direction), _heightLimit, direction == .rtl);
   }
 
   Widget _panel(BuildContext context) {

@@ -41,7 +41,7 @@ class PickerSession<T extends Object> extends ChangeNotifier implements ValueLis
   /// 使禁用、外部模型变化和字段卸载只取消本会话，不误关覆盖其上的其他路由。
   Widget build(Widget Function(BuildContext context, T value) builder) => Builder(
     builder: (context) {
-      _route ??= ModalRoute.of<bool>(context);
+      _route ??= .of<bool>(context);
       // 原字段可能在面板首次构建前已经卸载；仍登记路由，不能再访问已释放的 State。
       if (!active) return const SizedBox.shrink();
       return ValueListenableBuilder<T>(
@@ -118,10 +118,10 @@ abstract class PickerFieldState<T extends Object> extends State<PickerField<T>>
     final field = widget;
     return await Dialog.show<bool>(
           context,
-          constraints: BoxConstraints(maxWidth: 328),
+          constraints: .new(maxWidth: 328),
           builder: (context) => DialogActions(
             builder: (context, actions) => Div(
-              style: const Style(padding: .all(16)),
+              style: const .new(padding: .all(16)),
               child: Column(
                 mainAxisSize: .min,
                 spacing: 12,
@@ -206,7 +206,7 @@ abstract class PickerFieldState<T extends Object> extends State<PickerField<T>>
       disabled: inactive,
       style: style ?? widget.style,
       event: Button.wrapEvent(onTap: (_) => _activate()),
-      semantics: Semantics(
+      semantics: .new(
         container: true,
         mergeDescendants: true,
         button: true,

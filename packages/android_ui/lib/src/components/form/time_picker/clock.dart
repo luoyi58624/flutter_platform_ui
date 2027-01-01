@@ -98,7 +98,7 @@ class _ClockState extends State<_Clock> {
     final face = m3
         ? vars.surfaceContainerHighest
         : Color.alphaBlend(vars.currentColor.withValues(alpha: .12), vars.currentBgColor);
-    final accent = AndroidContrast.readableInk(Color.alphaBlend(vars.primary, face), face, minimum: 3);
+    final accent = AndroidContrast.readableInk(.alphaBlend(vars.primary, face), face, minimum: 3);
     final onAccent = m3 ? vars.onFill(accent) : PickerAppearance.onColor(accent);
 
     // 两次按键或读屏调节可能落在同一帧，第二次必须从最新草稿出发，不能复用构建时的索引。
@@ -315,7 +315,7 @@ class _ClockState extends State<_Clock> {
                     onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineColor: accent)),
                   ),
                   event: .new(
-                    config: const EventConfig(tapCancelDistance: kTouchSlop),
+                    config: const .new(tapCancelDistance: kTouchSlop),
                     onPointerHover: (e) => preview(e.localPosition),
                     onPointerDown: (e) => preview(e.localPosition, pressed: true),
                     onPointerUp: (_) => _preview.value = null,
@@ -392,7 +392,7 @@ class _Dial extends CustomPainter {
   final Offset target;
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
+    final center = size.center(.zero);
     final paint = Paint()..color = face;
     canvas.drawCircle(center, size.width / 2, paint);
     if (preview.value case final highlight?) {

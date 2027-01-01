@@ -75,7 +75,7 @@ class _ExpansionState extends State<IosExpansionTile> {
     controller: _controller,
     maintainState: widget.maintainState,
     animationStyle: .new(
-      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const .new(milliseconds: 250),
+      duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 250),
       curve: Curves.easeInOutCubic,
     ),
     headerBuilder: (context, animation) => Div(

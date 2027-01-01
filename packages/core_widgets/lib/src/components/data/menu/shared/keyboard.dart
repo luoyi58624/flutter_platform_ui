@@ -3,8 +3,7 @@ part of '../menu.dart';
 /// 键盘操作两端共用。外接键盘也能进入触屏子菜单，但焦点不会改变按压反馈。
 extension _MenuKeyboard on MenuState {
   /// 键盘与行尾图标遵循阅读方向，不随视口边缘的物理翻转而改变。
-  LogicalKeyboardKey get _expandKey =>
-      Directionality.of(context) == .rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
+  LogicalKeyboardKey get _expandKey => Directionality.of(context) == .rtl ? .arrowLeft : .arrowRight;
 
   KeyEventResult _unhandledKey(KeyEvent event) => _root.widget.onUnhandledKey?.call(event) ?? .ignored;
 
@@ -48,22 +47,22 @@ extension _MenuKeyboard on MenuState {
     if (event is KeyUpEvent) return .ignored;
     if (_handleShortcut(event)) return .handled;
     switch (event.logicalKey) {
-      case LogicalKeyboardKey.tab:
+      case .tab:
         _interaction.cancelHover();
         return _unhandledKey(event); // 未安装菜单栏时保留原有的焦点遍历策略。
-      case LogicalKeyboardKey.arrowDown:
+      case .arrowDown:
         _interaction.cancelHover();
         scope.nextFocus();
-      case LogicalKeyboardKey.arrowUp:
+      case .arrowUp:
         _interaction.cancelHover();
         scope.previousFocus();
-      case LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowRight when event.logicalKey != _expandKey:
-      case LogicalKeyboardKey.escape when Shortcut.escape.matches(event):
+      case .arrowLeft || .arrowRight when event.logicalKey != _expandKey:
+      case .escape when Shortcut.escape.matches(event):
         _interaction.cancelPending();
         final owner = _open == null ? widget._parent : this;
         if (owner != null) {
           owner._close(restoreFocus: true);
-        } else if (event.logicalKey == LogicalKeyboardKey.escape && widget.onClose != null) {
+        } else if (event.logicalKey == .escape && widget.onClose != null) {
           widget.onClose!();
         } else {
           return _unhandledKey(event);
@@ -79,7 +78,7 @@ extension _MenuKeyboard on MenuState {
   void _onRowKey(KeyEventDetails event, bool branch, _Activate activate) {
     final key = event.logicalKey;
     final expand = branch && key == _expandKey;
-    final enter = key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter;
+    final enter = key == .enter || key == .numpadEnter;
     if (!expand && !enter) return;
     if (_handleShortcut(event.originalEvent)) {
       event.preventDefault();

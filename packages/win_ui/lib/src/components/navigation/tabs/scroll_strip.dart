@@ -7,7 +7,7 @@ part of 'index.dart';
 class const WinScrollStrip({
   super.key,
   required final Widget child,
-  final Axis axis = Axis.horizontal,
+  final Axis axis = .horizontal,
 
   /// 需要从外部显露条目时传入内部单轴视口的状态键。
   final GlobalKey<ScrollState>? scrollKey,
@@ -32,7 +32,7 @@ class const WinScrollStrip({
 /// 只监听紧邻的视口。基础页签自行管理滚动位置和键盘逻辑，普通条带使用自己的视口。
 class const _OverflowStrip({
   super.key,
-  final Axis axis = Axis.horizontal,
+  final Axis axis = .horizontal,
   required final Widget strip,
   final VoidCallback? onDimensions,
   required final double height,

@@ -93,7 +93,7 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
     final grid = widget._grid;
     final max = grid?.maxColumns;
     final style = grid == null
-        ? _barStyle(ControlSkin.of(context))
+        ? _barStyle(.of(context))
         : Style(alignment: Directionality.of(context) == .rtl ? .centerRight : .centerLeft);
     final items = [
       for (final option in widget.options)

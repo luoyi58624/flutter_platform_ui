@@ -20,7 +20,7 @@ class _Calendar extends Calendar {
   final material.MaterialLocalizations? labels;
   final double width, cellSize;
   final Color ink, accent, onAccent, shade;
-  final _today = DatePicker.day(DateTime.now());
+  final _today = DatePicker.day(.now());
 
   @override
   Widget buildHeader(
@@ -122,7 +122,7 @@ class _Calendar extends Calendar {
         ? accent
         : ink;
     Color overlay(double alpha) =>
-        chosen ? Color.alphaBlend(shade.withValues(alpha: alpha), accent) : color.withValues(alpha: alpha);
+        chosen ? .alphaBlend(shade.withValues(alpha: alpha), accent) : color.withValues(alpha: alpha);
     return Div(
       style: .new(
         width: width,

@@ -7,7 +7,7 @@ import '../../../cores/div/icon/engine.dart' show VectorIconData;
 import '../../../cores/div/index.dart' show Div;
 import '../../../cores/div/text/icon_span.dart' show FontIconSpan;
 import '../../../cores/div/text/inline.dart' show InlineSpanProvider, SelfScaledWidgetSpan;
-import '../../../styles/style/style.dart' show Style, TextOptions;
+import '../../../styles/style/style.dart' show Style;
 import 'loader.dart' show IconLoader;
 
 part 'element.dart';
@@ -208,7 +208,7 @@ class Icon extends Div implements InlineSpanProvider {
       weight: s?.fontWeight ?? fontWeight,
       variations: s?.fontVariationSettings ?? _variations,
       shadows: s?.textShadow,
-      scaler: applyTextScaling ? null : TextScaler.noScaling,
+      scaler: applyTextScaling ? null : .noScaling,
     );
   }
 }

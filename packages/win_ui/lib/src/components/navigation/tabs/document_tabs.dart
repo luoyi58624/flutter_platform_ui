@@ -33,11 +33,11 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
   late double height;
   String _label(base.TabItem<T> item, int index) =>
       item.semanticLabel ?? (item.label is String ? item.label as String : '标签页 ${index + 1}');
-  Color get face => Color(skin.dark ? 0xff202020 : 0xffdee1e6);
+  Color get face => .new(skin.dark ? 0xff202020 : 0xffdee1e6);
 
   @override
   core.Style buildDefaultStyle() {
-    skin = ControlSkin.of(context);
+    skin = .of(context);
     height = math.max(34.0, MediaQuery.textScalerOf(context).scale(13) * 1.3 + 10);
     final rtl = Directionality.of(context) == .rtl;
     final closing = _document.onClose != null;
@@ -114,7 +114,7 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
           focused: item.disabled ? null : row.focusNode?.hasFocus,
           onTap: item.disabled ? null : row.semantics?.properties.onTap,
           customSemanticsActions: closing && !item.disabled
-              ? {const CustomSemanticsAction(label: '关闭标签页'): () => _document.onClose?.call(item.value)}
+              ? {const .new(label: '关闭标签页'): () => _document.onClose?.call(item.value)}
               : null,
         ),
       ),

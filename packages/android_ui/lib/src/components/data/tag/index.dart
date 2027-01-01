@@ -24,7 +24,7 @@ class AndroidTagState extends TagState {
 
   @override
   Widget buildTag() {
-    final ripple = interactive ? _ripple ??= AndroidRippleController() : null;
+    final ripple = interactive ? _ripple ??= .new() : null;
     final vars = Div.of(context);
     var style = widget.style;
     final localTheme = style?.vars?[Tokens.tag] as TagThemeData?;
@@ -168,7 +168,7 @@ class AndroidTagState extends TagState {
                     alignment: .center,
                     borderRadius: .circular(16),
                     bgColor: focus ? icon.withValues(alpha: .12) : null,
-                    border: focus ? Border.all(borderColor: icon) : null,
+                    border: focus ? .all(borderColor: icon) : null,
                   ),
                   child: glyph,
                 );

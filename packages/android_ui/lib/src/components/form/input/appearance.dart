@@ -165,7 +165,7 @@ extension InputAppearance on AndroidInputThemeData {
       // 日期、时间等触发器会将固定高度改为最小高度；对齐时仍应按内容收缩，不填满父级。
       heightFactor: singleLine ? 1 : null,
       padding: padding,
-      borderRadius: filled ? BorderRadius.vertical(top: Radius.circular(4)) : BorderRadius.circular(4),
+      borderRadius: filled ? BorderRadius.vertical(top: .circular(4)) : BorderRadius.circular(4),
       bgColor: fill,
       color: ink,
       iconColor: m3 ? vars.iconColor : ink.withValues(alpha: .60),

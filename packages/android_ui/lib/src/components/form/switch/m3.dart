@@ -41,7 +41,7 @@ extension on AndroidSwitchState {
           builder: (_, position, _) => TweenAnimationBuilder<double>(
             duration: reduced || position != null ? .zero : const .new(milliseconds: 200),
             curve: Curves.easeOutCubic,
-            tween: Tween(end: position ?? (selected ? 1.0 : 0.0)),
+            tween: .new(end: position ?? (selected ? 1.0 : 0.0)),
             builder: (context, t, _) {
               final dragging = position != null;
               final size = pressed || dragging ? 28.0 : 16 + 8 * t;

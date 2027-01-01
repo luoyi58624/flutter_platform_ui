@@ -22,8 +22,8 @@ extension _DrawerColors on _DrawerPanel {
         Div.maybeOf(context)?.currentBgColor ??
         (ThemeModeProvider.isDark(context) ? const .new(0xff000000) : const .new(0xffffffff));
     var color = Color.alphaBlend(modalColor, page);
-    if (resolved.bgColor case final fill?) color = Color.alphaBlend(fill, color);
-    if (resolved.gradient case final gradient?) color = Color.alphaBlend(gradient.colors.first, color);
+    if (resolved.bgColor case final fill?) color = .alphaBlend(fill, color);
+    if (resolved.gradient case final gradient?) color = .alphaBlend(gradient.colors.first, color);
     return color;
   }
 }

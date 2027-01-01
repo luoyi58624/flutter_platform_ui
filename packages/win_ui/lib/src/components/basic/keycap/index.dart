@@ -14,7 +14,7 @@ class const WinKeycap({
   super.key,
   required final Object child,
   required final VoidCallback? onPressed,
-  final WinKeyTone tone = WinKeyTone.normal,
+  final WinKeyTone tone = .normal,
   final String? semanticLabel,
   final bool repeat = false,
   final FocusNode? focusNode,
@@ -23,8 +23,8 @@ class const WinKeycap({
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final accent = tone == WinKeyTone.accent;
-    final number = tone == WinKeyTone.normal;
+    final accent = tone == .accent;
+    final number = tone == .normal;
     final ink = accent ? skin.onAccent : skin.ink;
     final fill = accent
         ? skin.accent
@@ -58,7 +58,7 @@ class const WinKeycap({
       iconColor: ink,
       borderRadius: BorderRadius.circular(4),
       border: core.Border.all(borderColor: edge),
-      boxShadow: [core.BoxShadow(color: Color(skin.dark ? 0x55000000 : 0x14000000), offset: const Offset(0, .8))],
+      boxShadow: [core.BoxShadow(color: .new(skin.dark ? 0x55000000 : 0x14000000), offset: const .new(0, .8))],
       onHover: phase(accent ? .11 : .06),
       onTap: phase(accent ? .18 : .12),
       onFocusVisible: core.Style(

@@ -49,20 +49,20 @@ class const WinQuickAction({
             outline: skin.contrast ? edge : null,
             onHover: .new(
               outline: edge.copyWith(outlineColor: ink.withValues(alpha: skin.contrast ? 1 : .48)),
-              bgColor: Color.lerp(fill, ink, .07),
+              bgColor: .lerp(fill, ink, .07),
             ),
-            onTap: .new(outline: edge, bgColor: Color.lerp(fill, ink, .17)),
+            onTap: .new(outline: edge, bgColor: .lerp(fill, ink, .17)),
             onFocusVisible: .new(outline: edge),
           ),
           child: ExcludeSemantics(
             child: compact
                 ? Center(
-                    child: FittedBox(fit: BoxFit.scaleDown, child: iconView),
+                    child: FittedBox(fit: .scaleDown, child: iconView),
                   )
                 : Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 4, 5),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: .start,
                       children: [
                         iconView,
                         Expanded(

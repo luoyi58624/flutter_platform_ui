@@ -58,7 +58,7 @@ class const WinHistoryChart({
               ink: ink,
               second: contrast
                   ? skin.ink
-                  : secondaryColor ?? (monitor ? const Color(0xff3091ff) : Color.lerp(ink, skin.ink, .24)!),
+                  : secondaryColor ?? (monitor ? const .new(0xff3091ff) : Color.lerp(ink, skin.ink, .24)!),
               paper: paper,
               monitor: monitor,
               dark: skin.dark,
@@ -102,7 +102,7 @@ class _HistoryPainter({
     final steps = _steps;
     if (showGrid) {
       final lines = Paint()
-        ..color = monitor ? const Color(0xff006600) : Color.lerp(paper, ink, dark ? .31 : .20)!
+        ..color = monitor ? const .new(0xff006600) : Color.lerp(paper, ink, dark ? .31 : .20)!
         ..isAntiAlias = false;
       // 仅关闭抗锯齿不能保证 Windows 合成时不分摊到相邻像素。按物理列/行填满一格。
       double start(double center) => (center / pixel).floorToDouble() * pixel;
@@ -129,8 +129,8 @@ class _HistoryPainter({
     if (values.isEmpty) return;
     final pen = Paint()
       ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round
+      ..style = .stroke
+      ..strokeJoin = .round
       ..strokeWidth = contrast || monitor && !filled
           ? 2
           : monitor

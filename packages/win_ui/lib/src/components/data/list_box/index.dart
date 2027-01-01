@@ -32,7 +32,7 @@ final class WinListSource<T extends Object>({
   /// 可选的前缀索引。传入小写前缀和首个候选下标，支持回绕；未提供时逐项搜索。
   final int? Function(String prefix, int start)? findPrefix,
 }) extends UnmodifiableListView<SelectOption<T>> {
-  this : assert(itemCount >= 0), super(Iterable.generate(itemCount, itemAt));
+  this : assert(itemCount >= 0), super(.generate(itemCount, itemAt));
 
   /// 索引过期时不把光标恢复到另一项。
   int _enabled(T value) {
@@ -100,7 +100,7 @@ class const WinGridView<T extends Object>({
 class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   final _scroll = GlobalKey<ScrollState>();
   FocusNode? _local;
-  FocusNode get _focus => widget.focusNode ?? (_local ??= FocusNode());
+  FocusNode get _focus => widget.focusNode ?? (_local ??= .new());
   bool get _enabled => widget.onChanged != null;
   bool get _checked => widget.mode == .checked;
   bool get _simple => widget is _ComboList;

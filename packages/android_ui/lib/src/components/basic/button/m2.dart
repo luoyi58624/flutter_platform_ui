@@ -32,7 +32,7 @@ extension on AndroidButtonState {
       boxShadow: const [],
       border: outlined ? .all(borderWidth: themeData.borderWidth, borderColor: disabledBackground) : null,
     );
-    return Style(
+    return .new(
       boxShadow: raised ? AndroidShadow.button : const [],
       color: foreground,
       iconColor: foreground,

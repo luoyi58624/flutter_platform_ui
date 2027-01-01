@@ -13,7 +13,7 @@ extension<T extends Object> on WinSelectState<T> {
           : skin.classic
           ? ControlSkin.nativeEdges
           : null,
-      bgColor: skin.fluent && !skin.contrast ? Color(skin.dark ? 0xff303030 : 0xfff2f2f2) : skin.paper,
+      bgColor: skin.fluent && !skin.contrast ? .new(skin.dark ? 0xff303030 : 0xfff2f2f2) : skin.paper,
       color: skin.controlInk,
       border: .all(borderColor: skin.classic || skin.contrast ? skin.editEdge : .new(edge)),
       padding: skin.fluent ? WinSelectState._fluentInsets(context) : const .all(1),

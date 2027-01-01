@@ -20,7 +20,7 @@ mixin GlassSurface<T extends StatefulWidget> on State<T> {
   /// 光晕随触点展开，并向上缘偏移。深色背景降低照度，避免透镜中央变成白色光斑。
   static RadialGradient glow(Alignment light, {required bool dark, double lift = 1}) {
     final strength = lift.clamp(0.0, 1.0);
-    return RadialGradient(
+    return .new(
       center: Alignment(light.x, (light.y * .55 - .65).clamp(-1, 1)),
       radius: .68 + .64 * strength,
       colors: [.fromRGBO(255, 255, 255, (dark ? .16 : .35) * strength), const .new(0x00ffffff)],
@@ -59,7 +59,7 @@ mixin GlassSurface<T extends StatefulWidget> on State<T> {
     _requestedLens = true;
     final program = await _GlassLens.program;
     if (!mounted || program == null) return;
-    setState(() => _lens = _GlassLens(program.fragmentShader(), glassBackdrop));
+    setState(() => _lens = .new(program.fragmentShader(), glassBackdrop));
   }
 
   @override

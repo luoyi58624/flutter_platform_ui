@@ -25,14 +25,14 @@ abstract final class AndroidMenuInk {
         ? panel?.color ?? inherited
         : AndroidContrast.readableInk(inherited, surface);
     if (item.isDivider) {
-      return Style(
+      return .new(
         height: 1,
         margin: .symmetric(vertical: 8),
         bgColor: context.useM3 ? vars.dividerColor : ink.withValues(alpha: .12),
       );
     }
     if (item.isGroup) {
-      return Style(
+      return .new(
         minHeight: 40,
         padding: .symmetric(horizontal: 16, vertical: 8),
         alignment: AlignmentDirectional.centerStart,

@@ -73,7 +73,7 @@ class _Line extends InputState {
 
   /// 写入候选时光标跟到末尾，不把每一次上下翻阅加入正文撤销栈。
   void _fill(String line) {
-    replaceRange(0, text.length, line, selection: TextSelection.collapsed(offset: line.length), addToHistory: false);
+    replaceRange(0, text.length, line, selection: .collapsed(offset: line.length), addToHistory: false);
     _last = text;
   }
 
@@ -155,35 +155,31 @@ class _Line extends InputState {
     final font = Style(fontSize: size, color: color, lineHeight: 1.25);
     _line = font.copyWith(width: '100%', padding: EdgeInsets.zero);
     final labelStyle = Style.toTextStyle(font);
-    _caret = CaretStyle(
+    _caret = .new(
       width: scaler.scale(size) * .48,
       height: 2,
-      offset: Offset(0, scaler.scale(size) * .49),
+      offset: .new(0, scaler.scale(size) * .49),
       color: color,
-      motionDuration: Duration.zero,
+      motionDuration: .zero,
     );
     final editor = super.build(context);
     return Directionality(
-      textDirection: TextDirection.ltr,
+      textDirection: .ltr,
       child: LayoutBuilder(
         builder: (context, box) {
           final label = Text(field.prompt, style: font);
           final painter = TextPainter(
             text: TextSpan(text: field.prompt, style: Div.maybeOf(context)?.textStyle.merge(labelStyle) ?? labelStyle),
             textScaler: scaler,
-            textDirection: TextDirection.ltr,
+            textDirection: .ltr,
           )..layout();
           final separate = painter.width + math.min(box.maxWidth * .4, scaler.scale(size) * 10) > box.maxWidth;
           painter.dispose();
           if (separate) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [label, editor],
-            );
+            return Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: [label, editor]);
           }
           return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               label,
               Expanded(child: editor),

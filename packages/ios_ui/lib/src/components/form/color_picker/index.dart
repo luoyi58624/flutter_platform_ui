@@ -6,8 +6,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/services.dart'
-    show FilteringTextInputFormatter, LengthLimitingTextInputFormatter, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show FilteringTextInputFormatter, LengthLimitingTextInputFormatter;
 
 import '../../skin/index.dart';
 import '../text_field/index.dart';

@@ -6,7 +6,7 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show internal;
-import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
 
 import '../../app/index.dart' show Components, Tokens;
@@ -151,7 +151,7 @@ class InputState extends _InputBaseState<Input, String> {
   void didPerformAction(TextInputAction action) {
     super.didPerformAction(action);
     switch (action) {
-      case TextInputAction.done || TextInputAction.go || TextInputAction.search || TextInputAction.send:
+      case .done || .go || .search || .send:
         widget.onSubmitted?.call(text);
       default:
         break;
@@ -168,7 +168,7 @@ class InputState extends _InputBaseState<Input, String> {
     if (!isComposing || length > 2 * editableImeMaxCodeUnits) {
       _imeWholeText = length <= editableImeMaxCodeUnits;
     }
-    return _imeWholeText ? TextRange(start: 0, end: length) : super.imeWindow();
+    return _imeWholeText ? .new(start: 0, end: length) : super.imeWindow();
   }
 
   @override

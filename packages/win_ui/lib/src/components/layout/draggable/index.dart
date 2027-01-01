@@ -74,7 +74,7 @@ class _Candidate(final _DragRecognizer _recognizer, final PointerDownEvent _down
       _ready = null;
       _recognizer._start(_down, start);
     } else {
-      resolve(GestureDisposition.accepted);
+      resolve(.accepted);
     }
   }
 

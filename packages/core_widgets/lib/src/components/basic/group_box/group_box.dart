@@ -91,7 +91,7 @@ class GroupBoxState extends State<GroupBox> {
           Div(
             key: const ValueKey(#groupTitle),
             style: widget.titleStyle ?? theme.titleStyle ?? _defaultTitleStyle,
-            semantics: Semantics(header: true, container: true),
+            semantics: .new(header: true, container: true),
             child: widget.title,
           ),
         Div(key: const ValueKey(#groupContent), style: widget.contentStyle ?? theme.contentStyle, child: widget.child),

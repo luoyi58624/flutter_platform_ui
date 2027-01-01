@@ -14,7 +14,7 @@ class DefaultSliderState<D> extends SliderState<D> {
     final view = StyleContext(context);
     final Color accent = theme.color ?? view.getVar<Color>(ThemeType.primary) ?? const .new(0xff409eff);
     final radius = BorderRadius.circular(base.trackHeight / 2);
-    Div track(Color color) => Div(
+    Div track(Color color) => .new(
       style: .new(bgColor: color, borderRadius: radius),
     );
     return .new(

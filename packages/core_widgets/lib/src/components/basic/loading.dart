@@ -20,7 +20,7 @@ class const LoadingWidget({
   final bool enabled = true,
 
   /// 旋转一圈的时长，非正值时不旋转。
-  final Duration duration = const Duration(seconds: 2),
+  final Duration duration = const .new(seconds: 2),
 
   /// 需要旋转的内容。
   required final Widget child,

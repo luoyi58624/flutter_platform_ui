@@ -7,8 +7,8 @@ class _MobileFlight(final _Branch branch, final Widget header, Animation<double>
   final CurvedAnimation progress;
 
   Widget buildCard(Widget list, Widget? divider) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: .min,
+    crossAxisAlignment: .stretch,
     children: [
       header,
       Flexible(
@@ -16,8 +16,8 @@ class _MobileFlight(final _Branch branch, final Widget header, Animation<double>
           sizeFactor: progress,
           alignment: Alignment.topCenter,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
             children: [
               ?divider,
               Flexible(child: list),
@@ -39,14 +39,14 @@ class const _MobileSubmenu({
 }) extends PopupTransition implements PopupExitFollower {
   this
     : super(
-        duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 340),
-        reverseDuration: reducedMotion ? Duration.zero : const Duration(milliseconds: 250),
+        duration: reducedMotion ? .zero : const .new(milliseconds: 340),
+        reverseDuration: reducedMotion ? .zero : const .new(milliseconds: 250),
       );
 
   static const _parentScale = .9;
 
   Animation<double> get progress => flight?.progress ?? kAlwaysDismissedAnimation;
-  Alignment get alignment => flight?.alignment ?? Alignment.topCenter;
+  Alignment get alignment => flight?.alignment ?? .topCenter;
 
   /// 保持前景的展开进度和父面板缩放，只跟随触屏根菜单的淡出曲线。
   @override
@@ -75,13 +75,13 @@ class const _MobileSubmenu({
     final w = originalWidth + (endWidth - originalWidth) * t;
     final top = parent.top + row.top * (1 - (1 - _parentScale) * t);
     // 同一锚点同时约束父面板缩放与子面板变宽，首行不会在开合过程中横向漂移。
-    final left = alignment.inscribe(Size(w, 0), parent).left;
+    final left = alignment.inscribe(.new(w, 0), parent).left;
     final position = Offset(left, top) - padding.topLeft;
     // 把透明返回区也计入本条菜单链，避免一次按下同时关闭根弹窗或触发底层命令。
     return TapRegion(
       groupId: group,
       child: Stack(
-        fit: StackFit.expand,
+        fit: .expand,
         children: [
           ModalBarrier(onDismiss: Popup.of(context).close),
           Padding(
@@ -100,7 +100,7 @@ class const _SubmenuLayout(final Offset position, final double width) extends Si
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen().tighten(width: width);
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) => Offset(
+  Offset getPositionForChild(Size size, Size childSize) => .new(
     position.dx.clamp(0.0, max(0.0, size.width - childSize.width)),
     position.dy.clamp(0.0, max(0.0, size.height - childSize.height)),
   );

@@ -81,7 +81,7 @@ class BadgeState extends State<Badge> {
             top: widget.offset?.dy ?? 0,
             right: 1 + extent / 2 - (widget.offset?.dx ?? 0),
             // 按徽章自身尺寸平移，位数变化时仍从同一位置向右延伸。
-            child: FractionalTranslation(translation: const Offset(1, -.5), child: _buildMark(content)),
+            child: FractionalTranslation(translation: const .new(1, -.5), child: _buildMark(content)),
           ),
       ],
     );

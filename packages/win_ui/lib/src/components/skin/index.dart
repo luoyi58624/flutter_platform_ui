@@ -31,7 +31,7 @@ class ControlSkin {
     final slot = mode * 4 + (dark ? 2 : 0) + (contrast ? 1 : 0);
     final previous = _recent[slot];
     if (previous != null && previous.accent == accent) return previous;
-    return _recent[slot] = ControlSkin._(fluent, aero, dark, contrast, accent);
+    return _recent[slot] = ._(fluent, aero, dark, contrast, accent);
   }
 
   final bool aero, fluent, contrast;
@@ -76,7 +76,7 @@ class ControlSkin {
   late final Color stroke = _readableAccent(3);
 
   /// 系统控件的蓝色热区略亮于应用强调色。自定义强调色仍跟随局部预设。
-  bool get _systemBlue => !dark && accent == const Color(0xff0078d4);
+  bool get _systemBlue => !dark && accent == const .new(0xff0078d4);
   late final Color hotEdge = _systemBlue ? const .new(0xff0078d7) : stroke;
   late final Color onHot = foregroundFor(hotEdge);
   late final Color downEdge = _systemBlue ? const .new(0xff005499) : Color.lerp(stroke, ink, .28)!;

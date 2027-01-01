@@ -7,6 +7,6 @@ extension AndroidMenuElevation on StyleContext {
   Color? get elevatedMenuSurface {
     final base = cardColor;
     if (!isDark || base.a < 1 || !base.isDark) return null;
-    return Color.alphaBlend(white.withValues(alpha: .1), base);
+    return .alphaBlend(white.withValues(alpha: .1), base);
   }
 }

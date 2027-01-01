@@ -35,7 +35,7 @@ extension _MenuBarKeyboard on MenuBarState {
   KeyEventResult _navigate(KeyEvent event) {
     if (event is KeyUpEvent) return .ignored;
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.tab) {
+    if (key == .tab) {
       final entry = _active ?? _entry;
       close(restoreFocus: false);
       final node = _anchors[entry]?.node;
@@ -55,8 +55,8 @@ extension _MenuBarKeyboard on MenuBarState {
     }
     final enabled = _enabled;
     if (enabled.isEmpty) return .ignored;
-    if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.arrowRight) {
-      final direction = (key == LogicalKeyboardKey.arrowRight ? 1 : -1) * (Directionality.of(context) == .rtl ? -1 : 1);
+    if (key == .arrowLeft || key == .arrowRight) {
+      final direction = (key == .arrowRight ? 1 : -1) * (Directionality.of(context) == .rtl ? -1 : 1);
       final next = enabled[(enabled.indexOf(_active ?? _entry ?? enabled.first) + direction) % enabled.length];
       if (_active != null && _items[next]!.children.isNotEmpty) {
         open(next, reason: .keyboard);
@@ -83,10 +83,10 @@ extension _MenuBarKeyboard on MenuBarState {
         HardwareKeyboard.instance.isShiftPressed) {
       return;
     }
-    if (logical == LogicalKeyboardKey.arrowDown || logical == LogicalKeyboardKey.arrowUp) {
-      open(key, last: logical == LogicalKeyboardKey.arrowUp, reason: .keyboard);
-    } else if (logical == LogicalKeyboardKey.home || logical == LogicalKeyboardKey.end) {
-      if (_enabled.isNotEmpty) focusItem(logical == LogicalKeyboardKey.home ? _enabled.first : _enabled.last);
+    if (logical == .arrowDown || logical == .arrowUp) {
+      open(key, last: logical == .arrowUp, reason: .keyboard);
+    } else if (logical == .home || logical == .end) {
+      if (_enabled.isNotEmpty) focusItem(logical == .home ? _enabled.first : _enabled.last);
     } else if (Shortcut.escape.matches(event.originalEvent)) {
       close();
     } else if (_navigate(event.originalEvent) != .handled) {

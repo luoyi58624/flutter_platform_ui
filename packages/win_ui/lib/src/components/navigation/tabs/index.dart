@@ -4,7 +4,6 @@ import 'package:core_widgets/base_widgets.dart' as base show TabItem, TabItemSta
 import 'package:core_widgets/cores.dart' show Div, MenuItem, Positioned, Scroll, ScrollState, Stack, Text;
 import 'package:core_widgets/style.dart' as core show BorderSide, Style;
 import 'package:flutter/gestures.dart' show PointerScrollEvent, kMiddleMouseButton;
-import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../app/index.dart' show FrameScope;
@@ -32,7 +31,7 @@ class WinTabsState<T> extends base.TabsState<T> {
 
   @override
   core.Style buildDefaultStyle() {
-    _skin = ControlSkin.of(context);
+    _skin = .of(context);
     _side = .new(borderColor: .new(_skin.dark ? 0xff555555 : 0xffacacac));
     _height = stripHeightOf(context);
     return super.buildDefaultStyle().merge(

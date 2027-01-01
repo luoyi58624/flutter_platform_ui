@@ -22,7 +22,7 @@ class const WinRichEditBox({
   final VoidCallback? onFormattingChanged,
 }) extends WinTextEditor {
   @override
-  WinRichEditBoxState createState() => WinRichEditBoxState();
+  WinRichEditBoxState createState() => .new();
 }
 
 /// 富文本编辑状态。所有命令使用正文选区；失焦点击工具栏无需重新选择文字。
@@ -267,7 +267,7 @@ class _Runs {
   final _items = <WinTextRun>[];
 
   void add(int start, int end, WinTextFormat format, {WinTextRun? original}) {
-    if (start >= end || format == const WinTextFormat()) return;
+    if (start >= end || format == const .new()) return;
     if (_items.isNotEmpty && _items.last.end == start && _items.last.format == format) {
       _items.last = .new(_items.last.start, end, format);
     } else if (original != null && original.start == start && original.end == end) {

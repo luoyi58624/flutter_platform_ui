@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter/rendering.dart' show RenderSliverSingleBoxAdapter, SliverGeometry;
+import 'package:flutter/rendering.dart' show RenderSliverSingleBoxAdapter;
 
 import '../../../app/index.dart';
 import '../../feedback/activity_indicator/index.dart';
@@ -96,7 +96,7 @@ class _SliverRefreshState extends State<IosSliverRefreshControl> with SingleTick
 
 class const _RefreshGap({required final double reserved, required super.child}) extends SingleChildRenderObjectWidget {
   @override
-  _RenderRefreshGap createRenderObject(BuildContext context) => _RenderRefreshGap(reserved);
+  _RenderRefreshGap createRenderObject(BuildContext context) => .new(reserved);
 
   @override
   void updateRenderObject(BuildContext context, _RenderRefreshGap renderObject) => renderObject.reserved = reserved;
@@ -120,7 +120,7 @@ class _RenderRefreshGap extends RenderSliverSingleBoxAdapter {
     final extra = height - pull;
     final visible = (height - constraints.scrollOffset).clamp(0.0, constraints.remainingPaintExtent);
     child!.layout(constraints.asBoxConstraints(minExtent: height, maxExtent: height));
-    geometry = SliverGeometry(
+    geometry = .new(
       scrollExtent: extra,
       paintOrigin: -pull,
       paintExtent: visible,

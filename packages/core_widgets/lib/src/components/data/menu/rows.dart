@@ -38,16 +38,16 @@ class _MenuRows(final MenuStyle style, List<MenuItem> items, {required final boo
 
   static const _defaultItem = Style(
     alignment: AlignmentDirectional.centerStart,
-    onFocus: Style(bgColor: Color(0x18000000)),
-    onSelected: Style(bgColor: Color(0x18000000)),
-    onDisabled: Style(opacity: 0.5),
+    onFocus: .new(bgColor: .new(0x18000000)),
+    onSelected: .new(bgColor: .new(0x18000000)),
+    onDisabled: .new(opacity: 0.5),
   );
 
   // 未提供面板预设的独立 Menu 也只在触摸按下时反馈，不用焦点和展开状态着色。
   static const _touchItem = Style(
     alignment: AlignmentDirectional.centerStart,
-    onTap: Style(bgColor: Color(0x18000000)),
-    onDisabled: Style(opacity: .5),
+    onTap: .new(bgColor: .new(0x18000000)),
+    onDisabled: .new(opacity: .5),
   );
 
   /// 每层只检查一次整列是否有内容，只有 none 需要逐行决定是否占位。
@@ -61,7 +61,7 @@ class _MenuRows(final MenuStyle style, List<MenuItem> items, {required final boo
     return (_) => visible;
   }
 
-  static double _slotWidth(Style? style) => Style.resolveLength(style?.width, double.infinity) ?? style?.iconSize ?? 16;
+  static double _slotWidth(Style? style) => Style.resolveLength(style?.width, .infinity) ?? style?.iconSize ?? 16;
 
   /// 统一列宽时只测一次标记；逐行排布时，普通箭头不为其他行的勾选框让位。
   static double _trailingWidth(MenuStyle style, List<MenuItem> items) {

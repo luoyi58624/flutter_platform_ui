@@ -3,7 +3,7 @@ part of 'select.dart';
 /// 只处理虚拟列表中正在构建的纯文本候选。搜索、读屏和回填仍用完整的 SelectOption。
 abstract final class _OptionCaption {
   static Widget _line(Object label) => Div(
-    style: const Style(maxLines: 1, textOverflow: .ellipsis),
+    style: const .new(maxLines: 1, textOverflow: .ellipsis),
     child: label,
   );
 
@@ -91,7 +91,7 @@ abstract final class _OptionCaption {
       }
       final range = TextSelection(baseOffset: offset, extentOffset: offset + clusters[pivot].length);
       if (pivot < 2 || painter.getBoxesForSelection(range).isNotEmpty) return label;
-      final word = painter.getWordBoundary(TextPosition(offset: offset));
+      final word = painter.getWordBoundary(.new(offset: offset));
       var start = pivot;
       while (start > 2 && offset > word.start) {
         offset -= clusters[--start].length;

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show Button, FormItem, InputState, InputThemeData, Tokens, TokenExt;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -154,7 +153,7 @@ class IosInputState extends InputState with GlassSurface {
     return TapRegion(
       groupId: tapRegionGroup,
       child: Div(
-        event: Event(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
+        event: .new(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
         child: Div(
           event: activation,
           semantics: Button.wrapSemantics(label: _input.clearButtonLabel ?? '清除', onTap: activation?.onTap),

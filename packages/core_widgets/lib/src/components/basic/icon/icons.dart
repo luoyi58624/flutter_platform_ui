@@ -11,8 +11,7 @@ abstract class PlatformIcons {
   const PlatformIcons();
 
   /// 目标平台的默认图标集。需要跟随应用预设时使用 `Components.instance.icons`。
-  static PlatformIcons get current =>
-      defaultTargetPlatform.isDesktop ? const PlatformIcons.desktop() : const PlatformIcons.mobile();
+  static PlatformIcons get current => defaultTargetPlatform.isDesktop ? const .desktop() : const .mobile();
 
   /// 桌面端预设，导航等通用操作采用 Fluent UI 16px 线框图标。
   const factory PlatformIcons.desktop() = _DesktopPlatformIcons;
@@ -90,34 +89,34 @@ class _DesktopPlatformIcons extends PlatformIcons {
   const _DesktopPlatformIcons();
 
   @override
-  Icon get back => const Icon.iconify('fluent:arrow-left-16-regular', matchTextDirection: true);
+  Icon get back => const .iconify('fluent:arrow-left-16-regular', matchTextDirection: true);
 
   @override
-  Icon get forward => const Icon.iconify('fluent:chevron-right-16-regular', matchTextDirection: true);
+  Icon get forward => const .iconify('fluent:chevron-right-16-regular', matchTextDirection: true);
 
   @override
-  Icon get close => const Icon.iconify('fluent:dismiss-16-regular');
+  Icon get close => const .iconify('fluent:dismiss-16-regular');
 
   @override
-  Icon get menu => const Icon.iconify('fluent:navigation-16-regular');
+  Icon get menu => const .iconify('fluent:navigation-16-regular');
 
   @override
-  Icon get more => const Icon.svg(
+  Icon get more => const .svg(
     '<svg viewBox="0 0 18 18" fill="currentColor"><circle cx="4" cy="9" r="1.2"/>'
     '<circle cx="9" cy="9" r="1.2"/><circle cx="14" cy="9" r="1.2"/></svg>',
   );
 
   @override
-  Icon get search => const Icon.iconify('fluent:search-16-regular');
+  Icon get search => const .iconify('fluent:search-16-regular');
 
   @override
-  Icon get add => const Icon.iconify('fluent:add-16-regular');
+  Icon get add => const .iconify('fluent:add-16-regular');
 
   @override
-  Icon get expand => const Icon.iconify('fluent:chevron-down-16-regular');
+  Icon get expand => const .iconify('fluent:chevron-down-16-regular');
 
   @override
-  Icon get collapse => const Icon.iconify('fluent:chevron-up-16-regular');
+  Icon get collapse => const .iconify('fluent:chevron-up-16-regular');
 }
 
 /// 移动端使用 Ionicons，前进和返回箭头随文字方向翻转。
@@ -125,38 +124,38 @@ class _MobilePlatformIcons extends PlatformIcons {
   const _MobilePlatformIcons();
 
   @override
-  Icon get back => const Icon.iconify('ion:chevron-back-outline', matchTextDirection: true);
+  Icon get back => const .iconify('ion:chevron-back-outline', matchTextDirection: true);
 
   @override
-  Icon get forward => const Icon.iconify('ion:chevron-forward-outline', matchTextDirection: true);
+  Icon get forward => const .iconify('ion:chevron-forward-outline', matchTextDirection: true);
 
   @override
-  Icon get close => const Icon.iconify('ion:close-outline');
+  Icon get close => const .iconify('ion:close-outline');
 
   @override
-  Icon get menu => const Icon.iconify('ion:menu-outline');
+  Icon get menu => const .iconify('ion:menu-outline');
 
   @override
-  Icon get more => const Icon.svg(
+  Icon get more => const .svg(
     '<svg viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="5" r="1.15"/>'
     '<circle cx="9" cy="9" r="1.15"/><circle cx="9" cy="13" r="1.15"/></svg>',
   );
 
   @override
-  Icon get submenu => const Icon.svg(
+  Icon get submenu => const .svg(
     '<svg viewBox="0 0 16 16"><path d="M4 6 8 2 12 6 M4 10 8 14 12 10" fill="none" stroke="currentColor" '
     'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   );
 
   @override
-  Icon get search => const Icon.iconify('ion:search-outline');
+  Icon get search => const .iconify('ion:search-outline');
 
   @override
-  Icon get add => const Icon.iconify('ion:add-outline');
+  Icon get add => const .iconify('ion:add-outline');
 
   @override
-  Icon get expand => const Icon.iconify('ion:chevron-down-outline');
+  Icon get expand => const .iconify('ion:chevron-down-outline');
 
   @override
-  Icon get collapse => const Icon.iconify('ion:chevron-up-outline');
+  Icon get collapse => const .iconify('ion:chevron-up-outline');
 }

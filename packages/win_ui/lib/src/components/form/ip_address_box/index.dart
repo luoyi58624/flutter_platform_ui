@@ -226,5 +226,5 @@ class const _Octet({
       );
 
   @override
-  InputState createState() => InputState();
+  InputState createState() => .new();
 }

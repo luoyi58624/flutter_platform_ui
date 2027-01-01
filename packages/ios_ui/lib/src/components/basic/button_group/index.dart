@@ -57,6 +57,6 @@ class IosButtonGroupState<D> extends ButtonGroupState<D> {
   Widget buildButtons() {
     final buttons = super.buildButtons();
     if (!_sliding) return buttons;
-    return GlassSelection(skin: ControlSkin.of(context), followFinger: true, allowMouseDrag: true, child: buttons);
+    return GlassSelection(skin: .of(context), followFinger: true, allowMouseDrag: true, child: buttons);
   }
 }

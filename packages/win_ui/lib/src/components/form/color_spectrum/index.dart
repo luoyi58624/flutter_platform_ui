@@ -32,7 +32,7 @@ class const WinColorSpectrum({
 
 class _SpectrumState extends State<WinColorSpectrum> {
   FocusNode? _local;
-  FocusNode get _focus => widget.focusNode ?? (_local ??= FocusNode(debugLabel: '色相与饱和度'));
+  FocusNode get _focus => widget.focusNode ?? (_local ??= .new(debugLabel: '色相与饱和度'));
   bool get _enabled => widget.onChanged != null;
   bool get _ring => widget.shape == .ring;
 

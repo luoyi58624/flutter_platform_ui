@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' show Button, PopupBubble;
 import 'package:core_widgets/cores.dart' show Div, Popup, PopupPlacement, PopupState, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show BoxShadow, Style;
+import 'package:core_widgets/style.dart' show BoxShadow;
 import 'package:flutter/services.dart';
 
 import '../../basic/command/index.dart';
@@ -32,7 +32,7 @@ class const WinFlyout({
   this : assert(width > 0 && width < double.infinity);
 
   @override
-  WinFlyoutState createState() => WinFlyoutState();
+  WinFlyoutState createState() => .new();
 }
 
 /// 支持通过键盘或外部命令开关浮层。控件移除时同时释放弹出树和焦点。
@@ -92,7 +92,7 @@ class WinFlyoutState extends State<WinFlyout> {
     final bubble = tail && !skin.contrast;
     final child = Div(
       semantics: .new(container: true, label: widget.semanticLabel, explicitChildNodes: true),
-      style: Style(
+      style: .new(
         width: widget.width,
         fontSize: skin.fluent ? 14 : 13,
         color: skin.ink,
@@ -122,7 +122,7 @@ class WinFlyoutState extends State<WinFlyout> {
       color: skin.paper,
       radius: skin.edges.bubble,
       size: 9,
-      shadows: const [BoxShadow(color: .new(0x40000000), blurRadius: 12, offset: .new(0, 4))],
+      shadows: const [.new(color: .new(0x40000000), blurRadius: 12, offset: .new(0, 4))],
       child: child,
     );
   }

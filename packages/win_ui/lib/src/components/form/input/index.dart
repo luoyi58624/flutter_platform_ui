@@ -38,7 +38,7 @@ class WinInputState extends InputState {
         .merge(StyleContext(context).getVar<InputThemeData>(Tokens.input))
         .merge(widget.themeData);
     if (!_available) _clearReveal();
-    _frame = InputFrame(
+    _frame = .new(
       context,
       _input.style?.merge(widget.style) ?? widget.style,
       error: _input.error == true || (FormItem.maybeOf(context)?.error ?? formError)?.isNotEmpty == true,

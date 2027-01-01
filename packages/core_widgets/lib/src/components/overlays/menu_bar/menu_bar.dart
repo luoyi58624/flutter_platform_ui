@@ -1,9 +1,8 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent;
 
 import '../../app/index.dart' show Components, Tokens;
 import '../../basic/button/button.dart' show Button;
@@ -124,7 +123,7 @@ class MenuBarState extends State<MenuBar> {
 
   /// 打开唯一的分支，并在面板挂载后移焦首项或末项。空分支/禁用项不打开。
   /// [reason] 在打开时确定，不在面板挂载后重新猜测按键状态。
-  void open(Object key, {bool last = false, FocusReason reason = FocusReason.programmatic}) {
+  void open(Object key, {bool last = false, FocusReason reason = .programmatic}) {
     if (!mounted || !_available(key) || _items[key]!.children.isEmpty) return;
     if (_active != key) {
       close(restoreFocus: false);
@@ -171,7 +170,7 @@ class MenuBarState extends State<MenuBar> {
     });
   }
 
-  void _activate(Object key, {FocusReason reason = FocusReason.programmatic}) {
+  void _activate(Object key, {FocusReason reason = .programmatic}) {
     if (!mounted || !_available(key)) return;
     final item = _items[key]!;
     if (item.children.isNotEmpty) {
@@ -254,7 +253,7 @@ class MenuBarState extends State<MenuBar> {
             : preset.copyWith(widthFactor: preset.widthFactor ?? 1, heightFactor: preset.heightFactor ?? 1),
         event: Button.wrapEvent(
           onTap: (event) => _activate(key, reason: event.keyEvent != null ? .keyboard : .pointer),
-          event: Event(
+          event: .new(
             onKeyDown: (e) => _rootKey(e, key),
             onKeyRepeat: (e) => _rootKey(e, key),
             onFocus: (_) {
@@ -281,7 +280,7 @@ class MenuBarState extends State<MenuBar> {
       return Popup(
         key: popup,
         preventBack: true,
-        placement: PopupPlacement.bottomLeading(context),
+        placement: .bottomLeading(context),
         viewportPadding: viewportPadding,
         dismissOn: {.outsidePress},
         onOpening: (_) => mounted && _available(key) && _items[key]!.children.isNotEmpty,

@@ -4,7 +4,7 @@ extension on StyleContext {
   Style _m2Selected() {
     final accent = primary;
     final pressed = accent.withValues(alpha: .20);
-    final selected = AndroidContrast.readableInk(accent, Color.alphaBlend(pressed, currentBgColor));
+    final selected = AndroidContrast.readableInk(accent, .alphaBlend(pressed, currentBgColor));
     return Style(
       color: selected,
       iconColor: selected,

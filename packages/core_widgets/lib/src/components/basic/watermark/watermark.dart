@@ -34,7 +34,7 @@ class const Watermark({
   final double rotate = -22,
 
   /// 相邻水印的水平 / 垂直间距
-  final Offset gap = const Offset(100, 100),
+  final Offset gap = const .new(100, 100),
 
   /// 整体偏移，缺省取 [gap] 的一半
   final Offset? offset,
@@ -99,7 +99,7 @@ class _WatermarkPainter({
         // 绕自身中心旋转，再把中心挪到网格点
         canvas.translate(x + offset.dx + painter.width / 2, y + offset.dy + painter.height / 2);
         canvas.rotate(radians);
-        painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
+        painter.paint(canvas, .new(-painter.width / 2, -painter.height / 2));
         canvas.restore();
       }
     }

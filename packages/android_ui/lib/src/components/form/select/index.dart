@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show SelectOptionState, SelectState, Input;
-import 'package:flutter/services.dart' show TextInputConfiguration;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/row_ink.dart';
@@ -61,7 +60,7 @@ class AndroidSelectState<T extends Object> extends SelectState<T> {
             ),
           ),
           style: fieldStyle,
-          inputConfiguration: TextInputConfiguration(inputAction: .search),
+          inputConfiguration: .new(inputAction: .search),
           onPressed: (_) => open(),
           onChanged: setQuery,
           onKeyEvent: handleKey,
@@ -263,7 +262,7 @@ class _SelectTransition extends PopupTransition {
     return FadeTransition(
       opacity: progress,
       child: ScaleTransition(
-        alignment: Popup.watch(context)?.geometry?.origin ?? Alignment.topCenter,
+        alignment: Popup.watch(context)?.geometry?.origin ?? .topCenter,
         scale: progress.drive(Tween(begin: context.useM3 ? .96 : .92, end: 1.0)),
         child: child,
       ),

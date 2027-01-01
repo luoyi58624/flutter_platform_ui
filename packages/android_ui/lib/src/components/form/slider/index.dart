@@ -23,7 +23,7 @@ class AndroidSliderState<D> extends SliderState<D> {
         ? vars.secondaryContainer
         : active.withValues(alpha: .24);
     final radius = BorderRadius.circular(base.trackHeight / 2);
-    Div track(Color color) => Div(
+    Div track(Color color) => .new(
       style: .new(borderRadius: radius, bgColor: color),
     );
     return .new(

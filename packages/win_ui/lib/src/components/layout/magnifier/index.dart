@@ -14,8 +14,8 @@ class const WinMagnifier({
   final bool enabled = true,
   final bool highlightPointer = false,
   final double magnification = 2,
-  final Size lensSize = const Size(260, 136),
-  final Color highlightColor = const Color(0xffffbd00),
+  final Size lensSize = const .new(260, 136),
+  final Color highlightColor = const .new(0xffffbd00),
 }) extends StatefulWidget {
   this : assert(magnification >= 1 && magnification < double.infinity);
 
@@ -91,11 +91,11 @@ class _MagnifierState extends State<WinMagnifier> {
     final dx = size.width / 2, dy = size.height / 2;
     final center = Offset(point.dx.clamp(dx + 2, area.width - dx - 2), point.dy.clamp(dy + 2, area.height - dy - 2));
     return Stack(
-      clipBehavior: Clip.hardEdge,
+      clipBehavior: .hardEdge,
       children: [
         if (widget.enabled)
           Positioned.fromRect(
-            rect: Rect.fromCenter(center: center, width: size.width, height: size.height),
+            rect: .fromCenter(center: center, width: size.width, height: size.height),
             child: Div(
               style: const .new(
                 borderRadius: .all(.circular(4)),
@@ -106,7 +106,7 @@ class _MagnifierState extends State<WinMagnifier> {
                 focalPointOffset: (point - center) * (1 - 1 / widget.magnification),
                 size: size,
                 clipBehavior: .hardEdge,
-                decoration: const MagnifierDecoration(
+                decoration: const .new(
                   shape: RoundedRectangleBorder(borderRadius: .all(.circular(4))),
                   shadows: [BoxShadow(color: .new(0x5c000000), blurRadius: 6, offset: .new(0, 2))],
                 ),
@@ -115,7 +115,7 @@ class _MagnifierState extends State<WinMagnifier> {
           ),
         if (widget.highlightPointer)
           Positioned.fromRect(
-            rect: Rect.fromCircle(center: point, radius: 17),
+            rect: .fromCircle(center: point, radius: 17),
             child: Div(
               style: .new(
                 bgColor: widget.highlightColor.withValues(alpha: .18),

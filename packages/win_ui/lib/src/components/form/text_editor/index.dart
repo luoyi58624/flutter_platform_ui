@@ -73,8 +73,8 @@ class _DocumentState extends InputState {
       fixedTracks: !field.fixedScrollbars
           ? const {}
           : softWrap
-          ? const {Axis.vertical}
-          : const {Axis.vertical, Axis.horizontal},
+          ? const {.vertical}
+          : const {.vertical, .horizontal},
       child: super.build(context),
     );
   }

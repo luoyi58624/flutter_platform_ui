@@ -82,7 +82,7 @@ class _Link(final Axis axis, final _FrameState _frame) {
     final previous = _rail;
     final key = ValueKey((state, direction, mainAxis));
     if (previous != null && previous.step == step && previous.key == key) return previous;
-    return _rail = _Rail(key: key, link: this, step: step);
+    return _rail = .new(key: key, link: this, step: step);
   }
 
   bool get attached => state?.mounted == true && state!.axisDirectionOf(axis) != null;
@@ -157,7 +157,7 @@ class _FrameState extends State<WinScrollFrame> {
     final ratio = MediaQuery.devicePixelRatioOf(context);
     _bar = WinScrollFrame._scaled(ratio);
     final track = _Track.track(skin);
-    Widget region(Widget child) => MetaData(metaData: widget, behavior: HitTestBehavior.opaque, child: child);
+    Widget region(Widget child) => MetaData(metaData: widget, behavior: .opaque, child: child);
     Widget rail(_Link link, Axis axis, double step) {
       if (link.visible && link.attached) {
         return region(link.rail(step));
@@ -166,7 +166,7 @@ class _FrameState extends State<WinScrollFrame> {
     }
 
     return core.Stack(
-      fit: StackFit.passthrough,
+      fit: .passthrough,
       children: [
         Padding(
           padding: .only(right: v ? _bar : 0, bottom: h ? _bar : 0),
@@ -182,7 +182,7 @@ class _FrameState extends State<WinScrollFrame> {
             bottom: h ? _bar : 0,
             right: 0,
             width: _bar,
-            child: rail(_y, Axis.vertical, widget.verticalStep),
+            child: rail(_y, .vertical, widget.verticalStep),
           ),
         if (h)
           core.Positioned(
@@ -190,7 +190,7 @@ class _FrameState extends State<WinScrollFrame> {
             right: v ? _bar : 0,
             bottom: 0,
             height: _bar,
-            child: rail(_x, Axis.horizontal, widget.horizontalStep),
+            child: rail(_x, .horizontal, widget.horizontalStep),
           ),
         if (v && h)
           core.Positioned(
@@ -215,7 +215,7 @@ class const _Rail({super.key, required final _Link link, required final double s
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final state = link.state!;
     final axis = link.axis;
-    final vertical = axis == Axis.vertical;
+    final vertical = axis == .vertical;
     return LayoutBuilder(
       builder: (context, limits) {
         final length = vertical ? limits.maxHeight : limits.maxWidth;
@@ -236,7 +236,7 @@ class const _Rail({super.key, required final _Link link, required final double s
         final surface = CustomPaint(
           painter: _Track(skin, ratio, axis),
           child: core.Stack(
-            fit: StackFit.expand,
+            fit: .expand,
             children: [
               rail.build(context, const SizedBox.expand(), state, axis),
               for (final first in [true, false])
@@ -319,8 +319,8 @@ class _StepState extends State<_StepButton> {
     _pointer = e.pointer;
     _hover(true);
     _step();
-    _repeat = Timer(const Duration(milliseconds: 370), () {
-      _repeat = Timer.periodic(const Duration(milliseconds: 55), (_) {
+    _repeat = .new(const .new(milliseconds: 370), () {
+      _repeat = .periodic(const .new(milliseconds: 55), (_) {
         if (_over) _step();
       });
     });
@@ -343,7 +343,7 @@ class _StepState extends State<_StepButton> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final vertical = widget.axis == Axis.vertical;
+    final vertical = widget.axis == .vertical;
     final label = vertical ? (widget.first ? '向上滚动' : '向下滚动') : (widget.first ? '向左滚动' : '向右滚动');
     final ratio = MediaQuery.devicePixelRatioOf(context);
     return core.Div(

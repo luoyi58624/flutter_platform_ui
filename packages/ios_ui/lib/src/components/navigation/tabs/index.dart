@@ -33,7 +33,7 @@ class IosTabsState<T> extends TabsState<T> {
 
   @override
   Style buildDefaultStyle() {
-    _skin = ControlSkin.of(context);
+    _skin = .of(context);
     _scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, double.infinity);
     _appearance = _skin.liquid ? _ios26 : _ios18;
     final transition = _skin.selectionTransition(context);
@@ -64,7 +64,7 @@ class IosTabsState<T> extends TabsState<T> {
   @override
   Style buildTabStyle(BuildContext context, TabItemState<T> tab) => .new(
     fontWeight: tab.selected ? .w600 : .w500,
-    bgColor: !_fixed && tab.selected ? Color(Div.of(context).isDark ? 0xff636366 : 0xffffffff) : null,
+    bgColor: !_fixed && tab.selected ? .new(Div.of(context).isDark ? 0xff636366 : 0xffffffff) : null,
     cursor: tab.disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
   );
 

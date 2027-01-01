@@ -1,7 +1,7 @@
 part of 'index.dart';
 
 extension on AndroidListTileState {
-  AndroidRowInk _m2Colors(StyleContext theme, Style? local, bool interactive) => AndroidRowInk(
+  AndroidRowInk _m2Colors(StyleContext theme, Style? local, bool interactive) => .new(
     backdrop: theme.currentBgColor,
     fill: local?.bgColor,
     foreground: local?.color ?? theme.currentColor,

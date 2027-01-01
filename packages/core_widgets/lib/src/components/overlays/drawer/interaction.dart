@@ -73,7 +73,7 @@ mixin _DrawerInteraction<T> on PopupRoute<T> implements NestedScrollParent {
 
     void cancel(PointerEvent _) => _release();
     return Div(
-      event: Event(
+      event: .new(
         behavior: .translucent,
         config: .touchDrag,
         onPointerDown: (_) => _dragged = false,

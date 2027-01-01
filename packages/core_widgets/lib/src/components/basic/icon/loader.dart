@@ -74,7 +74,7 @@ final class IconLoader implements VectorIconSource {
     } else {
       final bundle = await _bundle;
       svg = switch (bundle.icons[name]) {
-        {'vec': final String data, 'tint': final bool tint} => VectorIconResource(name, base64Decode(data), tint: tint),
+        {'vec': final String data, 'tint': final bool tint} => .new(name, base64Decode(data), tint: tint),
         {'svg': final String source} => await _compile(name, source, color),
         _ => await _download(name, $ElIconify.uri(name, baseUrl: bundle.baseUrl)!, color),
       };

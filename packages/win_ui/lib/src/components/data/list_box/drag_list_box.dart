@@ -238,11 +238,11 @@ class _InsertionLine(final ValueNotifier<double?> position, final Color color, f
     final ink = Paint()
       ..color = color
       ..isAntiAlias = false;
-    canvas.drawRect(Rect.fromLTWH(0, top, size.width, thickness), ink);
+    canvas.drawRect(.fromLTWH(0, top, size.width, thickness), ink);
     final cap = math.min(size.width / 2, 3 / scale);
     final y1 = math.max(0.0, top - cap), y2 = math.min(size.height, top + thickness + cap);
-    canvas.drawRect(Rect.fromLTRB(0, y1, cap, y2), ink);
-    canvas.drawRect(Rect.fromLTRB(size.width - cap, y1, size.width, y2), ink);
+    canvas.drawRect(.fromLTRB(0, y1, cap, y2), ink);
+    canvas.drawRect(.fromLTRB(size.width - cap, y1, size.width, y2), ink);
   }
 
   @override

@@ -19,7 +19,7 @@ enum WinTileSize {
 }
 
 /// 布局与交互相互独立。[child] 可以是 [WinTileButton]、静态内容或外包了拖放与菜单的磁贴。
-class const WinTileItem({required final Widget child, final WinTileSize size = WinTileSize.medium});
+class const WinTileItem({required final Widget child, final WinTileSize size = .medium});
 
 /// 从上到下、从行首到行尾依次找第一个能容纳磁贴的矩形空位，允许小磁贴补齐空洞。
 ///
@@ -129,10 +129,10 @@ class const WinTileButton({
             fontSize: 12,
             bgColor: base,
             onHover: .new(
-              bgColor: Color.lerp(base, ink, .07),
+              bgColor: .lerp(base, ink, .07),
               outline: marker.copyWith(outlineColor: ink.withValues(alpha: .48)),
             ),
-            onTap: .new(bgColor: Color.lerp(base, ink, .23), outline: marker),
+            onTap: .new(bgColor: .lerp(base, ink, .23), outline: marker),
             onFocusVisible: .new(outline: marker),
           ),
           child: SizedBox.expand(

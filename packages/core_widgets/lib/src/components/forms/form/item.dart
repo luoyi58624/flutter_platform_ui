@@ -179,7 +179,7 @@ class FormItemState extends State<FormItem> {
         children: [
           row,
           Div(
-            style: Style(
+            style: .new(
               direction: Directionality.of(context),
               padding: EdgeInsetsDirectional.only(start: labelWidth is num ? labelWidth.toDouble() : 0),
               minHeight: reserve,
@@ -194,27 +194,27 @@ class FormItemState extends State<FormItem> {
   Widget _buildError(String? error, Style? errorStyle) {
     final visible = error?.isNotEmpty == true;
     if (visible) _lastError = error;
-    if (_lastError == null) return const Div(style: Style(width: 0, height: 0));
+    if (_lastError == null) return const Div(style: .new(width: 0, height: 0));
     // 同名绑定也只有实际定位的那一项使用实时区域；其余错误可正常逐项阅读。
     final announce = widget.error == null && Form.maybeOf(context)?._reveal?.item == this;
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: visible ? 1 : 0),
-      duration: const Duration(milliseconds: 300),
+      tween: .new(begin: 0, end: visible ? 1 : 0),
+      duration: const .new(milliseconds: 300),
       curve: const Cubic(.23, 1, .32, 1),
       child: Div(
         style: errorStyle,
         // 退场仅保留绘制，立即移除过时的语义。
         semantics: !visible
-            ? const Semantics(exclude: true)
+            ? const .new(exclude: true)
             : announce
-            ? const Semantics(properties: SemanticsProperties(liveRegion: true))
+            ? const .new(properties: .new(liveRegion: true))
             : null,
         child: _lastError,
       ),
       builder: (context, value, child) {
-        if (!visible && value == 0) return const Div(style: Style(width: 0, height: 0));
+        if (!visible && value == 0) return const Div(style: .new(width: 0, height: 0));
         return Div(
-          style: Style(opacity: value, transform: Transform.scaleY(value), transformOrigin: .topCenter),
+          style: .new(opacity: value, transform: .scaleY(value), transformOrigin: .topCenter),
           child: child,
         );
       },

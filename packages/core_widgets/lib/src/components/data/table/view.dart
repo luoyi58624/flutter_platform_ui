@@ -58,7 +58,7 @@ typedef _GroupSpan = ({int start, int end, TableColumn? column});
 
 /// 控制器、双轴虚拟化、列布局和事件共用，平台只处理外观、标记和操作反馈。
 class TableState extends State<Table> {
-  final _TableGrid _grid = _TableGrid();
+  final _TableGrid _grid = .new();
 
   // ── 列：显示顺序为左固定、中间、右固定 ──
   Map<TableColumn, _TableColumnPlan>? _plansSource;
@@ -137,8 +137,8 @@ class TableState extends State<Table> {
   @protected
   Widget buildSortHeader(Div header) => header;
 
-  Style _rowStyle = const Style();
-  Style _expandedStyle = const Style();
+  Style _rowStyle = const .new();
+  Style _expandedStyle = const .new();
   Style? _columnDivider;
   Style? _checkboxStyle;
 
@@ -298,10 +298,10 @@ class TableState extends State<Table> {
     final focusNode = _controller.focusNode;
     var root = style.border ? style.table.merge(style.frame) : style.table;
     root = root.copyWith(direction: root.direction ?? Directionality.maybeOf(context));
-    if (style.height != null) root = root.merge(Style(height: style.height));
-    return Div(
+    if (style.height != null) root = root.merge(.new(height: style.height));
+    return .new(
       focusNode: focusNode,
-      event: focusNode == null ? null : Event(onKeyDown: _handleKey, onKeyRepeat: _handleKey),
+      event: focusNode == null ? null : .new(onKeyDown: _handleKey, onKeyRepeat: _handleKey),
       style: root,
       child: child,
     );
@@ -421,24 +421,24 @@ class TableState extends State<Table> {
         final align = header ? plan.headerAlign : plan.align;
         final singleLine = header || plan.column.showOverflow == true;
         // 48px 固定控件列本身已经包含留白，不能再用文本列的 padding 挤窄热区。
-        final control = plan.type == TableColumnType.checkbox || plan.type == TableColumnType.expanded;
+        final control = plan.type == .checkbox || plan.type == .expanded;
         final base = Style(
           userSelect: header && plan.column.sort ? .none : null,
           padding: control ? EdgeInsets.zero : style.cellPadding,
           alignment: _alignmentOf(align),
           textAlign: align,
           minHeight: !header && style.autoRowHeight ? style.rowHeight : null,
-          textOverflow: singleLine ? TextOverflow.ellipsis : null,
+          textOverflow: singleLine ? .ellipsis : null,
           maxLines: singleLine ? 1 : null,
         ).merge(header ? style.headerCell : style.cell).merge(_columnDivider);
         return header ? base.merge(plan.column.headerStyle) : base;
       }();
 
   static AlignmentGeometry _alignmentOf(TextAlign? align) => switch (align) {
-    TextAlign.center => Alignment.center,
-    TextAlign.left => Alignment.centerLeft,
-    TextAlign.right => Alignment.centerRight,
-    TextAlign.end => AlignmentDirectional.centerEnd,
+    .center => Alignment.center,
+    .left => Alignment.centerLeft,
+    .right => Alignment.centerRight,
+    .end => AlignmentDirectional.centerEnd,
     _ => AlignmentDirectional.centerStart,
   };
 
@@ -448,7 +448,7 @@ class TableState extends State<Table> {
   /// 量出来的字宽才和实际绘制一致，末位序号不会折行。祖先部分取已提交的级联结果，
   /// 没有 Div 祖先时回落到文本初值。
   void _resolveIndexText(TableStyle style) {
-    if (!_plans.any((plan) => plan.type == TableColumnType.index)) return;
+    if (!_plans.any((plan) => plan.type == .index)) return;
     final next = (
       style: (Div.maybeOf(context)?.textStyle ?? Style.toTextStyle(null))
           .merge(Style.toTextStyle(style.table))
@@ -490,7 +490,7 @@ class TableState extends State<Table> {
       padding: style.cellPadding,
       alignment: _alignmentOf(align),
       textAlign: align,
-      textOverflow: TextOverflow.ellipsis,
+      textOverflow: .ellipsis,
       maxLines: 1,
     ).merge(style.cell).merge(_columnDivider).merge(column?.headerStyle);
     final key = ValueKey<int>(span.start);
@@ -528,13 +528,13 @@ class TableState extends State<Table> {
   Object? _headerContent(_TableColumnPlan plan) {
     final controller = _controller;
     final column = plan.column;
-    if (plan.type == TableColumnType.index) return column.title ?? '#';
-    if (plan.type != TableColumnType.checkbox) return column.title;
+    if (plan.type == .index) return column.title ?? '#';
+    if (plan.type != .checkbox) return column.title;
     final state = controller.selectionState(where: column.selectable);
     return _tableCheckbox(
       label: labels?.selectAll,
-      checked: state == TableSelectionState.all,
-      indeterminate: state == TableSelectionState.partial,
+      checked: state == .all,
+      indeterminate: state == .partial,
       disabled: !controller.hasSelectableRows(where: column.selectable),
       onPressed: () {
         controller.toggleAllSelection(where: column.selectable);
@@ -598,7 +598,7 @@ class TableState extends State<Table> {
           );
     if (!plan.builtIn && (column.resizable ?? style.columnResizable)) {
       cell = Stack(
-        fit: StackFit.passthrough,
+        fit: .passthrough,
         children: [
           cell,
           Positioned(
@@ -638,7 +638,7 @@ class TableState extends State<Table> {
     );
     if (controller.rowResizable) {
       line = Stack(
-        fit: StackFit.passthrough,
+        fit: .passthrough,
         children: [
           line,
           Positioned(
@@ -656,7 +656,7 @@ class TableState extends State<Table> {
     final expanded = detailPlan != null && controller.isExpanded(row);
     final rowDiv = Div(
       // 钉住或解钉时，编辑器的浮层遍历锚点仍归同一行，不能与新旧父节点分别合并。
-      semantics: const Semantics(container: true, explicitChildNodes: true),
+      semantics: const .new(container: true, explicitChildNodes: true),
       selected: controller._selectedRowKeys.contains(key),
       style: rowStyle,
       event: _rowEvent(rowContext),
@@ -666,8 +666,8 @@ class TableState extends State<Table> {
     // 展开详情与行等宽，行内横向滚动时它留在原位。
     return Column(
       key: itemKey,
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
       children: [
         rowDiv,
         if (expanded)
@@ -683,7 +683,7 @@ class TableState extends State<Table> {
     return Div(
       key: ValueKey<Object>(plan.key),
       style: cellStyle,
-      event: onCellTap == null ? null : Event(onTap: (_) => onCellTap(cell)),
+      event: onCellTap == null ? null : .new(onTap: (_) => onCellTap(cell)),
       child: _cellContent(cell, cellStyle),
     );
   }
@@ -694,9 +694,9 @@ class TableState extends State<Table> {
     final column = cell.column;
     final slot = column.slotBuilder;
     // 展开列的 slotBuilder 构建的是行详情，单元格里仍是内置箭头。
-    if (slot != null && column.type != TableColumnType.expanded) return slot(context, cell);
+    if (slot != null && column.type != .expanded) return slot(context, cell);
     switch (column.type) {
-      case TableColumnType.index:
+      case .index:
         var text = controller._indexText;
         var width = controller._indexWidthOf(column.index);
         // 常规行直接用整列的结果。仅有独立字号等排版差异的单元格才需重测。
@@ -707,7 +707,7 @@ class TableState extends State<Table> {
           if (relayout) width = _OrdinalGutter.measureWidth(text, column.index, controller._data.length);
         }
         return _OrdinalGutter(column.index + cell.rowIndex, width, text, column.indexTextAlign);
-      case TableColumnType.checkbox:
+      case .checkbox:
         return _tableCheckbox(
           label: labels == null ? null : '${labels!.select} ${cell.rowIndex + 1}',
           checked: controller.isSelected(cell.row),
@@ -720,7 +720,7 @@ class TableState extends State<Table> {
             );
           },
         );
-      case TableColumnType.expanded:
+      case .expanded:
         final expanded = controller.isExpanded(cell.row);
         return _tableExpandArrow(
           context,
@@ -836,17 +836,17 @@ class TableState extends State<Table> {
     final page = _grid.body?.pageStep ?? 1;
     final last = count - 1;
     final int next;
-    if (key == LogicalKeyboardKey.arrowDown) {
+    if (key == .arrowDown) {
       next = current < 0 ? 0 : math.min(last, current + 1);
-    } else if (key == LogicalKeyboardKey.arrowUp) {
+    } else if (key == .arrowUp) {
       next = current < 0 ? last : math.max(0, current - 1);
-    } else if (key == LogicalKeyboardKey.home) {
+    } else if (key == .home) {
       next = 0;
-    } else if (key == LogicalKeyboardKey.end) {
+    } else if (key == .end) {
       next = last;
-    } else if (key == LogicalKeyboardKey.pageDown) {
+    } else if (key == .pageDown) {
       next = current < 0 ? 0 : math.min(last, current + page);
-    } else if (key == LogicalKeyboardKey.pageUp) {
+    } else if (key == .pageUp) {
       next = current < 0 ? last : math.max(0, current - page);
     } else {
       return;
@@ -918,7 +918,7 @@ class TableState extends State<Table> {
   Widget _columnResizeHandle(TableStyle style, _TableColumnPlan plan, int visual) => Div(
     style: style.resize,
     semantics: .new(),
-    event: Event(
+    event: .new(
       // 行列边界都很窄，第一次移动就可能离开手柄，不能等到越过拖动阈值。
       onPointerDown: (e) => e.lockMouseDrag(),
       onTapDown: (event) {
@@ -967,7 +967,7 @@ class TableState extends State<Table> {
     builder: (handle) => Div(
       style: style.rowResize,
       semantics: .new(),
-      event: Event(
+      event: .new(
         onPointerDown: (e) => e.lockMouseDrag(),
         onTapDown: (event) => event.stopPropagation(),
         onTap: (event) => event.stopPropagation(),
@@ -998,7 +998,7 @@ class TableState extends State<Table> {
 
   // ───────────────────────────────── 表头换序 ─────────────────────────────────
 
-  Event _reorderEvent(_TableColumnPlan plan) => Event(
+  Event _reorderEvent(_TableColumnPlan plan) => .new(
     onHorizontalDragStart: (event) {
       final session = _beginReorder(plan, event.globalPosition.dx);
       if (session == null) return;
@@ -1048,7 +1048,7 @@ class TableState extends State<Table> {
     ];
     final origin = targets.where((target) => target.topLevel == sourceTopLevel).firstOrNull;
     if (origin == null || targets.length < 2) return null;
-    return _ColumnReorder(
+    return .new(
       source: origin,
       pointer: pointer,
       minShift: _grid.contentX(targets.first.start) - _grid.contentX(origin.start),

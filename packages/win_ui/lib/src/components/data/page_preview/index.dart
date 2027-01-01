@@ -96,9 +96,9 @@ class const _PagePainter(final WinPageSettings value, final double dpi) extends 
     final ink = Paint()..isAntiAlias = false;
     canvas.save();
     canvas.scale(1 / dpi);
-    canvas.drawRect(paper.shift(Offset(shade, shade)), ink..color = const .new(0xffa0a0a0));
+    canvas.drawRect(paper.shift(.new(shade, shade)), ink..color = const .new(0xffa0a0a0));
     canvas.drawRect(paper, ink..color = const .new(0xff000000));
-    canvas.drawRect(Rect.fromLTWH(x, y, paper.width - 1, paper.height - 1), ink..color = const .new(0xff808080));
+    canvas.drawRect(.fromLTWH(x, y, paper.width - 1, paper.height - 1), ink..color = const .new(0xff808080));
     canvas.drawRect(paper.deflate(1), ink..color = const .new(0xffffffff));
     if (value.valid) {
       final m = value.margins;
@@ -118,13 +118,13 @@ class const _PagePainter(final WinPageSettings value, final double dpi) extends 
     const dash = 3.0;
     for (var x = rect.left; x < rect.right; x += 2 * dash) {
       final width = math.min(dash, rect.right - x);
-      canvas.drawRect(Rect.fromLTWH(x, rect.top, width, 1), ink);
-      canvas.drawRect(Rect.fromLTWH(x, rect.bottom - 1, width, 1), ink);
+      canvas.drawRect(.fromLTWH(x, rect.top, width, 1), ink);
+      canvas.drawRect(.fromLTWH(x, rect.bottom - 1, width, 1), ink);
     }
     for (var y = rect.top; y < rect.bottom; y += 2 * dash) {
       final height = math.min(dash, rect.bottom - y);
-      canvas.drawRect(Rect.fromLTWH(rect.left, y, 1, height), ink);
-      canvas.drawRect(Rect.fromLTWH(rect.right - 1, y, 1, height), ink);
+      canvas.drawRect(.fromLTWH(rect.left, y, 1, height), ink);
+      canvas.drawRect(.fromLTWH(rect.right - 1, y, 1, height), ink);
     }
     final content = rect.deflate(3);
     if (content.width < 8 || content.height < 7) return;
@@ -138,7 +138,7 @@ class const _PagePainter(final WinPageSettings value, final double dpi) extends 
     canvas.save();
     canvas.clipRect(content);
     for (var y = content.top; y < content.bottom; y += text.height) {
-      text.paint(canvas, Offset(content.left, y));
+      text.paint(canvas, .new(content.left, y));
     }
     canvas.restore();
     text.dispose();

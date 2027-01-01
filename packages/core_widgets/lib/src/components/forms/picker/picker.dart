@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
@@ -150,7 +149,7 @@ class const Picker<T extends Object>({
       }
       index++;
     }
-    return PickerResolution(columns: result, selected: selected);
+    return .new(columns: result, selected: selected);
   }
 
   @override
@@ -228,15 +227,15 @@ class PickerState<T extends Object> extends State<Picker<T>>
       LogicalKeyboardKey.home,
       LogicalKeyboardKey.end,
     ].contains(key)) {
-      final next = key == LogicalKeyboardKey.home
+      final next = key == .home
           ? 0
-          : key == LogicalKeyboardKey.end
+          : key == .end
           ? choices.length - 1
-          : (index + (key == LogicalKeyboardKey.arrowDown ? 1 : -1)) % choices.length;
+          : (index + (key == .arrowDown ? 1 : -1)) % choices.length;
       choose(column, choices[next].value);
-    } else if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.arrowRight) {
+    } else if (key == .arrowLeft || key == .arrowRight) {
       final rtl = Directionality.of(context) == .rtl;
-      final direction = (key == LogicalKeyboardKey.arrowRight ? 1 : -1) * (rtl ? -1 : 1);
+      final direction = (key == .arrowRight ? 1 : -1) * (rtl ? -1 : 1);
       final next = column + direction;
       if (next >= 0 && next < current.selected.length) focusColumn(next);
     } else {
@@ -277,7 +276,7 @@ class PickerState<T extends Object> extends State<Picker<T>>
     final extent = math.max(widget.itemExtent ?? 48, scaler.scale(24) + 24);
     return Div(
       style: widget.style,
-      semantics: Semantics(container: true, explicitChildNodes: true),
+      semantics: .new(container: true, explicitChildNodes: true),
       child: Row(
         crossAxisAlignment: .start,
         children: [
@@ -291,7 +290,7 @@ class PickerState<T extends Object> extends State<Picker<T>>
                 options: options,
                 path: data.selected,
                 enabled: !widget.disabled && !widget.readOnly && index < data.selected.length,
-                focusNode: focusNodes.putIfAbsent(index, () => FocusNode(debugLabel: 'Picker column $index')),
+                focusNode: focusNodes.putIfAbsent(index, () => .new(debugLabel: 'Picker column $index')),
                 extent: extent,
               ),
             ),

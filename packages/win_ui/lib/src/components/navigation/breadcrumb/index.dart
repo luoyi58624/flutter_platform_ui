@@ -70,13 +70,13 @@ class const WinBreadcrumb({
     final paint = Div.maybeOf(context)?.textStyle.merge(font) ?? font;
     final rowHeight = math.max(height, scaler.scale(fontSize) * _lineHeight + 4);
     final buttonStyle = Style(
-      onHover: Style(bgColor: Color(skin.dark ? 0xff354755 : 0xffd9ebf9)),
-      onTap: Style(bgColor: Color(skin.dark ? 0xff2e556f : 0xffbcdcf5)),
+      onHover: .new(bgColor: .new(skin.dark ? 0xff354755 : 0xffd9ebf9)),
+      onTap: .new(bgColor: .new(skin.dark ? 0xff2e556f : 0xffbcdcf5)),
     );
     // 量宽向上取整多出的部分留在末尾，不能平分到文字两侧，否则切换编辑时会跳动。
     final labelStyle = buttonStyle.copyWith(alignment: AlignmentDirectional.centerStart.resolve(direction));
     const arrow = 16.0;
-    Widget chevron() => WinIcon(direction == TextDirection.ltr ? .right : .left, size: 10, color: skin.ink);
+    Widget chevron() => WinIcon(direction == .ltr ? .right : .left, size: 10, color: skin.ink);
 
     double measure(String label) {
       final text = TextPainter(
@@ -123,7 +123,7 @@ class const WinBreadcrumb({
             first = i;
             shown.add(
               Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   WinCommandButton(
                     tooltip: labelWidth < textWidth ? item.label : null,
@@ -151,7 +151,7 @@ class const WinBreadcrumb({
             );
           }
           return Row(
-            mainAxisSize: space.isFinite ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisSize: space.isFinite ? .max : .min,
             children: [
               if (lead > 0)
                 editArea(

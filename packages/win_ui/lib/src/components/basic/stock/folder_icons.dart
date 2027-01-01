@@ -54,7 +54,7 @@ extension _KnownFolders on _StockInk {
         _box(0, 4, 32, 25, 0xff79888c);
         _box(1, 5, 30, 23, 0xffffffff);
         _box(3, 7, 26, 19, 0xff45adf2, 0xffd7f6ff);
-        c.drawCircle(const Offset(22, 12), 3, _paint(0xfffff9b1));
+        c.drawCircle(const .new(22, 12), 3, _paint(0xfffff9b1));
         _fill(IconPath.parse('M3 22 L11 13 L21 26 H3 Z'), 0xff84ce54, 0xff227a1f);
         _fill(IconPath.parse('M10 26 L21 18 L29 23 V26 Z'), 0xff9adb55, 0xff39882b);
       case .music:

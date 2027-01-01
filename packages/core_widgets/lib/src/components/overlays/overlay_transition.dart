@@ -72,7 +72,7 @@ final class OverlayTransitions {
   Widget wrap(Widget child) => _Scope(transitions: this, child: child);
 
   /// 从当前进度退场到底还需的最长时长，拖动关闭等已归零的动画不再占用时间。
-  Duration get remaining => _controllers.fold(Duration.zero, (longest, controller) {
+  Duration get remaining => _controllers.fold(.zero, (longest, controller) {
     final remaining = (controller.reverseDuration ?? controller.duration ?? Duration.zero) * controller.value;
     return remaining > longest ? remaining : longest;
   });
@@ -85,7 +85,7 @@ final class OverlayTransitions {
   }
 
   /// 播放全部退场；动画所在组件先被卸载时直接结束。
-  Future<void> reverse() => Future.wait([
+  Future<void> reverse() => .wait([
     for (final controller in _controllers.toList()) controller.reverse().orCancel.onError<TickerCanceled>((_, _) {}),
   ]);
 }

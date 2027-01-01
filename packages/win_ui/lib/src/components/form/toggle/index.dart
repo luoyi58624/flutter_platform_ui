@@ -19,7 +19,7 @@ class WinCheckboxState<T> extends CheckboxState<T> {
 
   @override
   Style buildDefaultStyle() {
-    _face = _Face(context, label);
+    _face = .new(context, label);
     return _face.root.merge(super.buildDefaultStyle());
   }
 
@@ -36,7 +36,7 @@ class WinRadioState<T> extends RadioState<T> {
 
   @override
   Style buildDefaultStyle() {
-    _face = _Face(context, null);
+    _face = .new(context, null);
     return _face.root.merge(super.buildDefaultStyle());
   }
 
@@ -52,7 +52,7 @@ class WinSwitchState extends SwitchState {
 
   @override
   Style buildDefaultStyle() {
-    _face = _Face(context, widget.label);
+    _face = .new(context, widget.label);
     return _face.root.merge(super.buildDefaultStyle());
   }
 
@@ -208,7 +208,7 @@ class const _Tick(final Color color, final bool mixed) extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = color;
     if (mixed) {
-      canvas.drawRect(Rect.fromLTWH(2, (size.height - 3) / 2, size.width - 4, 3), paint);
+      canvas.drawRect(.fromLTWH(2, (size.height - 3) / 2, size.width - 4, 3), paint);
       return;
     }
     final path = Path()
@@ -218,9 +218,9 @@ class const _Tick(final Color color, final bool mixed) extends CustomPainter {
     canvas.drawPath(
       path,
       paint
-        ..style = PaintingStyle.stroke
+        ..style = .stroke
         ..strokeWidth = size.width > 13 ? 1.35 : 1.7
-        ..strokeJoin = StrokeJoin.round,
+        ..strokeJoin = .round,
     );
   }
 

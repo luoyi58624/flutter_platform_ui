@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, internal;
 import 'package:flutter/gestures.dart' show kTouchSlop;
-import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent, KeyRepeatEvent, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show KeyEvent, KeyRepeatEvent;
 
 /// 模态内容没有可聚焦子项时也要接住上层关闭后留下的 Escape 连发。
 /// 首按交给路由的 DismissIntent；子控件仍先于这里处理按键。
@@ -14,8 +14,8 @@ class ModalFocusScope extends FocusScope {
   // WidgetsApp 的默认 Escape 激活器包括重复事件，一次长按可能连续退出多个路由。
   static KeyEventResult _onKey(FocusNode _, KeyEvent event) {
     if (event is! KeyRepeatEvent) return .ignored;
-    const escape = SingleActivator(LogicalKeyboardKey.escape);
-    return escape.accepts(event, HardwareKeyboard.instance) ? .handled : .ignored;
+    const escape = SingleActivator(.escape);
+    return escape.accepts(event, .instance) ? .handled : .ignored;
   }
 }
 

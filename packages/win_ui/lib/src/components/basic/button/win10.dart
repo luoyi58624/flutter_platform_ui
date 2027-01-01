@@ -21,7 +21,7 @@ extension on WinButtonState {
 
   // 主按钮按压时向文字相反的明度变化，中等明度的自定义强调色也能保留对比度。
   Color _awayFrom(Color foreground) =>
-      foreground == const Color(0xffffffff) ? const .new(0xff000000) : const .new(0xffffffff);
+      foreground == const .new(0xffffffff) ? const .new(0xff000000) : const .new(0xffffffff);
 
   Style _flat(ControlSkin s) {
     final ink = s.dark ? s.muted : const Color(0xff838383);
@@ -50,11 +50,11 @@ extension on WinButtonState {
       iconColor: s.onAccent,
       transition: ControlSkin.transition,
       onHover: .new(
-        bgColor: Color.lerp(s.accent, target, .1),
+        bgColor: .lerp(s.accent, target, .1),
         border: .all(borderColor: s.stroke),
       ),
       onTap: .new(
-        bgColor: Color.lerp(s.accent, target, .2),
+        bgColor: .lerp(s.accent, target, .2),
         border: .all(borderColor: s.downEdge),
       ),
       onDisabled: disabled,

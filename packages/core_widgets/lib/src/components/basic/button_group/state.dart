@@ -160,19 +160,19 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     final horizontal = widget.axis == .horizontal;
     final rtl = Directionality.of(context) == .rtl;
     final step = switch (key) {
-      LogicalKeyboardKey.arrowRight when horizontal => rtl ? -1 : 1,
-      LogicalKeyboardKey.arrowLeft when horizontal => rtl ? 1 : -1,
-      LogicalKeyboardKey.arrowDown when !horizontal => 1,
-      LogicalKeyboardKey.arrowUp when !horizontal => -1,
+      .arrowRight when horizontal => rtl ? -1 : 1,
+      .arrowLeft when horizontal => rtl ? 1 : -1,
+      .arrowDown when !horizontal => 1,
+      .arrowUp when !horizontal => -1,
       _ => 0,
     };
-    if (step == 0 && key != LogicalKeyboardKey.home && key != LogicalKeyboardKey.end) return;
+    if (step == 0 && key != .home && key != .end) return;
     final enabled = _indices.values.where((i) => !isDisabled(i)).toList();
     if (enabled.isEmpty || !_indices.containsKey(id)) return;
     final int target;
-    if (key == LogicalKeyboardKey.home) {
+    if (key == .home) {
       target = 0;
-    } else if (key == LogicalKeyboardKey.end) {
+    } else if (key == .end) {
       target = enabled.length - 1;
     } else {
       target = (enabled.indexOf(_indices[id]!) + step) % enabled.length;
@@ -217,7 +217,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     return .new(
       container: true,
       mergeDescendants: true,
-      properties: SemanticsProperties(
+      properties: .new(
         button: true,
         selected: widget.mode == null ? null : isSelected(index),
         inMutuallyExclusiveGroup: widget.mode == .single,
@@ -233,7 +233,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
   @protected
   Widget buildButton(int index) {
     final id = idAt(index);
-    final node = _nodes.putIfAbsent(id, () => FocusNode(debugLabel: 'ButtonGroup $id'));
+    final node = _nodes.putIfAbsent(id, () => .new(debugLabel: 'ButtonGroup $id'));
     node.skipTraversal = index != _entry;
     // 语义和按键可能保留上一帧的回调，重排后仍只激活原选项。
     void activate() {
@@ -249,7 +249,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
       disabled: isDisabled(index),
       style: _itemStyle(index),
       event: Button.wrapEvent(
-        event: Event(onKeyDown: (e) => _key(e, id), onFocus: (_) => _focused(id)),
+        event: .new(onKeyDown: (e) => _key(e, id), onFocus: (_) => _focused(id)),
         onTap: (_) => activate(),
       ),
       semantics: buildSemantics(index, activate),
@@ -437,7 +437,7 @@ class _RenderGroupFlex extends RenderFlex {
         parentUsesSize: true,
       );
       final data = child.parentData! as FlexParentData;
-      data.offset = horizontal ? Offset(data.offset.dx, 0) : Offset(0, data.offset.dy);
+      data.offset = horizontal ? .new(data.offset.dx, 0) : .new(0, data.offset.dy);
     }
   }
 

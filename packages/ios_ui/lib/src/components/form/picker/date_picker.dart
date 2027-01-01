@@ -41,8 +41,8 @@ class IosDatePicker({
   final Style? style,
 }) extends ModelValue<DateTime> {
   this
-    : minimumDate = _bound(minimumDate ?? DateTime(1), mode, minuteInterval, true),
-      maximumDate = _bound(maximumDate ?? DateTime(9999, 12, 31, 23, 59), mode, minuteInterval, false) {
+    : minimumDate = _bound(minimumDate ?? .new(1), mode, minuteInterval, true),
+      maximumDate = _bound(maximumDate ?? .new(9999, 12, 31, 23, 59), mode, minuteInterval, false) {
     if (this.minimumDate.isAfter(this.maximumDate)) throw ArgumentError('日期范围内没有合法刻度。');
   }
 

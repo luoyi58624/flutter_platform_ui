@@ -71,10 +71,8 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
 
   /// 数字输入使用带符号、带小数点的数字键盘。
   @override
-  TextInputConfiguration get defaultInputConfiguration => const TextInputConfiguration(
-    inputType: TextInputType.numberWithOptions(signed: true, decimal: true),
-    inputAction: TextInputAction.done,
-  );
+  TextInputConfiguration get defaultInputConfiguration =>
+      const .new(inputType: .numberWithOptions(signed: true, decimal: true), inputAction: .done);
 
   @override
   void didUpdateWidget(covariant InputNumber oldWidget) {
@@ -121,7 +119,7 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
   // 其余编辑（字母、第二个小数点、中间的负号）整体拒绝，保持原文。
   static final _numberPattern = RegExp(r'^-?\d*\.?\d*$');
   static final List<TextInputFormatter> _formatters = [
-    TextInputFormatter.withFunction((old, next) => _numberPattern.hasMatch(next.text) ? next : old),
+    .withFunction((old, next) => _numberPattern.hasMatch(next.text) ? next : old),
   ];
 
   @override
@@ -233,7 +231,7 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
     return math.max(0, fraction - exponent);
   }
 
-  static num _round(num value, int digits) => value is int || digits > 20 ? value : num.parse(_fixed(value, digits));
+  static num _round(num value, int digits) => value is int || digits > 20 ? value : .parse(_fixed(value, digits));
 
   /// 以 num 的最短十进制表示为准。直接 toStringAsFixed 会把 1.005 显示成 1.00，
   /// 精度较高时还会把 0.1 的二进制尾数当成用户输入。只有进位时才做大整数运算。
@@ -280,21 +278,21 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
   @override
   KeyEventResult onKeyEvent(FocusNode node, KeyEvent event) {
     final result = super.onKeyEvent(node, event);
-    if (result != KeyEventResult.ignored || event is KeyUpEvent || !focused || isComposing || readOnly || disabled) {
+    if (result != .ignored || event is KeyUpEvent || !focused || isComposing || readOnly || disabled) {
       return result;
     }
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isShiftPressed || keyboard.isControlPressed || keyboard.isAltPressed || keyboard.isMetaPressed) {
-      return KeyEventResult.ignored;
+      return .ignored;
     }
     switch (event.logicalKey) {
-      case LogicalKeyboardKey.arrowUp:
+      case .arrowUp:
         increase();
-      case LogicalKeyboardKey.arrowDown:
+      case .arrowDown:
         decrease();
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
-    return KeyEventResult.handled;
+    return .handled;
   }
 }

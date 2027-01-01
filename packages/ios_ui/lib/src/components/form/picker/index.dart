@@ -18,7 +18,6 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show TouchHaptics;
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../../../app/index.dart';
 import '../../skin/index.dart';
@@ -92,7 +91,7 @@ class _PickerState<T extends Object> extends State<IosPicker<T>>
       itemExtent: widget.itemExtent,
       visibleItemCount: widget.visibleItemCount,
       style: widget.style,
-      theme: IosPickerThemeData._of(context, widget.style),
+      theme: ._of(context, widget.style),
       columns: [
         .new(
           index: math.max(0, index),
@@ -154,7 +153,7 @@ class const _WheelGroup({
             Center(
               child: IgnorePointer(
                 child: SizedBox(
-                  width: double.infinity,
+                  width: .infinity,
                   height: extent,
                   child: theme.selectionOverlay ?? const IosPickerDefaultSelectionOverlay(),
                 ),
@@ -330,13 +329,13 @@ class _WheelViewState extends State<_WheelView> {
   void _key(KeyEventDetails event) {
     if (column.disabled || event.defaultPrevented) return;
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowUp) {
+    if (key == .arrowUp) {
       _select(column.find(column.index - 1, -1));
-    } else if (key == LogicalKeyboardKey.arrowDown) {
+    } else if (key == .arrowDown) {
       _select(column.find(column.index + 1, 1));
-    } else if (key == LogicalKeyboardKey.home) {
+    } else if (key == .home) {
       _select(column.find(0, 1));
-    } else if (key == LogicalKeyboardKey.end) {
+    } else if (key == .end) {
       _select(column.find(column.count - 1, -1));
     } else {
       return;

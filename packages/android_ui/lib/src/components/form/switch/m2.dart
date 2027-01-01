@@ -26,7 +26,7 @@ extension on AndroidSwitchState {
     final focus = !disabled && theme.hasFocusVisible;
     final trackFill = _fill(
       context,
-      Style(
+      .new(
         borderRadius: .circular(7),
         onDisabled: .new(bgColor: ink.withValues(alpha: .12)),
         outline: focus ? .new(outlineColor: readable(active, 4.5), outlineWidth: 2, outlineOffset: 6) : null,
@@ -37,7 +37,7 @@ extension on AndroidSwitchState {
     );
     final thumbFill = _fill(
       context,
-      Style(
+      .new(
         width: AndroidSwitchState._thumbSize,
         height: AndroidSwitchState._thumbSize,
         alignment: .center,
@@ -84,7 +84,7 @@ extension on AndroidSwitchState {
         builder: (_, position, _) => TweenAnimationBuilder<double>(
           duration: position == null ? duration : .zero,
           curve: Curves.easeInOutSine,
-          tween: Tween(end: position ?? (selected ? 1.0 : 0.0)),
+          tween: .new(end: position ?? (selected ? 1.0 : 0.0)),
           builder: (context, progress, _) {
             // 拖动取代悬停，不叠两层光晕，同一位置正拖和回拖的颜色一致。
             final opacity = position != null || focused ? .16 : 0.0;
@@ -122,8 +122,8 @@ extension on AndroidSwitchState {
   /// 只在等待期间读取最终状态色。显式的 iconColor 仍由滑块样式覆盖。
   static Color _loadingInk(Color bg, Color surface) {
     return AndroidContrast.prefersBlack(Color.alphaBlend(bg, surface).computeLuminance())
-        ? const Color(0xff000000)
-        : const Color(0xffffffff);
+        ? const .new(0xff000000)
+        : const .new(0xffffffff);
   }
 }
 
@@ -131,7 +131,7 @@ extension on _SwitchFill {
   Widget paint(double progress, TextDirection direction, Div child, {bool elevated = false, Color? halo}) =>
       CustomPaint(
         painter: _SwitchSurface(
-          fill: child.disabled ? null : Color.lerp(off, on, progress),
+          fill: child.disabled ? null : .lerp(off, on, progress),
           radius: style.borderRadius?.resolve(direction) ?? .zero,
           elevated: elevated,
           halo: halo,

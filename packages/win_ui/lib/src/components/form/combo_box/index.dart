@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show Button, SelectOptionState, SelectState, Input, Tokens;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show Shortcut;
 import 'package:core_widgets/style.dart';
@@ -134,16 +133,16 @@ class WinSelectState<T extends Object> extends SelectState<T> {
     }
 
     Widget action(String label, Widget icon, VoidCallback run) => Div(
-      style: const Style(
+      style: const .new(
         width: 24,
         height: 24,
         alignment: .center,
-        onHover: Style(bgColor: Color(0x187f7f7f)),
-        onTap: Style(bgColor: Color(0x357f7f7f)),
+        onHover: .new(bgColor: .new(0x187f7f7f)),
+        onTap: .new(bgColor: .new(0x357f7f7f)),
       ),
-      semantics: Semantics(label: label, button: true, onTap: run),
+      semantics: .new(label: label, button: true, onTap: run),
       event: Button.wrapEvent(
-        event: Event(onTapDown: (e) => e.stopPropagation()),
+        event: .new(onTapDown: (e) => e.stopPropagation()),
         onTap: (e) {
           e.stopPropagation();
           run();

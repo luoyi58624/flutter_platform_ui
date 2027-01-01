@@ -28,7 +28,7 @@ class const WinZoomView({
 
 /// 可通过 GlobalKey 将工具栏、快捷键和滑块接到同一缩放状态。
 class WinZoomViewState extends State<WinZoomView> {
-  Size _view = Size.zero, _fit = Size.zero;
+  Size _view = .zero, _fit = .zero;
   double _zoom = 1, _gestureScale = 1;
   Offset _offset = .zero;
 
@@ -41,7 +41,7 @@ class WinZoomViewState extends State<WinZoomView> {
   /// 把指定位置下的内容留在原地，只有触及边界时才重新居中。
   void zoomTo(double value, {Offset? focalPoint}) {
     if (!value.isFinite || _view.isEmpty) return;
-    final point = focalPoint ?? _view.center(Offset.zero);
+    final point = focalPoint ?? _view.center(.zero);
     _transform(value, point, point);
   }
 
@@ -51,12 +51,12 @@ class WinZoomViewState extends State<WinZoomView> {
   Offset _limit(Offset offset, double scale) {
     final x = math.max(0.0, (_fit.width * scale - _view.width) / 2);
     final y = math.max(0.0, (_fit.height * scale - _view.height) / 2);
-    return Offset(offset.dx.clamp(-x, x), offset.dy.clamp(-y, y));
+    return .new(offset.dx.clamp(-x, x), offset.dy.clamp(-y, y));
   }
 
   void _transform(double target, Offset from, Offset to) {
     final value = target.clamp(1.0, widget.maxZoom);
-    final center = _view.center(Offset.zero);
+    final center = _view.center(.zero);
     final offset = _limit(to - center - (from - center - _offset) * (value / _zoom), value);
     final changed = value != _zoom;
     if (!changed && offset == _offset) return;
@@ -80,7 +80,7 @@ class WinZoomViewState extends State<WinZoomView> {
     final fit = original * scale;
     // 拖动边框时保持中心所指向的归一化位置，不把旧窗口的偏移量直接套到新窗口。
     if (!_fit.isEmpty) {
-      _offset = Offset(_offset.dx * fit.width / _fit.width, _offset.dy * fit.height / _fit.height);
+      _offset = .new(_offset.dx * fit.width / _fit.width, _offset.dy * fit.height / _fit.height);
     }
     _fit = fit;
     _view = view;

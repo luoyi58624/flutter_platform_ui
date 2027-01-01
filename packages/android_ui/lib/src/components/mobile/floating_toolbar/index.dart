@@ -42,7 +42,7 @@ class AndroidFloatingToolbarState extends FloatingToolbarState {
     );
     final menu = PlatformMenuStyle.mobile.copyWith(
       style: panel.merge(
-        Style(
+        .new(
           minWidth: 156,
           maxWidth: 210,
           padding: .symmetric(vertical: m3 ? 8 : 4),

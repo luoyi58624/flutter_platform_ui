@@ -15,7 +15,7 @@ class WinProgressState extends ProgressState {
   @override
   Style buildDefaultStyle() {
     final local = super.buildDefaultStyle();
-    _skin = ControlSkin.of(context);
+    _skin = .of(context);
     if (widget.shape == .circle) {
       _accent = _skin.accent;
       return local.width == null && local.height == null ? local.copyWith(width: 28) : local;

@@ -30,7 +30,7 @@ class const WinNavigationView<T extends Object>({
   final bool autofocus = false,
 }) extends StatefulWidget {
   /// 标题栏可使用相同背景色延伸侧栏。
-  static Color paneColorOf(BuildContext context) => Color(ControlSkin.of(context).dark ? 0xff2b2b2b : 0xffe6e6e6);
+  static Color paneColorOf(BuildContext context) => .new(ControlSkin.of(context).dark ? 0xff2b2b2b : 0xffe6e6e6);
 
   @override
   State<WinNavigationView<T>> createState() => WinNavigationViewState<T>();
@@ -242,7 +242,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
             ),
             if (overlay)
               ModalBarrier(
-                color: const Color(0x26000000),
+                color: const .new(0x26000000),
                 dismissible: true,
                 onDismiss: closePane,
                 semanticsLabel: widget.closeLabel,

@@ -166,7 +166,7 @@ class TableController({
     for (final row in _data) {
       (_pinnedRowKeys.contains(rowKeyOf(row)) ? pinned : body).add(row);
     }
-    return (pinned: List.unmodifiable(pinned), body: _sorted(List.unmodifiable(body)));
+    return (pinned: List.unmodifiable(pinned), body: _sorted(.unmodifiable(body)));
   }
 
   /// 当前生效的本地排序列；未排序、关闭本地排序或排序列不可见时为 null。
@@ -268,7 +268,7 @@ class TableController({
     }
     final edits = <List<TableColumn>, List<TableColumn>>{};
     groups.forEach((siblings, order) {
-      order.addAll(Iterable.generate(siblings.length));
+      order.addAll(.generate(siblings.length));
       edits[siblings] = [for (final index in order) siblings[index]];
     });
     return _editColumns(edits);
@@ -486,8 +486,8 @@ class TableController({
     final field = column.prop;
     if (field != null && field.isNotEmpty) return field;
     final title = column.title;
-    if (title != null) return Object.hash(column.type, title, index);
-    return Object.hash(column.type, index);
+    if (title != null) return .hash(column.type, title, index);
+    return .hash(column.type, index);
   }
 
   /// 读取单元格原始值，按 prop 点路径读取。
@@ -499,7 +499,7 @@ class TableController({
   /// 解析列宽：普通列读取声明的 width；内置列由表格统一定宽，其中序号列按最大序号的实测宽度加单元格内边距。
   double? columnWidthOf(TableColumn column) => switch (column.type) {
     null => column.width,
-    TableColumnType.index => _indexWidthOf(column.index) + _indexPadding,
+    .index => _indexWidthOf(column.index) + _indexPadding,
     _ => _TableColumnPlan.controlWidth,
   };
 
@@ -566,9 +566,9 @@ class TableController({
   /// 统计当前数据在指定规则下的表头三态选择状态。
   TableSelectionState selectionState({TableRowPredicate? where}) {
     final aggregate = _selectionAggregate(where);
-    if (aggregate.selectableCount == 0 || aggregate.selectedCount == 0) return TableSelectionState.none;
-    if (aggregate.selectedCount == aggregate.selectableCount) return TableSelectionState.all;
-    return TableSelectionState.partial;
+    if (aggregate.selectableCount == 0 || aggregate.selectedCount == 0) return .none;
+    if (aggregate.selectedCount == aggregate.selectableCount) return .all;
+    return .partial;
   }
 
   /// 判断当前数据是否至少包含一行符合指定选择规则的数据。
@@ -617,7 +617,7 @@ class TableController({
 
   /// 按表头三态切换当前数据的全选：全选态则取消，否则选中全部可选行。
   void toggleAllSelection({TableRowPredicate? where}) {
-    if (selectionState(where: where) == TableSelectionState.all) {
+    if (selectionState(where: where) == .all) {
       unselectAll(where: where);
     } else {
       selectAll(where: where);
@@ -743,7 +743,7 @@ class TableController({
         if (identical(next, source)) next = source.toList();
         next[i] = _copyColumn(column, fixed: column.fixed, children: children);
       }
-      return listEquals(next, source) ? source : List.unmodifiable(next);
+      return listEquals(next, source) ? source : .unmodifiable(next);
     }
 
     final next = apply(_columns);
@@ -972,7 +972,7 @@ class TableController({
       };
       return _copyColumn(
         column,
-        children: children.isEmpty ? const [] : List.unmodifiable(children.map(copy)),
+        children: children.isEmpty ? const [] : .unmodifiable(children.map(copy)),
         visible: visibility is bool ? visibility : null,
         fixed: children.isEmpty ? fixed : column.fixed,
       );
@@ -1111,14 +1111,14 @@ class _TableColumnPlan(
   /// 内置列统一居中、定宽、不可调宽。
   bool get builtIn => column.type != null;
 
-  TextAlign? get align => column.align ?? (builtIn ? TextAlign.center : null);
+  TextAlign? get align => column.align ?? (builtIn ? .center : null);
 
   TextAlign? get headerAlign => column.headerAlign ?? align;
 
   Object? valueOf(TableRow row) => _reader?.read(row);
 
   TableHeaderCell headerOf(TableController controller) =>
-      TableHeaderCell(controller: controller, column: column, columnKey: key, columnIndex: index);
+      .new(controller: controller, column: column, columnKey: key, columnIndex: index);
 
   TableCell cellOf(TableRowContext row) => .new(
     controller: row.controller,

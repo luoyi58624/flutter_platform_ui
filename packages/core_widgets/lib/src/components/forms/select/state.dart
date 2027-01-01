@@ -167,7 +167,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 只在候选快照更换时建索引，避免每个选中值和每个可见行重复扫描所有候选。
   void _indexOptions() {
-    _options = List.unmodifiable(widget.options);
+    _options = .unmodifiable(widget.options);
     _indices = {for (var i = 0; i < _options.length; i++) _options[i].value: i};
     assert(_indices.length == widget.options.length, 'SelectOption.value 必须唯一');
     _hasLeading = widget.options.any((option) => option.leading != null);
@@ -180,9 +180,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     // 整表只在候选换代时复制一次，空查询时开合、清空或回填不再重新过滤并分配整张表。
     _visible = query.isEmpty
         ? _options
-        : List.unmodifiable(
-            _options.where((o) => widget.filter?.call(o, _query) ?? o.text.toLowerCase().contains(query)),
-          );
+        : .unmodifiable(_options.where((o) => widget.filter?.call(o, _query) ?? o.text.toLowerCase().contains(query)));
     _active = previous == null ? -1 : _enabledIndex(previous);
     if (_active < 0) _resetActive();
   }
@@ -347,7 +345,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   double _extent(BuildContext context) {
     final extent = math.max(
       resolveOptionExtent(context),
-      Style.resolveLength(widget.optionStyle?.minHeight, double.infinity) ?? 0.0,
+      Style.resolveLength(widget.optionStyle?.minHeight, .infinity) ?? 0.0,
     );
     assert(extent.isFinite && extent > 0);
     return extent;
@@ -479,7 +477,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
         if (!_open) open();
         _typeahead += event.character!.toLowerCase();
         _typing?.cancel();
-        _typing = Timer(const .new(milliseconds: 800), () => _typeahead = '');
+        _typing = .new(const .new(milliseconds: 800), () => _typeahead = '');
         final match = _visible.indexWhere((o) => !isOptionDisabled(o) && o.text.toLowerCase().startsWith(_typeahead));
         if (match >= 0) _active = match;
     }
@@ -634,7 +632,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
       }
     }
     final changed = !listEquals(next, _lastValues);
-    if (changed) _lastValues = List.unmodifiable(next);
+    if (changed) _lastValues = .unmodifiable(next);
     // 分组在 didUpdateWidget 之后才收到新的 min/max。复用候选时也要按最新限制复核高亮。
     final active = activeOption;
     if ((changed && !_open) || active == null || isOptionDisabled(active)) {
@@ -656,7 +654,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
               key: _popup,
               triggers: const {},
               preventBack: true,
-              placement: widget.placement ?? PopupPlacement.bottomLeading(context),
+              placement: widget.placement ?? .bottomLeading(context),
               heightLimitBuilder: anchor?.measure,
               positionBuilder: anchor?.position,
               matchMinWidth: widget.panelStyle?.width == null,

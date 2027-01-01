@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -59,10 +58,7 @@ class Text extends Div {
 
   @override
   Semantics? get semantics =>
-      super.semantics ??
-      (semanticsIdentifier == null
-          ? null
-          : Semantics(properties: SemanticsProperties(identifier: semanticsIdentifier)));
+      super.semantics ?? (semanticsIdentifier == null ? null : .new(properties: .new(identifier: semanticsIdentifier)));
 
   /// 语义标识可以随片段传递，独立交互、语义节点和监听则需要保留 Element。
   bool get _canInline =>
@@ -111,7 +107,7 @@ class _TextElement extends DivElement {
       InlineSpan() || Widget() || IconData() => [value],
       _ => null,
     };
-    return TextSpan(
+    return .new(
       text: items == null ? value?.toString() : null,
       children: items == null ? null : DivContentAccess.inlineChildren(items.map(_inline)),
       style: style == null ? null : Style.toTextStyle(style),

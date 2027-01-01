@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:core_widgets/base_widgets.dart' show Button;
-import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -25,9 +24,9 @@ class _RepeatState extends State<WinRepeatButton> {
   void _begin() {
     _stop();
     _fired = false;
-    _timer = Timer(const Duration(milliseconds: 420), () {
+    _timer = .new(const .new(milliseconds: 420), () {
       _fired = true;
-      _timer = Timer.periodic(const Duration(milliseconds: 75), (_) => widget.onPressed?.call());
+      _timer = .periodic(const .new(milliseconds: 75), (_) => widget.onPressed?.call());
       widget.onPressed?.call();
     });
   }
@@ -62,7 +61,7 @@ class _RepeatState extends State<WinRepeatButton> {
     style: widget.style,
     event: widget.onPressed == null
         ? null
-        : Event(
+        : .new(
             onTapDown: (_) => _begin(),
             onTapUp: (_) => _stop(),
             onTapCancel: (_) => _cancel(),

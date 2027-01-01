@@ -78,7 +78,7 @@ class _ColorState extends State<WinColorPicker> {
   }
 
   void _load() {
-    _hsv = HSVColor.fromColor(widget.alpha ? widget.value : widget.value.withValues(alpha: 1));
+    _hsv = .fromColor(widget.alpha ? widget.value : widget.value.withValues(alpha: 1));
     _sync();
   }
 
@@ -144,7 +144,7 @@ class _ColorState extends State<WinColorPicker> {
       return;
     }
     final argb = int.parse(raw, radix: 16) | (widget.alpha ? 0 : 0xff000000);
-    _select(HSVColor.fromColor(Color(argb)), fromHex: true);
+    _select(.fromColor(.new(argb)), fromHex: true);
   }
 
   void _channel(int index, num? value) {
@@ -155,7 +155,7 @@ class _ColorState extends State<WinColorPicker> {
     }
     final shift = 16 - index * 8;
     final argb = (color.toARGB32() & ~(255 << shift)) | (value.round() << shift);
-    _select(HSVColor.fromColor(Color(argb)), fromChannel: index);
+    _select(.fromColor(.new(argb)), fromChannel: index);
   }
 
   @override
@@ -259,8 +259,8 @@ class const _Sample(final Color color, final Color edge) extends CustomPainter {
       canvas.clipRect(rect);
       for (int y = 0; y < size.height; y += 6) {
         for (int x = 0; x < size.width; x += 6) {
-          paint.color = Color((x + y) % 12 == 0 ? 0xffffffff : 0xffc2c2c2);
-          canvas.drawRect(Rect.fromLTWH(x.toDouble(), y.toDouble(), 6, 6), paint);
+          paint.color = .new((x + y) % 12 == 0 ? 0xffffffff : 0xffc2c2c2);
+          canvas.drawRect(.fromLTWH(x.toDouble(), y.toDouble(), 6, 6), paint);
         }
       }
       canvas.restore();

@@ -34,10 +34,10 @@ extension _TabMotion<T> on TabsState<T> {
         });
         _position.value = index.toDouble();
       } else {
-        _drivingPage = duration != Duration.zero && index != pages.page;
+        _drivingPage = duration != .zero && index != pages.page;
         pages.animateToPage(index, duration: duration, curve: Curves.fastOutSlowIn);
       }
-    } else if (duration == Duration.zero || _track.currentContext == null) {
+    } else if (duration == .zero || _track.currentContext == null) {
       _position.value = index.toDouble();
     } else {
       _position.animateTo(index.toDouble(), duration: duration, curve: Curves.fastOutSlowIn);
@@ -58,7 +58,7 @@ extension _TabMotion<T> on TabsState<T> {
 
     final p = page.clamp(0.0, (widget.tabs.length - 1).toDouble());
     final from = p.floor();
-    return p == from ? at(from) : Rect.lerp(at(from), at(from + 1), p - from);
+    return p == from ? at(from) : .lerp(at(from), at(from + 1), p - from);
   }
 
   /// 点击、键盘移焦和滑动翻页复用同一可见范围。手势跟手时不叠加滚动动画。
@@ -84,7 +84,7 @@ extension _TabMotion<T> on TabsState<T> {
     final duration = _duration;
     scroll.animateTo(
       target,
-      duration: center || duration == Duration.zero ? duration : const .new(milliseconds: 160),
+      duration: center || duration == .zero ? duration : const .new(milliseconds: 160),
       curve: Curves.ease,
     );
   }

@@ -102,7 +102,7 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
     if (item?.value == _shown && active == _active) return item;
     if (item?.value != _shown) {
       _shown = item?.value;
-      _detail = item == null ? null : GlobalKey();
+      _detail = item == null ? null : .new();
     }
     _active = active;
     _current = null;

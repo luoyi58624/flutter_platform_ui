@@ -56,7 +56,7 @@ class const Dropdown({
         offset: position.spacingOffset(spacing),
         matchMinWidth: matchMinWidth,
         // 短屏优先保留输入与清除的热区，候选可在较宽裕的一侧滚动。
-        anchorPolicy: position == PopupPlacement.center || axisDirectionToAxis(position.side) == Axis.horizontal
+        anchorPolicy: position == .center || axisDirectionToAxis(position.side) == .horizontal
             ? null
             : const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
         transition: transition is MenuTransition ? Components.instance.dropdownTransition : transition,

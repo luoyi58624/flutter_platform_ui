@@ -8,7 +8,7 @@ extension on AndroidFloatingToolbarState {
       onDark: .new(bgColor: .new(0xe82c2c2c)),
       borderRadius: .circular(10),
       clipBehavior: .antiAlias,
-      backdropFilter: Filter(blur: 13),
+      backdropFilter: .new(blur: 13),
       boxShadow: AndroidShadow.menu,
       fontSize: 14,
       fontWeight: .w600,

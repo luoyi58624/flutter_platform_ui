@@ -17,7 +17,7 @@ final class _FormReveal with WidgetsBindingObserver {
     while (route != null) {
       if (!route.isCurrent) return false;
       final navigator = route.navigator;
-      route = navigator == null ? null : ModalRoute.of(navigator.context);
+      route = navigator == null ? null : .of(navigator.context);
     }
     var child = field.context.findRenderObject();
     if (child == null || !child.attached || !PageView.isCurrent(child)) return false;

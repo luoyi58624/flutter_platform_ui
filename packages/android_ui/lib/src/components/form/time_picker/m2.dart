@@ -13,7 +13,7 @@ extension on _ClockState {
   }
 
   Style _m2Unit(bool active, Color ink, Color muted, Style focused) {
-    return Style(
+    return .new(
       userSelect: .none,
       minWidth: 56,
       minHeight: 56,

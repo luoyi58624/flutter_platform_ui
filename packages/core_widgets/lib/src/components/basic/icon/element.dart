@@ -20,7 +20,7 @@ class _IconElement extends DivElement {
       direction: icon.textDirection,
       fontWeight: vector ? null : icon.fontWeight ?? .normal,
       fontVariationSettings: vector ? null : icon._variations,
-      textOptions: TextOptions(textScaler: scaler ?? TextScaler.noScaling),
+      textOptions: .new(textScaler: scaler ?? .noScaling),
     ).merge(icon.style);
   }
 
@@ -41,7 +41,7 @@ class _IconElement extends DivElement {
       pixelRatio: MediaQuery.maybeDevicePixelRatioOf(this) ?? View.maybeOf(this)?.devicePixelRatio ?? 1,
       matchTextDirection: icon.matchTextDirection,
       fallbackDirection: icon.matchTextDirection ? Directionality.maybeOf(this) : null,
-      scaler: currentStyle.textOptions?.textScaler ?? TextScaler.noScaling,
+      scaler: currentStyle.textOptions?.textScaler ?? .noScaling,
       placeholder: icon.placeholder,
       error: icon.error,
     );

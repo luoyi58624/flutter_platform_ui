@@ -160,7 +160,7 @@ class TreeState extends State<Tree> {
     _dismissPreview();
     if (labelTooltip == null || node.label is! String || !_fits(_style)) return;
     if (hover) _hovered = node.value;
-    _delay = Timer(const .new(milliseconds: 500), () {
+    _delay = .new(const .new(milliseconds: 500), () {
       _delay = null;
       if (!mounted || (!hover && !_focusNode.hasPrimaryFocus)) return;
       setState(() => _preview = node.value);

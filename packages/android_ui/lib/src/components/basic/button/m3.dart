@@ -17,18 +17,17 @@ extension on AndroidButtonState {
       (.flat, null) => (vars.secondaryContainer, vars.onSecondaryContainer),
       (.flat, _) => _tonal(vars, accent),
       (.outline || .text, _) => (clear, accent),
-      (.base, _) => (accent, vars.onFill(Color.alphaBlend(accent, vars.currentBgColor))),
+      (.base, _) => (accent, vars.onFill(.alphaBlend(accent, vars.currentBgColor))),
     };
     final local = style?.resolveEnvironment(context);
     final bg = local?.bgColor ?? fill;
-    final ink =
-        local?.color ?? (bg == fill || bg.a == 0 ? label : vars.onFill(Color.alphaBlend(bg, vars.currentBgColor)));
+    final ink = local?.color ?? (bg == fill || bg.a == 0 ? label : vars.onFill(.alphaBlend(bg, vars.currentBgColor)));
     final muted = vars.textColor.withValues(alpha: .38);
     final faint = vars.textColor.withValues(alpha: .12);
     Border? edge(Color? color) =>
         variant == .outline ? .all(borderWidth: themeData.borderWidth, borderColor: color) : null;
 
-    return Style(
+    return .new(
       padding: variant == .text ? themeData.padding! * .5 : null,
       lineHeight: 20 / 14,
       letterSpacing: .1,

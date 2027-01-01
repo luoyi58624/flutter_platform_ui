@@ -24,7 +24,7 @@ class AndroidMenuBarState extends MenuBarState {
         ? _m3BarItem(vars, surface, fill, ink, expanded)
         : _m2BarItem(vars, surface, fill, ink, expanded, bar?.color == null);
     return colors.style.merge(
-      const Style(
+      const .new(
         minHeight: 48,
         padding: .symmetric(horizontal: 16),
         alignment: .center,

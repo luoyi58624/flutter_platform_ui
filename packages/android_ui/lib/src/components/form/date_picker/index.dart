@@ -36,7 +36,7 @@ class AndroidDatePickerState extends DatePickerState {
     // M3 选中圆点直接使用主色。M2 还需保证反色悬停时能区分“今天”的数字。
     final accent = m3
         ? primary
-        : AndroidContrast.readableInk(primary, Color.alphaBlend(ink.withValues(alpha: .12), surface));
+        : AndroidContrast.readableInk(primary, .alphaBlend(ink.withValues(alpha: .12), surface));
     final onAccent = m3 ? vars.onFill(accent) : PickerAppearance.onColor(accent);
     final (:first, :last) = widget.bounds(session.initial);
     return Column(

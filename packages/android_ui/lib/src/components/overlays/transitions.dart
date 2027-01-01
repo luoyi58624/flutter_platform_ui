@@ -25,8 +25,7 @@ abstract final class AndroidMenuTransitions {
 
 /// 桌面端轻微放大并淡入，关闭时立即移除面板。
 class _DesktopContextMenuTransition extends PopupTransition {
-  const _DesktopContextMenuTransition()
-    : super(duration: const .new(milliseconds: 130), reverseDuration: Duration.zero);
+  const _DesktopContextMenuTransition() : super(duration: const .new(milliseconds: 130), reverseDuration: .zero);
 
   @override
   Widget build(BuildContext context, animation, Widget child) {

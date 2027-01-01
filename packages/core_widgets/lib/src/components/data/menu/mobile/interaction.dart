@@ -24,7 +24,7 @@ class _MobileMenu extends _MenuInteraction {
         ? style.style
         : style.style!.copyWith(padding: padding.copyWith(top: 0, bottom: 0));
     Widget content = list(
-      _MenuRows(style, widget.items, mobile: true),
+      .new(style, widget.items, mobile: true),
       scrollKey: _scroll,
       top: incoming == null ? padding?.top ?? 0 : 0,
       bottom: padding?.bottom ?? 0,
@@ -54,7 +54,7 @@ class _MobileMenu extends _MenuInteraction {
     return Popup(
       key: menu._popup,
       placement: .center,
-      viewportPadding: EdgeInsets.zero, // 返回区覆盖安全视口，面板内缩由过渡层处理。
+      viewportPadding: .zero, // 返回区覆盖安全视口，面板内缩由过渡层处理。
       preventBack: true,
       transition: transition,
       onOpenChanged: menu._onOpenChanged,
@@ -92,7 +92,7 @@ class _MobileMenu extends _MenuInteraction {
   }
 
   @override
-  Event rowEvent(int index, bool branch, _Activate activate) => Event(
+  Event rowEvent(int index, bool branch, _Activate activate) => .new(
     config: const .new(keyboardActivation: .enter),
     onKeyDown: (e) => menu._onRowKey(e, branch, activate),
     onTap: (e) => activate(
@@ -107,7 +107,7 @@ class _MobileMenu extends _MenuInteraction {
     },
     onPointerEnter: _focusRow,
     onPointerHover: (e) {
-      if (!e.hasPrimaryFocus && e.delta != Offset.zero) _focusRow(e);
+      if (!e.hasPrimaryFocus && e.delta != .zero) _focusRow(e);
     },
     onPointerExit: (e) {
       if (_acceptsHover(e) && e.hasPrimaryFocus && Popup.maybeOf(context)?.isOpen != false) e.unfocus();
@@ -128,16 +128,10 @@ class _MobileMenu extends _MenuInteraction {
     void back() => menu._close(restoreFocus: true);
     final header = _decorate(
       item,
-      Div(
+      .new(
         style: style.copyWith(vars: {...?style.vars, _MenuRows.backIconKey: ?menu.backIcon}),
         selected: item.selected,
-        semantics: Semantics(
-          container: true,
-          mergeDescendants: true,
-          role: SemanticsRole.menuItem,
-          expanded: true,
-          onTap: back,
-        ),
+        semantics: .new(container: true, mergeDescendants: true, role: .menuItem, expanded: true, onTap: back),
         event: .new(onTap: (_) => back()),
         child: content,
       ),
@@ -151,7 +145,7 @@ class _MobileMenu extends _MenuInteraction {
     if (current != null && current.branch.index == branch.index && current.progress.parent == animation) return;
     _endFlight();
     final alignment = widget._incoming?.alignment ?? _resolveAlignment();
-    _flight = _MobileFlight(branch, header, animation, alignment);
+    _flight = .new(branch, header, animation, alignment);
     _flight!.progress.addListener(_onFlight);
   }
 
@@ -165,11 +159,11 @@ class _MobileMenu extends _MenuInteraction {
     final safe = ViewportBounds.overlay(context, overlay.size, root: root);
     final viewport = widget.viewportPadding.deflateRect(safe);
     final travel = viewport.width - bounds.width;
-    if (travel <= 0) return Alignment.topCenter;
+    if (travel <= 0) return .topCenter;
     final fraction = (bounds.left - viewport.left) / travel;
-    if (fraction < 1 / 3) return Alignment.topLeft;
-    if (fraction > 2 / 3) return Alignment.topRight;
-    return Alignment.topCenter;
+    if (fraction < 1 / 3) return .topLeft;
+    if (fraction > 2 / 3) return .topRight;
+    return .topCenter;
   }
 
   void _endFlight() {
@@ -182,7 +176,7 @@ class _MobileMenu extends _MenuInteraction {
 
 /// 触屏列表的滚动位置指示条。内容无需滚动时不绘制。
 class _Thumb(final ScrollState scroll, final bool dark, final bool rtl) extends CustomPainter {
-  this : super(repaint: Listenable.merge([scroll.offsetListenable, scroll.dimensions]));
+  this : super(repaint: .merge([scroll.offsetListenable, scroll.dimensions]));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -193,8 +187,8 @@ class _Thumb(final ScrollState scroll, final bool dark, final bool rtl) extends 
     final y = (size.height - h) * (scroll.offset / max).clamp(0, 1);
     final rect = Rect.fromLTWH(rtl ? 2 : size.width - 5, y, 3, h);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(2)),
-      Paint()..color = dark ? const Color(0x66ffffff) : const Color(0x66000000),
+      .fromRectAndRadius(rect, const .circular(2)),
+      Paint()..color = dark ? const .new(0x66ffffff) : const .new(0x66000000),
     );
   }
 

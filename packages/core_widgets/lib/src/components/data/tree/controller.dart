@@ -121,7 +121,7 @@ class TreeController extends ChangeNotifier {
     if (_rows != null) return _rows!;
     final patch = _patch;
     _patch = null;
-    if (patch == null) return _rows = _Projection(_flatten(_items));
+    if (patch == null) return _rows = .new(_flatten(_items));
 
     // 一次开合只插入或移除分支下连续的一段。旧列表保留给持有快照的调用方；
     // 新列表直接复制入口引用，不逐项按业务键重新查表，也不递归构建未变化的目录。
@@ -144,7 +144,7 @@ class TreeController extends ChangeNotifier {
     for (var i = start; i < next.length; i++) {
       next[i].index = i;
     }
-    return _rows = _Projection(next, previous: patch.rows.stamp, start: start);
+    return _rows = .new(next, previous: patch.rows.stamp, start: start);
   }
 
   List<_TreeEntry> _flatten(List<TreeItem> items) {
@@ -209,7 +209,7 @@ class TreeController extends ChangeNotifier {
       final key = node.value;
       if (nodes.containsKey(key)) throw ArgumentError.value(key, 'value', '树节点的 value 必须全树唯一');
       final parent = frame.parent;
-      final entry = nodes[key] = _TreeEntry(node, parent);
+      final entry = nodes[key] = .new(node, parent);
       if (node.leading != null) {
         if (parent == null) {
           rootLeading = true;
@@ -219,7 +219,7 @@ class TreeController extends ChangeNotifier {
       }
       if (node.children.isNotEmpty) stack.add((nodes: node.children.iterator, parent: entry));
     }
-    _items = List.unmodifiable(items);
+    _items = .unmodifiable(items);
     _nodes = nodes;
     _rootLeading = rootLeading;
   }
@@ -238,7 +238,7 @@ class _Projection(final List<_TreeEntry> entries, {final Object? previous, final
   this : super(entries.map((e) => e.row));
 
   // 仅记身份，不持有上一版列表或形成快照链。
-  final Object stamp = Object();
+  final Object stamp = .new();
 }
 
 /// 仅供同包树视图同步测量槽位；若视图跳过了一版投影则必须按业务键迁移。

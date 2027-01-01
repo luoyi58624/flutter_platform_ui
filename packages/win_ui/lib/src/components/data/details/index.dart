@@ -45,10 +45,10 @@ class WinTableState extends TableState {
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final minRow = (scaler.scale(13) * 1.35).ceilToDouble() + 4;
     final selected = core.Style(
-      bgColor: Color(skin.dark ? (active ? 0xff214865 : 0xff444444) : (active ? 0xffcce8ff : 0xffe5e5e5)),
+      bgColor: .new(skin.dark ? (active ? 0xff214865 : 0xff444444) : (active ? 0xffcce8ff : 0xffe5e5e5)),
       onHover: .new(bgColor: .new(skin.dark ? 0xff2d567a : 0xffb9dcfa)),
     );
-    final line = core.BorderSide(borderColor: Color(skin.dark ? 0xff454545 : 0xffe5e5e5));
+    final line = core.BorderSide(borderColor: .new(skin.dark ? 0xff454545 : 0xffe5e5e5));
     final headerInk = Color(skin.dark ? 0xffe8e8e8 : 0xff4c607a);
     final config = core.TableStyle(
       gridLines: false,

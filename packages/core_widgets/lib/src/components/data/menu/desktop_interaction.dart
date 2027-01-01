@@ -20,9 +20,9 @@ class _DesktopMenu extends _MenuInteraction {
 
   @override
   Widget buildPanel() => panel(
-    list(_MenuRows(menu._style, widget.items, mobile: false)),
+    list(.new(menu._style, widget.items, mobile: false)),
     style: menu._style.style,
-    event: Event(onPointerEnter: (_) => _retainAncestors()),
+    event: .new(onPointerEnter: (_) => _retainAncestors()),
   );
 
   @override
@@ -38,7 +38,7 @@ class _DesktopMenu extends _MenuInteraction {
     return Popup(
       key: menu._popup,
       placement: left ? .leftStart : .rightStart,
-      offset: menu._style.submenuOffset ?? Offset.zero,
+      offset: menu._style.submenuOffset ?? .zero,
       crossOffset: open == null ? 0 : open!.row.top - (padding?.resolve(Directionality.of(context)).top ?? 0),
       viewportPadding: widget.viewportPadding,
       preventBack: true,
@@ -52,8 +52,8 @@ class _DesktopMenu extends _MenuInteraction {
   Widget buildItem(int index, Style style, Widget content) => row(index, style, content, highlight: _closing == null);
 
   @override
-  Event rowEvent(int index, bool branch, _Activate activate) => Event(
-    config: const EventConfig(keyboardActivation: .enter),
+  Event rowEvent(int index, bool branch, _Activate activate) => .new(
+    config: const .new(keyboardActivation: .enter),
     onKeyDown: (e) => menu._onRowKey(e, branch, activate),
     onTap: (e) => activate(enter: e.keyEvent != null ? .keyboard : null),
     onPointerDown: (_) => cancelHover(),
@@ -174,7 +174,7 @@ class _DesktopMenu extends _MenuInteraction {
 
     final delay = widget.hoverIntent.openDelay;
     if (delay <= Duration.zero) return show();
-    _opening = Timer(delay, show);
+    _opening = .new(delay, show);
   }
 
   void _blurRow(int index) {
@@ -197,7 +197,7 @@ class _DesktopMenu extends _MenuInteraction {
     final delay = widget.hoverIntent.closeDelay;
     if (delay <= Duration.zero) return close();
     // 旧面板仍可进入，但高亮立即交给新行。
-    menu._refresh(() => _closing = Timer(delay, close));
+    menu._refresh(() => _closing = .new(delay, close));
   }
 
   // 沿指针移动方向投影到子菜单近边。左右翻转后仍使用实际面板位置。

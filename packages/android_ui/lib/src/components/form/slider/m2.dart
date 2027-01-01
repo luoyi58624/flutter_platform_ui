@@ -5,7 +5,7 @@ extension on _SliderThumb {
   Style _m2Tooltip(StyleContext theme) {
     final ink = theme.isDark ? white : black;
     final base = theme.isDark ? theme.bgColor : white;
-    return Style(
+    return .new(
       minWidth: 32,
       padding: .symmetric(horizontal: 12),
       bgColor: .alphaBlend(ink.withAlpha(153), base.withAlpha(229)),
@@ -37,9 +37,7 @@ extension on _SliderThumb {
             bgColor: active,
             borderRadius: .circular(state.theme.thumbSize!.shortestSide / 2),
             boxShadow: AndroidShadow.thumb,
-            outline: state.isThumbFocused(index)
-                ? Outline(outlineColor: active, outlineWidth: 2, outlineOffset: 2)
-                : null,
+            outline: state.isThumbFocused(index) ? .new(outlineColor: active, outlineWidth: 2, outlineOffset: 2) : null,
           ),
         ),
       ),

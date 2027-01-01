@@ -6,7 +6,7 @@ extension on AndroidMessage {
     final bg = local.bgColor ?? (type == null ? vars.inverseSurface : vars.getColor(type!));
     final ink =
         local.color ??
-        (bg == vars.inverseSurface ? vars.onInverseSurface : vars.onFill(Color.alphaBlend(bg, vars.currentBgColor)));
+        (bg == vars.inverseSurface ? vars.onInverseSurface : vars.onFill(.alphaBlend(bg, vars.currentBgColor)));
     return (bg, ink);
   }
 }

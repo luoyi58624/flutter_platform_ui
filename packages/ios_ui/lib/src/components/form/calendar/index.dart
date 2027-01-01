@@ -26,8 +26,8 @@ class IosCalendar({
   final Style? style,
 }) extends ModelValue<DateTime> {
   this
-    : minimumDate = DatePicker.day(minimumDate ?? DateTime(1)),
-      maximumDate = DatePicker.day(maximumDate ?? DateTime(9999, 12, 31)) {
+    : minimumDate = DatePicker.day(minimumDate ?? .new(1)),
+      maximumDate = DatePicker.day(maximumDate ?? .new(9999, 12, 31)) {
     if (this.minimumDate.isAfter(this.maximumDate)) throw ArgumentError('日期上下界不能倒置。');
   }
 
@@ -97,7 +97,7 @@ class _MonthGrid extends Calendar {
 
   final IosCalendar options;
   final IosPickerThemeData theme;
-  final today = DatePicker.day(DateTime.now());
+  final today = DatePicker.day(.now());
 
   @override
   Widget buildHeader(

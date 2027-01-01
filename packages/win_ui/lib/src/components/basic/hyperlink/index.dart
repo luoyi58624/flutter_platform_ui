@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
-import 'package:core_widgets/cores.dart' show Div, Semantics;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -23,7 +23,7 @@ class const WinHyperlink(
       disabled: !enabled,
       focusNode: focusNode,
       event: !enabled ? null : Button.wrapEvent(onTap: (_) => onPressed!()),
-      semantics: Semantics(container: true, label: label, link: true, linkUrl: url, enabled: enabled, onTap: onPressed),
+      semantics: .new(container: true, label: label, link: true, linkUrl: url, enabled: enabled, onTap: onPressed),
       style: Style(
         alignment: AlignmentDirectional.centerStart,
         widthFactor: 1,
@@ -35,16 +35,16 @@ class const WinHyperlink(
         color: skin.link,
         iconColor: skin.link,
         cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        onHover: Style(color: skin.ink, iconColor: skin.ink),
-        onTap: Style(color: skin.muted, iconColor: skin.muted),
-        onDisabled: Style(color: skin.muted, iconColor: skin.muted),
+        onHover: .new(color: skin.ink, iconColor: skin.ink),
+        onTap: .new(color: skin.muted, iconColor: skin.muted),
+        onDisabled: .new(color: skin.muted, iconColor: skin.muted),
         onFocusVisible: skin.focus,
       ).merge(style),
       child: ExcludeSemantics(
         child: leading == null
             ? Div(child: label)
             : Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   leading!,
                   const SizedBox(width: 9),

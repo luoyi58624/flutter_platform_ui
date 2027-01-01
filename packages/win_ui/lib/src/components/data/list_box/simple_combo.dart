@@ -31,7 +31,7 @@ class const WinSimpleComboBox({
 class _SimpleComboState extends State<WinSimpleComboBox> {
   final _edit = GlobalKey<InputState>();
   FocusNode? _own;
-  FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
+  FocusNode get _focus => widget.focusNode ?? (_own ??= .new());
   int _index = -1;
 
   @override

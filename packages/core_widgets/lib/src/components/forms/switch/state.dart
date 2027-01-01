@@ -166,7 +166,7 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
       }
     } catch (error, stack) {
       FlutterError.reportError(
-        FlutterErrorDetails(
+        .new(
           exception: error,
           stack: stack,
           library: 'core_widgets',

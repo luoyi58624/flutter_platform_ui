@@ -279,13 +279,13 @@ class DialogState extends State<Dialog> {
     final room = viewport - rect.height;
     final below = room > 0 && room < line + 8 ? room / 2 : room.clamp(0.0, line + 8);
     final above = (room - below).clamp(0.0, line * 2);
-    render.showOnScreen(rect: Rect.fromLTRB(rect.left, rect.top - above, rect.right, rect.bottom + below));
+    render.showOnScreen(rect: .fromLTRB(rect.left, rect.top - above, rect.right, rect.bottom + below));
   }
 
   /// 操作按钮换行或自定义标题过大时允许局部滚动，不能让它们挤掉整个正文。
   static Widget _bounded(Widget content, double height, {bool end = false}) => Div(
     style: .new(maxHeight: height),
-    child: _revealOnResize(Scroll(reverse: end, dragStartBehavior: .down, children: [content])),
+    child: _revealOnResize(.new(reverse: end, dragStartBehavior: .down, children: [content])),
   );
 }
 

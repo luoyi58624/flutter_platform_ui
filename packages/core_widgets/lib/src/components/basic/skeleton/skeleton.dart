@@ -8,7 +8,7 @@ const _pulseStyle = Style(
     .new(
       animationDuration: .new(milliseconds: 1500),
       animationTimingFunction: Curves.easeInOut,
-      animationIterationCount: double.infinity,
+      animationIterationCount: .infinity,
       keyframes: {0: .new(opacity: 1), 50: .new(opacity: .45), 100: .new(opacity: 1)},
     ),
   ],

@@ -10,10 +10,10 @@ import '../../basic/symbol/index.dart';
 
 /// 信息条的语义。高对比度下仍用形状与读屏标签区别四种状态。
 enum WinSeverity {
-  info('信息', WinSymbol.info),
-  success('成功', WinSymbol.success),
-  warning('警告', WinSymbol.warning),
-  error('错误', WinSymbol.error);
+  info('信息', .info),
+  success('成功', .success),
+  warning('警告', .warning),
+  error('错误', .error);
 
   const WinSeverity(this.label, this.symbol);
   final String label;
@@ -36,7 +36,7 @@ class const WinInfoBar(
   final String message, {
   super.key,
   final String? title,
-  final WinSeverity severity = WinSeverity.info,
+  final WinSeverity severity = .info,
   final Widget? action,
   final VoidCallback? onClose,
   final String closeLabel = '关闭消息',
@@ -115,7 +115,7 @@ class const WinInfoBar(
                       ],
                     )
                   : Row(
-                      crossAxisAlignment: stacked ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+                      crossAxisAlignment: stacked ? .start : .center,
                       children: [
                         Padding(
                           padding: .only(top: stacked ? 6 : 0),

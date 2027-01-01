@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
 import '../navigation/scaffold.dart' show Scaffold;
 import 'overlay_transition.dart' show OverlayTransitions;
@@ -19,7 +19,7 @@ abstract final class Notice {
   static final _heightScheduled = Expando<bool>();
 
   /// 由 [NoticeController.bottom] 停靠的通知所占高度，供同一浮层里的其他内容避让。
-  static ValueListenable<double> bottomHeightOf(OverlayState overlay) => _heights[overlay] ??= ValueNotifier(0);
+  static ValueListenable<double> bottomHeightOf(OverlayState overlay) => _heights[overlay] ??= .new(0);
 
   /// 在根浮层展示内容，捕获调用处主题和排版方向，不请求或移动焦点。
   ///
@@ -126,7 +126,7 @@ final class NoticeController {
     _height = height;
     if (Notice._heightScheduled[overlay] == true) return;
     Notice._heightScheduled[overlay] = true;
-    final heights = Notice._heights[overlay] ??= ValueNotifier(0);
+    final heights = Notice._heights[overlay] ??= .new(0);
     final pool = _pool!;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Notice._heightScheduled[overlay] = null;
@@ -150,7 +150,7 @@ final class NoticeController {
     _timer?.cancel();
     if (_entry?.mounted != true) {
       _remove();
-    } else if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+    } else if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
       // 所属页面可能正在 dispose，锁树期间不能标脏另一个 OverlayEntry。
       WidgetsBinding.instance.addPostFrameCallback((_) => _exit());
     } else {
@@ -166,7 +166,7 @@ final class NoticeController {
   }
 
   void _start() {
-    if (!_closing && !isClosed && _duration > Duration.zero) _timer = Timer(_duration, close);
+    if (!_closing && !isClosed && _duration > Duration.zero) _timer = .new(_duration, close);
   }
 
   /// 移除和销毁各做一次，兼容挂载前关闭、正常退场与整棵 Overlay 销毁。
@@ -228,7 +228,7 @@ class const _BottomNotice(final NoticeController notice, final double inset) ext
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     notice._report(math.max(0, childSize.height - inset));
-    return Offset((size.width - childSize.width) / 2, size.height - childSize.height);
+    return .new((size.width - childSize.width) / 2, size.height - childSize.height);
   }
 
   @override

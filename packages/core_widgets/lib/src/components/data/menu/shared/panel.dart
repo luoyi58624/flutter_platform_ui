@@ -11,7 +11,7 @@ class _MenuAnchor {
 
 /// 每个面板只持有一种交互实现。命令、焦点和分支归 Menu 管理，平台只决定输入和呈现方式。
 abstract class _MenuInteraction(final MenuState menu) {
-  static const _line = Style(width: '100%', height: 1, bgColor: Color(0x33000000));
+  static const _line = Style(width: '100%', height: 1, bgColor: .new(0x33000000));
 
   Menu get widget => menu.widget;
   BuildContext get context => menu.context;
@@ -56,7 +56,7 @@ abstract class _MenuInteraction(final MenuState menu) {
 
   /// 行标题、快捷键和图标的测量始终在同一层面板内完成。
   Widget panel(Widget child, {Style? style, Event? event, bool fillWidth = false}) => Div(
-    semantics: Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.menu),
+    semantics: .new(container: true, explicitChildNodes: true, role: .menu),
     style: style,
     event: event,
     child: _MenuLayout(
@@ -84,9 +84,9 @@ abstract class _MenuInteraction(final MenuState menu) {
         );
       }
       if (item.isGroup) {
-        final style = _extendEdge(_itemStyle(item, menu._style.groupStyle, context) ?? const Style(), before, after);
+        final style = _extendEdge(_itemStyle(item, menu._style.groupStyle, context) ?? const .new(), before, after);
         return Div(
-          semantics: Semantics(header: true),
+          semantics: .new(header: true),
           style: style,
           child: _MenuCell(
             fixed: (style.padding?.horizontal ?? 0) + (style.margin?.horizontal ?? 0),
@@ -150,7 +150,7 @@ abstract class _MenuInteraction(final MenuState menu) {
     final branch = item.children.isNotEmpty;
     final check = item.showsCheck(menu._style);
     final expanded = open?.index == index;
-    void activate({FocusReason? enter = FocusReason.programmatic}) {
+    void activate({FocusReason? enter = .programmatic}) {
       if (item.disabled || !menu.mounted || Popup.maybeOf(context)?.isOpen == false) return;
       if (!branch) {
         menu._invoke(item);
@@ -164,13 +164,13 @@ abstract class _MenuInteraction(final MenuState menu) {
     anchor?.activate = activate;
     return _decorate(
       item,
-      Div(
+      .new(
         key: anchor?.key,
         disabled: item.disabled,
         autofocus: widget.autofocus && item.autofocus && !item.disabled,
         selected: item.selected || expanded && highlight,
         style: style,
-        semantics: Semantics(
+        semantics: .new(
           container: true,
           mergeDescendants: true,
           role: check ? .menuItemCheckbox : .menuItem,

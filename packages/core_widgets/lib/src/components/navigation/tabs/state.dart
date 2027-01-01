@@ -48,8 +48,8 @@ class TabsState<T> extends State<Tabs<T>> with SingleTickerProviderStateMixin, M
   @protected
   double get minTabWidth =>
       Style.resolveLength(_style.minWidth, _available) ?? Style.resolveLength(_preset.minWidth, _available)!;
-  double get _maxTabWidth => Style.resolveLength(_style.maxWidth, _available) ?? double.infinity;
-  double _available = double.infinity;
+  double get _maxTabWidth => Style.resolveLength(_style.maxWidth, _available) ?? .infinity;
+  double _available = .infinity;
 
   final _visited = <T>{};
   final _anchors = <T, GlobalKey>{};

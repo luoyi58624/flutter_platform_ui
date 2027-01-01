@@ -58,13 +58,13 @@ class _RenderMenuLayout extends RenderProxyBox {
     for (final cell in cells) {
       if (cell.column == .hiddenShortcut) continue;
       if (cell.column == .shortcut) {
-        final width = cell.child?.getMaxIntrinsicWidth(double.infinity) ?? 0;
+        final width = cell.child?.getMaxIntrinsicWidth(.infinity) ?? 0;
         hasShortcut = true;
         shortcut = max(shortcut, width);
       } else {
         if (cell.column == .pairedTitle) fixed = max(fixed, cell.fixed);
         if (!fill) {
-          final width = (cell.child?.getMaxIntrinsicWidth(double.infinity) ?? 0) + cell.fixed;
+          final width = (cell.child?.getMaxIntrinsicWidth(.infinity) ?? 0) + cell.fixed;
           if (cell.column == .pairedTitle) {
             pairedTitle = max(pairedTitle, width);
           } else {
@@ -98,7 +98,7 @@ enum _MenuColumn { title, pairedTitle, shortcut, hiddenShortcut }
 class const _MenuCell({super.key, final _MenuColumn column = .title, final double fixed = 0, required super.child})
     extends SingleChildRenderObjectWidget {
   @override
-  _RenderMenuCell createRenderObject(BuildContext context) => _RenderMenuCell(column, fixed);
+  _RenderMenuCell createRenderObject(BuildContext context) => .new(column, fixed);
 
   @override
   void updateRenderObject(BuildContext context, _RenderMenuCell renderObject) {
@@ -109,7 +109,7 @@ class const _MenuCell({super.key, final _MenuColumn column = .title, final doubl
 }
 
 class _RenderMenuCell extends RenderConstrainedBox {
-  _RenderMenuCell(this._column, this._fixed) : super(additionalConstraints: const BoxConstraints());
+  _RenderMenuCell(this._column, this._fixed) : super(additionalConstraints: const .new());
 
   late _RenderMenuLayout _layout;
 

@@ -107,7 +107,7 @@ class FloatingToolbarState extends State<FloatingToolbar> {
         alignment: .center,
         padding: more ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 12),
         opacity: run == null ? MobileActionStyle.disabledOpacity : 1,
-        onHover: run == null ? null : Style(bgColor: ink.withValues(alpha: dark ? .08 : .06)),
+        onHover: run == null ? null : .new(bgColor: ink.withValues(alpha: dark ? .08 : .06)),
         onTap: run == null ? null : MobileActionStyle.pressed,
       ).merge(actionStyle);
       final content = more
@@ -254,7 +254,7 @@ class FloatingToolbarState extends State<FloatingToolbar> {
           children: [
             ...buttons,
             action(
-              MenuItem(
+              .new(
                 title: zh ? (open ? '收起更多操作' : '更多操作') : (open ? 'Hide more actions' : 'More actions'),
                 onPressed: () {
                   final overflow = _more.currentState;
@@ -289,7 +289,7 @@ class FloatingToolbarState extends State<FloatingToolbar> {
           : menu.itemStyle;
       final style = (preset?.merge(item.style) ?? item.style)?.resolveEnvironment(context);
       height +=
-          (Style.resolveLength(style?.height ?? style?.minHeight, double.infinity) ?? (item.isDivider ? 1 : _row)) +
+          (Style.resolveLength(style?.height ?? style?.minHeight, .infinity) ?? (item.isDivider ? 1 : _row)) +
           (style?.margin?.vertical ?? 0);
     }
     return height;
@@ -390,7 +390,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
     },
     child: OverlayPortal(
       controller: _portal,
-      overlayLocation: OverlayChildLocation.rootOverlay,
+      overlayLocation: .rootOverlay,
       overlayChildBuilder: _panel,
       child: CompositedTransformTarget(
         key: _anchor,
@@ -415,7 +415,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
   Widget _panel(BuildContext context) {
     final group = this.context.findAncestorWidgetOfExactType<TapRegion>()?.groupId;
     final overlay = Overlay.of(context, rootOverlay: true);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final rtl = Directionality.of(context) == .rtl;
     return LayoutBuilder(
       builder: (context, constraints) {
         final box = overlay.context.findRenderObject();
@@ -429,7 +429,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
         if (inverse == null) return const Div();
         final bounds = MatrixUtils.transformRect(transform, Offset.zero & anchor.size);
         final moreX = rtl ? widget.moreWidth / 2 : anchor.size.width - widget.moreWidth / 2;
-        final more = MatrixUtils.transformPoint(transform, Offset(moreX, anchor.size.height / 2));
+        final more = MatrixUtils.transformPoint(transform, .new(moreX, anchor.size.height / 2));
         final bar = widget.touch
             ? Rect.fromCenter(center: bounds.center, width: bounds.width * _barScale, height: bounds.height * _barScale)
             : Rect.fromCenter(center: more, width: widget.moreWidth, height: bounds.height);
@@ -492,7 +492,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
                         child: CompositedTransformFollower(
                           link: _link,
                           showWhenUnlinked: false,
-                          offset: MatrixUtils.transformPoint(inverse, Offset(left, top)),
+                          offset: MatrixUtils.transformPoint(inverse, .new(left, top)),
                           child: FadeTransition(
                             opacity: _motion.drive(CurveTween(curve: const Interval(0, .7, curve: Curves.easeOut))),
                             child: ScaleTransition(

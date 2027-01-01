@@ -94,7 +94,7 @@ class _StepperState extends State<IosStepper>
     _stop();
     if (side == 0 || !_can(side)) return;
     _side = side;
-    _repeat = Timer(const .new(milliseconds: 450), _tick);
+    _repeat = .new(const .new(milliseconds: 450), _tick);
   }
 
   void _tick() {
@@ -104,7 +104,7 @@ class _StepperState extends State<IosStepper>
     }
     _repeated = true;
     _advance(_side);
-    _repeat = Timer(const .new(milliseconds: 110), _tick);
+    _repeat = .new(const .new(milliseconds: 110), _tick);
   }
 
   void _stop() {

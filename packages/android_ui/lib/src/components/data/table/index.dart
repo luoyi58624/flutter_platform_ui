@@ -82,7 +82,7 @@ class AndroidTableState extends TableState {
       cell: cell,
       header: cell
           .merge(
-            Style(
+            .new(
               color: secondary,
               fontSize: m3 ? 14 : 12,
               bgColor: m3 ? vars.surfaceContainer : null,

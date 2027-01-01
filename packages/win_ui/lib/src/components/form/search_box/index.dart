@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption, Input;
 import 'package:core_widgets/cores.dart'
-    show Div, Scroll, ScrollState, VirtualList, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
+    show Div, Scroll, ScrollState, VirtualList, KeepFocusScope, Popup, PopupState, StopPropagation;
 import 'package:core_widgets/style.dart' as core show Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -56,7 +56,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
   final _highlight = ValueNotifier<({int index, T value})?>(null);
   int get _index => _highlight.value?.index ?? -1;
   bool _all = false, _filling = false;
-  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: '搜索框'));
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= .new(debugLabel: '搜索框'));
 
   String get text => _field.currentState?.text ?? widget.modelValue?.value ?? widget.value ?? '';
   bool get isOpen => _popup.currentState?.isOpen ?? false;
@@ -319,7 +319,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
             child: Popup(
               key: _popup,
               matchMinWidth: true,
-              placement: PopupPlacement.bottomLeading(context),
+              placement: .bottomLeading(context),
               anchorPolicy: const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
               onOpenChanged: (opened) {
                 if (!opened) _highlight.value = null;

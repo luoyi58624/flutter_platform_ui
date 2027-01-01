@@ -6,7 +6,7 @@ const _defaultTitleStyle = Style(fontWeight: .w600, color: .new(0xff344563), pad
 class const _GroupDivider(final Color color) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) =>
-      canvas.drawRect(Rect.fromLTWH(0, size.height - 1, size.width, 1), Paint()..color = color);
+      canvas.drawRect(.fromLTWH(0, size.height - 1, size.width, 1), Paint()..color = color);
 
   @override
   bool shouldRepaint(_GroupDivider oldDelegate) => oldDelegate.color != color;
