@@ -351,7 +351,7 @@ class _Page extends State<SettingsBody> {
   }) =>
       WinDialog.prompt(context, title: title, message: prompt, initialValue: value, accept: accept, validate: validate);
 
-  Future<void> message(String title, String message) => WinDialog.alert(context, title: title, message: message);
+  Future<void> message(String title, String message) => WinMessageBox.show(context, title: title, message: message);
   Future<bool> confirm(String title, String message, {String accept = '确定'}) =>
       WinDialog.confirm(context, title: title, message: message, accept: accept, destructive: true);
 

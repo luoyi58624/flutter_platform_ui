@@ -33,7 +33,7 @@ abstract class HostWindowState<T extends StatefulWidget> extends State<T> with W
     } on MachineProblem catch (problem) {
       if (mounted && !window.closed && session.useHost) {
         if (interactive) {
-          await WinDialog.alert(context, title: title, message: problem.message);
+          await WinMessageBox.show(context, title: title, message: problem.message);
         } else {
           session.notice(title, problem.message);
         }

@@ -236,7 +236,7 @@ class _PadState extends State<NotepadApp> {
     return !dirty;
   }
 
-  Future<void> _alert(String text) => WinDialog.alert(context, title: '记事本', message: text);
+  Future<void> _alert(String text) => WinMessageBox.show(context, title: '记事本', message: text);
 
   void update(VoidCallback callback) {
     if (alive) setState(callback);

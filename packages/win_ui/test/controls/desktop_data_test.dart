@@ -706,9 +706,15 @@ void main() {
     await t.drag(find.winText('覆盖'), const .new(120, 150), kind: .mouse);
     await t.pumpAndSettle();
     expect(t.getCenter(title('确定')), original + const Offset(120, 150));
+    final confirm = t.widget<Button>(find.byWidgetPredicate((w) => w is Button && w.child == '确定'));
     await t.tap(title('确定'));
+    // 同一帧内还可能收到键盘或辅助技术的激活，不应关闭底下的页面。
+    confirm.onTap!(.new(globalPosition: .zero, localPosition: .zero));
     await t.pumpAndSettle();
     expect(result, true);
+    expect(title('提问'), findsOne);
+    confirm.onTap!(.new(globalPosition: .zero, localPosition: .zero));
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('文件视图获得有界正文，滚动内部列表时标题栏与命令不移动', (t) async {

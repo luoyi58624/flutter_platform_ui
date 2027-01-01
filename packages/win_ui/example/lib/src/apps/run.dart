@@ -74,7 +74,7 @@ class _RunState extends State<RunApp> {
     }
     _pending = true;
     try {
-      await WinDialog.alert(context, title: '运行', message: '此示例桌面找不到“$value”。请检查名称或虚拟路径，然后重试。');
+      await WinMessageBox.show(context, title: '运行', message: '此示例桌面找不到“$value”。请检查名称或虚拟路径，然后重试。');
       _returnFocus();
     } finally {
       _pending = false;

@@ -89,7 +89,9 @@ class const PaperDialog({
             );
             final cancel = Button(
               child: '取消',
-              onTap: (_) => Navigator.pop(context),
+              onTap: (_) {
+                if (context.mounted && ModalRoute.isCurrentOf(context) == true) Navigator.pop(context);
+              },
               style: compact ? d.buttonStyle(skin) : null,
             );
             final problem = error == null

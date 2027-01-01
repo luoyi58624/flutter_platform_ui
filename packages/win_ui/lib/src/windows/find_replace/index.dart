@@ -247,7 +247,13 @@ class _FindState extends State<_FindPanel> {
                     style: style,
                   ),
                 ],
-                Button(onTap: (_) => Navigator.pop(context), child: '取消', style: style),
+                Button(
+                  onTap: (_) {
+                    if (context.mounted && ModalRoute.isCurrentOf(context) == true) Navigator.pop(context);
+                  },
+                  child: '取消',
+                  style: style,
+                ),
               ];
               final status = _message.isEmpty
                   ? null

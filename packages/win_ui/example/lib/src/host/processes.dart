@@ -346,7 +346,7 @@ class _ProcessesState extends State<_Processes> {
       return;
     }
     final p = item.process;
-    WinDialog.alert(
+    WinMessageBox.show(
       context,
       title: '${p.name} 属性',
       message:

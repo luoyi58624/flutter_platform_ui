@@ -51,7 +51,7 @@ class _FileSample extends State<FileSample> {
         : await VirtualFileDialog.saveText(context, _text.value, start: start, name: _file?.name ?? '本周计划.txt');
     if (!mounted || next == null) return;
     if (next.kind != .text) {
-      await WinDialog.alert(context, title: '打开文档', message: '这个示例只编辑纯文本文档。');
+      await WinMessageBox.show(context, title: '打开文档', message: '这个示例只编辑纯文本文档。');
       return;
     }
     setState(() {

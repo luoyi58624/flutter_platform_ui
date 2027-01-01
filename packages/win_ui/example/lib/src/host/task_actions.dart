@@ -65,7 +65,7 @@ extension _TaskActions on _TasksState {
       }
     }
     if (!mounted || !interactive) return;
-    await WinDialog.alert(
+    await WinMessageBox.show(
       context,
       title: '${p.name} 属性',
       message:

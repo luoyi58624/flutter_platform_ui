@@ -48,7 +48,7 @@ extension _TaskCommands on _TaskState {
         const MenuItem.divider(),
         MenuItem(
           title: '关于任务管理器',
-          onPressed: () => WinDialog.alert(
+          onPressed: () => WinMessageBox.show(
             context,
             title: '关于任务管理器',
             message: '此处的应用来自示例桌面的窗口。后台进程、服务、硬件和资源使用量均为模拟数据。\n\n结束任务只会操作当前示例，不会读取或关闭电脑上的真实进程。',

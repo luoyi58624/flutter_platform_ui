@@ -265,7 +265,7 @@ class _ResourcesState extends State<ResourcesApp> {
         ),
         MenuItem(
           title: '关于资源监视器(A)',
-          onPressed: () => WinDialog.alert(
+          onPressed: () => WinMessageBox.show(
             context,
             title: '关于资源监视器',
             message: '此处的进程、文件、服务、硬件和连接来自示例桌面。\n\n示例不读取宿主进程或建立网络连接。勾选映像名称可筛选其他表中的活动。',

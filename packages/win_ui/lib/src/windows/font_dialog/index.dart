@@ -173,7 +173,9 @@ class _FontState extends State<_FontDialog> {
       style: regular ? d.buttonStyle(skin, columns: 45, primary: format != null) : null,
     );
     final cancel = Button(
-      onTap: (_) => Navigator.pop(context),
+      onTap: (_) {
+        if (context.mounted && ModalRoute.isCurrentOf(context) == true) Navigator.pop(context);
+      },
       child: '取消',
       style: regular ? d.buttonStyle(skin, columns: 45) : null,
     );

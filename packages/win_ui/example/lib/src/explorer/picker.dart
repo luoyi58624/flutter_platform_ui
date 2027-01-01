@@ -148,7 +148,7 @@ class _PickerState extends State<_Picker> {
   }
 
   Future<void> _problem(String reason) async {
-    await WinDialog.alert(context, title: widget.title, message: reason);
+    await WinMessageBox.show(context, title: widget.title, message: reason);
     if (mounted) _selectName();
   }
 

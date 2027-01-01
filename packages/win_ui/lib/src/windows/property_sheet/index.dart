@@ -108,8 +108,10 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
     setState(() => selected = values[(index + delta) % values.length]);
   }
 
-  void _ok() {
-    if ((widget.onApply?.call() ?? true) && mounted) Navigator.pop(context, true);
+  void _finish(bool accept) {
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+    if (accept && widget.onApply?.call() == false) return;
+    if (mounted && ModalRoute.isCurrentOf(context) == true) Navigator.pop(context, accept);
   }
 
   @override
@@ -130,8 +132,8 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
         scrollable: false,
         padding: EdgeInsets.zero,
         actions: [
-          Button(autofocus: true, onTap: (_) => _ok(), child: english ? 'OK' : '确定'),
-          Button(onTap: (_) => Navigator.pop(context, false), child: english ? 'Cancel' : '取消'),
+          Button(autofocus: true, onTap: (_) => _finish(true), child: english ? 'OK' : '确定'),
+          Button(onTap: (_) => _finish(false), child: english ? 'Cancel' : '取消'),
           Button(
             disabled: widget.onApply == null,
             onTap: (_) => widget.onApply?.call(),

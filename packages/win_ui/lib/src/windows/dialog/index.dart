@@ -44,17 +44,18 @@ class const WinDialog({
     bool dismissible = false,
   }) => base.Dialog.show<T>(
     context,
-    builder: (context) => _DialogArea(
-      width: widthBuilder?.call(context) ?? width,
-      dismissible: dismissible,
-      child: Builder(builder: builder),
-    ),
+    builder: (context) => _DialogArea(width: widthBuilder?.call(context) ?? width, child: builder(context)),
     dismissible: dismissible,
     constraints: const .new(),
     duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 100),
     modalColor: const .new(0x14000000),
     barrierLabel: '关闭对话框',
   );
+
+  /// 路由退场期间旧操作仍可能被调用，不让它误关下面的窗口。
+  static void _pop<T>(BuildContext context, [T? value]) {
+    if (context.mounted && ModalRoute.isCurrentOf(context) == true) Navigator.pop(context, value);
+  }
 
   /// 用户显式确认才返回 true，右上角关闭、Esc 和取消均返回 false。
   static Future<bool> confirm(
@@ -71,8 +72,8 @@ class const WinDialog({
         builder: (context) => WinDialog(
           title: title,
           actions: [
-            Button(autofocus: !destructive, onTap: (_) => Navigator.pop(context, true), child: accept),
-            Button(autofocus: destructive, onTap: (_) => Navigator.pop(context, false), child: cancel),
+            Button(autofocus: !destructive, onTap: (_) => _pop(context, true), child: accept),
+            Button(autofocus: destructive, onTap: (_) => _pop(context, false), child: cancel),
           ],
           child: Row(
             crossAxisAlignment: .start,
@@ -97,32 +98,16 @@ class const WinDialog({
     String cancel = '取消',
     int? maxLength,
     String? Function(String text)? validate,
-  }) {
-    final modern = WinFluent.of(context);
-    return show<String>(
-      context,
-      builder: (_) => WinFluent(
-        enabled: modern,
-        child: _Prompt(
-          title: title,
-          message: message,
-          initialValue: initialValue,
-          accept: accept,
-          cancel: cancel,
-          maxLength: maxLength,
-          validate: validate,
-        ),
-      ),
-    );
-  }
-
-  /// 一条信息及确认按钮。关闭后才完成返回的 Future。
-  static Future<void> alert(BuildContext context, {required String title, required String message}) => show<void>(
+  }) => show<String>(
     context,
-    builder: (context) => WinDialog(
+    builder: (_) => _Prompt(
       title: title,
-      actions: [Button(autofocus: true, onTap: (_) => Navigator.pop(context), child: '确定')],
-      child: Text(message, style: const .new(lineHeight: 1.55)),
+      message: message,
+      initialValue: initialValue,
+      accept: accept,
+      cancel: cancel,
+      maxLength: maxLength,
+      validate: validate,
     ),
   );
 
@@ -164,11 +149,12 @@ class _PromptState extends State<_Prompt> {
 
   void _submit() {
     final input = _field.currentState;
-    if (input == null || input.isComposing || ModalRoute.isCurrentOf(context) == false) return;
+    if (input == null || input.isComposing || ModalRoute.isCurrentOf(context) != true) return;
     final text = input.text.trim();
     final error = text.isEmpty
         ? ((Components.instance as WinComponents).labels == .english ? 'Enter a value.' : '请输入有效内容。')
         : widget.validate?.call(text);
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
     if (error == null) {
       Navigator.pop(context, text);
       return;
@@ -186,7 +172,7 @@ class _PromptState extends State<_Prompt> {
       title: widget.title,
       actions: [
         Button(type: .primary, onTap: (_) => _submit(), child: widget.accept),
-        Button(onTap: (_) => Navigator.pop(context), child: widget.cancel),
+        Button(onTap: (_) => WinDialog._pop(context), child: widget.cancel),
       ],
       child: Column(
         crossAxisAlignment: .stretch,
@@ -221,8 +207,7 @@ class _PromptState extends State<_Prompt> {
 }
 
 /// 在路由的安全区域内真正移动布局盒。只做绘制变换会被原位置的父盒拦下命中。
-class const _DialogArea({required final double width, required final bool dismissible, required final Widget child})
-    extends StatefulWidget {
+class const _DialogArea({required final double width, required final Widget child}) extends StatefulWidget {
   @override
   State<_DialogArea> createState() => _DialogAreaState();
 }
@@ -240,11 +225,11 @@ class _DialogAreaState extends State<_DialogArea> {
   Widget build(BuildContext context) => Stack(
     fit: .expand,
     children: [
-      if (widget.dismissible)
+      if (ModalRoute.of(context)?.barrierDismissible == true)
         Div(
           event: .new(
             onTap: (_) {
-              if (ModalRoute.isCurrentOf(context) == true) Navigator.maybePop(context);
+              if (mounted && ModalRoute.isCurrentOf(context) == true) Navigator.maybePop(context);
             },
           ),
         ),
@@ -278,6 +263,7 @@ class _WinDialogState extends State<WinDialog> {
   int? _pointer;
 
   void _close() {
+    if (!mounted || !widget.closeEnabled || ModalRoute.isCurrentOf(context) == false) return;
     if (widget.onClose != null) {
       widget.onClose!();
     } else {
@@ -294,12 +280,13 @@ class _WinDialogState extends State<WinDialog> {
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final face = skin.aero ? skin._win7Dialog : skin._win10Dialog;
+    final body = Padding(padding: widget.padding, child: widget.child);
     // 没有默认按钮的属性页或颜色选择器也需在首帧响应 Esc。子控件仍优先处理按键。
     return FocusScope(
       autofocus: true,
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent && event.logicalKey == .escape) {
-          if (widget.closeEnabled) _close();
+          _close();
           return .handled;
         }
         return .ignored;
@@ -370,13 +357,7 @@ class _WinDialogState extends State<WinDialog> {
                   ],
                 ),
               ),
-              Flexible(
-                child: widget.scrollable
-                    ? Scroll(
-                        children: [Padding(padding: widget.padding, child: widget.child)],
-                      )
-                    : Padding(padding: widget.padding, child: widget.child),
-              ),
+              Flexible(child: widget.scrollable ? Scroll(children: [body]) : body),
               if (widget.actions.isNotEmpty)
                 Div(
                   style: .new(bgColor: skin.fluent ? skin.paper : .new(skin.dark ? 0xff1c1c1c : 0xfff0f0f0)),

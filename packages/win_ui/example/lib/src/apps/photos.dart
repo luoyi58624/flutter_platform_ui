@@ -245,7 +245,7 @@ class _Photos extends State<PhotosApp> {
       final item = await VirtualFileDialog.open(context, filter: .pictures, start: file?.parent ?? fs.pictures);
       if (!mounted || window.closed || item == null || !fs.available(item)) return;
       if (item.kind != .image) {
-        await WinDialog.alert(context, title: '照片', message: '请选择图像文件。');
+        await WinMessageBox.show(context, title: '照片', message: '请选择图像文件。');
         return;
       }
       _show(item, list: _siblings(item));

@@ -177,6 +177,7 @@ class _FileDialogState extends State<WinFileDialog> {
   }
 
   void _cancel() {
+    if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
     if (widget.onCancel case final cancel?) {
       cancel();
     } else {
