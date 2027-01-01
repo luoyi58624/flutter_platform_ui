@@ -44,8 +44,8 @@ void main() {
           ),
           child: Scaffold(
             style: .new(bgColor: page),
-            appBar: AndroidAppBar(
-              themeData: .new(style: bar, elevation: 0),
+            appBar: AppBar.buildToolbar(
+              style: .new(vars: {Tokens.appBar: AndroidAppBarThemeData(style: bar, elevation: 0)}),
               ignoreStatusBar: true,
               title: '收件箱',
               actions: [
@@ -106,7 +106,7 @@ void main() {
       await t.pumpAndSettle();
       final pixel = await sample(t, action);
       final bg = pixel(16, 0);
-      final style = t.widget<AppBar>(find.byType(AppBar)).style!;
+      final style = t.widget<Div>(find.descendant(of: find.byType(AppBar), matching: find.byType(Div)).first).style!;
       final vars = Div.of(t.element(action));
       final contrast = ratio(style.color!, bg);
       if (contrast < 4.5 ||
@@ -177,7 +177,10 @@ void main() {
     await t.pumpAndSettle();
     final hover = await sample(t, action);
     expect(hover(16, 0).r, greaterThan(hover(16, 0).g));
-    expect(t.widget<AppBar>(find.byType(AppBar)).style?.color, theme.color);
+    expect(
+      t.widget<Div>(find.descendant(of: find.byType(AppBar), matching: find.byType(Div)).first).style?.color,
+      theme.color,
+    );
     await t.pumpWidget(scene(inherited: theme));
     await t.pumpAndSettle();
     expect((await sample(t, action))(0, 0), theme.iconColor);

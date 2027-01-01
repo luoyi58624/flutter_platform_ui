@@ -22,7 +22,7 @@ class AndroidNavigationExample extends HookWidget {
     final index = useState(0);
 
     return Scaffold(
-      appBar: AndroidAppBar(
+      appBar: AppBar.buildToolbar(
         title: index.value == 0 ? 'Inbox' : 'Starred',
         ignoreStatusBar: true,
         actions: [

@@ -65,12 +65,12 @@ class ExampleGallery extends StatelessWidget {
     routes: {
       '/': (_) => Div(style: _catalogStyle, child: const _GalleryHome()),
       for (final entry in exampleIndex)
-        '/${entry.id}': (_) => Scaffold(
-          appBar: Div(
-            style: _catalogStyle,
-            child: AndroidAppBar(title: entry.preview.name ?? entry.id),
+        '/${entry.id}': (_) => Div(
+          style: componentsFor(entry.id).style,
+          child: Scaffold(
+            appBar: AppBar.buildToolbar(title: entry.preview.name ?? entry.id),
+            body: entry.build(),
           ),
-          body: Div(style: componentsFor(entry.id).style, child: entry.build()),
         ),
     },
   );
@@ -223,16 +223,21 @@ class _GalleryHome extends HookWidget {
         bgColor: dark ? const .new(0xff14161a) : const .new(0xffeeeeee),
         vars: {ThemeType.primary: accent},
       ),
-      appBar: AndroidAppBar(
+      appBar: AppBar.buildToolbar(
         leading: Padding(
           padding: const .symmetric(horizontal: 12),
           child: Icon(tab.icon),
         ),
         title: tab == .core ? 'Core widgets' : tab.label,
-        themeData: .new(
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          style: .new(bgColor: tab.color, color: const .new(0xffffffff)),
+        style: .new(
+          bgColor: tab.color,
+          color: const .new(0xffffffff),
+          vars: {
+            Tokens.appBar: const AndroidAppBarThemeData(
+              elevation: 0,
+              scrolledUnderElevation: 0,
+            ),
+          },
         ),
         actions: [
           Div(

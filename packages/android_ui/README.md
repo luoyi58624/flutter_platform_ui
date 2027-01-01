@@ -96,7 +96,7 @@ const Div(
 
 ## 使用哪些类型
 
-- 页面布局：从 `package:core_widgets/base_widgets.dart` 导入 `Scaffold`，搭配 `AndroidAppBar`、`Tabs`、`BottomTabBar`。页面默认使用 `AndroidComponents` 提供的明暗底色并避让剩余安全区。
+- 页面布局：从 `package:core_widgets/base_widgets.dart` 导入 `Scaffold`，搭配 `AppBar.buildToolbar`、`Tabs`、`BottomTabBar`。页面默认使用 `AndroidComponents` 提供的明暗底色并避让剩余安全区。
 - [标签页](example/lib/src/examples/tabs.dart)：`Tabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共用 `controller: pages`（一个 `PageDriver`）即可双向联动。标题可用 `equalWidth: false` 按内容取宽，`centerActive: true` 激活时居中，`Tokens.tabs` 设为 `AndroidTabsThemeData(showArrows: true)` 后 溢出时显示滚动箭头。普通正文直接放入 `TabItem.child`，无需控制器。
 - 操作与卡片：Button、ButtonGroup、IconButton、Card。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
 - 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
@@ -114,7 +114,7 @@ const Div(
 
 ## 顶栏更多菜单
 
-放进 `AndroidAppBar.actions`。省略 `selected` 表示普通命令；传入布尔值则在行尾显示已选或未选框。勾选状态由调用方维护，点文字、点框和键盘确认都执行同一个回调，随后关闭菜单。已有业务后缀或子菜单箭头时不重复添加框。
+放进 `AppBar.buildToolbar` 的 `actions`。省略 `selected` 表示普通命令；传入布尔值则在行尾显示已选或未选框。勾选状态由调用方维护，点文字、点框和键盘确认都执行同一个回调，随后关闭菜单。已有业务后缀或子菜单箭头时不重复添加框。
 
 ```dart
 AndroidMoreButton(

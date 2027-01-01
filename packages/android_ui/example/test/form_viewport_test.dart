@@ -45,7 +45,7 @@ void main() {
       await press(t, submit);
       if (!early) await t.pumpAndSettle();
       final focus = FocusManager.instance.primaryFocus;
-      final top = t.getBottomLeft(find.byType(AndroidAppBar)).dy;
+      final top = t.getBottomLeft(find.byType(AppBar)).dy;
 
       Future<void> inset(double bottom) async {
         t.view.viewInsets = FakeViewPadding(bottom: bottom);

@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/base_widgets.dart' show AppBar, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
 import '../../../app/index.dart';
-import '../../navigation/navigation_bar/index.dart';
 import '../../skin/index.dart';
 import '../scrollbar/index.dart' as ios;
 import '../sliver_refresh/index.dart';
@@ -89,15 +88,15 @@ class IosScrollView extends StatelessWidget {
               final scroll = Scroll.of(context);
               return Column(
                 children: [
-                  IosNavigationBar(
+                  AppBar.buildToolbar(
                     ignoreStatusBar: true,
                     automaticallyImplyLeading: automaticallyImplyLeading,
                     leading: leading,
-                    middle: ValueListenableBuilder(
+                    title: ValueListenableBuilder(
                       valueListenable: scroll.offsetListenable,
                       builder: (context, offset, _) => _InlineTitle(title, (offset - padding.top) / extent),
                     ),
-                    trailing: trailing,
+                    actions: [?trailing],
                   ),
                   Expanded(child: viewport),
                 ],
@@ -238,12 +237,12 @@ class _PinnedHeader extends SliverPersistentHeaderDelegate {
             right: 0,
             top: 0,
             height: minExtent,
-            child: IosNavigationBar(
+            child: AppBar.buildToolbar(
               automaticallyImplyLeading: config.automaticallyImplyLeading,
               ignoreStatusBar: config.ignoreStatusBar,
               leading: config.leading,
-              trailing: config.trailing,
-              middle: _InlineTitle(config.middle ?? config.largeTitle, progress),
+              actions: [?config.trailing],
+              title: _InlineTitle(config.middle ?? config.largeTitle, progress),
             ),
           ),
         ],

@@ -92,7 +92,7 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
-          AndroidAppBar(
+          AppBar.buildToolbar(
             automaticallyImplyLeading: false,
             ignoreStatusBar: true,
             title: names[_current],

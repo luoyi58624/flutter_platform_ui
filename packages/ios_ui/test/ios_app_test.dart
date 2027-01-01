@@ -20,11 +20,11 @@ void main() {
     expect(IosComponents.of(tester.element(home)).version, IosVersion.ios26);
   });
   const first = IosPageScaffold(
-    navigationBar: IosNavigationBar(middle: 'Home'),
+    navigationBar: AppBar.buildToolbar(title: 'Home'),
     child: SizedBox.expand(key: ValueKey('home')),
   );
   const second = IosPageScaffold(
-    navigationBar: IosNavigationBar(),
+    navigationBar: AppBar.buildToolbar(),
     child: SizedBox.expand(key: ValueKey('detail')),
   );
 

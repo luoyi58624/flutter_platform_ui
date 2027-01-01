@@ -53,7 +53,7 @@ class _DragComparisonPageState extends State<DragComparisonPage> with SingleTick
   Widget build(BuildContext context) {
     final system = GestureBinding.instance.resamplingEnabled;
     return Scaffold(
-      appBar: AndroidAppBar(
+      appBar: AppBar.buildToolbar(
         title: system ? '系统重采样已开启' : '拖拽重采样',
         actions: [
           Padding(

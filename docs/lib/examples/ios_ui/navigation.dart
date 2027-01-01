@@ -41,22 +41,30 @@ class _Trips extends HookWidget {
     final index = useState(0);
     final place = index.value == 0 ? 'Kyoto' : 'Osaka';
     return Scaffold(
-      appBar: IosNavigationBar(
-        middle: index.value == 0 ? 'Trips' : 'Saved',
-        trailing: Button(
-          onTap: (_) => Navigator.of(context).push<void>(
-            PageRouteBuilder(
-              pageBuilder: (_, _, _) => Scaffold(
-                appBar: IosNavigationBar(
-                  middle: place,
-                  backButtonLabel: 'Back',
+      appBar: AppBar.buildToolbar(
+        title: index.value == 0 ? 'Trips' : 'Saved',
+        actions: [
+          Button(
+            onTap: (_) => Navigator.of(context).push<void>(
+              PageRouteBuilder(
+                pageBuilder: (_, _, _) => Scaffold(
+                  appBar: AppBar.buildToolbar(
+                    title: place,
+                    style: .new(
+                      vars: {
+                        Tokens.appBar: IosAppBarThemeData(
+                          backButtonLabel: 'Back',
+                        ),
+                      },
+                    ),
+                  ),
+                  body: Center(child: Div(child: 'A day in $place')),
                 ),
-                body: Center(child: Div(child: 'A day in $place')),
               ),
             ),
+            child: 'Open',
           ),
-          child: 'Open',
-        ),
+        ],
       ),
       body: Center(
         child: SizedBox(

@@ -67,7 +67,7 @@ class _Cities extends StatelessWidget {
   Widget build(BuildContext context) {
     final cities = saved ? ['Oslo', 'Paris'] : ['Kyoto', 'Lisbon', 'Taipei'];
     return IosPageScaffold(
-      navigationBar: const IosNavigationBar(),
+      navigationBar: const AppBar.buildToolbar(),
       child: Scroll(
         spacing: 16,
         children: [
@@ -81,8 +81,14 @@ class _Cities extends StatelessWidget {
                     IosPageRoute(
                       title: city,
                       builder: (_) => IosPageScaffold(
-                        navigationBar: const IosNavigationBar(
-                          backButtonLabel: 'Back',
+                        navigationBar: const AppBar.buildToolbar(
+                          style: .new(
+                            vars: {
+                              Tokens.appBar: IosAppBarThemeData(
+                                backButtonLabel: 'Back',
+                              ),
+                            },
+                          ),
                         ),
                         child: Center(
                           child: Div(

@@ -173,9 +173,11 @@ void main() {
     const leading = SizedBox.square(dimension: 32);
     Widget buildPage(BuildContext context, {Widget? prefix, bool automatic = true}) => Scaffold(
       style: const .new(),
-      appBar: AppBar(
-        style: const Style(height: 56),
-        child: AppBar.buildToolbar(context, leading: prefix, title: '标题', automaticallyImplyLeading: automatic),
+      appBar: AppBar.buildToolbar(
+        style: const .new(height: 56),
+        leading: prefix,
+        title: '标题',
+        automaticallyImplyLeading: automatic,
       ),
     );
     await tester.pumpWidget(
@@ -233,12 +235,14 @@ void main() {
     }
 
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xffffffff),
-        navigatorKey: nav,
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: const SizedBox.shrink(),
+      App(
+        child: WidgetsApp(
+          color: const .new(0xffffffff),
+          navigatorKey: nav,
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          home: const SizedBox.shrink(),
+        ),
       ),
     );
     nav.currentState!.push(
@@ -246,9 +250,9 @@ void main() {
         fullscreenDialog: true,
         pageBuilder: (context, _, _) => Scaffold(
           style: const .new(),
-          appBar: AppBar(
-            style: const Style(height: 56, color: ink),
-            child: AppBar.buildToolbar(context, backButtonBuilder: backButton),
+          appBar: AppBar.buildToolbar(
+            style: const .new(height: 56, color: ink),
+            backButtonBuilder: backButton,
           ),
         ),
       ),

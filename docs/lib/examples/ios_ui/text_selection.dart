@@ -28,7 +28,7 @@ Widget iosTextSelection() {
   return IosApp(
     initialRoute: '/',
     home: const IosPageScaffold(
-      navigationBar: IosNavigationBar(middle: 'Note'),
+      navigationBar: AppBar.buildToolbar(title: 'Note'),
       child: _Note(),
     ),
   );

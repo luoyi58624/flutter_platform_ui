@@ -20,12 +20,13 @@ class HomePage extends StatelessWidget {
 
     return Scaffold(
       style: const .new(bgColor: .new(0xffeeeeee), color: .new(0xff17191e)),
-      appBar: AppBar(
+      appBar: AppBar.buildToolbar(
         style: const .new(height: 56, bgColor: .new(0xffffffff), fontSize: 18, fontWeight: .w700),
         scrolledUnderStyle: const .new(
           boxShadow: [.new(color: .new(0x26000000), blurRadius: 3, offset: .new(0, 1))],
         ),
-        child: AppBar.buildToolbar(context, title: 'Base UI', centerTitle: true),
+        title: 'Base UI',
+        centerTitle: true,
       ),
       body: Center(
         child: SizedBox(

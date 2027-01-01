@@ -37,7 +37,6 @@ void main() {
       expect(clause, matches(RegExp(r'^show\s+')));
       final names = clause.substring(4).split(',').map((name) => name.trim());
       const implementations = {
-        'AppBar',
         'ContextMenu',
         'Scaffold',
         'Skeleton',

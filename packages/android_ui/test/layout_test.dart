@@ -36,6 +36,11 @@ void main() {
   }
 
   final bar = find.byType(AppBar);
+  final surfaceBox = find.descendant(of: bar, matching: find.byType(Div)).first;
+  final scrim = find.descendant(
+    of: bar,
+    matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == const Color(0x33000000)),
+  );
   final waves = find.byWidgetPredicate(
     (w) => w is Div && w.style?.bgColor != null && (w.style?.animation?.isNotEmpty ?? false),
   );
@@ -65,7 +70,7 @@ void main() {
       nav.currentState!.push(
         PageRouteBuilder<void>(
           fullscreenDialog: close,
-          pageBuilder: (_, _, _) => const Scaffold(appBar: AndroidAppBar()),
+          pageBuilder: (_, _, _) => const Scaffold(appBar: AppBar.buildToolbar()),
         ),
       );
       await tester.pumpAndSettle();
@@ -84,17 +89,17 @@ void main() {
     for (final mode in Brightness.values) {
       await tester.pumpWidget(
         page(
-          bar: const AndroidAppBar(title: '标题'),
+          bar: const AppBar.buildToolbar(title: '标题'),
           mode: mode,
         ),
       );
       final surface = tester.renderObject<RenderDiv>(find.byType(Scaffold)).committedResolvedStyle.box;
       expect(surface.bgColor, mode == .dark ? const Color(0xff181818) : const Color(0xfff5f5f5));
-      final style = tester.widget<AppBar>(bar).style!;
+      final style = tester.widget<Div>(surfaceBox).style!;
       expect(style.bgColor, mode == .dark ? const Color(0xff252525) : const Color(0xff6200ee));
       expect(style.color, const Color(0xffffffff));
       expect(style.boxShadow, AndroidShadow.appBar);
-      expect(tester.widget<AppBar>(bar).statusBarScrim, const Color(0x33000000));
+      expect(scrim, findsOneWidget);
       expect(style.gradient, isNull);
       expect(tester.getSize(bar).height, 80);
       expect(tester.getTopLeft(find.byType(NavigationToolbar)).dy, 24);
@@ -103,13 +108,13 @@ void main() {
   });
 
   testWidgets('顶栏主题按字段合并，局部样式保留上层背景和标题位置', (tester) async {
-    const local = AndroidAppBar(
+    const local = AppBar.buildToolbar(
       title: '浅色顶栏',
-      themeData: .new(style: .new(height: 48), elevation: 0),
+      style: .new(height: 48, vars: {Tokens.appBar: AndroidAppBarThemeData(elevation: 0)}),
     );
     await tester.pumpWidget(
       page(
-        theme: const AppBarThemeData(
+        theme: const AndroidAppBarThemeData(
           centerTitle: true,
           style: .new(height: 60, bgColor: .new(0xffffffff)),
           elevation: 2,
@@ -118,11 +123,11 @@ void main() {
         bar: local,
       ),
     );
-    final surface = tester.widget<AppBar>(bar).style!;
-    expect(local.preferredSize.height, 48);
+    final surface = tester.widget<Div>(surfaceBox).style!;
+    expect(local.style!.height, 48);
     expect(surface.bgColor, const Color(0xffffffff));
     expect(surface.color, const Color(0xff000000));
-    expect(tester.widget<AppBar>(bar).statusBarScrim, isNull);
+    expect(scrim, findsNothing);
     expect(surface.boxShadow, isNull);
     expect(tester.getSize(bar).height, 72);
     expect(tester.widget<NavigationToolbar>(find.byType(NavigationToolbar)).centerMiddle, isTrue);
@@ -132,20 +137,19 @@ void main() {
     expect(overlay.value.statusBarIconBrightness, Brightness.dark);
     await tester.pumpWidget(page(bar: local));
     expect(tester.widget<NavigationToolbar>(find.byType(NavigationToolbar)).centerMiddle, isFalse);
-    expect(tester.widget<AppBar>(bar).style!.bgColor, const Color(0xff6200ee));
-    await tester.pumpWidget(page(bar: const AndroidAppBar(ignoreStatusBar: true)));
+    expect(tester.widget<Div>(surfaceBox).style!.bgColor, const Color(0xff6200ee));
+    await tester.pumpWidget(page(bar: const AppBar.buildToolbar(ignoreStatusBar: true)));
     expect(tester.getSize(bar).height, 56);
-    expect(tester.widget<AppBar>(bar).style!.gradient, isNull);
+    expect(tester.widget<Div>(surfaceBox).style!.gradient, isNull);
     expect(find.byType(AnnotatedRegion<SystemUiOverlayStyle>), findsNothing);
   });
 
   testWidgets('滚动投影只响应本页纵向列表，关闭后还原', (tester) async {
     final controller = GlobalKey<ScrollState>();
     Widget list() => Scroll(key: controller, children: const [SizedBox(height: 1800)]);
-    const appBar = AndroidAppBar();
-    const theme = AppBarThemeData(elevation: 0, scrolledUnderElevation: 2);
-    List<Object>? shadows() =>
-        tester.widget<Div>(find.descendant(of: bar, matching: find.byType(Div)).first).style!.boxShadow;
+    const appBar = AppBar.buildToolbar();
+    const theme = AndroidAppBarThemeData(elevation: 0, scrolledUnderElevation: 2);
+    List<Object>? shadows() => tester.widget<Div>(surfaceBox).style!.boxShadow;
     await tester.pumpWidget(page(bar: appBar, theme: theme, body: list()));
     expect(shadows(), isNull);
     controller.currentState!.jumpTo(80);
@@ -260,8 +264,8 @@ void main() {
     const custom = Color(0xff2468ab);
     await tester.pumpWidget(
       page(
-        bar: const AndroidAppBar(
-          themeData: .new(style: .new(height: 64, iconColor: color, iconSize: 28)),
+        bar: const AppBar.buildToolbar(
+          style: .new(height: 64, iconColor: color, iconSize: 28),
           leading: IconButton(icon: glyph),
           actions: [
             IconButton(
@@ -286,10 +290,13 @@ void main() {
     final button = IconButton(icon: const SizedBox.square(dimension: 24), tooltip: '打开', onTap: (_) => taps++);
     await tester.pumpWidget(
       page(
-        bar: AndroidAppBar(title: '标题', leading: button, actions: [button]),
+        bar: AppBar.buildToolbar(title: '标题', leading: button, actions: [button]),
       ),
     );
-    final faces = find.byWidgetPredicate((w) => w is Div && w.style?.borderRadius == BorderRadius.circular(24));
+    // 外层热区也有圆角，图标周围的内层表面不负责派发事件。
+    final faces = find.byWidgetPredicate(
+      (w) => w is Div && w.event == null && w.style?.borderRadius == BorderRadius.circular(24),
+    );
     expect(items, findsNWidgets(2));
     expect(faces, findsNWidgets(2));
     await tester.tapAt(const Offset(100, 48));

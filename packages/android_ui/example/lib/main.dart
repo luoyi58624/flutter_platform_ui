@@ -104,12 +104,15 @@ class _GalleryAppState extends State<GalleryApp> {
           final vars = Div.of(context);
           final page = _page;
           return Scaffold(
-            appBar: AndroidAppBar(
-              themeData: m3
+            appBar: AppBar.buildToolbar(
+              style: m3
                   ? null
                   : .new(
-                      elevation: 1,
-                      style: .new(bgColor: surface, color: ink, iconColor: ink, height: 64),
+                      bgColor: surface,
+                      color: ink,
+                      iconColor: ink,
+                      height: 64,
+                      vars: {Tokens.appBar: const AndroidAppBarThemeData(elevation: 1)},
                     ),
               automaticallyImplyLeading: false,
               leading: wide

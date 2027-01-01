@@ -24,16 +24,18 @@ class _Ink extends HookWidget {
     final ink = color.value!;
     final sample = Color.alphaBlend(ink, Div.of(context).bgColor);
     return IosPageScaffold(
-      navigationBar: IosNavigationBar(
-        middle: 'Ink',
-        trailing: IosColorWell(
-          modelValue: color,
-          initialMode: .spectrum,
-          labels: const .english(),
-          semanticLabel: 'Ink color',
-          cancelText: 'Cancel',
-          confirmText: 'Done',
-        ),
+      navigationBar: AppBar.buildToolbar(
+        title: 'Ink',
+        actions: [
+          IosColorWell(
+            modelValue: color,
+            initialMode: .spectrum,
+            labels: const .english(),
+            semanticLabel: 'Ink color',
+            cancelText: 'Cancel',
+            confirmText: 'Done',
+          ),
+        ],
       ),
       child: Center(
         child: SizedBox(

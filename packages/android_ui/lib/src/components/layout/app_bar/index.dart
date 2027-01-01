@@ -1,38 +1,47 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show AppBar, Scaffold;
+import 'package:core_widgets/base_widgets.dart' show AppBarState, Scaffold;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../../../commons/contrast.dart';
 import '../../../commons/shadow.dart';
 import '../../basic/more_button/index.dart' show AndroidMoreButton;
 
-part 'm2.dart';
-part 'm3.dart';
+/// Material 的状态栏遮罩和两档阴影只在 Android 顶栏生效。
+class const AndroidAppBarThemeData({
+  super.style,
+  super.centerTitle,
 
-/// Android 顶栏。导航、状态栏和正文滚动由 [AppBar] 处理。
-class const AndroidAppBar({
-  super.key,
+  /// 状态栏遮罩。全渐变背景由调用方负责对比度。
+  final bool? statusBarShadow,
 
-  /// 起始侧的操作，例如打开抽屉的按钮。指定后优先于自动返回按钮。
-  final Widget? leading,
+  /// 静止时的阴影层级。
+  final double? elevation,
 
-  /// 当页面可返回且未提供 [leading] 时显示返回或关闭按钮。
-  final bool automaticallyImplyLeading = true,
+  /// 正文滚入顶栏下方时的层级。
+  final double? scrolledUnderElevation,
+}) extends AppBarThemeData {
+  this
+    : assert(elevation == null || elevation >= 0 && elevation < double.infinity),
+      assert(scrolledUnderElevation == null || scrolledUnderElevation >= 0 && scrolledUnderElevation < double.infinity);
 
-  /// 标题，可以是字符串或自定义组件。
-  final Object? title,
-
-  /// 末尾操作，按阅读顺序排列。
-  final List<Widget> actions = const [],
-
-  /// 不预留状态栏空间，也不修改系统图标明暗。
-  final bool ignoreStatusBar = false,
-
-  /// 仅覆盖当前顶栏的外观，未指定的字段继承祖先的 [AppBarThemeData]。
-  final AppBarThemeData? themeData,
-}) extends StatelessWidget implements PreferredSizeWidget {
   @override
-  Size get preferredSize => Size.fromHeight(Style.resolveLength(themeData?.style?.height, double.infinity) ?? 56);
+  AndroidAppBarThemeData merge(AppBarThemeData? other) {
+    if (other == null) return this;
+    final material = other is AndroidAppBarThemeData ? other : null;
+    return .new(
+      style: style?.merge(other.style) ?? other.style,
+      centerTitle: other.centerTitle ?? centerTitle,
+      statusBarShadow: material?.statusBarShadow ?? statusBarShadow,
+      elevation: material?.elevation ?? elevation,
+      scrolledUnderElevation: material?.scrolledUnderElevation ?? scrolledUnderElevation,
+    );
+  }
+}
+
+/// M2 使用投影，M3 在正文滚入后抬高表面色阶。
+class AndroidAppBarState extends AppBarState {
+  @override
+  AndroidAppBarThemeData get themeData => context.appBarTheme(super.themeData);
 
   /// 顶栏使用品牌按钮，路由判断和退出仍由基础顶栏负责。
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
@@ -46,14 +55,19 @@ class const AndroidAppBar({
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildToolbar(covariant AndroidAppBarThemeData theme, Style? style) {
     final vars = Div.of(context);
-    final theme = vars.getVar<AppBarThemeData>(Tokens.appBar)!.merge(themeData);
-    final overrides = theme.style?.resolveEnvironment(context);
+    final overrides = style?.resolveEnvironment(context);
     final elevation = theme.elevation!;
     final scrolled = theme.scrolledUnderElevation;
     final m3 = context.useM3;
-    final fill = overrides?.bgColor ?? (m3 ? vars.bgColor : _m2Fill(vars));
+    final fill =
+        overrides?.bgColor ??
+        (m3
+            ? vars.bgColor
+            : vars.isDark
+            ? vars.cardColor
+            : vars.primary);
     final surface = fill.a == 1 ? fill : Color.alphaBlend(fill, _backdrop(context, vars));
     final ink =
         overrides?.color ??
@@ -62,46 +76,40 @@ class const AndroidAppBar({
             : AndroidContrast.prefersBlack(surface.computeLuminance())
             ? black
             : white);
-    final base = m3 ? _m3Bar(elevation) : _m2Bar(elevation);
+    final base = Style(
+      iconSize: 24,
+      boxShadow: m3
+          ? AndroidShadow.elevation(elevation)
+          : elevation == 0
+          ? null
+          : AndroidShadow.scale(AndroidShadow.appBar, elevation / 4),
+    );
     final under = scrolled == null || overrides?.boxShadow != null
         ? null
         : m3
         ? _m3Under(vars, scrolled, overrides)
         : Style(boxShadow: AndroidShadow.scale(AndroidShadow.appBar, scrolled / 4));
     // 按原透明度绘制，子组件按合成后的表面色计算对比度。
-    final style = base
+    final bar = base
         .copyWith(bgColor: fill, color: ink, vars: {Tokens.currentColor: ink, Tokens.currentBgColor: surface})
         .merge(overrides);
-    return AppBar(
-      ignoreStatusBar: ignoreStatusBar,
-      statusBarScrim: theme.statusBarShadow! && style.gradient == null ? const Color(0x33000000) : null,
-      style: style,
+    return buildBar(
+      statusBarScrim: theme.statusBarShadow! && bar.gradient == null ? const .new(0x33000000) : null,
+      style: bar,
       scrolledUnderStyle: under,
-      child: Div(
-        style: .new(
-          clipBehavior: .hardEdge,
-          padding: style.padding == null ? const EdgeInsets.symmetric(horizontal: 4) : null,
-          vars: style.iconColor == null ? null : {Tokens.currentColor: style.iconColor!},
-        ),
-        child: AppBar.buildToolbar(
-          context,
-          leading: leading,
-          automaticallyImplyLeading: automaticallyImplyLeading,
-          backButtonBuilder: AndroidAppBar._backButton,
-          title: title,
-          // leading 已由 NavigationToolbar 撑满高度，末尾只拉高默认图标热区。
-          actions: [
-            for (final action in actions)
-              if (action is IconButton && action.style?.height == null ||
-                  action is AndroidMoreButton && action.child == null)
-                SizedBox(height: double.infinity, child: action)
-              else
-                action,
-          ],
-          centerTitle: theme.centerTitle!,
-          middleSpacing: 12,
-        ),
+      toolbarStyle: .new(
+        clipBehavior: .hardEdge,
+        padding: bar.padding == null ? const .symmetric(horizontal: 4) : null,
+        vars: bar.iconColor == null ? null : {Tokens.currentColor: bar.iconColor!},
       ),
+      backButtonBuilder: _backButton,
+      // 末尾只拉高默认图标热区，不拉长调用者给定尺寸的操作。
+      actionSlot: (action) =>
+          action is IconButton && action.style?.height == null || action is AndroidMoreButton && action.child == null
+          ? SizedBox(height: double.infinity, child: action)
+          : action,
+      centerTitle: theme.centerTitle!,
+      middleSpacing: 12,
     );
   }
 
@@ -110,5 +118,11 @@ class const AndroidAppBar({
     final scope = Scaffold.maybeOf(context);
     final page = scope?.inAppBar == true ? scope!.style.resolveEnvironment(context).bgColor : null;
     return page == null ? vars.currentBgColor : Color.alphaBlend(page, vars.currentBgColor);
+  }
+
+  Style? _m3Under(StyleContext vars, double elevation, Style? custom) {
+    if (elevation == 0 || custom?.bgColor != null || custom?.gradient != null) return null;
+    final bg = vars.surfaceContainer;
+    return .new(bgColor: bg, vars: {Tokens.currentBgColor: bg});
   }
 }

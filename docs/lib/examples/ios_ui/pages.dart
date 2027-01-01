@@ -8,7 +8,7 @@ import 'package:ios_ui/ios_ui.dart';
 Widget iosPages() => const IosApp(
   initialRoute: '/',
   home: IosPageScaffold(
-    navigationBar: IosNavigationBar(middle: 'Prints'),
+    navigationBar: AppBar.buildToolbar(title: 'Prints'),
     child: _Gallery(),
   ),
 );

@@ -75,7 +75,12 @@ final _m2Style = Style(
 
     // 导航与容器
     Tokens.tabs: const Style(minWidth: 90, maxWidth: 264, minHeight: 48),
-    Tokens.appBar: const AppBarThemeData(centerTitle: false, statusBarShadow: true, elevation: 4),
+    Tokens.appBar: const AndroidAppBarThemeData(
+      style: .new(height: 56, fontSize: 20, fontWeight: .w500),
+      centerTitle: false,
+      statusBarShadow: true,
+      elevation: 4,
+    ),
     Tokens.groupBox: const GroupBoxThemeData(
       titleStyle: .new(
         padding: .fromLTRB(16, 16, 16, 8),

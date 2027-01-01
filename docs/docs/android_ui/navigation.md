@@ -2,7 +2,7 @@
 
 ## 顶栏、底栏与更多操作
 
-从 `package:core_widgets/base_widgets.dart` 导入 [Scaffold](../core_widgets/base_widgets/navigation#scaffold)，搭配 `AndroidAppBar` 和 `BottomTabBar`。页面自动读取 `AndroidComponents` 的明暗底色。
+从 `package:core_widgets/base_widgets.dart` 导入 [Scaffold](../core_widgets/base_widgets/navigation#scaffold)，搭配 `AppBar.buildToolbar` 和 `BottomTabBar`。页面自动读取 `AndroidComponents` 的明暗底色。
 
 下面的 M2 示例中，切换 Mail 和 Star，再从顶栏菜单返回收件箱。换成 `AndroidComponents(version: .m3)` 后，顶栏由 56 增高到 64，底栏由 56 增高到 80，选中图标背后会出现胶囊形标记。参见[版本对照](./#versions)。
 

@@ -16,6 +16,7 @@ import '../components/form/slider/index.dart' show IosSliderState;
 import '../components/form/switch/index.dart' show IosSwitchState;
 import '../components/form/text_field/index.dart' show IosInputState, IosInputThemeData;
 import '../components/form/text_selection/index.dart';
+import '../components/navigation/navigation_bar/index.dart' show IosAppBarState;
 import '../components/navigation/tab_bar/index.dart' show IosBottomTabBarState;
 import '../components/navigation/tabs/index.dart' show IosTabsState;
 import 'theme.dart' show IosColors;
@@ -65,6 +66,9 @@ class IosComponents extends Components {
 
   @override
   IosInputState createInputState() => .new();
+
+  @override
+  IosAppBarState createAppBarState() => .new();
 
   @override
   IosBottomTabBarState createBottomTabBarState() => .new();

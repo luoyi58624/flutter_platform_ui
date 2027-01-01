@@ -29,7 +29,7 @@ class _NavigationExampleState extends State<NavigationExample> {
     child: Column(
       mainAxisSize: .min,
       children: [
-        AndroidAppBar(
+        AppBar.buildToolbar(
           ignoreStatusBar: true,
           automaticallyImplyLeading: false,
           title: const ['正在收听', '我的收藏', '最近播放'][_index],

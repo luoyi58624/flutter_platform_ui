@@ -46,6 +46,7 @@ import '../components/form/select/index.dart' show AndroidSelectState;
 import '../components/form/slider/index.dart' show AndroidSliderState;
 import '../components/form/switch/index.dart' show AndroidSwitchState;
 import '../components/form/time_picker/index.dart' show AndroidTimePickerState;
+import '../components/layout/app_bar/index.dart' show AndroidAppBarState, AndroidAppBarThemeData;
 import '../components/layout/bottom_tab_bar/index.dart' show AndroidBottomTabBarState;
 import '../components/mobile/picker/index.dart' show AndroidPickerState;
 import '../components/navigation/tabs/index.dart' show AndroidTabsState;
@@ -84,6 +85,12 @@ extension AndroidDesign on BuildContext {
     return identical(theme, preset) ? preset : preset.merge(theme);
   }
 
+  /// 普通主题可只声明标题或背景，阴影和遮罩仍取当前版本。
+  AndroidAppBarThemeData appBarTheme(AppBarThemeData theme) {
+    final preset = (useM3 ? _m3Style : _m2Style).vars![Tokens.appBar] as AndroidAppBarThemeData;
+    return identical(theme, preset) ? preset : preset.merge(theme);
+  }
+
   bool get useM3 {
     // 版本只影响外观。通过既有样式变量让 const 子节点和正在播放的波纹收到版本变化。
     final version = StyleContext(this).getVar<AndroidVersion>(AndroidVersion);
@@ -118,6 +125,9 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidAppBarState createAppBarState() => .new();
 
   @override
   AndroidBottomTabBarState createBottomTabBarState() => .new();

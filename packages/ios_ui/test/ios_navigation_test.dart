@@ -26,9 +26,9 @@ void main() {
 
   testWidgets('iOS 26 的返回按钮和自定义前置按钮均保留圆形，不被 56 点导航栏拉长', (tester) async {
     const first = Scaffold(
-      appBar: IosNavigationBar(
+      appBar: AppBar.buildToolbar(
         leading: IosNavigationBarBackButton(semanticLabel: '退出'),
-        middle: '列表',
+        title: '列表',
       ),
     );
     await tester.pumpWidget(host(first));
@@ -39,7 +39,7 @@ void main() {
         nav.push<void>(
           IosPageRoute(
             fullscreenDialog: name == '关闭',
-            builder: (_) => const Scaffold(appBar: IosNavigationBar(middle: '详情')),
+            builder: (_) => const Scaffold(appBar: AppBar.buildToolbar(title: '详情')),
           ),
         );
         await tester.pumpAndSettle();
@@ -58,7 +58,7 @@ void main() {
   });
 
   testWidgets('导航栏消费顶部安全区，子路由自动返回，全屏路由可关闭', (tester) async {
-    const home = Scaffold(appBar: IosNavigationBar(middle: '首页'));
+    const home = Scaffold(appBar: AppBar.buildToolbar(title: '首页'));
     await tester.pumpWidget(host(home, version: .ios18, padding: const .only(top: 24)));
     await tester.pumpAndSettle();
     expect(button('返回'), findsNothing);
@@ -68,7 +68,7 @@ void main() {
       navigator.push<void>(
         PageRouteBuilder(
           fullscreenDialog: fullscreen,
-          pageBuilder: (_, _, _) => const Scaffold(appBar: IosNavigationBar(middle: '详情')),
+          pageBuilder: (_, _, _) => const Scaffold(appBar: AppBar.buildToolbar(title: '详情')),
         ),
       );
       await tester.pumpAndSettle();
@@ -176,11 +176,11 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       host(
-        const Center(child: IosNavigationBar(middle: '详情')),
+        const Center(child: AppBar.buildToolbar(title: '详情')),
         version: .ios18,
       ),
     );
-    final context = tester.element(find.byType(IosNavigationBar));
+    final context = tester.element(find.byType(AppBar));
     final result = IosActionSheet.show<int>(
       context,
       dismissible: false,

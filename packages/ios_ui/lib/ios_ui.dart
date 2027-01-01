@@ -48,6 +48,8 @@ export 'package:core_widgets/base_widgets.dart'
         TableRowContext,
         Tabs,
         BottomTabBar,
+        AppBar,
+        AppBarThemeData,
         Button,
         ButtonThemeData,
         ButtonGroup,

@@ -24,7 +24,7 @@ void main() {
             navigatorKey: keys[i],
             defaultTitle: 'Tab $i',
             builder: (_) => IosPageScaffold(
-              navigationBar: const IosNavigationBar(),
+              navigationBar: const AppBar.buildToolbar(),
               child: Div(child: 'Root $i'),
             ),
             routes: {'/details': (_) => IosPageScaffold(child: Div(child: 'Page $i'))},

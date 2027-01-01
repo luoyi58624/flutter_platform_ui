@@ -25,7 +25,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart'
     show
-        AndroidAppBar,
+        AppBar,
         BottomTabBar,
         AndroidComponents,
         Form,
@@ -73,7 +73,10 @@ void main() {
     await tester.tap(label('Shapes and motion'));
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsOneWidget);
-    await tester.tap(find.byType(IconButton).first);
+    final back = tester
+        .widget<NavigationToolbar>(find.byType(NavigationToolbar))
+        .leading!;
+    await tester.tap(find.byWidget(back));
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsNothing);
     final app = tester.widget<WidgetsApp>(find.byType(WidgetsApp));
@@ -113,7 +116,7 @@ void main() {
     expect(find.byType(BottomTabBar), findsNothing);
     await tester.tap(
       find.descendant(
-        of: find.byType(AndroidAppBar),
+        of: find.byType(AppBar),
         matching: find.byType(IconButton),
       ),
     );

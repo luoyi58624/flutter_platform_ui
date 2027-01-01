@@ -1,13 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show TokenExt, Divider;
+import 'package:core_widgets/base_widgets.dart' show AppBar, Tokens, TokenExt, Divider, ListTile;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
 import '../../../presentation/page_route/index.dart';
-
-import 'package:core_widgets/base_widgets.dart' show ListTile;
 
 import '../../layout/page_scaffold/index.dart';
 import '../../layout/scroll_view/index.dart';
@@ -268,7 +266,7 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
         final compact = width < widget.breakpoint;
         final sidebar = IosPageScaffold(
           backgroundColor: compact ? null : vars.cardColor,
-          navigationBar: IosNavigationBar(middle: widget.sidebarTitle, automaticallyImplyLeading: false),
+          navigationBar: AppBar.buildToolbar(title: widget.sidebarTitle, automaticallyImplyLeading: false),
           child: IosSidebar<T>(
             key: _sidebar,
             items: widget.items,
@@ -282,10 +280,10 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
         final detail = current == null
             ? null
             : IosPageScaffold(
-                navigationBar: IosNavigationBar(
-                  middle: current.title,
+                navigationBar: AppBar.buildToolbar(
+                  title: current.title,
                   automaticallyImplyLeading: compact,
-                  backButtonLabel: widget.backButtonLabel,
+                  style: .new(vars: {Tokens.appBar: IosAppBarThemeData(backButtonLabel: widget.backButtonLabel)}),
                 ),
                 child: Builder(key: _detail, builder: (context) => widget.detailBuilder(context, current.value)),
               );

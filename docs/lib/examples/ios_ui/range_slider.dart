@@ -9,7 +9,7 @@ import 'package:ios_ui/ios_ui.dart';
 Widget iosRangeSlider() => const IosApp(
   initialRoute: '/',
   home: IosPageScaffold(
-    navigationBar: IosNavigationBar(middle: 'Hours'),
+    navigationBar: AppBar.buildToolbar(title: 'Hours'),
     child: Center(
       child: SizedBox(width: 360, child: Scroll.single(child: _Hours())),
     ),
