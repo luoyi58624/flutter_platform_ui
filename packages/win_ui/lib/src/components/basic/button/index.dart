@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonState, transparent;
+import 'package:core_widgets/base_widgets.dart' show ButtonState, ThemeType, TokenExt, transparent;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -19,6 +20,8 @@ class WinButtonState extends ButtonState {
   Style buildDefaultStyle() {
     final base = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
+    // 只有原生普通按钮使用桌面版本的底图；文字、描边不能继承 Aero 渐变。
+    if (widget.variant != .base || widget.type != null && !_primary) return base.merge(_variant(skin));
     final styles = _primary ? _primaryStyles : _regularStyles;
     final defaults = styles[skin] ??= _defaults(skin);
     final noMotion = defaults.transition != null && MediaQuery.maybeDisableAnimationsOf(context) == true;
@@ -43,6 +46,38 @@ class WinButtonState extends ButtonState {
       iconColor: ink,
       onHover: style.onHover?.copyWith(color: surface.color, iconColor: surface.iconColor),
       onTap: style.onTap?.copyWith(color: surface.color, iconColor: surface.iconColor),
+    );
+  }
+
+  /// 显式语义色取自当前上下文，不能按全局系统配色缓存。
+  Style _variant(ControlSkin skin) {
+    final type = widget.type;
+    final filled = widget.variant == .flat || widget.variant == .base;
+    final accent = skin.contrast ? skin.accent : Div.of(context).getColor(type ?? ThemeType.primary);
+    final fill = filled ? accent : transparent;
+    final ink = filled
+        ? skin.foregroundFor(widget.style?.bgColor ?? fill)
+        : type == null || skin.contrast
+        ? skin.ink
+        : accent;
+    final edge = type == null ? themeData.borderColor : accent;
+    return .new(
+      lineHeight: 1.25,
+      cursor: SystemMouseCursors.basic,
+      color: ink,
+      iconColor: ink,
+      bgColor: fill,
+      border: widget.variant == .outline && themeData.borderWidth! > 0
+          ? .all(borderWidth: themeData.borderWidth, borderColor: skin.contrast ? skin.ink : edge)
+          : null,
+      onHover: .new(bgColor: filled ? .lerp(fill, ink, .10) : skin.hotFill),
+      onTap: .new(bgColor: filled ? .lerp(fill, ink, .20) : skin.downFill),
+      onFocusVisible: skin.focus,
+      onDisabled: .new(
+        color: skin.disabledInk,
+        iconColor: skin.disabledInk,
+        bgColor: filled ? skin.editDisabled : null,
+      ),
     );
   }
 

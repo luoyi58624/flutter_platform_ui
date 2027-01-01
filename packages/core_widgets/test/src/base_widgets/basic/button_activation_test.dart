@@ -18,7 +18,9 @@ class _Actions {
 
 void main() {
   final buttonSurface = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
-  Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
+  Widget buttons(Widget child) => App(
+    child: Directionality(textDirection: .ltr, child: child),
+  );
 
   testWidgets('Widget 保留原始声明，只有非块级按钮增加收缩布局', (tester) async {
     const plain = Button(child: '查看');
@@ -231,12 +233,8 @@ void main() {
   testWidgets('禁用期间保留正文，不响应点击或读屏激活，恢复后可再次点击', (tester) async {
     var calls = 0;
     const label = TestBox(width: 28, height: 16);
-    Future<void> show({bool disabled = false}) => tester.pumpWidget(
-      Directionality(
-        textDirection: .ltr,
-        child: Button(disabled: disabled, onTap: (_) => calls++, child: label),
-      ),
-    );
+    Future<void> show({bool disabled = false}) =>
+        tester.pumpWidget(buttons(Button(disabled: disabled, onTap: (_) => calls++, child: label)));
     await show();
     final element = tester.element(find.byWidget(label));
     await tester.tap(buttonSurface);
@@ -263,7 +261,7 @@ void main() {
       buttons(
         Center(
           child: Button(
-            style: Style(minHeight: value.isOdd ? 24 : 44),
+            style: .new(minHeight: value.isOdd ? 24 : 44, padding: .zero),
             semanticLabel: '展开',
             focusNode: node,
             autofocus: true,

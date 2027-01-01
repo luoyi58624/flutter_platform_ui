@@ -9,10 +9,10 @@ extension on IosButtonState {
     required bool reduceMotion,
     required bool track,
   }) {
-    final surface = _surface(vars, normalInk: vars.textColor, fillDisabled: true);
     final style = widget.style;
     final filled = _filled;
     final accent = vars.getColor(widget.type ?? ThemeType.primary);
+    final surface = _surface(vars, normalInk: widget.type == null ? vars.textColor : accent, fillDisabled: true);
     final dark = vars.isDark;
     // 普通玻璃透出底层颜色，强调玻璃保留接近实色的色调，保证白色内容清晰。
     final fill = filled ? accent : vars.cardColor;

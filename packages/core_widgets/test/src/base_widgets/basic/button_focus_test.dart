@@ -17,14 +17,16 @@ void main() {
     addTearDown(button.dispose);
     var presses = 0;
     await tester.pumpWidget(
-      ElTestApp(
-        home: KeepFocusScope(
-          child: Column(
-            children: [
-              Editable(focusNode: first, autofocus: true, maxLine: 1),
-              Editable(focusNode: second, maxLine: 1),
-              Button(focusNode: button, onTap: (_) => presses++, child: '插入'),
-            ],
+      App(
+        child: ElTestApp(
+          home: KeepFocusScope(
+            child: Column(
+              children: [
+                Editable(focusNode: first, autofocus: true, maxLine: 1),
+                Editable(focusNode: second, maxLine: 1),
+                Button(focusNode: button, onTap: (_) => presses++, child: '插入'),
+              ],
+            ),
           ),
         ),
       ),
@@ -64,15 +66,17 @@ void main() {
     addTearDown(editor.dispose);
     var presses = 0;
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: KeepFocusScope(
-            child: Popup(
-              key: popup,
-              popupBuilder: (context, child) =>
-                  TapRegion(groupId: KeepFocusScope.groupOf(context), behavior: .translucent, child: child),
-              builder: (_) => Button(onTap: (_) => presses++, child: '插入'),
-              child: SizedBox(width: 240, child: Editable(focusNode: editor, autofocus: true, maxLine: 1)),
+      App(
+        child: ElTestApp(
+          home: Center(
+            child: KeepFocusScope(
+              child: Popup(
+                key: popup,
+                popupBuilder: (context, child) =>
+                    TapRegion(groupId: KeepFocusScope.groupOf(context), behavior: .translucent, child: child),
+                builder: (_) => Button(onTap: (_) => presses++, child: '插入'),
+                child: SizedBox(width: 240, child: Editable(focusNode: editor, autofocus: true, maxLine: 1)),
+              ),
             ),
           ),
         ),

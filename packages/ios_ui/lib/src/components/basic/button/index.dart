@@ -15,12 +15,13 @@ part 'ios26.dart';
 /// 玻璃光源、透镜和当前按钮共用一次挂载周期。
 class IosButtonState extends ButtonState with GlassSurface {
   bool get _filled => widget.variant == .flat;
+  bool get _plain => widget.variant == .text || widget.variant == .outline;
 
   Alignment _light = .center;
 
   @override
   bool get needsLens =>
-      !widget.disabled && !widget.loading && widget.style?.backdropFilter == null && widget.style?.borderRadius == null;
+      !_plain && !disabled && widget.style?.backdropFilter == null && widget.style?.borderRadius == null;
 
   /// 记录局部光源，按下、取消和滚动竞争仍由 Button 的按压态控制。
   void _trackLight(PointerEventDetails details) {
@@ -35,8 +36,8 @@ class IosButtonState extends ButtonState with GlassSurface {
   }
 
   bool get _track =>
-      !widget.disabled &&
-      !widget.loading &&
+      !_plain &&
+      !disabled &&
       widget.style?.gradient == null &&
       ControlSkin.of(context).canUseGlass(context) &&
       MediaQuery.maybeDisableAnimationsOf(context) != true;
@@ -61,10 +62,10 @@ class IosButtonState extends ButtonState with GlassSurface {
   Style buildDefaultStyle() {
     final base = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
-    final glass = !widget.disabled && !widget.loading && skin.canUseGlass(context);
+    final glass = !_plain && !disabled && skin.canUseGlass(context);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final vars = Div.of(context);
-    final surface = skin.liquid
+    final surface = skin.liquid && !_plain
         ? _ios26(
             vars,
             capsule: base.borderRadius == BorderRadius.circular(999),
@@ -94,6 +95,9 @@ class IosButtonState extends ButtonState with GlassSurface {
       iconColor: ink,
       vars: {Tokens.currentColor: ink},
       bgColor: filled ? accent : null,
+      border: widget.variant == .outline && themeData.borderWidth! > 0
+          ? .all(borderWidth: themeData.borderWidth, borderColor: widget.type == null ? themeData.borderColor : accent)
+          : null,
       onFocusVisible: .new(outline: .new(outlineColor: accent, outlineWidth: 2, outlineOffset: 2)),
       onDisabled: .new(
         cursor: SystemMouseCursors.basic,
