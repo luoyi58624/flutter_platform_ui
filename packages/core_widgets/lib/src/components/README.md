@@ -1,8 +1,8 @@
 # base_widgets
 
-独立的无品牌基础组件。无需组件 Provider 或全局样式注册，直接使用就有简单外观。基础组件、Flutter 类型和样式分别导入。
+从 `package:core_widgets/base_widgets.dart` 导入公共组件。在 `main` 中选定 `Components.instance`，用 `App` 挂载对应预设；不指定平台时使用基础实现。组件的 `createState()` 读取当前实现。运行中切换设计语言需要让目标子树重新创建 State，单纯重建不会替换已经挂载的 State。
 
-同一位置的外观只选一份：实例样式优先，其次是已有的上层预设，最后才用内置默认值。传入 `style: const .new()` 即可去掉这一位置的外观，不需要逐个清除背景、内边距和交互色。布局、焦点和读屏行为独立于外观；多部件控件的外框、选项等分别设置。
+以按钮为例：`ButtonState` 从最近的样式环境读取 `Tokens.button`，平台在 `super.buildDefaultStyle()` 上补充差异，最后合并实例的 `style`。只改文字颜色不会清掉尺寸和间距。局部预设用上层 `Div` 的 `Style.vars` 覆盖，平台专属字段放在对应的主题子类里，不作为公共组件参数。
 
 ```dart
 import 'package:core_widgets/base_widgets.dart';
@@ -37,13 +37,13 @@ class SaveButton extends StatelessWidget {
 | `overlays` | PopupBubble、OverlayTransition、MenuBar、ContextMenu、Dropdown、弹窗和通知 |
 | `navigation` | Scaffold、AppBar、BottomTabBar、Tabs |
 | `data` | ListTile、[Preview](data/preview.md)、[Table](data/table/README.md)、[Tree](data/tree/README.md) |
-| `foundation` | 布尔控件状态、选项和标签 |
+| `foundation` | 选项和标签 |
 
 `Radio.toggle(label: '快递')`、`Checkbox.toggle(label: '礼品包装')` 和 `Tag.toggle(label: '加急')` 可以直接使用。独立复选框可用 `indeterminate: true` 显示半选。分组内用 `Radio(value: 1, label: '快递')`、`Checkbox(value: 'gift', label: '礼品包装')`，两者都必须传 `value`，`label` 只负责显示。分组的 `onChanged` 通知选择结果。未设置 `max` 的复选组可用 `Checkbox.indeterminate(items, label: '全选')` 按全部可选值自动切换全选和清空。
 
-`Radio`、`Checkbox`、`Switch` 只传样式、不传标签或构建器时仍只画样式本身。组件库用 `builder` 替换标记时不会叠加默认外观。`Slider` 默认绘制轨道和端点，若只需保留交互，可传 `builder: (_, _) => const .new()`。
+`Radio`、`Checkbox`、`Switch` 通过 `style` 设置整项的热区和文字，不会隐藏圆点、勾选框或开关。需要替换标记时使用 `builder`。`Slider` 默认绘制轨道和端点，若只需保留交互，可传 `builder: (_, _) => const .new()`。
 
-`Button` 和 `IconButton` 分别在自己的 State 内构建 `Div`，指针、键盘和读屏共用同一个激活动作。`Card` 继承 `Div`，用 `semanticLabel` 命名区域，正文和内部控件保留各自的语义。省略 `selected` 表示普通区域，显式传入布尔值才声明选中状态。`disabled` 禁用交互但保留可读内容；`autofocus`、`focusNode` 和 `event` 沿用 Div 的行为，不自动添加按钮语义。
+`Button` 和 `IconButton` 分别在自己的 State 内构建 `Div`，指针、键盘和读屏共用同一个激活动作。`CardState` 在内部构建 `Div`，整卡点击由 `event.onTap` 处理。用 `semanticLabel` 命名区域，正文和内部控件保留各自的语义。省略 `selected` 表示普通区域，显式传入布尔值才声明选中状态。`disabled` 禁用交互但保留可读内容；`autofocus`、`focusNode` 和 `event` 沿用 Div 的行为，不自动添加按钮语义。
 
 [ModelValue](../widgets/model_value.dart) 从 `widgets.dart` 导入，[Popup](../cores/popup/README.md) 和 [Progress](../cores/progress/README.md) 从 `cores.dart` 导入。表单绑定 `FormModelValueMixin` 由 `base_widgets.dart` 提供。
 
@@ -51,6 +51,6 @@ class SaveButton extends StatelessWidget {
 
 气泡面板使用 `PopupBubble`，通知等服务使用独立的 `OverlayTransition`。
 
-从 `cores.dart` 导入 [Menu 和 MenuItem](../cores/menu/index.dart)。自定义菜单行使用 `Menu.itemBuilder` 装饰已有行，让菜单保留焦点、键盘处理和子菜单锚点。`desktop` 只控制该实例及其子菜单。普通弹层通过 `transition` 设置过渡；不传不附加品牌动画。
+从 `cores.dart` 导入 [Menu 和 MenuItem](data/menu/index.dart)。`MenuState.desktop` 选择桌面级联或移动滑选行为，菜单项的外观通过 `MenuItem.style` 设置。键盘导航、焦点和子菜单定位由组件统一处理。
 
 `MenuItem.shortcut` 使用 `foundation.dart` 的 [Shortcut](../foundation/shortcut/shortcut.dart)。菜单持焦时先匹配当前面板，再查父级；菜单栏可匹配整个命令树。设置菜单项不会注册应用级快捷键，菜单关闭后仍需生效的命令应由应用单独绑定。

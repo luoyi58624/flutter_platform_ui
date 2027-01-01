@@ -2,7 +2,7 @@
 
 从 `package:android_ui/android_ui.dart` 导入 Android 组件。安装 `AndroidComponents` 后直接使用 **Button、Input**，不用在预设里注册控件构造器。
 
-在应用入口用 `AndroidComponents(version: .m3)` 启用 Material 3。省略 `version` 时仍使用 Material 2。两版共享组件类、控制器和业务值，运行中切换不必替换页面。
+在应用入口用 `AndroidComponents(version: .m3)` 启用 Material 3。省略 `version` 时仍使用 Material 2。两版共享组件类、控制器和业务值。示例切换全局实现时只重挂目标子树，控制器和业务值放在子树外。
 
 同一个 `Button` 由 [AndroidButtonState](lib/src/components/basic/button/index.dart) 接管外观和波纹。[m2.dart](lib/src/components/basic/button/m2.dart) 和 [m3.dart](lib/src/components/basic/button/m3.dart) 分别定义两种外观。应用不需要直接导入内部文件。
 
@@ -90,14 +90,14 @@ const Div(
 ```
 
 - 主题按字段合并，未设置的值继续继承。组件读取**祖先**的 token，当前组件自己声明的 `style.vars` 留给后代。按钮组直接使用 `Tokens.button`，数字框、下拉、日期和时间字段共用 `Tokens.input`。
-- 迁移旧主题时，把组件类名键改为 [Tokens 中对应的键](../core_widgets/lib/src/base_widgets/app/theme.dart)。输入框、滑块、开关、标签、表单项、滚轮、分组框、顶栏、表格、树和提示的主题类型去掉 `M2` 前缀。例如 `Tokens.switchControl: SwitchThemeData(...)`。
+- 迁移旧主题时，把组件类名键改为 [Tokens 中对应的键](../core_widgets/lib/src/components/app/theme.dart)。输入框、滑块、开关、标签、表单项、滚轮、分组框、顶栏、表格、树和提示的主题类型去掉 `M2` 前缀。例如 `Tokens.switchControl: SwitchThemeData(...)`。
 - 对话框、抽屉、消息和轻提示分别用 `Tokens.dialog`、`Tokens.drawer`、`Tokens.message`、`Tokens.toast` 对应的 `Style`。轻提示位置用 `Tokens.toastAlignment` 或 `AndroidToast.show(alignment: ...)`。菜单面板与菜单行共用 `Tokens.menu: MenuStyle(style: ..., itemStyle: ...)`，菜单栏根项用 `Tokens.menuBarItem`。
 - `Slider<double>` 和 `Slider<List<double>>.range` 共用一个滑块状态。原来的 `controlKey` 改传 `key`，读写同一个 `SliderState`。可运行的共享与覆盖示例见[主题测试](test/shared_themes_test.dart)。
 
 ## 使用哪些类型
 
 - 页面布局：从 `package:core_widgets/base_widgets.dart` 导入 `Scaffold`，搭配 `AppBar.buildToolbar`、`Tabs`、`BottomTabBar`。页面默认使用 `AndroidComponents` 提供的明暗底色并避让剩余安全区。
-- [标签页](example/lib/src/examples/tabs.dart)：`Tabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共用 `controller: pages`（一个 `PageDriver`）即可双向联动。标题可用 `equalWidth: false` 按内容取宽，`centerActive: true` 激活时居中，`Tokens.tabs` 设为 `AndroidTabsThemeData(showArrows: true)` 后 溢出时显示滚动箭头。普通正文直接放入 `TabItem.child`，无需控制器。
+- [标签页](example/lib/src/examples/tabs.dart)：`Tabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共用 `controller: pages`（一个 `PageDriver`）即可双向联动。标题可用 `equalWidth: false` 按内容取宽，`centerActive: true` 激活时居中，`Tokens.tabs` 设为 `AndroidTabsThemeData(showArrows: true)` 后溢出时显示滚动箭头。普通正文直接放入 `TabItem.child`，无需控制器。
 - 操作与卡片：Button、ButtonGroup、IconButton、Card。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
 - 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
 - `RadioGroup<T>` 中用 `Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
@@ -133,7 +133,7 @@ AndroidMoreButton(
 
 ## 表单提交
 
-保存按钮直接调用 `Form.of(context).submit()` 或 `formKey.currentState!.submit()`，返回 true 再读取模型。显式提交会按编辑器规则确认输入法候选、拦截单独的负号等数字残稿，失败时显示出错字段。无需在每个输入框挂 Key，也不要先主动失焦让数字被舍入。仅检查已写回模型的值用 `validate()`。参见[报名](example/lib/src/examples/form.dart)、[带独立草稿的编辑弹窗](example/lib/src/examples/table.dart)和[基础表单契约](../core_widgets/lib/src/base_widgets/forms/form/README.md)。
+保存按钮直接调用 `Form.of(context).submit()` 或 `formKey.currentState!.submit()`，返回 true 再读取模型。显式提交会按编辑器规则确认输入法候选、拦截单独的负号等数字残稿，失败时显示出错字段。无需在每个输入框挂 Key，也不要先主动失焦让数字被舍入。仅检查已写回模型的值用 `validate()`。参见[报名](example/lib/src/examples/form.dart)、[带独立草稿的编辑弹窗](example/lib/src/examples/table.dart)和[基础表单契约](../core_widgets/lib/src/components/forms/form/README.md)。
 
 ## 提示与消息
 

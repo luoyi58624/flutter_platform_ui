@@ -22,7 +22,7 @@
 | [开关和滑块](./controls)、[区间滑块](./range_slider) | 横拖开始后可在控件外往返，数值限制在轨道范围。开关只在松手时判定。 |
 | [普通按钮](./button)、[操作菜单](./action_sheet)、[文本编辑命令](./text_selection) | 移到有效操作之外松手不会执行命令。 |
 
-前两类的 `followFinger` 默认为 `true`，设为 `false` 后需要回到有效项内松手。iOS 18 和 26 的命中规则一致，只有 26 显示按住时抬起的液态玻璃。自定义操作组可用 `TouchActionScope(followAxis: .horizontal, child: group)`；不传轴时保持严格命中。
+分段选择器始终跟随。固定页签和底部标签栏分别通过 `Tokens.tabs` 和 `Tokens.bottomTabBar` 中的 `IosTabsThemeData(followFinger: false)` 关闭跟随；分组工具栏直接设置 `followFinger: false`。关闭后需要回到有效项内松手。iOS 18 和 26 的命中规则一致，只有 26 显示按住时抬起的液态玻璃。自定义操作组可用 `TouchActionScope(followAxis: .horizontal, child: group)`；不传轴时保持严格命中。
 
 ## 添加依赖
 

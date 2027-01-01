@@ -2,7 +2,7 @@
 
 `TextEngine` 是 `RenderDiv` 内部负责文字的普通对象，本身不是 `RenderObject`。`StyleEngin` 求出样式，`RenderDiv` 给出盒内约束，`TextEngine` 通过[本包的 `TextPainter`](painter.dart#L14) 调用 Flutter 排版和绘制。
 
-[本包的 `Text`](../../text.dart#L14) 继承 `Div`，传入字符串也走下面这条路。如果把 Flutter 自带的 `Text` 作为 `Div.child` 传入，外层 `Div` 挂载的是 Widget 子树，段落由 Flutter 的 `RenderParagraph` 负责。
+[本包的 `Text`](../../../components/basic/text/text.dart) 继承 `Div`，传入字符串也走下面这条路。如果把 Flutter 自带的 `Text` 作为 `Div.child` 传入，外层 `Div` 挂载的是 Widget 子树，段落由 Flutter 的 `RenderParagraph` 负责。
 
 ## 从 `Div(child: 'Ag')` 开始读
 
