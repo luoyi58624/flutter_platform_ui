@@ -55,7 +55,7 @@ class WinDocumentsExample extends HookWidget {
                   label: 'Note $id',
                   child: WinTextEditor(
                     key: ValueKey(id),
-                    wordWrap: wrap.value,
+                    style: .new(softWrap: wrap.value),
                     placeholder: 'Start typing...',
                   ),
                 ),

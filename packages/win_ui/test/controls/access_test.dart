@@ -69,7 +69,7 @@ void main() {
         mainAxisSize: .min,
         children: [
           Input(placeholder: '输入文字'),
-          Input(caretStyle: .new(width: 3)),
+          Input(themeData: .new(caretStyle: .new(width: 3))),
         ],
       ),
       components: .new(caretStyle: caret),

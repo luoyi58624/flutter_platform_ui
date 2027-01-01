@@ -939,7 +939,7 @@ class _FormsPanel extends StatelessWidget {
         Input(
           modelValue: name,
           style: _inputStyle,
-          placeholderStyle: const Style(color: Color(0xffb9aea6), fontSize: 14),
+          themeData: const .new(placeholderStyle: .new(color: .new(0xffb9aea6), fontSize: 14)),
           placeholder: '比如：大坏蛋',
           maxLength: 12,
         ),

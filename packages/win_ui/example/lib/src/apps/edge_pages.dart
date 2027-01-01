@@ -339,9 +339,9 @@ extension _Pages on _Edge {
             key: ValueKey((item.id, item.modified, item.text)),
             value: item.text,
             readOnly: true,
-            wordWrap: true,
+
             fixedScrollbars: false,
-            style: const .new(fontSize: 16, padding: .all(20)),
+            style: const .new(softWrap: true, fontSize: 16, padding: .all(20)),
           )
         : _document(item.name, [Text(item.path), _heading(item.type), if (!item.folder) Text(item.sizeText)]);
     return Column(

@@ -234,7 +234,7 @@ class _AppPickerState extends State<_AppPicker> {
                         child: Input(
                           autofocus: true,
                           style: const .new(width: '100%', fontSize: 14, color: .new(0xffffffff)),
-                          caretStyle: const .new(color: .new(0xffffffff)),
+                          themeData: const .new(caretStyle: .new(color: .new(0xffffffff))),
                           onChanged: (value) => setState(() => _query = value),
                           onSubmitted: (text) {
                             if (_matches(text).firstOrNull case final entry?) widget.onOpen(entry);

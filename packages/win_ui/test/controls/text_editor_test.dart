@@ -44,7 +44,13 @@ void main() {
         WinStage.build(
           SizedBox(
             height: 142,
-            child: WinTextEditor(key: key, modelValue: value, wordWrap: wrap, fixedScrollbars: fixed, autofocus: true),
+            child: WinTextEditor(
+              key: key,
+              modelValue: value,
+              style: .new(softWrap: wrap),
+              fixedScrollbars: fixed,
+              autofocus: true,
+            ),
           ),
           dark: dark,
         ),
@@ -81,7 +87,10 @@ void main() {
         WinStage.build(
           SizedBox(
             height: 150,
-            child: WinTextEditor(key: key, wordWrap: wrap),
+            child: WinTextEditor(
+              key: key,
+              style: .new(softWrap: wrap),
+            ),
           ),
         ),
       );

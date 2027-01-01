@@ -11,20 +11,10 @@ class const WinRichEditBox({
   super.modelValue,
   super.onChanged,
   super.style,
-  super.caretStyle,
   super.autofocus,
   super.focusNode,
   super.readOnly,
-  super.disabled,
-  super.onFocus,
-  super.onBlur,
-  super.onKeyEvent,
-  super.inputFormatters,
-  super.inputConfiguration,
-  super.maxLength,
-  super.tapRegionGroupId,
   super.placeholder,
-  super.wordWrap = true,
   super.fixedScrollbars = false,
   final List<WinTextRun> initialRuns = const [],
 
@@ -37,6 +27,9 @@ class const WinRichEditBox({
 
 /// 富文本编辑状态。所有命令使用正文选区；失焦点击工具栏无需重新选择文字。
 class WinRichEditBoxState extends _DocumentState {
+  @override
+  bool get softWrap => field.style?.softWrap ?? true;
+
   @override
   WinRichEditBox get field => widget as WinRichEditBox;
 

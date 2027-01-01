@@ -42,7 +42,12 @@ class _Workspace extends State<WorkspaceSample> {
       size: const .new(281, 165),
       child: photo
           ? const SizedBox.expand(child: WallpaperPicture(.dusk, fit: .cover))
-          : WinTextEditor(key: ValueKey('inner-note-$n'), value: '在这里输入内容。', wordWrap: true, fixedScrollbars: false),
+          : WinTextEditor(
+              key: ValueKey('inner-note-$n'),
+              value: '在这里输入内容。',
+              style: const .new(softWrap: true),
+              fixedScrollbars: false,
+            ),
     );
   }
 

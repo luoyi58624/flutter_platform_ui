@@ -60,7 +60,7 @@ class _Documents extends State<DocumentSample> {
                   key: page.field,
                   value: page.source,
                   placeholder: '在此输入文字',
-                  wordWrap: _wrap,
+                  style: .new(softWrap: _wrap),
                   readOnly: _readOnly,
                 ),
               ),

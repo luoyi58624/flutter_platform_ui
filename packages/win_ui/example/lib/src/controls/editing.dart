@@ -34,8 +34,8 @@ class _FindSampleState extends State<FindSample> {
         child: WinTextEditor(
           key: _editor,
           value: '周六的骑行路线\n\n08:00　在湖畔公园南门集合。\n09:30　穿过松林，沿湖畔小路骑行。\n12:00　在码头附近午餐。',
-          wordWrap: true,
-          style: const .new(padding: .all(10), fontSize: 15),
+
+          style: const .new(softWrap: true, padding: .all(10), fontSize: 15),
         ),
       ),
       const Text('选中文字后打开查找，或将两处“湖畔”替换为“海边”。全部替换后，按一次撤销即可还原。'),

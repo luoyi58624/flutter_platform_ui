@@ -13,8 +13,6 @@ abstract class const _InputBase<D>({
   super.minLine,
   super.maxLine,
   super.placeholder,
-  super.placeholderStyle,
-  super.caretStyle,
   super.inputConfiguration,
   super.obscuringCharacter,
   super.inlineRules,
@@ -50,11 +48,10 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
   Style? get style => _resolvedStyle ?? _defaultStyle;
 
   @override
-  Style? get placeholderStyle =>
-      widget.placeholderStyle ?? theme?.placeholderStyle ?? (_resolvedStyle == null ? _defaultPlaceholderStyle : null);
+  Style? get placeholderStyle => theme?.placeholderStyle ?? (_resolvedStyle == null ? _defaultPlaceholderStyle : null);
 
   @override
-  CaretStyle? get caretStyle => widget.caretStyle ?? theme?.caretStyle;
+  CaretStyle? get caretStyle => theme?.caretStyle;
 
   @override
   Widget build(BuildContext context) {

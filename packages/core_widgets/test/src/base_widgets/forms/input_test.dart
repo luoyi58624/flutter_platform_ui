@@ -26,8 +26,10 @@ class _CustomEditableState extends EditableState<_CustomEditable> {
 void main() {
   Future<void> show(WidgetTester tester, Widget child) async {
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(child: SizedBox(width: 280, child: child)),
+      App(
+        child: ElTestApp(
+          home: Center(child: SizedBox(width: 280, child: child)),
+        ),
       ),
     );
     await tester.pump();

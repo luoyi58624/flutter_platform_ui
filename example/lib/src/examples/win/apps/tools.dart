@@ -72,7 +72,7 @@ class _ConsoleState extends State<_Console> {
                   focusNode: _focus,
                   autofocus: true,
                   style: const .new(width: '100%', fontSize: 14, color: .new(0xffffffff)),
-                  caretStyle: const .new(color: .new(0xffffffff)),
+                  themeData: const .new(caretStyle: .new(color: .new(0xffffffff))),
                   onSubmitted: _submit,
                 ),
               ),

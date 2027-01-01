@@ -280,8 +280,8 @@ class _PadState extends State<NotepadApp> {
                 focusNode: _focus,
                 modelValue: _model,
                 readOnly: preview,
-                wordWrap: wordWrap,
-                style: font.style.copyWith(fontSize: font.size! * zoom / 100),
+
+                style: font.style.copyWith(softWrap: wordWrap, fontSize: font.size! * zoom / 100),
               ),
             ),
             if (status && height >= 120)

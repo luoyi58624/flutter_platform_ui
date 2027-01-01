@@ -70,3 +70,4 @@
 - 按钮组取消 `inheritTheme` 和外层 `semantics`，选择栏的 tabBar 角色交由 Tabs 自己声明。只有单选保留页签、导航实际使用的自绘行；多选数量下限使用 min。默认、Android、Windows 统一由原有 RenderFlex 绘制共用边，平台只给边框样式；删除 Android 为每条接缝创建的 Stack、定位和 Div，不修改波纹扩展。
 - 分栏的虚拟侧栏和详情共用业务键索引、选择与定位，不再二次转发给 IosSidebar。单独的列表用 IosScrollView + ListTile；分栏返回名称读取已有的 IosAppBarThemeData.backButtonLabel。横竖窗口切换仍移动原详情和滚动状态。
 - iOS 标签页使用 IosTabController 作为唯一索引来源，保留重选、禁用回退和独立路由，去掉重复初值、页面与底栏样式及透传的 Navigator 参数。分页视口用 PageDriver 指定首屏，圆点继承前景色；精简两种滚动视图与 RawScrollbar 的 SDK 转发，保留实际的吸顶、刷新、拖动和控制器。
+- 输入框的占位与光标样式不再同时从构造参数和主题读取，统一写入 themeData。数字框只保留与数值编辑相关的事件，方向键仍交给 onKeyEvent，使用数字键盘。Windows 文档编辑器不再转发单行表单的限制与回调；换行使用 style.softWrap，默认纯文本关闭、富文本开启。

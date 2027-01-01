@@ -64,7 +64,7 @@ class _EditorState extends State<_Editor> {
             lineHeight: 1.5,
             onSelection: const .new(bgColor: .new(0x663b99fc)),
           ),
-          caretStyle: .new(color: color),
+          themeData: .new(caretStyle: .new(color: color)),
           onChanged: (text) => widget.apps.drafts[widget.entry] = text,
         ),
       ),

@@ -51,11 +51,21 @@ class _InputPageState extends State<InputPage> {
                   children: [
                     _field(
                       '活动名称',
-                      const Input(style: _frame, placeholderStyle: _hint, placeholder: '例如：周末骑行', maxLength: 24),
+                      const Input(
+                        style: _frame,
+                        themeData: .new(placeholderStyle: _hint),
+                        placeholder: '例如：周末骑行',
+                        maxLength: 24,
+                      ),
                     ),
                     _field(
                       '报名口令',
-                      const Input(style: _frame, placeholderStyle: _hint, placeholder: '输入后以圆点显示', obscureText: true),
+                      const Input(
+                        style: _frame,
+                        themeData: .new(placeholderStyle: _hint),
+                        placeholder: '输入后以圆点显示',
+                        obscureText: true,
+                      ),
                     ),
                     Wrap(
                       spacing: 24,
@@ -123,7 +133,7 @@ class _InputPageState extends State<InputPage> {
                       '活动备注',
                       const Input.textarea(
                         style: _frame,
-                        placeholderStyle: _hint,
+                        themeData: .new(placeholderStyle: _hint),
                         placeholder: '填写集合地点和注意事项…',
                         minLine: 3,
                         maxLine: 6,

@@ -27,7 +27,10 @@ class WinWindowExample extends HookWidget {
         title: 'Notes',
         size: const .new(330, 200),
         minimumSize: const .new(200, 120),
-        child: const WinTextEditor(wordWrap: true, placeholder: 'Type here...'),
+        child: const WinTextEditor(
+          style: .new(softWrap: true),
+          placeholder: 'Type here...',
+        ),
       );
     }
 

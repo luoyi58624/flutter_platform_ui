@@ -18,16 +18,10 @@ class const InputNumber({
   super.tapRegionGroupId,
   super.disabled,
   super.onPressed,
-  super.onFocus,
-  super.onBlur,
   super.onKeyEvent,
-  super.onAction,
   super.placeholder,
-  super.inputConfiguration,
   super.style,
-  super.placeholderStyle,
   super.themeData,
-  super.caretStyle,
 
   /// 紧随数值的只读单位。编辑、复制与输入法仍使用原始数值草稿。
   final String? unit,
@@ -75,7 +69,7 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
     return unit == null || unit.isEmpty ? null : ' $unit';
   }
 
-  /// 调用方没指定输入法配置时使用带符号、带小数点的数字键盘。
+  /// 数字输入使用带符号、带小数点的数字键盘。
   @override
   TextInputConfiguration get defaultInputConfiguration => const TextInputConfiguration(
     inputType: TextInputType.numberWithOptions(signed: true, decimal: true),

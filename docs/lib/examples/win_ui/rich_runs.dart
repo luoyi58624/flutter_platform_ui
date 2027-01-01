@@ -27,7 +27,7 @@ class _Runs extends HookWidget {
     final field = WinRichEditBox(
       key: editor,
       value: 'Review this draft.\nChoose a word and format the selection.',
-      wordWrap: wrap.value,
+      style: .new(softWrap: wrap.value),
       fixedScrollbars: true,
       initialRuns: const [
         .new(0, 6, .new(bold: true, color: .new(0xff175ab6))),
