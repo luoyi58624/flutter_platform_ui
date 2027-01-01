@@ -50,7 +50,7 @@ table.emptyBuilder = null;
 | --- | --- |
 | `key`、`prop`、`title` | 依次是业务身份、数据路径、表头显示内容。列键优先显式 key，其次非空 prop，否则可能依赖标题和位置。重排和缓存请给稳定身份 |
 | `type` | null 为普通列。`TableColumnType` 提供 `.index`、`.checkbox`、`.expanded`，可用 `values` 和 `name` 枚举；它不是 Dart enum |
-| `index`、`indexTextAlign` | 序号默认从 1 开始，整数指定起始值，自定义内容走 `slotBuilder`。数字在测量宽度内默认居中。`align` 决定整体位置 |
+| `index` | 序号默认从 1 开始，整数指定起始值，自定义内容走 `slotBuilder`。数字默认居中，跟随列的 `align`；标题可单独指定 `headerAlign` |
 | `width`、`minWidth`、`flex` | 正数。固定宽、最小宽和剩余空间权重。普通列需要自适应时用 `flex` 配合下限；内置列由表格定宽 |
 | `fixed`、`visible`、`resizable` | `TableColumnFixed.left` 或 `.right`，null 不固定；默认可见。普通列调宽开关默认跟随皮肤，内置列不可调宽 |
 | `align`、`headerAlign` | 正文对齐；表头未声明时沿用正文策略。内置列默认居中 |

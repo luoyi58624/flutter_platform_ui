@@ -100,3 +100,4 @@
 - IosSliverScrollView：把滚动内容统一放到 slivers，不再提供同时也能写在列表里的 refreshControl、navigationBar 参数。按下拉刷新、吸顶标题、正文的顺序传入现有组件，滚动条仍使用视口实际绑定的控制器。
 - Windows 的 WinTextBlock 改用 Text；需要选区时外包 SelectionArea。外接 controller 和 contextMenuEnabled 原样交给选区，文字和选区均从 core_widgets/cores.dart 导入，不向公共 Text 添加选择参数。
 - IosPageView 只保留 .builder，传 itemCount 与 itemBuilder。已有列表可以按下标返回原页面；指示器、PageStorage 的恢复行为和外部 PageDriver 不变。
+- TableColumn 的序号列沿用 align，去掉重复的 indexTextAlign；需要标题不同对齐时用 headerAlign。分组和叶子共用表头，过期的排序命令不再改动换绑后的控制器。TableController.update 先检查列键、行高与列宽，不再分多步写入缓存，当前行按最终展示次序补位。

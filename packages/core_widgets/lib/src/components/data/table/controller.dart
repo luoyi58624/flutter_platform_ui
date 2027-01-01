@@ -996,7 +996,6 @@ class TableController({
     initialSortAscending: column.initialSortAscending,
     showOverflow: column.showOverflow,
     align: column.align,
-    indexTextAlign: column.indexTextAlign,
     headerAlign: column.headerAlign,
     cellStyleBuilder: column.cellStyleBuilder,
     headerStyle: column.headerStyle,
@@ -1091,9 +1090,6 @@ class _TableColumnPlan(
   TextAlign? get headerAlign => column.headerAlign ?? align;
 
   Object? valueOf(TableRow row) => _reader?.read(row);
-
-  TableHeaderCell headerOf(TableController controller) =>
-      .new(controller: controller, column: column, columnKey: key, columnIndex: index);
 
   TableCell cellOf(TableRowContext row) => .new(
     controller: row.controller,

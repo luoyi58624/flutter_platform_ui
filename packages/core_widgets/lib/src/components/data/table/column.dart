@@ -121,14 +121,11 @@ final class const TableColumn({
   /// 首次点击可排序表头时使用的方向；数值资源列通常设为 false。
   final bool initialSortAscending = true,
 
-  /// 内容溢出策略开关，具体展示由上层组件库决定。
+  /// 设为 true 时正文不换行，溢出以省略号表示。
   final bool? showOverflow,
 
-  /// 数据单元格对齐方式。
+  /// 数据单元格及序号列的数字对齐方式；内置列默认居中。
   final TextAlign? align,
-
-  /// 内置行号在总序号测量宽度内的数字对齐，默认居中；整体位置仍由 [align] 控制。
-  final TextAlign indexTextAlign = .center,
 
   /// 表头单元格对齐方式，null 时跟随 [align] 或默认策略。
   final TextAlign? headerAlign,
@@ -183,7 +180,6 @@ final class const TableColumn({
           other.initialSortAscending == initialSortAscending &&
           other.showOverflow == showOverflow &&
           other.align == align &&
-          other.indexTextAlign == indexTextAlign &&
           other.headerAlign == headerAlign &&
           identical(other.cellStyleBuilder, cellStyleBuilder) &&
           other.headerStyle == headerStyle &&

@@ -30,7 +30,12 @@ class _Tags extends HookWidget {
       () => TableController(
         rowKey: 'job',
         columns: [
-          const .new(type: .index, index: 41, indexTextAlign: .right),
+          const .new(
+            type: .index,
+            index: 41,
+            align: .right,
+            headerAlign: .center,
+          ),
           const .new(prop: 'job', title: 'Build', flex: 1, showOverflow: true),
           .new(
             prop: 'state',

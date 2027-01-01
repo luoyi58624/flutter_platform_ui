@@ -57,7 +57,7 @@ extension on TableState {
   }
 
   /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。
-  Object _sortableContent(TableStyle style, Object content, TextAlign? align, bool? ascending) {
+  Object _sortableContent(Object content, TextAlign? align, bool? ascending) {
     final mark = switch (ascending) {
       true => icons.ascending,
       false => icons.descending,

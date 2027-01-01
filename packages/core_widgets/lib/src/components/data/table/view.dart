@@ -210,11 +210,11 @@ class TableState extends State<Table> {
     final style = this.style;
     final rowHeight = _positive(style.rowHeight, 40, 'TableStyle.rowHeight');
     final hasData = controller._data.isNotEmpty;
-    if (_plans.isEmpty) return _root(style, hasData ? null : _empty(style, rowHeight));
+    if (_plans.isEmpty) return _root(hasData ? null : _empty(rowHeight));
 
     final headerHeight = _positive(style.headerHeight ?? rowHeight, rowHeight, 'TableStyle.headerHeight');
     final minColumnWidth = _positive(style.minColumnWidth, 80, 'TableStyle.minColumnWidth');
-    _resolveIndexText(style);
+    _resolveIndexText();
     _grid
       ..configure(
         [for (final plan in _plans) _columnSpec(plan, minColumnWidth)],
@@ -246,7 +246,6 @@ class TableState extends State<Table> {
           pinned;
     }
     return _root(
-      style,
       Directionality(
         textDirection: .ltr,
         child: Scroll.viewport(
@@ -262,8 +261,7 @@ class TableState extends State<Table> {
             revision: _revision,
             focusIndex: focusIndex,
             placeholder: !hasData,
-            builder: (_, i) =>
-                hasData ? _dataRow(style, rows.body[i], pinned + i, rowHeight) : _empty(style, rowHeight),
+            builder: (_, i) => hasData ? _dataRow(rows.body[i], pinned + i, rowHeight) : _empty(rowHeight),
           ),
           builder: (context, viewport) {
             final scroll = Scroll.of(context);
@@ -279,12 +277,12 @@ class TableState extends State<Table> {
                 topCount: headerLines + pinned,
                 children: [
                   if (controller.showHeader) ...[
-                    for (var i = 0; i < _groups.length; i++) _groupLine(style, i, headerHeight),
-                    _headerLine(style, headerHeight),
+                    for (final groups in _groups) _headerLine(headerHeight, groups),
+                    _headerLine(headerHeight),
                   ],
-                  for (var i = 0; i < pinned; i++) _dataRow(style, rows.pinned[i], i, rowHeight),
+                  for (var i = 0; i < pinned; i++) _dataRow(rows.pinned[i], i, rowHeight),
                   KeyedSubtree(key: const ValueKey('body'), child: body),
-                  if (summary) _summaryLine(style, rowHeight),
+                  if (summary) _summaryLine(rowHeight),
                 ],
               ),
             );
@@ -294,7 +292,7 @@ class TableState extends State<Table> {
     );
   }
 
-  Div _root(TableStyle style, Widget? child) {
+  Div _root(Widget? child) {
     final focusNode = _controller.focusNode;
     var root = style.border ? style.table.merge(style.frame) : style.table;
     root = root.copyWith(direction: root.direction ?? Directionality.maybeOf(context));
@@ -447,7 +445,7 @@ class TableState extends State<Table> {
   /// 单元格文字走级联：祖先 → 表格根 → 行 → 单元格。这里按同一顺序叠出等价样式，
   /// 量出来的字宽才和实际绘制一致，末位序号不会折行。祖先部分取已提交的级联结果，
   /// 没有 Div 祖先时回落到文本初值。
-  void _resolveIndexText(TableStyle style) {
+  void _resolveIndexText() {
     if (!_plans.any((plan) => plan.type == .index)) return;
     final next = (
       style: (Div.maybeOf(context)?.textStyle ?? Style.toTextStyle(null))
@@ -467,61 +465,25 @@ class TableState extends State<Table> {
 
   // ───────────────────────────────── 表头 ─────────────────────────────────
 
-  Widget _headerLine(TableStyle style, double height) => Div(
-    style: style.header,
-    child: _TableLine(grid: _grid, height: height, builder: (_, column) => _headerCell(style, _plans[column], column)),
-  );
-
-  Widget _groupLine(TableStyle style, int level, double height) => Div(
-    style: style.groupHeader,
+  Widget _headerLine(double height, [List<_GroupSpan>? spans]) => Div(
+    style: spans == null ? style.header : style.groupHeader,
     child: _TableLine(
       grid: _grid,
       height: height,
-      spans: _groups[level],
-      builder: (_, cell) => _groupCell(style, _groups[level][cell]),
+      spans: spans,
+      builder: (_, i) => _headerCell(spans?[i].start ?? i, spans?[i]),
     ),
   );
 
-  Widget _groupCell(TableStyle style, _GroupSpan span) {
-    final controller = _controller;
-    final column = span.column;
+  Style _groupStyle(TableColumn? column) {
     final align = column?.headerAlign ?? column?.align ?? TextAlign.center;
-    var cellStyle = Style(
+    return Style(
       padding: style.cellPadding,
       alignment: _alignmentOf(align),
       textAlign: align,
       textOverflow: .ellipsis,
       maxLines: 1,
     ).merge(style.cell).merge(_columnDivider).merge(column?.headerStyle);
-    final key = ValueKey<int>(span.start);
-    if (column == null) return Div(key: key, style: cellStyle);
-    final reorder = _reorder;
-    if (reorder != null && reorder.source.topLevel == _plans[span.start].root) {
-      cellStyle = style.draggingHeaderCell.merge(cellStyle);
-    }
-    final header = TableHeaderCell(
-      controller: controller,
-      column: column,
-      columnKey: controller.columnKeyOf(column, -1),
-      columnIndex: -1,
-    );
-    final content = column.title;
-    final defaultCell = Div(style: cellStyle, child: content);
-    final builder = controller.headerCellBuilder;
-    return KeyedSubtree(
-      key: key,
-      child: builder == null
-          ? defaultCell
-          : builder(
-              context,
-              .new(
-                header: header,
-                content: content is Widget ? content : Div(child: content),
-                defaultCell: defaultCell,
-                columnSpan: span.end - span.start,
-              ),
-            ),
-    );
   }
 
   /// 内置表头处理行号和全选，普通列直接使用标题。
@@ -543,24 +505,33 @@ class TableState extends State<Table> {
     );
   }
 
-  Widget _headerCell(TableStyle style, _TableColumnPlan plan, int visual) {
+  /// 分组与叶子共用标题、拖动态和自定义插槽；只有叶子列参与排序与调宽。
+  Widget _headerCell(int visual, _GroupSpan? span) {
     final controller = _controller;
-    final column = plan.column;
-    final content = _headerContent(plan);
+    final plan = _plans[visual];
+    final leaf = span == null;
+    final key = leaf ? ValueKey<Object>(plan.key) : ValueKey<int>(visual);
+    final column = leaf ? plan.column : span.column;
+    var cellStyle = leaf ? _cellStyle(plan, header: true) : _groupStyle(column);
+    if (column == null) return Div(key: key, style: cellStyle);
+    final content = leaf ? _headerContent(plan) : column.title;
     final sort = controller.sortState;
-    final sorted = sort?.columnKey == plan.key;
+    final sorted = leaf && sort?.columnKey == plan.key;
     final ascending = sorted ? sort!.ascending : null;
-    final reorderEvent = controller.columnReorderable ? _reorderEvent(plan) : null;
+    final sortable = leaf && column.sort;
+    final reorderEvent = leaf && controller.columnReorderable ? _reorderEvent(plan) : null;
+    if (sortable) cellStyle = style._sortableHeaderStyle(cellStyle, draggable: reorderEvent != null);
+    if (_reorder?.source.topLevel == plan.root) cellStyle = style.draggingHeaderCell.merge(cellStyle);
     final child = content ?? const Div(style: .new(width: 0, height: 0));
-    var cellStyle = _cellStyle(plan, header: true);
-    if (column.sort) cellStyle = style._sortableHeaderStyle(cellStyle, draggable: reorderEvent != null);
-    final reorder = _reorder;
-    if (reorderEvent != null && reorder != null && reorder.source.topLevel == plan.root) {
-      cellStyle = style.draggingHeaderCell.merge(cellStyle);
+    void toggleSort() {
+      final current = controller.sortState;
+      final first = column.initialSortAscending;
+      // 未排序 → 初始方向 → 反向 → 清除；必须排序时跳过清除。
+      if (current == null || current.columnKey != plan.key) return _sort(plan, first);
+      _sort(plan, current.ascending == first || controller.sortRequired ? !current.ascending : null);
     }
 
-    void toggleSort() => _toggleSort(plan);
-    final cellView = column.sort
+    final cellView = sortable
         ? Div(
             style: cellStyle,
             event: _tableCellEvent(toggleSort, stopRowTap: false).merge(reorderEvent),
@@ -577,26 +548,32 @@ class TableState extends State<Table> {
               },
               onTap: toggleSort,
             ),
-            child: _sortableContent(style, child, plan.headerAlign, ascending),
+            child: _sortableContent(child, plan.headerAlign, ascending),
           )
         : Div(style: cellStyle, event: reorderEvent, child: child);
-    final defaultCell = column.sort ? buildSortHeader(cellView) : cellView;
+    final defaultCell = sortable ? buildSortHeader(cellView) : cellView;
     final builder = controller.headerCellBuilder;
     Widget cell = builder == null
         ? defaultCell
         : builder(
             context,
             .new(
-              header: plan.headerOf(controller),
+              header: .new(
+                controller: controller,
+                column: column,
+                columnKey: leaf ? plan.key : controller.columnKeyOf(column, -1),
+                columnIndex: leaf ? plan.index : -1,
+              ),
+              columnSpan: leaf ? 1 : span.end - span.start,
               content: content is Widget ? content : Div(child: content),
               defaultCell: defaultCell,
               ascending: ascending,
-              toggleSort: column.sort ? toggleSort : null,
-              sort: column.sort ? (value) => _setSort(plan.key, value) : null,
-              clearSort: sorted && !controller.sortRequired ? _clearSort : null,
+              toggleSort: sortable ? toggleSort : null,
+              sort: sortable ? (value) => _sort(plan, value) : null,
+              clearSort: sorted && !controller.sortRequired ? () => _sort(plan, null) : null,
             ),
           );
-    if (!plan.builtIn && (column.resizable ?? style.columnResizable)) {
+    if (leaf && !plan.builtIn && (column.resizable ?? style.columnResizable)) {
       cell = Stack(
         fit: .passthrough,
         children: [
@@ -606,17 +583,17 @@ class TableState extends State<Table> {
             right: 0,
             bottom: 0,
             width: _positive(style.resizeHitSize, 8, 'TableStyle.resizeHitSize'),
-            child: _columnResizeHandle(style, plan, visual),
+            child: _columnResizeHandle(plan, visual),
           ),
         ],
       );
     }
-    return KeyedSubtree(key: ValueKey<Object>(plan.key), child: cell);
+    return KeyedSubtree(key: key, child: cell);
   }
 
   // ───────────────────────────────── 数据行 ─────────────────────────────────
 
-  Widget _dataRow(TableStyle style, TableRow row, int rowIndex, double rowHeight) {
+  Widget _dataRow(TableRow row, int rowIndex, double rowHeight) {
     final controller = _controller;
     final key = controller.rowKeyOf(row);
     final rowContext = TableRowContext(controller: controller, row: row, rowKey: key, rowIndex: rowIndex);
@@ -646,7 +623,7 @@ class TableState extends State<Table> {
             right: 0,
             bottom: 0,
             height: math.min(style.resizeHitSize, height ?? rowHeight),
-            child: _rowResizeHandle(style, key),
+            child: _rowResizeHandle(key),
           ),
         ],
       );
@@ -706,7 +683,7 @@ class TableState extends State<Table> {
           text = (style: custom, scaler: text.scaler, direction: text.direction, locale: text.locale);
           if (relayout) width = _OrdinalGutter.measureWidth(text, column.index, controller._data.length);
         }
-        return _OrdinalGutter(column.index + cell.rowIndex, width, text, column.indexTextAlign);
+        return _OrdinalGutter(column.index + cell.rowIndex, width, text, cellStyle.textAlign ?? .center);
       case .checkbox:
         return _tableCheckbox(
           label: labels == null ? null : '${labels!.select} ${cell.rowIndex + 1}',
@@ -737,7 +714,7 @@ class TableState extends State<Table> {
     return cell.value;
   }
 
-  Widget _summaryLine(TableStyle style, double height) {
+  Widget _summaryLine(double height) {
     final controller = _controller;
     final builder = controller.summaryBuilder!;
     return Div(
@@ -767,7 +744,7 @@ class TableState extends State<Table> {
   }
 
   /// 空态：内容只有 controller.emptyBuilder 一个入口，外观由 style.empty / emptyHeight 决定。
-  Widget _empty(TableStyle style, double rowHeight) => Div(
+  Widget _empty(double rowHeight) => Div(
     style: style.empty.copyWith(
       width: style.empty.width ?? '100%',
       height: style.empty.height ?? style.emptyHeight ?? rowHeight * 2,
@@ -891,31 +868,22 @@ class TableState extends State<Table> {
 
   // ───────────────────────────────── 排序 ─────────────────────────────────
 
-  void _setSort(Object columnKey, bool ascending) {
-    _controller.sort(columnKey, ascending: ascending);
-    _event.onSort?.call((columnKey: columnKey, ascending: ascending));
-  }
-
-  /// 表头点击的三态循环：未排序 → 列初始方向 → 反向 → 清除。
-  /// sortRequired 为 true 时第三态不回未排序，只在升序与降序之间切换。
-  void _toggleSort(_TableColumnPlan plan) {
-    final current = _controller.sortState;
-    final initial = plan.column.initialSortAscending;
-    if (current == null || current.columnKey != plan.key) return _setSort(plan.key, initial);
-    if (current.ascending == initial) return _setSort(plan.key, !initial);
-    if (_controller.sortRequired) return _setSort(plan.key, initial);
-    _clearSort();
-  }
-
-  void _clearSort() {
-    if (_controller.sortRequired) return;
-    _controller.clearSort();
-    _event.onClearSort?.call();
+  /// 换表或移除列时，旧表头命令失效；清除命令只针对原列。
+  void _sort(_TableColumnPlan plan, bool? ascending) {
+    if (!mounted || !identical(_controller._plansByColumn[plan.column], plan)) return;
+    if (ascending == null) {
+      if (_controller.sortRequired || _controller.sortState?.columnKey != plan.key) return;
+      _controller.clearSort();
+      _event.onClearSort?.call();
+    } else {
+      _controller.sort(plan.key, ascending: ascending);
+      _event.onSort?.call((columnKey: plan.key, ascending: ascending));
+    }
   }
 
   // ───────────────────────────────── 调整尺寸 ─────────────────────────────────
 
-  Widget _columnResizeHandle(TableStyle style, _TableColumnPlan plan, int visual) => Div(
+  Widget _columnResizeHandle(_TableColumnPlan plan, int visual) => Div(
     style: style.resize,
     semantics: .new(),
     event: .new(
@@ -963,7 +931,7 @@ class TableState extends State<Table> {
     _event.onColumnWidthsChanged?.call(Map<Object, double>.unmodifiable(widths));
   }
 
-  Widget _rowResizeHandle(TableStyle style, Object rowKey) => Builder(
+  Widget _rowResizeHandle(Object rowKey) => Builder(
     builder: (handle) => Div(
       style: style.rowResize,
       semantics: .new(),

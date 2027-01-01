@@ -210,6 +210,40 @@ void main() {
     expect(_text('名称'), findsOneWidget);
   });
 
+  testWidgets('旧表头命令不能清除其他列排序或改写新控制器', (tester) async {
+    final headers = <Object, TableHeaderCellScope>{};
+    TableController controller() => TableController(
+      columns: const [
+        .new(prop: 'a', sort: true),
+        .new(prop: 'b', sort: true),
+      ],
+      headerCellBuilder: (_, cell) {
+        headers[cell.header.columnKey] = cell;
+        return cell.defaultCell;
+      },
+    );
+    final first = controller()..sort('a');
+    final second = controller();
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    await tester.pumpWidget(_host(Table(controller: first)));
+    final old = headers['a']!;
+    first.sort('b');
+    old.clearSort!();
+    expect(first.sortState?.columnKey, 'b');
+    await tester.pumpWidget(_host(Table(controller: second)));
+    old.sort!(false);
+    expect(second.sortState, isNull);
+    old.toggleSort!();
+    expect(second.sortState, isNull);
+    final current = headers['a']!;
+    current.toggleSort!();
+    expect(second.sortState, (columnKey: 'a', ascending: true));
+    second.columns = const [.new(prop: 'b', sort: true)];
+    current.sort!(false);
+    expect(second.sortState, (columnKey: 'a', ascending: true));
+  });
+
   testWidgets('鼠标在固定表头上滚动正文，表头悬停不中断', (tester) async {
     final controller = TableController(
       rowKey: 'id',
