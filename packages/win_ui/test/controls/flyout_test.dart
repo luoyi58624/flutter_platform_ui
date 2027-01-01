@@ -76,7 +76,7 @@ void main() {
         Column(
           children: [
             WinTeachingTip(
-              flyoutKey: handle,
+              key: handle,
               title: '批注',
               message: '在此添加批注。',
               actionLabel: '添加',

@@ -38,7 +38,6 @@ class const WinFlyout({
 /// 支持通过键盘或外部命令开关浮层。控件移除时同时释放弹出树和焦点。
 class WinFlyoutState extends State<WinFlyout> {
   final _popup = GlobalKey<PopupState>();
-  final _scope = FocusScopeNode(traversalEdgeBehavior: .closedLoop);
 
   bool get isOpen => _popup.currentState?.isOpen ?? false;
 
@@ -56,12 +55,6 @@ class WinFlyoutState extends State<WinFlyout> {
     // 因为根部 TapRegion 收到的 down 晚于被点击控件，重复申请会抢走刚切过去的焦点。
     setState(() {});
     widget.onOpenChanged?.call(value);
-  }
-
-  @override
-  void dispose() {
-    _scope.dispose();
-    super.dispose();
   }
 
   @override
@@ -105,7 +98,6 @@ class WinFlyoutState extends State<WinFlyout> {
             : const [BoxShadow(color: .new(0x30000000), blurRadius: 9, offset: .new(0, 3))],
       ),
       child: FocusScope(
-        node: _scope,
         autofocus: true,
         onKeyEvent: (_, e) {
           if (e is! KeyDownEvent || e.logicalKey != .escape) return .ignored;
@@ -132,7 +124,7 @@ class WinFlyoutState extends State<WinFlyout> {
 /// [action] 完成前会先关闭提示，以便打开新的对话框或改变当前页面。
 class const WinTeachingTip({
   super.key,
-  required final WinFlyoutBuilder trigger,
+  required super.trigger,
   required final String title,
   required final String message,
   final Widget? icon,
@@ -140,27 +132,20 @@ class const WinTeachingTip({
   final String? actionLabel,
   final VoidCallback? action,
   final String closeLabel = '关闭提示',
-  final PopupPlacement placement = .top,
-  final ValueChanged<bool>? onOpenChanged,
-  final GlobalKey<WinFlyoutState>? flyoutKey,
-}) extends StatelessWidget {
-  this : assert((action == null) == (actionLabel == null));
+  super.placement = .top,
+  super.onOpenChanged,
+}) extends WinFlyout {
+  this
+    : assert((action == null) == (actionLabel == null)),
+      super(width: 320, showTail: true, padding: .zero, semanticLabel: title, builder: _tip);
 
-  @override
-  Widget build(BuildContext context) => WinFlyout(
-    key: flyoutKey,
-    trigger: trigger,
-    placement: placement,
-    width: 320,
-    showTail: true,
-    padding: .zero,
-    semanticLabel: title,
-    onOpenChanged: onOpenChanged,
-    builder: (context, flyout) => Column(
+  static Widget _tip(BuildContext context, WinFlyoutState flyout) {
+    final tip = flyout.widget as WinTeachingTip;
+    return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        ?hero,
+        ?tip.hero,
         Padding(
           padding: const .fromLTRB(16, 10, 8, 16),
           child: Column(
@@ -171,13 +156,13 @@ class const WinTeachingTip({
               Row(
                 spacing: 8,
                 children: [
-                  ?icon,
+                  ?tip.icon,
                   Expanded(
-                    child: Text(title, style: const .new(fontSize: 15, fontWeight: .w600)),
+                    child: Text(tip.title, style: const .new(fontSize: 15, fontWeight: .w600)),
                   ),
                   WinCommandButton(
                     style: const .new(width: 30, height: 30),
-                    tooltip: closeLabel,
+                    tooltip: tip.closeLabel,
                     onPressed: flyout.close,
                     child: const WinIcon(.close, size: 12),
                   ),
@@ -185,21 +170,21 @@ class const WinTeachingTip({
               ),
               Padding(
                 padding: const .only(right: 8),
-                child: Text(message, style: const .new(lineHeight: 1.45)),
+                child: Text(tip.message, style: const .new(lineHeight: 1.45)),
               ),
-              if (action case final run?)
+              if (tip.action case final run?)
                 Button(
                   type: .primary,
                   onTap: (_) {
                     flyout.close();
                     run();
                   },
-                  child: actionLabel!,
+                  child: tip.actionLabel!,
                 ),
             ],
           ),
         ),
       ],
-    ),
-  );
+    );
+  }
 }

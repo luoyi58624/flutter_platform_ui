@@ -17,10 +17,8 @@ class const WinDraggable<T extends Object>({
   /// 可启动拖放的设备。文档页签等原生支持触摸拖放的区域可传 null 允许所有设备。
   final Set<PointerDeviceKind>? supportedDevices = const {.mouse, .stylus},
   super.dragAnchorStrategy,
-  super.feedbackOffset,
   super.onDragStarted,
   super.onDragUpdate,
-  super.onDragEnd,
   super.onDraggableCanceled,
   super.onDragCompleted,
   super.hitTestBehavior,
