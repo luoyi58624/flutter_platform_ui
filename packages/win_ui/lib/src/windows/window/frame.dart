@@ -191,11 +191,7 @@ enum _Caption {
 }
 
 /// 按 10×10 逻辑像素绘制系统标题按钮，避免依赖宿主是否安装 Segoe 图标字体。
-class _CaptionPainter extends CustomPainter {
-  const _CaptionPainter(this.type, this.color);
-  final _Caption type;
-  final Color color;
-
+class const _CaptionPainter(final _Caption type, final Color color) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()

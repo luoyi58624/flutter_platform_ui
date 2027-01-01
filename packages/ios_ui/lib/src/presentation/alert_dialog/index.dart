@@ -25,35 +25,30 @@ extension on ControlSkin {
 }
 
 /// 使用 [show] 打开双操作确认框，或提供 [actions] 放到自定义对话框路由中。
-class IosAlertDialog extends StatelessWidget {
-  /// onConfirm 和 onCancel 可以异步检查是否允许退出。返回 false 时保留对话框。
-  const IosAlertDialog({
-    super.key,
-    required this.title,
-    this.content,
-    this.confirmText = '确定',
-    this.cancelText = '取消',
-    this.isDestructiveAction = false,
-    this.onConfirm,
-    this.onCancel,
-    this.actions,
-  }) : assert(actions == null || onConfirm == null && onCancel == null);
-
-  /// 非空的自定义操作列表，替代内置的确认和取消按钮。关闭方式与返回值由各操作决定。
-  final List<IosDialogAction>? actions;
+///
+/// onConfirm 和 onCancel 可以异步检查是否允许退出。返回 false 时保留对话框。
+class const IosAlertDialog({
+  super.key,
 
   /// 标题与可选说明，可以是文字或自定义组件。
-  final Object title;
-  final Object? content;
+  required final Object title,
+  final Object? content,
 
   /// 确认与取消按钮的本地化文字。
-  final String confirmText, cancelText;
+  final String confirmText = '确定',
+  final String cancelText = '取消',
 
   /// 使用红色标记有破坏性的确认操作。
-  final bool isDestructiveAction;
+  final bool isDestructiveAction = false,
 
   /// 按钮的退出检查。等待期间两个操作和返回手势都会锁定，避免重复提交。
-  final DialogActionCallback? onConfirm, onCancel;
+  final DialogActionCallback? onConfirm,
+  final DialogActionCallback? onCancel,
+
+  /// 非空的自定义操作列表，替代内置的确认和取消按钮。关闭方式与返回值由各操作决定。
+  final List<IosDialogAction>? actions,
+}) extends StatelessWidget {
+  this : assert(actions == null || onConfirm == null && onCancel == null);
 
   /// 确认成功才返回 true。取消、遮罩关闭、系统返回均返回 false。
   ///
@@ -140,31 +135,25 @@ class IosAlertDialog extends StatelessWidget {
 }
 
 /// 对话框操作。由回调负责是否关闭路由，因此既可返回业务值，也能就地更新内容。
-class IosDialogAction extends StatelessWidget {
-  /// 回调为空时禁止滑选、按键和读屏激活。
-  const IosDialogAction({
-    super.key,
-    required this.child,
-    required this.onPressed,
-    this.isDefaultAction = false,
-    this.isDestructiveAction = false,
-    this.autofocus = false,
-    this.semanticLabel,
-  });
+///
+/// 回调为空时禁止滑选、按键和读屏激活。
+class const IosDialogAction({
+  super.key,
 
   /// 标题、图标或自定义内容。
-  final Object child;
+  required final Object child,
 
   /// 若要带值退出，在当前路由的上下文中调用 Navigator.pop。
-  final VoidCallback? onPressed;
+  required final VoidCallback? onPressed,
 
   /// 推荐操作强调显示，破坏性操作使用警示色。
-  final bool isDefaultAction, isDestructiveAction;
+  final bool isDefaultAction = false,
+  final bool isDestructiveAction = false,
 
   /// 是否在打开时聚焦，以及读屏使用的本地化名称。
-  final bool autofocus;
-  final String? semanticLabel;
-
+  final bool autofocus = false,
+  final String? semanticLabel,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
@@ -183,14 +172,12 @@ class IosDialogAction extends StatelessWidget {
 }
 
 /// 两项可横排，三项以上或大字号纵排。仅当内容可滚动时才需要长按进入滑选。
-class _AlertBody extends StatefulWidget {
-  const _AlertBody({required this.title, required this.content, required this.actions, this.confirmation = false});
-
-  final Object title;
-  final Object? content;
-  final List<IosDialogAction> actions;
-  final bool confirmation;
-
+class const _AlertBody({
+  required final Object title,
+  required final Object? content,
+  required final List<IosDialogAction> actions,
+  final bool confirmation = false,
+}) extends StatefulWidget {
   @override
   State<_AlertBody> createState() => _AlertBodyState();
 }

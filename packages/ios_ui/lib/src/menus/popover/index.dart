@@ -26,19 +26,20 @@ extension on ControlSkin {
 /// 对话框、自定义暂显区域和模态弹出层共用的圆角背景。
 ///
 /// 内容始终裁剪到轮廓内。关闭 [isSurfacePainted] 后只保留圆角裁剪。
-class IosPopupSurface extends StatelessWidget {
-  /// 传入 [style] 覆盖默认的背景、边缘和阴影。
-  const IosPopupSurface({super.key, required this.child, this.isSurfacePainted = true, this.style});
+///
+/// 传入 [style] 覆盖默认的背景、边缘和阴影。
+class const IosPopupSurface({
+  super.key,
 
   /// 面板内容。
-  final Widget child;
+  required final Widget child,
 
   /// 是否绘制默认材质。高对比度时自动改用实色。
-  final bool isSurfacePainted;
+  final bool isSurfacePainted = true,
 
   /// 自定义面板样式。
-  final Style? style;
-
+  final Style? style,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
@@ -64,48 +65,40 @@ class IosPopupSurface extends StatelessWidget {
 }
 
 /// 锚定到指定组件的小面板。适合颜色、筛选或局部表单；菜单命令建议使用 IosMenuButton。
-class IosPopover extends StatelessWidget {
-  /// [builder] 第二个参数只关闭当前面板，不弹出所在页面。
-  const IosPopover({
-    super.key,
-    required this.child,
-    required this.builder,
-    this.popupKey,
-    this.placement = .bottom,
-    this.arrow = true,
-    this.triggers = const {.click},
-    this.viewportPadding = const .all(12),
-    this.padding = const .all(16),
-    this.width = 288,
-    this.onOpenChanged,
-  }) : assert(width > 0 && width < double.infinity);
+///
+/// [builder] 第二个参数只关闭当前面板，不弹出所在页面。
+class const IosPopover({
+  super.key,
 
   /// 定位目标。
-  final Widget child;
+  required final Widget child,
 
   /// 面板内容，可在内部直接关闭。
-  final Widget Function(BuildContext context, VoidCallback close) builder;
+  required final Widget Function(BuildContext context, VoidCallback close) builder,
 
   /// 在自定义键盘操作中可用 currentState?.toggle() 手动切换。
-  final GlobalKey<PopupState>? popupKey;
+  final GlobalKey<PopupState>? popupKey,
 
   /// 优先展开的位置，空间不足时自动避让。
-  final PopupPlacement placement;
+  final PopupPlacement placement = .bottom,
 
   /// 是否绘制对准目标的箭头。
-  final bool arrow;
+  final bool arrow = true,
 
   /// 默认轻点目标打开。指定空集合时可以自定义触发方式。
-  final Set<PopupTrigger> triggers;
+  final Set<PopupTrigger> triggers = const {.click},
 
   /// 面板到视口的距离、面板内部留白。
-  final EdgeInsets viewportPadding, padding;
+  final EdgeInsets viewportPadding = const .all(12),
+  final EdgeInsets padding = const .all(16),
 
   /// 首选宽度，仍受可用空间约束。
-  final double width;
+  final double width = 288,
 
   /// 开关状态变化。
-  final ValueChanged<bool>? onOpenChanged;
+  final ValueChanged<bool>? onOpenChanged,
+}) extends StatelessWidget {
+  this : assert(width > 0 && width < double.infinity);
 
   @override
   Widget build(BuildContext context) => PopupMenu(

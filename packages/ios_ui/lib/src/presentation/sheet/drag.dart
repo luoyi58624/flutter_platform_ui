@@ -2,10 +2,7 @@ part of 'index.dart';
 
 /// 抓手、面板空白处和正文列表共享手势进度。只消费真实的触摸拖动；列表惯性、
 /// 鼠标滚轮和横向手势不能意外关闭页面。
-class _SheetDrag extends NestedScrollParent {
-  _SheetDrag(this.route);
-
-  final IosSheetRoute<dynamic> route;
+class _SheetDrag(final IosSheetRoute<dynamic> route) extends NestedScrollParent {
   double height = 0;
   double _direction = 1;
   bool _active = false;

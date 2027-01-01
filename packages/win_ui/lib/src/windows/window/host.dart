@@ -253,17 +253,12 @@ enum _Grip {
 }
 
 /// 拖动先在单个窗口内预览，松手才写回句柄。取消时原来的普通/贴靠状态自然保留。
-class _Drag {
-  _Drag(this.grip, this.pointer, this.start, this.original, this.restored)
+class _Drag(final _Grip grip, final int pointer, final Offset start, final Rect original, final Size restored) {
+  this
     : grab = original.size == restored
           ? start - original.topLeft
           : .new((start.dx - original.left) * restored.width / math.max(1, original.width), start.dy - original.top);
 
-  final _Grip grip;
-  final int pointer;
-  final Offset start;
-  final Rect original;
-  final Size restored;
   final Offset grab;
   WinWindowMode? snap;
 

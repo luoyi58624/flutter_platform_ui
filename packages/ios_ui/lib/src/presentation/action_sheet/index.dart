@@ -23,59 +23,47 @@ extension on ControlSkin {
 }
 
 /// 一项有类型的菜单操作。取消使用 null 表示，不占用业务值。
-class IosActionSheetAction<T extends Object> {
-  /// 默认操作加粗，危险操作使用红色。disabled 为真时不能选中。
-  const IosActionSheetAction({
-    required this.value,
-    required this.child,
-    this.isDefaultAction = false,
-    this.isDestructiveAction = false,
-    this.disabled = false,
-    this.semanticLabel,
-  });
-
+///
+/// 默认操作加粗，危险操作使用红色。disabled 为真时不能选中。
+class const IosActionSheetAction<T extends Object>({
   /// 选中时交给调用方的业务值。
-  final T value;
+  required final T value,
 
   /// 操作名称或自定义内容。
-  final Object child;
+  required final Object child,
 
   /// 分别表示建议操作、危险操作和不可用状态。
-  final bool isDefaultAction, isDestructiveAction, disabled;
+  final bool isDefaultAction = false,
+  final bool isDestructiveAction = false,
+  final bool disabled = false,
 
   /// 自定义内容没有文字时使用的本地化读屏名称。
-  final String? semanticLabel;
-}
+  final String? semanticLabel,
+});
 
 /// 底部操作菜单。用 [show] 以模态路由展示，或自行挂载并处理选择与取消。
 /// 短菜单可直接按住滑选，长菜单先长按再滑动，普通拖动仍滚动内容。
-class IosActionSheet<T extends Object> extends StatefulWidget {
-  /// 手动挂载时不操作导航栈。未提供 [onCancel] 时不显示独立取消区。
-  const IosActionSheet({
-    super.key,
-    this.title,
-    this.message,
-    required this.actions,
-    required this.onSelected,
-    this.onCancel,
-    this.cancelLabel = '取消',
-  });
+///
+/// 手动挂载时不操作导航栈。未提供 [onCancel] 时不显示独立取消区。
+class const IosActionSheet<T extends Object>({
+  super.key,
 
   /// 可选的标题和操作说明，随菜单项一起滚动。
-  final Object? title, message;
+  final Object? title,
+  final Object? message,
 
   /// 按显示顺序提供的操作，至少一项。
-  final List<IosActionSheetAction<T>> actions;
+  required final List<IosActionSheetAction<T>> actions,
 
   /// 选中可用项时收到对应的业务值。
-  final ValueChanged<T> onSelected;
+  required final ValueChanged<T> onSelected,
 
   /// 点击取消按钮时调用。
-  final VoidCallback? onCancel;
+  final VoidCallback? onCancel,
 
   /// 独立取消按钮的文字。
-  final String cancelLabel;
-
+  final String cancelLabel = '取消',
+}) extends StatefulWidget {
   /// 在底部弹出菜单，返回用户选择的值。取消、点击遮罩或系统返回时得到 null。
   ///
   /// dismissible 只控制遮罩和系统返回，不影响取消按钮。

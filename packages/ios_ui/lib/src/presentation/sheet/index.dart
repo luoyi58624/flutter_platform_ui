@@ -371,11 +371,7 @@ class IosSheetRoute<T> extends PageRoute<T> {
   }
 }
 
-class _SheetHost extends InheritedWidget {
-  const _SheetHost({required this.route, required super.child});
-
-  final IosSheetRoute<dynamic> route;
-
+class const _SheetHost({required final IosSheetRoute<dynamic> route, required super.child}) extends InheritedWidget {
   @override
   bool updateShouldNotify(_SheetHost oldWidget) => oldWidget.route != route;
 }

@@ -60,13 +60,9 @@ class _SnapFeedback {
   }
 }
 
-class _SnapPainter extends CustomPainter {
-  _SnapPainter(this.feedback, this.skin, this.ratio, this.pulse) : super(repaint: feedback.repaint);
-
-  final _SnapFeedback feedback;
-  final ControlSkin skin;
-  final double? ratio;
-  final bool pulse;
+class _SnapPainter(final _SnapFeedback feedback, final ControlSkin skin, final double? ratio, final bool pulse)
+    extends CustomPainter {
+  this : super(repaint: feedback.repaint);
 
   @override
   void paint(Canvas canvas, Size size) {

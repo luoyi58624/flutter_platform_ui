@@ -106,45 +106,29 @@ class IosModalPopupRoute<T> extends _PopupRoute<T> {
 }
 
 /// 自定义路由共享遮罩、焦点环、键盘避让和 PopScope；动画只作用在自然高度的内容上。
-abstract class _PopupRoute<T> extends PopupRoute<T> {
-  _PopupRoute({
-    required this.builder,
-    required this._bottom,
-    required this.barrierDismissible,
-    required this.barrierLabel,
-    required this.insetPadding,
-    required this.maxWidth,
-    this.barrierColor = const .new(0x66000000),
-    this.reduceMotion = false,
-    this.textDirection,
-    this.themes,
-    super.settings,
-    super.requestFocus,
-  }) : assert(maxWidth > 0),
-       super(traversalEdgeBehavior: .closedLoop);
-
-  final bool _bottom;
-
+abstract class _PopupRoute<T>({
   /// 由当前路由上下文构建内容，内部有独立焦点范围。
-  final WidgetBuilder builder;
+  required final WidgetBuilder builder,
+  required final bool _bottom,
+  @override required final bool barrierDismissible,
+  @override required final String barrierLabel,
 
   /// 最小边距和最大宽度。实际宽度仍受可用空间限制。
-  final EdgeInsetsGeometry insetPadding;
-  final double maxWidth;
+  required final EdgeInsetsGeometry insetPadding,
+  required final double maxWidth,
+  @override final Color barrierColor = const .new(0x66000000),
 
   /// 不播放入场和退场动画。
-  final bool reduceMotion;
+  final bool reduceMotion = false,
+  final TextDirection? textDirection,
 
   /// 通过 show 打开时自动带入触发位置的主题和排版方向。
-  final CapturedThemes? themes;
-  final TextDirection? textDirection;
+  final CapturedThemes? themes,
+  super.settings,
+  super.requestFocus,
+}) extends PopupRoute<T> {
+  this : assert(maxWidth > 0), super(traversalEdgeBehavior: .closedLoop);
 
-  @override
-  final bool barrierDismissible;
-  @override
-  final String barrierLabel;
-  @override
-  final Color barrierColor;
   @override
   Duration get transitionDuration => reduceMotion ? .zero : .new(milliseconds: _bottom ? 310 : 220);
   @override

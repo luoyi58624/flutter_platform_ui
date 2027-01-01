@@ -319,11 +319,7 @@ class _PrintState extends State<_PrintSheet> {
 }
 
 /// 逐页时为三组 11、22、33，逐份时为两组 123。图示与页码生成共用同一状态。
-class _Sheets extends CustomPainter {
-  const _Sheets(this.collated, this.dpi);
-  final bool collated;
-  final double dpi;
-
+class const _Sheets(final bool collated, final double dpi) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;

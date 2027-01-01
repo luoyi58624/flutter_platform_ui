@@ -143,11 +143,8 @@ class const WinTaskbar({
   }
 }
 
-class _BarScope extends InheritedWidget {
-  const _BarScope({required this.edge, required this.compact, required super.child});
-  final WinTaskbarEdge edge;
-  final bool compact;
-
+class const _BarScope({required final WinTaskbarEdge edge, required final bool compact, required super.child})
+    extends InheritedWidget {
   @override
   bool updateShouldNotify(_BarScope oldWidget) => oldWidget.edge != edge || oldWidget.compact != compact;
 }

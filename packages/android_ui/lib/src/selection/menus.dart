@@ -86,11 +86,8 @@ abstract final class AndroidSelectionMenus {
   }
 }
 
-class _ToolbarContent extends StatefulWidget {
-  const _ToolbarContent({super.key, required this.state, this.builder});
-  final SelectionMenuState state;
-  final FloatingToolbarBuilder? builder;
-
+class const _ToolbarContent({super.key, required final SelectionMenuState state, final FloatingToolbarBuilder? builder})
+    extends StatefulWidget {
   @override
   State<_ToolbarContent> createState() => _ToolbarContentState();
 }

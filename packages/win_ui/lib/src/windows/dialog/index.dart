@@ -253,11 +253,7 @@ class _DialogAreaState extends State<_DialogArea> {
   );
 }
 
-class _Position extends SingleChildLayoutDelegate {
-  _Position(this.width, this.offset);
-  final double width;
-  final Offset offset;
-
+class _Position(final double width, final Offset offset) extends SingleChildLayoutDelegate {
   static Offset space(Size area, Size child) =>
       Offset(math.max(0, (area.width - child.width) / 2), math.max(0, (area.height - child.height) / 2));
 

@@ -6,31 +6,23 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/animation.dart' as flutter show Animation;
 
 /// 支持侧滑返回、后页视差和全屏模态过渡的页面路由。可直接交给 Navigator.push。
-class IosPageRoute<T> extends PageRoute<T> {
-  /// 全屏对话框从底部进入，不参与侧滑返回。
-  IosPageRoute({
-    required this.builder,
-    this.title,
-    this.maintainState = true,
-    this.enablePopGesture = true,
-    super.settings,
-    super.fullscreenDialog,
-    super.requestFocus,
-    super.allowSnapshotting = false,
-  });
-
+///
+/// 全屏对话框从底部进入，不参与侧滑返回。
+class IosPageRoute<T>({
   /// 页面正文，路由存活期间保留状态。
-  final WidgetBuilder builder;
+  required final WidgetBuilder builder,
 
   /// 页面标题。未指定 middle 的导航栏会使用这个值。
-  final String? title;
+  final String? title,
+  @override final bool maintainState = true,
 
   /// 是否响应阅读起始边缘的返回手势。仍尊重 PopScope 以及当前导航状态。
-  final bool enablePopGesture;
-
-  @override
-  final bool maintainState;
-
+  final bool enablePopGesture = true,
+  super.settings,
+  super.fullscreenDialog,
+  super.requestFocus,
+  super.allowSnapshotting = false,
+}) extends PageRoute<T> {
   @override
   Duration get transitionDuration => const .new(milliseconds: 390);
 
@@ -168,34 +160,28 @@ class IosPageRoute<T> extends PageRoute<T> {
 }
 
 /// 声明式 Navigator.pages 使用的 iOS 页面。更新同键页面时从最新的 settings 取正文。
-class IosPage<T> extends Page<T> {
-  /// 页面变更时保留匹配的 key、名称、业务参数和系统恢复标识。
-  const IosPage({
-    required this.child,
-    this.title,
-    this.fullscreenDialog = false,
-    this.maintainState = true,
-    this.enablePopGesture = true,
-    super.key,
-    super.name,
-    super.arguments,
-    super.restorationId,
-    super.canPop,
-    super.onPopInvoked,
-  });
-
+///
+/// 页面变更时保留匹配的 key、名称、业务参数和系统恢复标识。
+class const IosPage<T>({
   /// 页面内容。
-  final Widget child;
+  required final Widget child,
 
   /// 导航标题。
-  final String? title;
+  final String? title,
 
   /// 全屏对话框和离屏保活选项。
-  final bool fullscreenDialog, maintainState;
+  final bool fullscreenDialog = false,
+  final bool maintainState = true,
 
   /// 是否允许页面边缘手势。
-  final bool enablePopGesture;
-
+  final bool enablePopGesture = true,
+  super.key,
+  super.name,
+  super.arguments,
+  super.restorationId,
+  super.canPop,
+  super.onPopInvoked,
+}) extends Page<T> {
   @override
   Route<T> createRoute(BuildContext context) => IosPageRoute<T>(
     settings: this,
@@ -208,26 +194,22 @@ class IosPage<T> extends Page<T> {
 }
 
 /// 新页从阅读结束侧滑入，旧页以较小位移退到后方。交互返回时可直接跟随手指。
-class IosPageTransition extends StatelessWidget {
-  /// 分别传入当前路由和下一层路由的动画。
-  const IosPageTransition({
-    super.key,
-    required this.primaryRouteAnimation,
-    required this.secondaryRouteAnimation,
-    required this.child,
-    this.linearTransition = false,
-    this.reduceMotion = false,
-  });
+///
+/// 分别传入当前路由和下一层路由的动画。
+class const IosPageTransition({
+  super.key,
 
   /// 入场和被下一页覆盖的进度。
-  final flutter.Animation<double> primaryRouteAnimation, secondaryRouteAnimation;
-
-  /// 手势接管时使用线性映射，减少动态效果时改为淡入淡出。
-  final bool linearTransition, reduceMotion;
+  required final flutter.Animation<double> primaryRouteAnimation,
+  required final flutter.Animation<double> secondaryRouteAnimation,
 
   /// 被移动的页面。
-  final Widget child;
+  required final Widget child,
 
+  /// 手势接管时使用线性映射，减少动态效果时改为淡入淡出。
+  final bool linearTransition = false,
+  final bool reduceMotion = false,
+}) extends StatelessWidget {
   bool get _vertical => false;
 
   @override

@@ -119,11 +119,7 @@ extension on _MenuSkin {
 }
 
 /// Aero 的勾选底板保留细描边和小圆角。
-class _AeroCheckFrame extends CustomPainter {
-  const _AeroCheckFrame({required this.dark, required this.rtl});
-
-  final bool dark, rtl;
-
+class const _AeroCheckFrame({required final bool dark, required final bool rtl}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width < 28 || size.height < 20) return;
