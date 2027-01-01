@@ -88,3 +88,4 @@
 - iOS 表单分区：IosFormSection 直接复用 IosListSection 的分组与布局，只在外层保留字段焦点组；不再用一套重复的字段和构造分支重新拼装列表。列表 dividerInset 仍是构造参数，不再作为表单可读的配置。
 - Picker、IosPicker：去掉重复的 itemExtent。通过 Tokens.picker 的 PickerThemeData.itemStyle.minHeight 指定最小行高，字号放大时仍能撑开。单列和级联共用选项转滚轮逻辑，单列继续绑定单值，多列仍绑定合法路径。PickerResolution、PickerOptionState、TimePickerResolution 是同字段只读记录，解析结果中的列表仍不可写。
 - 输入附件：AndroidInputThemeData 的 prefix 和 suffix 直接接受 IconData、文字和混排，删除重复的 prefixIcon、suffixIcon。Android 和 iOS 连续编辑、选区移动复用当前附件行；iOS 与 Windows 清除操作在读屏回调实际执行时重新核对是否可写，避免切换只读或禁用之后旧动作仍清空模型。
+- Watermark：去掉颜色、字号、字重、字体四个重复参数，统一通过已有 style 指定水印文字；正文需要外框样式时由外面的 Div 设置。移除水印外围多余的 Div，点击仍然交给正文，等值内容不重新绘制。

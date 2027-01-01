@@ -25,8 +25,7 @@ class const BaseWatermarkExample({super.key}) extends HookWidget {
       content: draft.value ? const ['SAMPLE', 'Internal'] : 'PUBLIC',
       rotate: draft.value ? -22 : 0,
       gap: const .new(32, 26),
-      color: const .new(0x30074270),
-      fontSize: 13,
+      style: const .new(color: .new(0x30074270), fontSize: 13),
       child: DocumentPanel(
         child: Button(
           style: const .new(padding: .all(14), bgColor: .new(0xffffffff)),
