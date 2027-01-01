@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show AppBar, BottomTabBar, Card, Scaffold, Tooltip;
+import 'package:core_widgets/base_widgets.dart' show AppBar, BottomTabBar, Scaffold, Tooltip;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemUiOverlayStyle;
 import 'package:flutter_test/flutter_test.dart';
@@ -145,7 +145,7 @@ void main() {
     const appBar = AndroidAppBar();
     const theme = AppBarThemeData(elevation: 0, scrolledUnderElevation: 2);
     List<Object>? shadows() =>
-        tester.widget<Card>(find.descendant(of: bar, matching: find.byType(Card))).style!.boxShadow;
+        tester.widget<Div>(find.descendant(of: bar, matching: find.byType(Div)).first).style!.boxShadow;
     await tester.pumpWidget(page(bar: appBar, theme: theme, body: list()));
     expect(shadows(), isNull);
     controller.currentState!.jumpTo(80);

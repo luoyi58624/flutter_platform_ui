@@ -172,8 +172,8 @@ class _AppBarState extends State<AppBar> {
     final style = surface._withInset(context, top);
     // 文字和图标直接继承顶栏样式，滚动时保持工具栏子树不变。
     final iconColor = style.iconColor ?? style.color;
-    final bar = Card(
-      inheritTheme: false,
+    final bar = Div(
+      semantics: const .new(container: true, explicitChildNodes: true),
       style: style.copyWith(iconColor: iconColor),
       child: SafeArea(top: !widget.ignoreStatusBar, bottom: false, child: widget.child),
     );

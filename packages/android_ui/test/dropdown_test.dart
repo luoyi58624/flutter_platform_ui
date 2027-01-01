@@ -61,7 +61,7 @@ void main() {
               Button(onTap: (_) => Popup.of(context).close(), child: '完成'),
             ],
           ),
-          popupBuilder: (_, child) => AndroidCard(
+          popupBuilder: (_, child) => Card(
             style: .new(padding: .all(16)),
             child: child,
           ),

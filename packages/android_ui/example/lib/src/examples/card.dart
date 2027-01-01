@@ -31,8 +31,8 @@ class _CardExampleState extends State<CardExample> {
           children: [
             for (final (label, variant) in row)
               Expanded(
-                child: AndroidCard(
-                  variant: variant,
+                child: Card(
+                  style: .new(vars: {Tokens.card: AndroidCardThemeData(variant: variant)}),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Center(heightFactor: 1, child: Div(child: label)),
@@ -42,9 +42,9 @@ class _CardExampleState extends State<CardExample> {
           ],
         ),
       MyLoadingBuilder(
-        builder: (loading, start) => AndroidCard(
-          onTap: start,
-          loading: loading,
+        builder: (loading, start) => Card(
+          event: .new(onTap: start),
+          style: .new(vars: {Tokens.card: AndroidCardThemeData(loading: loading)}),
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .stretch,

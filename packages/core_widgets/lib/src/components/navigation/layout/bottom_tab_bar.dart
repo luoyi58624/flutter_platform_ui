@@ -48,8 +48,8 @@ class const BottomTabBar({
   Widget build(BuildContext context) {
     final surface = style ?? StyleContext(context).getStyle(Tokens.bottomTabBar) ?? _defaultBottomTabBarStyle;
     final base = surface.height == null ? surface.copyWith(height: _defaultBottomTabBarStyle.height) : surface;
-    return Card(
-      inheritTheme: false,
+    return Div(
+      semantics: const .new(container: true, explicitChildNodes: true),
       style: base._withInset(context, MediaQuery.paddingOf(context).bottom),
       child: SafeArea(top: false, child: Builder(builder: _buildRow)),
     );

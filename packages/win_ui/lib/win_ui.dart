@@ -68,6 +68,7 @@ export 'package:core_widgets/base_widgets.dart'
         GroupBoxThemeData,
         ListGroup,
         ListTile,
+        Card,
         Button,
         ButtonThemeData,
         ButtonGroup,

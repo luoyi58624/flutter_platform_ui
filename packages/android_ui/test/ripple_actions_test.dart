@@ -94,7 +94,11 @@ void main() {
     for (final action in [
       IconButton(icon: const SizedBox.square(dimension: 20), style: style, onTap: (_) {}),
       Button(style: style, variant: .flat, onTap: (_) {}, child: ''),
-      AndroidCard(style: style, variant: .flat, onTap: (_) {}, child: const SizedBox.shrink()),
+      Card(
+        style: const Style(vars: {Tokens.card: AndroidCardThemeData(variant: .flat)}).merge(style),
+        event: .new(onTap: (_) {}),
+        child: const SizedBox.shrink(),
+      ),
     ]) {
       await tester.pumpWidget(host(action));
       await tester.pumpAndSettle();

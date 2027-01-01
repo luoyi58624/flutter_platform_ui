@@ -100,7 +100,7 @@ void main() {
     await tester.tapAt(tester.getCenter(find.byWidget(target)));
     await tester.pumpAndSettle();
     expect(find.byType(AndroidMenu), findsOneWidget);
-    expect(find.byType(AndroidCard), findsNothing);
+    expect(find.byType(Card), findsNothing);
     expect(tester.getSize(find.byType(Menu)).width, 196);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
@@ -132,8 +132,8 @@ void main() {
     );
     key.currentState!.open();
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidCard), findsOneWidget);
-    expect(tester.widget<AndroidCard>(find.byType(AndroidCard)).style!.boxShadow, AndroidShadow.menu);
+    expect(find.byType(Card), findsOneWidget);
+    expect(tester.widget<Card>(find.byType(Card)).style!.boxShadow, AndroidShadow.menu);
     for (final tile in find.byType(ListTile).evaluate()) {
       final rect = tester.getRect(find.byWidget(tile.widget));
       final label = find.byWidgetPredicate((w) => w is Div && w.child == (tile.widget as ListTile).title);
@@ -219,7 +219,7 @@ void main() {
     key.currentState!.open();
     await tester.pumpAndSettle();
     expect(Div.of(tester.element(find.byKey(ValueKey('body')))).isDark, isTrue);
-    expect(find.byType(AndroidCard), findsNothing);
+    expect(find.byType(Card), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(key.currentState!.isOpen, isFalse);

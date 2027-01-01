@@ -33,7 +33,7 @@ class MyCard extends StatelessWidget {
     spacing: 12,
     children: [
       DemoTitle(title),
-      AndroidCard(
+      Card(
         child: !inset
             ? child
             : LayoutBuilder(

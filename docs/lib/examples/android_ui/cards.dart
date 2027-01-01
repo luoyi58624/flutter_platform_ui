@@ -54,11 +54,15 @@ class const PlanCard({
   required final VoidCallback onPressed,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => AndroidCard(
-    variant: selected ? .base : .outline,
+  Widget build(BuildContext context) => Card(
     selected: selected,
-    onTap: (_) => onPressed(),
-    style: const .new(padding: .all(16)),
+    event: .new(onTap: (_) => onPressed()),
+    style: .new(
+      vars: {
+        Tokens.card: AndroidCardThemeData(variant: selected ? .base : .outline),
+      },
+      padding: .all(16),
+    ),
     child: Row(
       mainAxisAlignment: .spaceBetween,
       children: [

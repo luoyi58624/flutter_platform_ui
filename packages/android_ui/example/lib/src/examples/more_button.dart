@@ -37,7 +37,7 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
     );
     // 窄屏与大字时保留两列可操作的对照，避免禁用按钮单独换行。
     final showDisabled = box.maxWidth >= 360 && MediaQuery.textScalerOf(context).scale(14) <= 16;
-    final card = AndroidCard(
+    final card = Card(
       child: Padding(
         padding: const .all(16),
         child: Column(

@@ -119,7 +119,7 @@ void main() {
                 data: const MediaQueryData(size: Size(320, 760), textScaler: TextScaler.linear(1.5)),
                 child: Div(
                   style: Style(width: 288, vars: {ThemeType.primary: primary}),
-                  child: AndroidCard(
+                  child: Card(
                     style: Style(bgColor: surface, padding: const EdgeInsets.all(12)),
                     child: Wrap(
                       children: [
@@ -192,9 +192,11 @@ void main() {
             key: key,
             child: Div(
               style: Style(width: 560, bgColor: bg, vars: {Tokens.currentBgColor: bg}),
-              child: AndroidCard(
-                variant: .flat,
-                style: Style(bgColor: dark ? Color(0xaa4a485c) : Color(0xb3ffffff)),
+              child: Card(
+                style: .new(
+                  vars: {Tokens.card: AndroidCardThemeData(variant: .flat)},
+                  bgColor: dark ? Color(0xaa4a485c) : Color(0xb3ffffff),
+                ),
                 child: Row(
                   mainAxisAlignment: .spaceEvenly,
                   children: [

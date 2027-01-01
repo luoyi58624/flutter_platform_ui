@@ -21,7 +21,7 @@ void main() {
     );
   }
 
-  final card = find.byType(AndroidCard);
+  final card = find.byType(Card);
   final waves = find.byWidgetPredicate(
     (w) => w is Div && w.style?.bgColor != null && (w.style?.animation?.isNotEmpty ?? false),
   );
@@ -31,13 +31,24 @@ void main() {
     for (final variant in ComponentVariant.values) {
       await tester.pumpWidget(
         host(
-          AndroidCard(
-            variant: variant,
+          Card(
+            style: .new(vars: {Tokens.card: AndroidCardThemeData(variant: variant)}),
             child: const ListGroup(children: [row]),
           ),
         ),
       );
-      final style = tester.widget<Card>(find.byType(Card)).style!;
+      final style = tester
+          .widget<Div>(
+            find
+                .descendant(
+                  of: card,
+                  matching: find.byWidgetPredicate(
+                    (w) => w is Div && w.style?.width == '100%' && w.semantics?.container == true,
+                  ),
+                )
+                .first,
+          )
+          .style!;
       expect(style.bgColor, variant == .text ? null : const Color(0xffffffff));
       expect(style.boxShadow, variant == .base ? AndroidShadow.card : null);
       expect(style.border != null, variant == .outline);
@@ -59,7 +70,10 @@ void main() {
     for (final mode in Brightness.values) {
       await tester.pumpWidget(
         host(
-          const AndroidCard(variant: .flat, child: body),
+          const Card(
+            style: .new(vars: {Tokens.card: AndroidCardThemeData(variant: .flat)}),
+            child: body,
+          ),
           mode: mode,
         ),
       );
@@ -73,14 +87,25 @@ void main() {
           style: .new(
             vars: {Tokens.card: Style(bgColor: tint, borderRadius: .circular(13))},
           ),
-          child: const AndroidCard(
+          child: const Card(
             style: .new(boxShadow: []),
             child: body,
           ),
         ),
       ),
     );
-    final style = tester.widget<Card>(find.byType(Card)).style!;
+    final style = tester
+        .widget<Div>(
+          find
+              .descendant(
+                of: card,
+                matching: find.byWidgetPredicate(
+                  (w) => w is Div && w.style?.width == '100%' && w.semantics?.container == true,
+                ),
+              )
+              .first,
+        )
+        .style!;
     expect(style.bgColor, tint);
     expect(style.borderRadius, BorderRadius.circular(13));
     expect(style.boxShadow, isEmpty);
@@ -89,15 +114,15 @@ void main() {
     expect(style.iconColor, white);
   });
 
-  testWidgets('整卡支持波纹、键盘和读屏，event.onTap 优先且一次只激活一次', (tester) async {
+  testWidgets('整卡支持波纹、键盘和读屏，event.onTap 一次只激活一次', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidCard(
+          child: Card(
             event: .new(onTap: (_) => taps++),
-            onTap: (_) => fail('不能重复执行 onTap'),
+
             child: const SizedBox(height: 72),
           ),
         ),
@@ -125,9 +150,9 @@ void main() {
     var outer = 0, inner = 0;
     final button = IconButton(icon: Icons.favorite, onTap: (_) => inner++);
     Widget page(bool loading) => host(
-      AndroidCard(
-        loading: loading,
-        onTap: (_) => outer++,
+      Card(
+        style: .new(vars: {Tokens.card: AndroidCardThemeData(loading: loading)}),
+        event: .new(onTap: (_) => outer++),
         child: Padding(
           padding: const .fromLTRB(24, 18, 12, 10),
           child: StopPropagation(child: button),

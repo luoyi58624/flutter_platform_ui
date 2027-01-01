@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Card;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,10 +38,13 @@ void main() {
         host(
           Div(
             style: Style(vars: {Tokens.bgColor: page, Tokens.currentBgColor: ancestor}),
-            child: AndroidCard(
-              variant: .text,
-              style: const Style(vars: {#custom: true}).merge(outer),
-              child: AndroidCard(variant: .text, style: inner, child: reader),
+            child: Card(
+              style: const Style(vars: {Tokens.card: AndroidCardThemeData(variant: .text)})
+                  .merge(const Style(vars: {#custom: true}).merge(outer)),
+              child: Card(
+                style: const Style(vars: {Tokens.card: AndroidCardThemeData(variant: .text)}).merge(inner),
+                child: reader,
+              ),
             ),
           ),
         ),
@@ -52,7 +54,20 @@ void main() {
 
     await show();
     expect(background, white);
-    expect(tester.widget<Card>(find.byType(Card).last).style?.bgColor, isNull);
+    expect(
+      tester
+          .widget<Div>(
+            find
+                .descendant(
+                  of: find.byType(Card).last,
+                  matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.container == true),
+                )
+                .first,
+          )
+          .style
+          ?.bgColor,
+      isNull,
+    );
     expect(tester.getSize(find.byType(Card).first).height, 24);
     await show(outer: const Style(bgColor: blue));
     expect(background, blue);
@@ -97,7 +112,7 @@ void main() {
     addTearDown(node.dispose);
     await tester.pumpWidget(
       host(
-        AndroidCard(
+        Card(
           child: '内容',
           focusNode: node,
           autofocus: true,
@@ -108,12 +123,19 @@ void main() {
         ),
       ),
     );
-    final card = tester.widget<Card>(find.byType(Card));
+    final card = tester.widget<Div>(
+      find
+          .descendant(
+            of: find.byType(Card),
+            matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.container == true),
+          )
+          .first,
+    );
     expect(card.focusNode, same(node));
     expect(card.autofocus, isTrue);
     expect(card.disabled, isTrue);
-    expect(card.semantics.properties.selected, isFalse);
-    expect(card.semantics.properties.label, '订单详情');
+    expect(card.semantics!.properties.selected, isFalse);
+    expect(card.semantics!.properties.label, '订单详情');
     expect(card.style!.vars![Tokens.currentBgColor], blue);
   });
 
@@ -121,14 +143,24 @@ void main() {
     const hover = Style(bgColor: red);
     await tester.pumpWidget(
       host(
-        const AndroidCard(
-          variant: .text,
-          style: Style(bgColor: blue, onHover: hover),
+        const Card(
+          style: .new(
+            vars: {Tokens.card: AndroidCardThemeData(variant: .text)},
+            bgColor: blue,
+            onHover: hover,
+          ),
           child: '正文',
         ),
       ),
     );
-    final card = tester.widget<Card>(find.byType(Card));
+    final card = tester.widget<Div>(
+      find
+          .descendant(
+            of: find.byType(Card),
+            matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.container == true),
+          )
+          .first,
+    );
     expect(card.style!.vars![Tokens.currentBgColor], blue);
     expect(card.style!.onHover?.bgColor, red);
   });

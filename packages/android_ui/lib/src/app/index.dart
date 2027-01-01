@@ -25,6 +25,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../components/basic/button/index.dart' show AndroidButtonState;
 import '../components/basic/button_group/index.dart' show AndroidButtonGroupState;
+import '../components/basic/card/index.dart' show AndroidCardState;
 import '../components/basic/divider/index.dart' show AndroidDividerState;
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState, AndroidIconButtonThemeData;
 import '../components/data/list_tile/index.dart' show AndroidListTileState;
@@ -112,6 +113,9 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidCardState createCardState() => .new();
 
   @override
   AndroidListTileState createListTileState() => .new();

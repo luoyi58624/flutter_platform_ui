@@ -8,7 +8,6 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../../app/index.dart' show Tokens;
 import '../../basic/button/button.dart' show Button;
-import '../../basic/card/card.dart' show Card;
 import '../scaffold.dart' show Scaffold;
 
 part 'app_bar.dart';

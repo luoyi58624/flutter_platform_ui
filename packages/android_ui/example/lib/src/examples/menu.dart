@@ -65,7 +65,7 @@ class _MenuExampleState extends State<MenuExample> {
           _ => b.time.compareTo(a.time),
         },
       );
-    final files = AndroidCard(
+    final files = Card(
       child: ListGroup(
         children: [
           Padding(

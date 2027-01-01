@@ -46,7 +46,6 @@ void main() {
         'Watermark',
         'TagGroup',
         'BottomTabBar',
-        'Card',
         'Dialog',
         'DialogActions',
         'Drawer',

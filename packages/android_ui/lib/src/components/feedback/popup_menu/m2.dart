@@ -3,7 +3,7 @@ part of 'index.dart';
 extension on AndroidPopupMenu {
   /// 外壳跟随整体缩放，内容淡入由基础 PopupMenu 单独处理。
   Widget _card(BuildContext context, Widget child) => IntrinsicWidth(
-    child: AndroidCard(
+    child: Card(
       style: .new(
         bgColor: Div.of(context).elevatedMenuSurface,
         boxShadow: AndroidShadow.menu,

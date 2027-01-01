@@ -24,9 +24,11 @@ void main() {
           data: const MediaQueryData(size: Size(320, 760), textScaler: TextScaler.linear(1.5)),
           child: Div(
             style: .new(width: 284, bgColor: base, vars: {Tokens.currentBgColor: base, ThemeType.error: ?token}),
-            child: AndroidCard(
-              variant: .flat,
-              style: const .new(bgColor: card),
+            child: Card(
+              style: const .new(
+                vars: {Tokens.card: AndroidCardThemeData(variant: .flat)},
+                bgColor: card,
+              ),
               child: Padding(
                 padding: const .all(12),
                 child: Column(

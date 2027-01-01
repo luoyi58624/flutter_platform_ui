@@ -128,9 +128,10 @@ class _DropdownExampleState extends State<DropdownExample> {
                 width: constraints.maxWidth,
                 vars: const {Tokens.listTile: Style(minHeight: 48, fontWeight: .w500)},
               );
-              return AndroidCard(
-                variant: Div.of(context).isDark ? .outline : .flat,
-                style: AndroidMenu.styleFor(context, style: .new(style: panel)).style,
+              return Card(
+                style: Style(
+                  vars: {Tokens.card: AndroidCardThemeData(variant: Div.of(context).isDark ? .outline : .flat)},
+                ).merge(AndroidMenu.styleFor(context, style: .new(style: panel)).style),
                 child: child,
               );
             },

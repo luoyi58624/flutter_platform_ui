@@ -1,84 +1,85 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 
 part 'style.dart';
 
-/// 带圆角和细边框的卡片，正文和内部控件保留各自的语义节点。
-class Card extends Div {
-  /// [style] 整份替换预设外观，传入空样式即可去掉装饰和内边距。
-  /// [event] 只处理交互，[autofocus] 和 [focusNode] 只控制焦点，不添加按钮语义。
-  /// [focusNode] 由调用方持有并释放。[disabled] 禁用交互时仍保留可读内容。
-  /// 动态切换禁用状态时始终传入布尔值，以保持子树的焦点边界稳定。
-  /// 省略 [selected] 表示普通区域，显式传入 false 表示可选择但尚未选中。
-  const Card({
-    super.key,
-    super.style,
-    this.inheritTheme = true,
-    super.event,
-    bool? disabled,
-    bool? selected,
-    super.autofocus,
-    super.focusNode,
-    this.semanticLabel,
-    super.child,
-  }) : _semanticEnabled = disabled == null ? null : !disabled,
-       _semanticSelected = selected,
-       super(disabled: disabled ?? false, selected: selected ?? false);
+/// 卡片是独立的读屏区域，正文和内部控件仍可单独访问。
+class const Card({
+  super.key,
 
-  /// 未指定样式时读取 [Tokens.card] 或使用默认外观。只复用语义边界时可关闭。
-  final bool inheritTheme;
+  /// 卡面样式，省略时读取 [Tokens.card]。
+  final Style? style,
 
+  /// 整卡交互。普通区域仅监听事件，不自动增加按钮语义。
+  final Event? event,
+
+  /// 禁用整卡及内部控件。动态切换时始终传布尔值，保持子树的焦点边界。
+  final bool? disabled,
+
+  /// 省略表示普通区域，false 表示可选择但尚未选中。
+  final bool? selected,
+
+  /// 是否自动获取焦点。
+  final bool autofocus = false,
+
+  /// 由调用方持有和释放。
+  final FocusNode? focusNode,
+
+  /// 区域名称，不覆盖正文。
+  final String? semanticLabel,
+
+  /// 文字、图标、监听值或自定义组件。
+  final Object? child,
+}) extends StatefulWidget {
   @override
-  DivElement createElement() => _CardElement(this);
+  // ignore: no_logic_in_create_state
+  CardState createState() => Components.instance.createCardState();
+}
 
-  /// 供读屏识别的区域名称，正文和内部控件仍可独立访问。
-  final String? semanticLabel;
-
-  // Div 用布尔值驱动样式；语义还需区分普通区域和显式声明的可用、选中状态。
-  final bool? _semanticEnabled;
-  final bool? _semanticSelected;
-  static const _region = Semantics(container: true, explicitChildNodes: true);
-  static final _regions = Expando<Semantics>('Card semantics');
-
-  /// 普通卡片共享常量边界，有名称或状态的卡片按实例复用语义声明。
+/// 统一卡面焦点和语义边界，平台可以替换卡面和正文。
+class CardState extends State<Card> {
   @override
-  Semantics get semantics {
-    if (semanticLabel == null && _semanticSelected == null && _semanticEnabled == null) return _region;
-    return _regions[this] ??= Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
-      selected: _semanticSelected,
-      enabled: _semanticEnabled,
-      blockUserActions: disabled,
-    );
-  }
+  Widget build(BuildContext context) => buildCard(
+    style: widget.style ?? StyleContext(context).getStyle(Tokens.card) ?? _defaultStyle,
+    event: widget.event,
+    child: widget.child,
+  );
 
-  /// 显式区域名称不能覆盖正文。只有声明了禁用状态的卡片才为子控件建立焦点边界。
-  @override
-  Object? resolveContent(Object? child) {
-    if (child == null) return null;
-    final separateLabel = semanticLabel != null && semanticLabel != this.child;
-    if (!separateLabel && _semanticEnabled == null) return child;
-    if (child is! Widget && (separateLabel || child is Iterable || child is InlineSpan)) {
+  /// 标题与正文不同时隔离语义；禁用切换不替换原控件，也不丢弃监听值。
+  @protected
+  Div buildCard({required Style style, required Event? event, required Object? child}) {
+    final label = widget.semanticLabel;
+    final disabled = widget.disabled;
+    if (child != null &&
+        child is! Widget &&
+        (label != null && label != child ||
+            disabled != null && (child is Iterable || child is InlineSpan || child is ValueListenable))) {
       child = Div(
-        style: Style(textOptions: style?.textOptions),
+        style: .new(textOptions: style.textOptions),
         child: child,
       );
     }
-    if (_semanticEnabled == null || child is! Widget) return child;
-    return ExcludeFocus(excluding: disabled, child: child);
-  }
-}
-
-class _CardElement(super.widget) extends DivElement {
-  @override
-  Style? get widgetStyle {
-    final card = widget as Card;
-    if (card.style != null || !card.inheritTheme) return card.style;
-    return StyleContext(this).getStyle(Tokens.card) ?? _defaultStyle;
+    return .new(
+      style: style,
+      event: event,
+      disabled: disabled ?? false,
+      selected: widget.selected ?? false,
+      autofocus: widget.autofocus,
+      focusNode: widget.focusNode,
+      semantics: .new(
+        container: true,
+        explicitChildNodes: true,
+        label: label,
+        selected: widget.selected,
+        enabled: disabled == null ? null : !disabled,
+        blockUserActions: disabled ?? false,
+      ),
+      child: disabled != null && child is Widget ? ExcludeFocus(excluding: disabled, child: child) : child,
+    );
   }
 }

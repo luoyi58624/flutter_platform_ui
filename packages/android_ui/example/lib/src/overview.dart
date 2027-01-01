@@ -23,7 +23,7 @@ class Overview extends StatelessWidget {
     final muted = vars.textColor.withValues(alpha: .66);
     Widget panel(String id, Widget sample) {
       final entry = Exhibit.named(id);
-      return AndroidCard(
+      return Card(
         style: .new(borderRadius: .circular(12)),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 12, 20),

@@ -40,7 +40,7 @@ class AndroidToolbarExample extends HookWidget {
         // #endregion usage
         // #region panel
         AndroidDropdown(
-          builder: (context) => AndroidCard(
+          builder: (context) => Card(
             child: ListTile(
               title: 'Reset size',
               onTap: (_) {

@@ -2,7 +2,7 @@ part of 'index.dart';
 
 extension on AndroidPopupMenu {
   Widget _m3Card(BuildContext context, Widget child) => IntrinsicWidth(
-    child: AndroidCard(
+    child: Card(
       style: .new(
         bgColor: Div.of(context).surfaceContainer,
         boxShadow: AndroidShadow.button,

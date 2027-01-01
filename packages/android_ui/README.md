@@ -98,7 +98,7 @@ const Div(
 
 - 页面布局：从 `package:core_widgets/base_widgets.dart` 导入 `Scaffold`，搭配 `AndroidAppBar`、`AndroidTabs`、`AndroidBottomTabBar`。页面默认使用 `AndroidComponents` 提供的明暗底色并避让剩余安全区。
 - [标签页](example/lib/src/examples/tabs.dart)：`AndroidTabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共用 `controller: pages`（一个 `PageDriver`）即可双向联动。标题可用 `equalWidth: false` 按内容取宽，`centerActive: true` 激活时居中，`showArrows: true` 溢出时显示滚动箭头。普通正文直接放入 `TabItem.child`，无需控制器。
-- 操作与卡片：Button、ButtonGroup、IconButton、AndroidCard。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
+- 操作与卡片：Button、ButtonGroup、IconButton、Card。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
 - 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
 - `RadioGroup<T>` 中用 `Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
 - 表单：Form、FormItem、Input、Input.textarea、InputNumber、Select / Select.multi、Picker、DatePicker、TimePicker、Slider、Radio、Checkbox、Switch。

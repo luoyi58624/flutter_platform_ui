@@ -40,7 +40,10 @@ void main() {
 
     await tester.pumpWidget(page(const AppBar(ignoreStatusBar: true, child: content)));
     expect(region, findsNothing);
-    expect(tester.widget<Card>(find.byType(Card)).style?.bgColor, const Color(0xffffffff));
+    expect(
+      tester.widget<Div>(find.descendant(of: find.byType(AppBar), matching: find.byType(Div)).first).style?.bgColor,
+      const Color(0xffffffff),
+    );
     expect(tester.getRect(find.byType(AppBar)).height, 36);
     expect(tester.getTopLeft(child).dy, 0);
     expect(MediaQuery.paddingOf(tester.element(child)), padding);
@@ -110,7 +113,10 @@ void main() {
       tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(region).value.statusBarIconBrightness,
       Brightness.light,
     );
-    expect(tester.widget<Card>(find.byType(Card)).style!.bgColor, background);
+    expect(
+      tester.widget<Div>(find.descendant(of: find.byType(AppBar), matching: find.byType(Div)).first).style!.bgColor,
+      background,
+    );
     expect(Div.of(context).textStyle.color, ink);
     final inherited = context.findAncestorRenderObjectOfType<RenderDiv>()!.committedResolvedStyle.inheritedBox;
     expect(inherited.iconColor, ink);
@@ -132,7 +138,7 @@ void main() {
     const normal = Style(bgColor: Color(0xffffffff));
     const under = Style(bgColor: Color(0xff181818));
     Color? background() =>
-        tester.widget<Card>(find.byType(Card)).style!.bgColor ??
+        tester.widget<Div>(find.descendant(of: find.byType(AppBar), matching: find.byType(Div)).first).style!.bgColor ??
         tester.widget<Scaffold>(find.byType(Scaffold)).style?.bgColor;
     await tester.pumpWidget(
       page(
@@ -274,7 +280,10 @@ void main() {
       await tester.pumpWidget(page(bar, brightness: brightness));
       final isDark = brightness == Brightness.dark;
       expect(tester.getSize(find.byType(AppBar)).height, (isDark ? 48 : 44) + 24);
-      expect(tester.widget<Card>(find.byType(Card)).style!.bgColor, isDark ? dark : light);
+      expect(
+        tester.widget<Div>(find.descendant(of: find.byType(AppBar), matching: find.byType(Div)).first).style!.bgColor,
+        isDark ? dark : light,
+      );
       final overlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(region).value;
       expect(overlay.statusBarIconBrightness, isDark ? Brightness.light : Brightness.dark);
       expect(overlay.statusBarBrightness, brightness);

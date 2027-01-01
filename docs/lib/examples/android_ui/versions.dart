@@ -61,7 +61,7 @@ class _Session extends HookWidget {
     final task = useState('Reading');
     final minutes = useState(25.0);
     final sound = useState(true);
-    return AndroidCard(
+    return Card(
       child: Padding(
         padding: const .all(16),
         child: Column(

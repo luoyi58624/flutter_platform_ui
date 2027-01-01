@@ -186,7 +186,7 @@ void main() {
             key: frame,
             child: SizedBox(
               width: 268,
-              child: AndroidCard(
+              child: Card(
                 child: Column(
                   mainAxisSize: .min,
                   children: [

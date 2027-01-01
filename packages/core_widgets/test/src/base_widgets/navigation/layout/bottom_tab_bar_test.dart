@@ -42,7 +42,13 @@ void main() {
     expect(tester.getRect(row), rect.topLeft & Size(rect.width, 48));
     expect(tester.widget<Div>(row).style?.clipBehavior, Clip.hardEdge);
     expect(tester.widgetList<Div>(buttons).map((item) => item.style?.clipBehavior), everyElement(Clip.none));
-    expect(tester.widget<Card>(find.byType(Card)).style?.bgColor, isNull);
+    expect(
+      tester
+          .widget<Div>(find.descendant(of: find.byType(BottomTabBar), matching: find.byType(Div)).first)
+          .style
+          ?.bgColor,
+      isNull,
+    );
     expect(tester.widget<Div>(buttons.first).style?.color, const Color(0xff2861dd));
     expect(tester.getSize(buttons.first), Size(rect.width / 3, 48));
     expect(tester.getBottomLeft(buttons.last).dy, rect.bottom - 20);

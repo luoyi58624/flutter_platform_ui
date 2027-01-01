@@ -24,6 +24,7 @@ export 'package:core_widgets/base_widgets.dart'
         GroupBox,
         ListGroup,
         ListTile,
+        Card,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -168,7 +169,7 @@ export 'src/commons/ripple/index.dart' show AndroidRippleExt, AndroidRippleContr
 export 'src/commons/shadow.dart' show AndroidShadow;
 export 'src/app/index.dart' show AndroidVersion, AndroidComponents, AndroidSelectionStyle;
 export 'src/selection/menus.dart' show AndroidSelectionMenus;
-export 'src/components/basic/card/index.dart' show AndroidCard;
+export 'src/components/basic/card/index.dart' show AndroidCardThemeData;
 export 'src/components/basic/icon/index.dart' show AndroidPlatformIcons;
 export 'src/components/basic/icon_button/index.dart' show AndroidIconButtonThemeData;
 export 'src/components/basic/more_button/index.dart' show AndroidMoreButton;

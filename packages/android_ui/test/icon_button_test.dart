@@ -99,7 +99,7 @@ void main() {
             child: SizedBox(
               width: 160,
               height: 80,
-              child: AndroidCard(
+              child: Card(
                 style: Style(
                   bgColor: surface,
                   vars: {ThemeType.warning: ?brand, ThemeType.primary: const Color(0xffb9a5ff)},

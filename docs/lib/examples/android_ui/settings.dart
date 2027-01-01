@@ -23,7 +23,7 @@ class AndroidSettingsExample extends HookWidget {
     final enabled = useState(true);
     final sound = useState(false);
 
-    return AndroidCard(
+    return Card(
       child: Column(
         mainAxisSize: .min,
         children: [

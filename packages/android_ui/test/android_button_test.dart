@@ -467,7 +467,7 @@ void main() {
         ThemeModeProvider(
           data: .new(brightness: mode),
           child: _host(
-            AndroidCard(
+            Card(
               child: Button(type: .primary, variant: variant, loading: true, style: style, child: 'Loading'),
             ),
           ),

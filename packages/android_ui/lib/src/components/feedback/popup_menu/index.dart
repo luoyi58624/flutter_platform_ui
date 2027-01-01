@@ -2,7 +2,6 @@ import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PopupMenu, PopupMenuItemsBuilder;
 
 import '../../../commons/shadow.dart';
-import '../../basic/card/index.dart';
 import '../../data/list_tile/index.dart';
 import '../../data/menu/index.dart';
 import '../../data/menu_item/index.dart' show AndroidMenuElevation;

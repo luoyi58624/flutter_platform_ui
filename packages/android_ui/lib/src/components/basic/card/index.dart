@@ -1,4 +1,5 @@
 import 'package:android_ui/src/core.dart';
+import 'package:core_widgets/base_widgets.dart' show CardState;
 
 import '../../../commons/ripple/index.dart';
 import '../../../commons/shadow.dart';
@@ -6,48 +7,42 @@ import '../../../commons/shadow.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Android 卡片。默认占满可用宽度，正文贴边，内部控件保留独立的读屏操作。
-class const AndroidCard({
-  super.key,
+/// [Tokens.card] 的 Material 扩展。普通 Style 仍可独立指定卡面颜色、阴影与边框。
+class const AndroidCardThemeData({
+  /// 浮起、填充、描边、无底色。
+  final ComponentVariant? variant,
 
-  /// 默认浮起，另有平面、描边和无底色三种外观。
-  final ComponentVariant variant = .base,
+  /// 显示进度条并暂停正文的动画和交互。
+  final bool? loading,
+}) extends Style {
+  @override
+  bool operator ==(Object other) =>
+      other is AndroidCardThemeData && variant == other.variant && loading == other.loading;
+  @override
+  int get hashCode => Object.hash(variant, loading);
+}
 
-  /// 局部样式，优先于祖先以 [Tokens.card] 为键提供的 [Style]。
-  final Style? style,
+/// Material 卡片保留整卡激活和进度反馈，不向公共组件添加变体或加载参数。
+class AndroidCardState extends CardState {
+  late ComponentVariant _variant;
 
-  /// 显示顶部进度条，暂停交互和正文动画，保留正文状态。
-  final bool loading = false,
-
-  /// 整卡事件，[Event.onTap] 优先于 [onTap]。
-  final Event? event,
-
-  /// 设置后启用键盘激活和波纹。用 [StopPropagation] 包裹不应触发整卡的内部按钮。
-  final EventHandler<TapEventDetails>? onTap,
-
-  /// 卡片焦点由调用方管理，不影响正文内控件独立的读屏操作。
-  final FocusNode? focusNode,
-  final bool autofocus = false,
-
-  /// 设为 true 时禁用整张卡片，并保留其可访问名称。
-  final bool? disabled,
-
-  /// 可选卡片的选中状态，省略则不添加选择语义。
-  final bool? selected,
-
-  /// 可选的读屏区域名称，不覆盖正文。
-  final String? semanticLabel,
-
-  /// 卡片正文，支持文字、图标或自定义组件。
-  required final Object child,
-}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Div.of(context);
-    final tap = event?.onTap ?? onTap;
+    final base = theme.getStyle(Tokens.card);
+    final inherited = base is AndroidCardThemeData ? base : null;
+    var style = widget.style;
+    final config = style?.vars?[Tokens.card];
+    final data = config is AndroidCardThemeData ? config : null;
+    // 实例的加载状态和变体不能改变内部嵌套的卡片。
+    if (data != null) style = style!.copyWith(vars: {...?style.vars}..remove(Tokens.card));
+    _variant = data?.variant ?? inherited?.variant ?? .base;
+    final loading = data?.loading ?? inherited?.loading ?? false;
+    final disabled = widget.disabled;
+    final tap = widget.event?.onTap;
     final interactive = tap != null;
     final blocked = loading || disabled == true;
-    final local = theme.getStyle(Tokens.card, style)?.resolveEnvironment(context);
+    final local = (base?.merge(style) ?? style)?.resolveEnvironment(context);
     final active = interactive && !blocked;
     final face = context.useM3 ? _m3Face(theme, active, local) : _m2Face(theme, active, local);
     final bg = local?.bgColor ?? face.bgColor;
@@ -66,15 +61,9 @@ class const AndroidCard({
       userSelect: active ? .none : null,
       onFocusVisible: active ? .new(outline: .new(outlineColor: theme.primary, outlineWidth: 2)) : null,
     ).merge(face).merge(local);
-    final card = Card(
-      inheritTheme: false,
+    final card = buildCard(
       style: surface,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      disabled: disabled,
-      selected: selected,
-      semanticLabel: semanticLabel,
-      event: blocked ? null : Button.wrapEvent(event: event, onTap: onTap),
+      event: blocked ? null : Button.wrapEvent(event: widget.event),
       child: Stack(
         fit: .passthrough,
         children: [
@@ -82,7 +71,7 @@ class const AndroidCard({
             enabled: !loading,
             child: Div(
               style: const .new(width: '100%'),
-              child: child,
+              child: widget.child,
             ),
           ),
           if (loading)

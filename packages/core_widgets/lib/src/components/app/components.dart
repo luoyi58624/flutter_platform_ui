@@ -7,6 +7,7 @@ import '../basic/button/button.dart' show ButtonState, ButtonThemeData;
 import '../basic/button/default.dart' show DefaultButtonState;
 import '../basic/button_group/button_group.dart' show ButtonGroupState;
 import '../basic/button_group/default.dart' show DefaultButtonGroupState;
+import '../basic/card/card.dart' show CardState;
 import '../basic/divider/divider.dart' show DividerState;
 import '../basic/group_box/group_box.dart' show GroupBoxState;
 import '../basic/icon_button/default.dart' show DefaultIconButtonState;
@@ -143,6 +144,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 创建卡面状态，保留独立的区域与正文语义。
+  CardState createCardState() => .new();
 
   /// 列表行的布局、点击和读屏激活在所有平台共用。
   ListTileState createListTileState() => .new();

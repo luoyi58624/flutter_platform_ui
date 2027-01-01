@@ -16,11 +16,13 @@ void main() {
   );
   setUp(binding.resetSemanticsRecords);
 
-  Widget host(Widget child) => Directionality(
-    textDirection: .ltr,
-    child: Div(
-      style: const Style(alignment: .topLeft, padding: .all(24)),
-      child: child,
+  Widget host(Widget child) => App(
+    child: Directionality(
+      textDirection: .ltr,
+      child: Div(
+        style: const Style(alignment: .topLeft, padding: .all(24)),
+        child: child,
+      ),
     ),
   );
 

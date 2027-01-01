@@ -108,7 +108,7 @@ class _FeedbackExampleState extends State<FeedbackExample> {
           dismissOn: {.outsidePress, .escape},
           placement: PopupPlacement.bottomLeading(context),
           offset: Offset(0, 6),
-          builder: (context) => AndroidCard(
+          builder: (context) => Card(
             child: Padding(
               padding: EdgeInsets.all(16),
               child: Column(

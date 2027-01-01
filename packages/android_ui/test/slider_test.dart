@@ -13,7 +13,7 @@ void main() {
     SizedBox(
       width: vertical ? 48 : 240,
       height: vertical ? 240 : null,
-      child: AndroidCard(child: slider),
+      child: Card(child: slider),
     ),
     direction: direction,
   );
@@ -24,7 +24,7 @@ void main() {
     await tester.pumpWidget(
       host(Slider<double>(modelValue: model, valueLabelFormat: (value, _) => '${value.toInt()}%')),
     );
-    final card = tester.getRect(find.byType(AndroidCard));
+    final card = tester.getRect(find.byType(Card));
     final drag = await tester.startGesture(tester.getCenter(first), kind: .mouse);
     addTearDown(drag.removePointer);
     await drag.moveBy(Offset(25, 0));
@@ -35,7 +35,7 @@ void main() {
     expect(bubble, findsOneWidget);
     expect(tester.getRect(bubble).top, lessThan(card.top));
     expect((tester.getCenter(bubble).dx - tester.getCenter(first).dx).abs(), lessThan(1));
-    final cardRender = tester.renderObject(find.byType(AndroidCard));
+    final cardRender = tester.renderObject(find.byType(Card));
     RenderObject? node = tester.renderObject(bubble);
     while (node != null) {
       expect(identical(node, cardRender), isFalse, reason: '气泡必须绘制在 Overlay，而不是卡片的裁剪子树');

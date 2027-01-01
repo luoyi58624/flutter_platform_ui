@@ -57,7 +57,7 @@ void main() {
       expect(rect.size, const Size(196, 112));
       expect(rect.top, anchor.top);
       expect(rtl ? rect.left : rect.right, rtl ? anchor.left : anchor.right);
-      expect(find.byType(AndroidCard), findsNothing);
+      expect(find.byType(Card), findsNothing);
       expect(find.byType(Checkbox), findsNothing);
       for (final (title, checked, y) in [('M2', true, 32), ('UI', false, 80)]) {
         final row = command(title);

@@ -96,7 +96,11 @@ class AndroidMoreButton extends StatelessWidget {
       vars: {Tokens.listTile: theme.menuTileStyle},
     );
     return IntrinsicWidth(
-      child: AndroidCard(variant: .flat, style: context.useM3 ? _m3Panel(theme, style) : style, child: child),
+      child: Card(
+        style: const Style(vars: {Tokens.card: AndroidCardThemeData(variant: .flat)})
+            .merge(context.useM3 ? _m3Panel(theme, style) : style),
+        child: child,
+      ),
     );
   }
 }
