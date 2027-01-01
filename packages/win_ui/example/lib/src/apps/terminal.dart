@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show SelectionArea;
 import 'package:win_example/src/ui.dart';
 
 import '../desktop/session.dart';
@@ -144,11 +145,13 @@ class _TerminalState extends State<TerminalApp> {
                       crossAxisAlignment: .stretch,
                       children: [
                         if (output.isNotEmpty)
-                          WinTextBlock(
-                            output,
+                          SelectionArea(
                             controller: _selection,
                             contextMenuEnabled: false,
-                            style: .new(fontSize: 16, lineHeight: 1.25, color: ink),
+                            child: Text(
+                              output,
+                              style: .new(fontSize: 16, lineHeight: 1.25, color: ink, userSelect: .text),
+                            ),
                           ),
                         WinCommandLine(
                           key: _input,

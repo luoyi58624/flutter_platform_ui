@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show SelectionArea;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/console.dart';
 import 'package:win_example/src/apps/terminal.dart';
@@ -229,7 +230,8 @@ void main() {
     );
     menu.getMenus!().firstWhere((m) => m.title == '全选输出').onPressed!();
     await d.settle();
-    expect(t.widget<WinTextBlock>(find.byType(WinTextBlock)).controller!.text, startsWith('Microsoft Windows'));
+    final output = find.descendant(of: find.byType(TerminalApp), matching: find.byType(SelectionArea));
+    expect(t.widget<SelectionArea>(output).controller!.text, startsWith('Microsoft Windows'));
     menu.getMenus!().firstWhere((m) => m.title == '清屏').onPressed!();
     await d.settle();
     expect(cmd.transcript, isEmpty);

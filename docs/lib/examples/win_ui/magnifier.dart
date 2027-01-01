@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -35,10 +36,7 @@ class const WinMagnifierExample({super.key}) extends HookWidget {
           highlightPointer: true,
           child: const Padding(
             padding: .all(18),
-            child: WinTextBlock(
-              'ABCDEFG 0123456789',
-              style: .new(fontSize: 11),
-            ),
+            child: Text('ABCDEFG 0123456789', style: .new(fontSize: 11)),
           ),
         ),
       ],

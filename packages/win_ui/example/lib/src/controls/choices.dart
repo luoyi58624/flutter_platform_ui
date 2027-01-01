@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show SelectionArea;
 import 'package:win_example/src/ui.dart';
 
 import 'layout.dart';
@@ -225,7 +226,7 @@ class _Inputs extends State<InputSample> {
           onTap: (_) => setState(() => _result = '${_title.value}\n${_body.value}'),
           child: '预览',
         ),
-        WinTextBlock(_result.isEmpty ? '按“预览”查看结果。试试拖选、右键复制和 Ctrl+A。' : _result, selectable: true),
+        SelectionArea(child: Text(_result.isEmpty ? '按“预览”查看结果。试试拖选、右键复制和 Ctrl+A。' : _result)),
       ]),
     ],
   );

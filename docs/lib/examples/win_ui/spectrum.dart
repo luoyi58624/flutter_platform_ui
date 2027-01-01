@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -41,7 +42,7 @@ class const WinSpectrumExample({super.key}) extends HookWidget {
           ),
           // #endregion usage
           // #region color
-          WinTextBlock(
+          Text(
             WinColorPalette.hex(color.value.toColor()),
             style: .new(
               color: color.value.toColor(),

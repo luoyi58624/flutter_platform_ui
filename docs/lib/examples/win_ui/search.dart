@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show SelectionArea, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -37,7 +38,7 @@ class WinSearchExample extends HookWidget {
           onSubmitted: (v) => result.value = v,
         ),
         // #endregion usage
-        WinTextBlock(result.value, selectable: true),
+        SelectionArea(child: Text(result.value)),
         // #region command
         WinCommandLine(
           prompt: 'Find > ',

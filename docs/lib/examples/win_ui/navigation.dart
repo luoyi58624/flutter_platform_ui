@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -40,7 +41,7 @@ class WinNavigationExample extends HookWidget {
                 icon: const WinPersonPicture(name: 'Lin'),
                 onPressed: () => page.value = 'Alerts',
               )
-            : const WinTextBlock('3 unread alerts'),
+            : const Text('3 unread alerts'),
       ),
     );
     // #endregion usage

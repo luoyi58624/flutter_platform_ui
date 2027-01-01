@@ -73,7 +73,7 @@ class const ControlSample(
       ToggleSample(),
       size: .new(562, 418),
     ),
-    .new('inputs', '文本输入', .edit, '单行、多行和文字选择', ['Input', 'WinTextBlock'], InputSample()),
+    .new('inputs', '文本输入', .edit, '单行、多行和文字选择', ['Input', 'Text', 'SelectionArea'], InputSample()),
     .new(
       'fields',
       '专用输入框',

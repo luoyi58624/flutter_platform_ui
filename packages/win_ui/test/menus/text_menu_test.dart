@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' as core show Div, FloatingToolbar, Menu, Text;
+import 'package:core_widgets/cores.dart' as core show Div, FloatingToolbar, Menu, SelectionArea, Text;
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,11 +105,13 @@ void main() {
     final selection = SelectionController();
     addTearDown(selection.dispose);
     Future<void> build(bool enabled) async {
-      await t.pumpWidget(WinStage.build(WinTextBlock(text, controller: selection, contextMenuEnabled: enabled)));
+      await t.pumpWidget(
+        WinStage.build(core.SelectionArea(controller: selection, contextMenuEnabled: enabled, child: core.Text(text))),
+      );
       await t.pumpAndSettle();
       selection.selectAll();
       await t.pump();
-      await rightClick(t, find.byType(WinTextBlock));
+      await rightClick(t, find.byType(core.SelectionArea));
     }
 
     await build(true);

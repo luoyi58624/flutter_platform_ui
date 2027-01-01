@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' as core show SelectionArea, Text;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,10 +14,10 @@ void main() {
         child: WidgetsApp(
           color: const Color(0xff0078d4),
           builder: (context, _) => Center(
-            child: WinTextBlock(
-              text,
+            child: core.SelectionArea(
+              enabled: selectable,
               controller: selectable ? selection : null,
-              style: const .new(fontSize: 20, lineHeight: 1),
+              child: core.Text(text, style: const .new(fontSize: 20, lineHeight: 1)),
             ),
           ),
         ),
@@ -25,7 +26,7 @@ void main() {
 
     await t.pumpWidget(body('abcdef\n123456'));
     await t.pumpAndSettle();
-    final bounds = t.getRect(find.byType(WinTextBlock));
+    final bounds = t.getRect(find.byType(core.Text));
     final firstLine = bounds.topLeft + Offset(1, bounds.height / 4);
     final mouse = await t.startGesture(firstLine, kind: PointerDeviceKind.mouse);
     await mouse.moveTo(firstLine + Offset(bounds.width / 2, 0));
