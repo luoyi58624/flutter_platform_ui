@@ -12,23 +12,13 @@ const _DialogSkin _ios26 = (
 
 extension on IosDialogAction {
   /// 默认及破坏性操作采用着色玻璃，普通操作保持中性。
-  Widget _glassButton(Color danger, bool enabled, void Function(TapEventDetails) press) =>
-      isDefaultAction || isDestructiveAction
-      ? Button(
-          variant: .flat,
-          disabled: !enabled,
-          autofocus: autofocus,
-          semanticLabel: semanticLabel,
-          style: .new(padding: const .all(8), bgColor: isDestructiveAction ? danger : null),
-          onTap: press,
-          child: child,
-        )
-      : Button(
-          disabled: !enabled,
-          autofocus: autofocus,
-          semanticLabel: semanticLabel,
-          style: const .new(padding: .all(8)),
-          onTap: press,
-          child: child,
-        );
+  Widget _glassButton(Color danger, bool enabled, void Function(TapEventDetails) press) => Button(
+    variant: isDefaultAction || isDestructiveAction ? .flat : .base,
+    disabled: !enabled,
+    autofocus: autofocus,
+    semanticLabel: semanticLabel,
+    style: .new(padding: const .all(8), bgColor: isDestructiveAction ? danger : null),
+    onTap: press,
+    child: child,
+  );
 }

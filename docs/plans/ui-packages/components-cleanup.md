@@ -107,3 +107,4 @@
 - WinSimpleComboBox：高度交给外层约束，输入错误使用 Tokens.input 的 WinInputThemeData.error。列表回收或重排后旧行命令失效。
 - FormItem 的标签和错误文字只从 Tokens.formItem 所在的 FormItemThemeData 读取。原 labelStyle、errorStyle 从组件构造函数移除，整行的 style 和字段布局仍由 FormItem 指定。
 - iOS：普通滚轮不再为没有单位的列额外嵌套 Row。默认选中带由滚轮自己渲染，替换它用 IosPickerThemeData.selectionOverlay；日期时间的 dateLabelBuilder 改用已有的 formatDate。IosColorWell 的 defaultColor 和 diameter 分别用 style.iconColor、style.iconSize。
+- IosAlertDialog.show 负责确认、取消、异步检查和破坏性操作。自定义 IosAlertDialog 只接受标题、内容和 actions，不再接收与自定义按钮互斥的确认参数。Android 确认与取消仍共用 DialogActions，按钮就地读取同一份加载状态。

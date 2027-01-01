@@ -24,34 +24,24 @@ extension on ControlSkin {
   _DialogSkin get _dialog => liquid ? _ios26 : _ios18;
 }
 
-/// 使用 [show] 打开双操作确认框，或提供 [actions] 放到自定义对话框路由中。
-///
-/// onConfirm 和 onCancel 可以异步检查是否允许退出。返回 false 时保留对话框。
-class const IosAlertDialog({
-  super.key,
-
+/// 确认或取消用 [show]；自定义路由直接传入一组 [actions] 决定关闭和返回值。
+class const IosAlertDialog._(
   /// 标题与可选说明，可以是文字或自定义组件。
-  required final Object title,
+  final Object title,
   final Object? content,
 
-  /// 确认与取消按钮的本地化文字。
-  final String confirmText = '确定',
-  final String cancelText = '取消',
-
-  /// 使用红色标记有破坏性的确认操作。
-  final bool isDestructiveAction = false,
-
-  /// 按钮的退出检查。等待期间两个操作和返回手势都会锁定，避免重复提交。
-  final DialogActionCallback? onConfirm,
-  final DialogActionCallback? onCancel,
-
-  /// 非空的自定义操作列表，替代内置的确认和取消按钮。关闭方式与返回值由各操作决定。
-  final List<IosDialogAction>? actions,
-}) extends StatelessWidget {
-  this : assert(actions == null || onConfirm == null && onCancel == null);
+  /// 非空操作列表，按声明顺序排列。
+  final List<IosDialogAction> actions,
+  final bool _confirmation, {
+  super.key,
+}) extends StatefulWidget {
+  /// 自定义操作。两项优先横排，其余或放不下时改为纵排。
+  const IosAlertDialog({Key? key, required Object title, Object? content, required List<IosDialogAction> actions})
+    : this._(title, content, actions, false, key: key);
 
   /// 确认成功才返回 true。取消、遮罩关闭、系统返回均返回 false。
   ///
+  /// onConfirm、onCancel 可异步否决关闭；等待时两个操作和返回手势都会锁定。
   /// 默认只允许显式选择。dismissible 允许直接退出时，遮罩和系统返回不调用 onCancel。
   static Future<bool> show(
     BuildContext context, {
@@ -67,46 +57,7 @@ class const IosAlertDialog({
   }) async {
     final skin = ControlSkin.of(context);
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
-    final result = await Dialog.show<bool>(
-      context,
-      dismissible: dismissible,
-      barrierLabel: cancelText,
-      useRootNavigator: useRootNavigator,
-      constraints: .new(maxWidth: skin.dialogWidth),
-      insetPadding: const .all(16),
-      modalColor: const .new(0x66000000),
-      duration: reduce ? .zero : const .new(milliseconds: 220),
-      builder: (context) {
-        final dialog = IosAlertDialog(
-          title: title,
-          content: content,
-          confirmText: confirmText,
-          cancelText: cancelText,
-          isDestructiveAction: isDestructiveAction,
-          onConfirm: onConfirm,
-          onCancel: onCancel,
-        );
-        if (reduce) return dialog;
-        final animation = ModalRoute.of(context)!.animation!;
-        return ScaleTransition(
-          scale: animation
-              .drive(CurveTween(curve: skin._dialog.curve))
-              .drive(Tween<double>(begin: skin.dialogScale, end: 1)),
-          child: dialog,
-        );
-      },
-    );
-    return result == true;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final custom = actions;
-    if (custom != null) {
-      if (custom.isEmpty) throw ArgumentError.value(custom, 'actions', '至少需要一个操作');
-      return _AlertBody(title: title, content: content, actions: custom);
-    }
-    return DialogActions(
+    final dialog = DialogActions(
       onConfirm: onConfirm,
       onCancel: onCancel,
       builder: (context, state) {
@@ -128,10 +79,34 @@ class const IosAlertDialog({
           );
         }
 
-        return _AlertBody(title: title, content: content, actions: [button(false), button(true)], confirmation: true);
+        return IosAlertDialog._(title, content, [button(false), button(true)], true);
       },
     );
+    final result = await Dialog.show<bool>(
+      context,
+      dismissible: dismissible,
+      barrierLabel: cancelText,
+      useRootNavigator: useRootNavigator,
+      constraints: .new(maxWidth: skin.dialogWidth),
+      insetPadding: const .all(16),
+      modalColor: const .new(0x66000000),
+      duration: reduce ? .zero : const .new(milliseconds: 220),
+      builder: (context) {
+        if (reduce) return dialog;
+        final animation = ModalRoute.of(context)!.animation!;
+        return ScaleTransition(
+          scale: animation
+              .drive(CurveTween(curve: skin._dialog.curve))
+              .drive(Tween<double>(begin: skin.dialogScale, end: 1)),
+          child: dialog,
+        );
+      },
+    );
+    return result == true;
   }
+
+  @override
+  State<IosAlertDialog> createState() => _AlertBodyState();
 }
 
 /// 对话框操作。由回调负责是否关闭路由，因此既可返回业务值，也能就地更新内容。
@@ -161,7 +136,8 @@ class const IosDialogAction({
     final enabled = onPressed != null;
     void press(TapEventDetails event) {
       // 避免快速连点退出正在反向过渡的弹窗下面的页面。
-      if (ModalRoute.isCurrentOf(context) != false) onPressed?.call();
+      if (!context.mounted || ModalRoute.isCurrentOf(context) == false) return;
+      (context.widget as IosDialogAction).onPressed?.call();
     }
 
     final button = skin.liquid
@@ -171,22 +147,12 @@ class const IosDialogAction({
   }
 }
 
-/// 两项可横排，三项以上或大字号纵排。仅当内容可滚动时才需要长按进入滑选。
-class const _AlertBody({
-  required final Object title,
-  required final Object? content,
-  required final List<IosDialogAction> actions,
-  final bool confirmation = false,
-}) extends StatefulWidget {
-  @override
-  State<_AlertBody> createState() => _AlertBodyState();
-}
-
-class _AlertBodyState extends State<_AlertBody> {
+class _AlertBodyState extends State<IosAlertDialog> {
   final _scroll = GlobalKey<ScrollState>();
 
   @override
   Widget build(BuildContext context) {
+    if (widget.actions.isEmpty) throw ArgumentError.value(widget.actions, 'actions', '至少需要一个操作');
     final appearance = ControlSkin.of(context)._dialog;
     return IosPopupSurface(
       style: const .new(width: '100%'),
@@ -223,7 +189,7 @@ class _AlertBodyState extends State<_AlertBody> {
                 builder: (_, box) {
                   final actions = widget.actions;
                   final stacked = actions.length != 2 || box.maxWidth < MediaQuery.textScalerOf(context).scale(17) * 12;
-                  final order = stacked && widget.confirmation ? actions.reversed.toList() : actions;
+                  final order = stacked && widget._confirmation ? actions.reversed.toList() : actions;
                   return Column(
                     mainAxisSize: .min,
                     crossAxisAlignment: .stretch,

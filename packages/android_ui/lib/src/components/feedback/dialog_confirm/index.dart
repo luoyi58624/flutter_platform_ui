@@ -95,28 +95,29 @@ class const AndroidDialogConfirm({
           // 只提供视口下限提示；实际按钮仍按字号、文字和主题自然布局。
           if (wraps(cancelText) || wraps(confirmText)) rowHeight = (size * 2.5).clamp(rowHeight, double.infinity);
         }
+        Widget action(bool confirm, Object label) => Focus(
+          canRequestFocus: false,
+          includeSemantics: false,
+          onFocusChange: _reveal,
+          child: Button(
+            variant: .text,
+            style: compact ? const .new(padding: .symmetric(horizontal: 4)) : null,
+            type: confirm ? type : .primary,
+            loading: confirm ? actions.confirming : actions.cancelling,
+            disabled: confirm ? actions.cancelling : actions.confirming,
+            onTap: (_) => confirm ? actions.confirm() : actions.cancel(),
+            child: label,
+          ),
+        );
+
         final controls = Wrap(
           alignment: .end,
           spacing: 8,
           runSpacing: 8,
           crossAxisAlignment: .center,
           children: [
-            if (cancelText != null)
-              _action(
-                compact: compact,
-                child: cancelText!,
-                type: .primary,
-                loading: actions.cancelling,
-                onPressed: actions.confirming ? null : actions.cancel,
-              ),
-            if (confirmText != null)
-              _action(
-                compact: compact,
-                child: confirmText!,
-                type: type,
-                loading: actions.confirming,
-                onPressed: actions.cancelling ? null : actions.confirm,
-              ),
+            if (cancelText case final label?) action(false, label),
+            if (confirmText case final label?) action(true, label),
           ],
         );
         return Dialog(
@@ -142,37 +143,16 @@ class const AndroidDialogConfirm({
       },
     ),
   );
-}
 
-extension on AndroidDialogConfirm {
   /// 保证键盘聚焦时，当前操作和焦点框滚动到可视区域。
-  Widget _action({
-    required bool compact,
-    required Object child,
-    required ThemeType type,
-    required bool loading,
-    required VoidCallback? onPressed,
-  }) => Focus(
-    canRequestFocus: false,
-    includeSemantics: false,
-    onFocusChange: (focused) {
-      if (!focused) return;
-      final node = FocusManager.instance.primaryFocus;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final target = node?.context;
-        if (target == null || !target.mounted || !node!.hasPrimaryFocus) return;
-        final render = target.findRenderObject();
-        if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
-      });
-    },
-    child: Button(
-      variant: .text,
-      style: compact ? const .new(padding: .symmetric(horizontal: 4)) : null,
-      type: type,
-      loading: loading,
-      disabled: onPressed == null,
-      onTap: (_) => onPressed?.call(),
-      child: child,
-    ),
-  );
+  static void _reveal(bool focused) {
+    if (!focused) return;
+    final node = FocusManager.instance.primaryFocus;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = node?.context;
+      if (target == null || !target.mounted || !node!.hasPrimaryFocus) return;
+      final render = target.findRenderObject();
+      if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
+    });
+  }
 }

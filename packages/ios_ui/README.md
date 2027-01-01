@@ -51,7 +51,7 @@
 | `IosActionSheet` | 通过 `show<T>` 弹出底部操作菜单，选中返回业务值，取消返回 null |
 | `IosDatePicker` | 年月日联动，按月末和指定日期范围调整选择 |
 | `IosPicker<T>` | 单列定高滚轮，停稳后提交业务值，跳过禁用项 |
-| `IosAlertDialog` | 确认或取消，可在关闭前异步检查 |
+| `IosAlertDialog` | 用 `.show` 异步确认或取消；自定义面板传入 `actions` |
 | `ContextMenu` | 触屏长按或鼠标右击打开上下文菜单 |
 | `IosListSection`、`ListTile` | 平面或内缩分组，组合标题、说明和独立的行尾操作 |
 
