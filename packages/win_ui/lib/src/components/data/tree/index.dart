@@ -29,7 +29,10 @@ class WinTreeState extends TreeState {
   );
 
   @override
-  Widget build(BuildContext context) => WinScrollFrame(verticalStep: style.rowHeight, child: super.build(context));
+  Widget build(BuildContext context) {
+    final tree = super.build(context);
+    return WinScrollFrame(verticalStep: style.rowHeight, child: tree);
+  }
 
   @override
   TreeStyle buildDefaultStyle() {

@@ -61,30 +61,35 @@ class TreeState extends State<Tree> {
   // 配色变化不影响离屏行的宽度；仅文字环境、内容或几何变化使测量失效。
   (TextScaler?, TextDirection?, Locale?)? _metrics;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  /// Div 变量变化会直接请求 build，不能只在 didChangeDependencies 里订阅。
+  void _resolveStyle() {
     final metrics = (
       MediaQuery.maybeTextScalerOf(context),
       Directionality.maybeOf(context),
       Localizations.maybeLocaleOf(context),
     );
     final next = widget.style ?? buildDefaultStyle();
-    if (_metrics != metrics || _affectsWidth(_style, next)) _widths.clear();
+    if (_metrics != metrics || _affectsWidth(_style, next)) {
+      _widths.clear();
+      _resetPreview();
+      _viewport = null;
+    } else if (next.rowHeight != _style.rowHeight ||
+        next.labelReserve != _style.labelReserve ||
+        next.tree != _style.tree ||
+        next.row != _style.row ||
+        next.expand != _style.expand) {
+      _viewport = null;
+    }
+    if (_viewport == null && _metrics != null) _scheduleClamp();
     _metrics = metrics;
     _style = next;
-    _resetPreview();
-    _viewport = null;
   }
 
   @override
   void didUpdateWidget(Tree oldWidget) {
     super.didUpdateWidget(oldWidget);
     _viewport = null;
-    final previous = _style;
-    if (widget.style != oldWidget.style) _style = widget.style ?? buildDefaultStyle();
-    final resize = previous != _style && _affectsWidth(previous, _style);
-    if (resize || oldWidget.controller != _controller || oldWidget.builder != widget.builder) {
+    if (oldWidget.controller != _controller || oldWidget.builder != widget.builder) {
       _resetPreview();
       _widths.clear();
     }
@@ -98,7 +103,6 @@ class TreeState extends State<Tree> {
       _rows = null;
       _items = null;
     }
-    if (oldWidget.builder != widget.builder || previous != _style) _scheduleClamp();
   }
 
   /// 行样式声明省略或裁剪时，行内容限制在视口宽度内截断。
@@ -111,10 +115,11 @@ class TreeState extends State<Tree> {
   ///
   /// 挂载中的行随样式更新重新测量；这里只决定滚出视口的旧宽度是否仍然可信。
   static bool _affectsWidth(TreeStyle a, TreeStyle b) {
+    if (identical(a, b)) return false;
     if (a.indent != b.indent || a.rowPadding != b.rowPadding || _fits(a) != _fits(b)) return true;
     // 展开按钮的配色和悬停背景随主题变化，但不应丢弃已滚出视口的深层行。
     for (final (x, y) in [(a.tree, b.tree), (a.row, b.row), (a.expand, b.expand)]) {
-      if (identical(x, y)) continue;
+      if (x == y) continue;
       if (x.iconSize != y.iconSize ||
           x.width != y.width ||
           x.minWidth != y.minWidth ||
@@ -350,6 +355,7 @@ class TreeState extends State<Tree> {
 
   @override
   Widget build(BuildContext context) {
+    _resolveStyle();
     final rows = _controller.visibleNodes;
     if (!identical(_items, _controller.items)) {
       _items = _controller.items;
