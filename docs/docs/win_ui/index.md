@@ -64,4 +64,4 @@ import Directory from '../.vitepress/theme/Directory.vue'
 import { windows } from '../.vitepress/catalog'
 </script>
 
-<Directory :groups="windows" placeholder="搜索 win_ui 示例，例如 WinTree、窗口" />
+<Directory :groups="windows" placeholder="搜索 win_ui 示例，例如 Tree、窗口" />

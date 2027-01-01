@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Tree;
+import 'package:core_widgets/base_widgets.dart' show TreeState;
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +29,10 @@ void main() {
       data.dispose();
     });
     Widget view(Brightness brightness) => AndroidTestHost.build(
-      SizedBox(width: 220, child: AndroidTree(controller: data, height: 240)),
+      SizedBox(
+        width: 220,
+        child: SizedBox(height: 240, child: Tree(controller: data)),
+      ),
       brightness: brightness,
     );
     await tester.pumpWidget(view(.light));
@@ -71,7 +74,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidTree(
+          child: Tree(
             controller: data,
             event: TreeEvent(
               onSelected: (_) => events.add('select'),
@@ -82,7 +85,7 @@ void main() {
         ),
       ),
     );
-    final tree = tester.widget<Tree>(find.byType(Tree));
+    final tree = tester.state<TreeState>(find.byType(Tree));
     expect(tree.expandOnTap, true);
     expect((tree.style.rowHeight, tree.style.indent), (48, 20));
     expect(tree.style.rowPadding, EdgeInsetsDirectional.only(start: 8, end: 16));
@@ -118,9 +121,9 @@ void main() {
     Widget view([Style? override]) => AndroidTestHost.build(
       SizedBox(
         width: 170,
-        child: AndroidTree(
-          controller: data,
-          themeData: .new(rowStyle: override),
+        child: Div(
+          style: .new(vars: {Tokens.tree: TreeThemeData(rowStyle: override)}),
+          child: Tree(controller: data),
         ),
       ),
       brightness: .dark,
@@ -166,16 +169,16 @@ void main() {
             ),
             child: SizedBox(
               width: 240,
-              child: AndroidTree(
-                controller: data,
-                themeData: .new(rowStyle: .new(fontSize: 18)),
+              child: Div(
+                style: .new(vars: {Tokens.tree: TreeThemeData(rowStyle: .new(fontSize: 18))}),
+                child: Tree(controller: data),
               ),
             ),
           ),
           brightness: dark ? .dark : .light,
         ),
       );
-      final skin = tester.widget<Tree>(find.byType(Tree)).style;
+      final skin = tester.state<TreeState>(find.byType(Tree)).style;
       expect((skin.indent, skin.row.fontSize, skin.row.fontWeight), (28, 18, FontWeight.w600));
       final vars = Div.of(tester.element(find.byType(Tree)));
       final disabled = tester.renderObject<RenderDiv>(row('disabled')).committedResolvedStyle;
@@ -214,7 +217,10 @@ void main() {
     Widget scene(bool dark) => AndroidTestHost.build(
       SizedBox(
         width: 320,
-        child: AndroidTree(controller: data, height: 240, builder: content),
+        child: SizedBox(
+          height: 240,
+          child: Tree(controller: data, builder: content),
+        ),
       ),
       brightness: dark ? .dark : .light,
     );
@@ -250,20 +256,23 @@ void main() {
           data: MediaQueryData(textScaler: TextScaler.linear(2)),
           child: SizedBox(
             width: 240,
-            child: AndroidTree(
-              controller: data,
+            child: SizedBox(
               height: 216,
-              builder: (_, _) {
-                builds++;
-                return null;
-              },
+              child: Tree(
+                controller: data,
+
+                builder: (_, _) {
+                  builds++;
+                  return null;
+                },
+              ),
             ),
           ),
         ),
         direction: .rtl,
       ),
     );
-    expect(tester.widget<Tree>(find.byType(Tree)).style.rowHeight, 72);
+    expect(tester.state<TreeState>(find.byType(Tree)).style.rowHeight, 72);
     expect(builds, lessThan(20));
     expect(data.scrollState!.dimensionsOf(.horizontal)!.max, 0);
     focus.requestFocus();
@@ -304,12 +313,12 @@ void main() {
       final rtl = direction == TextDirection.rtl;
       await tester.pumpWidget(
         AndroidTestHost.build(
-          SizedBox(width: 268, child: AndroidTree(controller: data)),
+          SizedBox(width: 268, child: Tree(controller: data)),
           direction: direction,
         ),
       );
       final tree = find.byType(Tree);
-      expect(tester.widget<Tree>(tree).expandIcon, Icons.chevron_right);
+      expect(tester.widget<Div>(arrow).child, Icons.chevron_right);
       expect(Icons.chevron_right.matchTextDirection, isTrue);
       expect(tester.getSize(arrow), const Size(20, 20));
       expect(angle(), closeTo(0, .001));
@@ -355,7 +364,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 260,
-          child: AndroidTree(
+          child: Tree(
             controller: data,
             event: TreeEvent(
               onSelected: (node) => calls.add('select ${node.value}'),
@@ -368,7 +377,7 @@ void main() {
         direction: .rtl,
       ),
     );
-    expect(tester.widget<Tree>(find.byType(Tree)).expandIcon, Icons.navigate_next);
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == Icons.navigate_next), findsOneWidget);
     await tester.tap(row('folder'));
     await tester.pumpAndSettle();
     expect(focus.hasPrimaryFocus, isTrue);

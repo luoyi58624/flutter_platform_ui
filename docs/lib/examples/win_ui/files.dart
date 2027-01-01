@@ -45,7 +45,7 @@ class WinFilesExample extends HookWidget {
       minimumRemaining: 100,
       resetExtent: 144,
       onChanged: (v) => width.value = v,
-      pane: WinTree(controller: tree),
+      pane: Tree(controller: tree),
       child: FolderPath(tree: tree),
     );
     // #endregion usage

@@ -1,0 +1,633 @@
+part of 'tree.dart';
+
+/// 树共用可见行、键盘导航和视口测量；平台提供默认样式、展开手势和省略提示。
+class TreeState extends State<Tree> {
+  /// 当前视口实际使用的行高和外观。
+  TreeStyle get style => _style;
+  late TreeStyle _style;
+
+  /// 点击行时是否直接切换分支展开状态。
+  bool get expandOnTap => widget.expandOnTap ?? false;
+
+  /// 桌面端可按首击选择、第二次按下展开。
+  @protected
+  bool get immediateTap => widget.immediateTap ?? false;
+
+  /// 仅在悬停或键盘定位至省略的文本时，才创建提示层。
+  @protected
+  Widget Function(GlobalKey<PopupState>, String, Widget)? get labelTooltip => null;
+
+  final _scroll = GlobalKey<ScrollState>();
+  final _widths = TreeWidths();
+  final _focus = FocusNode(debugLabel: 'Tree');
+  List<({TreeItem node, int depth})>? _rows;
+  List<TreeItem>? _items;
+  bool _clampScheduled = false;
+
+  // 控制器的纯选中通知不会改变行结构。复用视口，避免重新创建整个 sliver 及可见行。
+  Widget? _viewport;
+  double? _labelReserve;
+  Timer? _delay;
+  Object? _hovered, _preview;
+  late final _labelKey = GlobalKey();
+  late final _popupKey = GlobalKey<PopupState>();
+
+  /// 实例样式为完整皮肤，否则使用当前平台的预设。
+  @protected
+  TreeStyle buildDefaultStyle() {
+    final theme = StyleContext(context).getVar<TreeThemeData>(Tokens.tree);
+    return theme == null
+        ? _defaultStyle
+        : _defaultStyle.copyWith(
+            indent: theme.indent ?? _defaultStyle.indent,
+            row: theme.rowStyle ?? _defaultStyle.row,
+          );
+  }
+
+  TreeController get _controller => widget.controller;
+  FocusNode get _focusNode => _controller.focusNode ?? _focus;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller
+      ..attachView(_scroll)
+      ..addListener(_changed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scroll.currentState?.offset2DListenable.addListener(_dismissPreview);
+    });
+  }
+
+  // 配色变化不影响离屏行的宽度；仅文字环境、内容或几何变化使测量失效。
+  (TextScaler?, TextDirection?, Locale?)? _metrics;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final metrics = (
+      MediaQuery.maybeTextScalerOf(context),
+      Directionality.maybeOf(context),
+      Localizations.maybeLocaleOf(context),
+    );
+    final next = widget.style ?? buildDefaultStyle();
+    if (_metrics != metrics || _affectsWidth(_style, next)) _widths.clear();
+    _metrics = metrics;
+    _style = next;
+    _resetPreview();
+    _viewport = null;
+  }
+
+  @override
+  void didUpdateWidget(Tree oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _viewport = null;
+    final previous = _style;
+    if (widget.style != oldWidget.style) _style = widget.style ?? buildDefaultStyle();
+    final resize = previous != _style && _affectsWidth(previous, _style);
+    if (resize || oldWidget.controller != _controller || oldWidget.builder != widget.builder) {
+      _resetPreview();
+      _widths.clear();
+    }
+    if (oldWidget.controller != _controller) {
+      oldWidget.controller
+        ..detachView(_scroll)
+        ..removeListener(_changed);
+      _controller
+        ..attachView(_scroll)
+        ..addListener(_changed);
+      _rows = null;
+      _items = null;
+    }
+    if (oldWidget.builder != widget.builder || previous != _style) _scheduleClamp();
+  }
+
+  /// 行样式声明省略或裁剪时，行内容限制在视口宽度内截断。
+  static bool _fits(TreeStyle style) {
+    final overflow = style.row.textOverflow ?? style.tree.textOverflow;
+    return overflow != null && overflow != TextOverflow.visible;
+  }
+
+  /// 只改颜色等绘制属性时保留已测宽度，焦点或主题切换不会让横向范围先缩回视口再长出。
+  ///
+  /// 挂载中的行随样式更新重新测量；这里只决定滚出视口的旧宽度是否仍然可信。
+  static bool _affectsWidth(TreeStyle a, TreeStyle b) {
+    if (a.indent != b.indent || a.rowPadding != b.rowPadding || _fits(a) != _fits(b)) return true;
+    // 展开按钮的配色和悬停背景随主题变化，但不应丢弃已滚出视口的深层行。
+    for (final (x, y) in [(a.tree, b.tree), (a.row, b.row), (a.expand, b.expand)]) {
+      if (identical(x, y)) continue;
+      if (x.iconSize != y.iconSize ||
+          x.width != y.width ||
+          x.minWidth != y.minWidth ||
+          x.maxWidth != y.maxWidth ||
+          x.padding != y.padding ||
+          x.margin != y.margin ||
+          x.widthFactor != y.widthFactor ||
+          x.aspectRatio != y.aspectRatio) {
+        return true;
+      }
+      if (Style.toTextStyle(x).compareTo(Style.toTextStyle(y)) == RenderComparison.layout) return true;
+    }
+    return false;
+  }
+
+  void _changed() {
+    _resetPreview();
+    _widths.cancelReveal();
+    setState(() {});
+  }
+
+  void _resetPreview() {
+    if (_preview != null) _popupKey.currentState?.setPreviewEscape(null);
+    _delay?.cancel();
+    _delay = null;
+    _hovered = _preview = null;
+  }
+
+  void _dismissPreview() {
+    final visible = _preview != null;
+    _resetPreview();
+    if (visible && mounted) setState(() {});
+  }
+
+  /// 一棵树共用一次等待。复用标签本身的排版结果，不重测文字，不在虚拟行中预挂弹层。
+  void _previewAfterPause(TreeItem node, {bool hover = false}) {
+    if (hover && _hovered == node.value) return;
+    _dismissPreview();
+    if (labelTooltip == null || node.label is! String || !_fits(_style)) return;
+    if (hover) _hovered = node.value;
+    _delay = Timer(const Duration(milliseconds: 500), () {
+      _delay = null;
+      if (!mounted || (!hover && !_focusNode.hasPrimaryFocus)) return;
+      setState(() => _preview = node.value);
+      WidgetsBinding.instance.addPostFrameCallback(_syncPreview);
+    });
+  }
+
+  /// 视口拉宽后即使整棵树没有重建，也要按新约束复核标签。
+  void _syncPreview(Duration _) {
+    if (!mounted || _preview == null) return;
+    final label = _labelKey.currentContext?.findRenderObject();
+    if (label is RenderDiv && label.isContentClipped) {
+      final popup = _popupKey.currentState;
+      if (popup == null || popup.isOpen) return;
+      popup.open();
+      if (popup.isOpen) popup.setPreviewEscape(_escapePreview);
+    } else {
+      // 短标签和自定义行不留下休眠弹层。同一行内继续移动也不重新计时。
+      setState(() => _preview = null);
+    }
+  }
+
+  /// 已显式关闭的文件名等到离开本行才重新计时，不能因鼠标微移覆盖邻行。
+  void _escapePreview() {
+    final hovered = _hovered;
+    _dismissPreview();
+    _hovered = hovered;
+  }
+
+  void _scheduleClamp() {
+    if (_clampScheduled) return;
+    _clampScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _clampScheduled = false;
+      if (!mounted) return;
+      // 数据替换可能紧接 jumpTo；此时滚动物理会保留人为位移，需按新范围重新约束。
+      final state = _scroll.currentState;
+      if (state == null || !state.hasDimensions) return;
+      final offset = state.offset2D;
+      final horizontal = state.dimensionsOf(.horizontal);
+      final x = horizontal == null ? offset.dx : offset.dx.clamp(horizontal.min, horizontal.max);
+      final y = offset.dy.clamp(state.minScrollExtent, state.maxScrollExtent);
+      if (x != offset.dx || y != offset.dy) {
+        state.scrollTo(x: x != offset.dx ? x : null, y: y != offset.dy ? y : null);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _resetPreview();
+    _controller
+      ..detachView(_scroll)
+      ..removeListener(_changed);
+    _scroll.currentState?.offset2DListenable.removeListener(_dismissPreview);
+    _focus.dispose();
+    _widths.dispose();
+    super.dispose();
+  }
+
+  void _select(TreeItem node) {
+    if (node.disabled) return;
+    _focusNode.requestFocus();
+    if (_controller.selectedKey == node.value) return;
+    _controller.selectedKey = node.value;
+    widget.event.onSelected?.call(node);
+  }
+
+  void _activate(TreeItem node) {
+    if (node.disabled) return;
+    _select(node);
+    if (expandOnTap) _expand(node, !_controller.isExpanded(node.value));
+    widget.event.onNodeTap?.call(node);
+  }
+
+  void _expand(TreeItem node, bool expanded) {
+    if (node.disabled || node.children.isEmpty || _controller.isExpanded(node.value) == expanded) return;
+    _focusNode.requestFocus();
+    if (expanded) {
+      _controller.expand(node.value);
+    } else {
+      _controller.collapse(node.value);
+    }
+    widget.event.onExpansionChanged?.call(node, expanded);
+  }
+
+  void _reveal(int index) {
+    final scroll = _scroll.currentState;
+    if (scroll == null || !scroll.hasDimensions) return;
+    final top = index * _style.rowHeight;
+    final bottom = top + _style.rowHeight;
+    final target = top < scroll.offset
+        ? top
+        : bottom > scroll.offset + scroll.viewportDimension
+        ? bottom - scroll.viewportDimension
+        : scroll.offset;
+    final offset = target.clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+    if (offset != scroll.offset) scroll.jumpTo(offset);
+
+    final data = _controller;
+    final key = data.selectedKey;
+    if (key == null) return;
+    final row = data.visibleIndexOf(key);
+    if (row != null && identical(_rows, data.visibleNodes)) {
+      _widths.reveal(row, data.visibleNodes[row].depth * _style.indent, scroll, defer: true);
+    }
+    // 自定义内容可能在选中后改变宽度；仅此时才需再次定位。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _widths.cancelReveal();
+      if (!mounted || data != _controller || key != data.selectedKey || !_focusNode.hasPrimaryFocus) return;
+      final current = data.visibleIndexOf(key);
+      if (current == null || !scroll.mounted) return;
+      _widths.reveal(current, data.visibleNodes[current].depth * _style.indent, scroll);
+      // 整棵树可能随内容增高，实际滚动的是外层列表。只请求露出当前行，不让外层把整树对齐到起点。
+      final viewport = scroll.context.findRenderObject();
+      if (viewport is RenderBox && viewport.attached && viewport.hasSize) {
+        final height = _style.rowHeight;
+        final rect = Rect.fromLTWH(0, current * height - scroll.offset, viewport.size.width, height);
+        final visible = rect.intersect(Offset.zero & viewport.size);
+        if (!visible.isEmpty) viewport.showOnScreen(rect: visible);
+      }
+      if (labelTooltip != null) _previewAfterPause(data.visibleNodes[current].node);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _handleKey(KeyEventDetails event) {
+    if (!_focusNode.hasPrimaryFocus) return;
+    if (event.logicalKey == LogicalKeyboardKey.escape && _delay != null) _dismissPreview();
+    final rows = _controller.visibleNodes;
+    if (rows.isEmpty) return;
+    final key = event.logicalKey;
+    final selected = _controller.selectedKey;
+    var index = selected == null ? null : _controller.visibleIndexOf(selected);
+    // 收起分支保留隐藏子节点的选择，键盘导航从最近的可见祖先继续。
+    var ancestor = selected == null ? null : _controller.parentOf(selected);
+    while (index == null && ancestor != null) {
+      index = _controller.visibleIndexOf(ancestor.value);
+      ancestor = _controller.parentOf(ancestor.value);
+    }
+    final current = index == null ? null : rows[index].node;
+    int? available(int start, int step) {
+      for (var i = start; i >= 0 && i < rows.length; i += step) {
+        if (!rows[i].node.disabled) return i;
+      }
+      return null;
+    }
+
+    int? target;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final expandKey = rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
+    final collapseKey = rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      target = available(math.min((index ?? -1) + 1, rows.length - 1), 1);
+    } else if (key == LogicalKeyboardKey.arrowUp) {
+      target = available(math.max((index ?? 1) - 1, 0), -1);
+    } else if (key == LogicalKeyboardKey.home) {
+      target = available(0, 1);
+    } else if (key == LogicalKeyboardKey.end) {
+      target = available(rows.length - 1, -1);
+    } else if (key == expandKey && current != null) {
+      if (!_controller.isExpanded(current.value)) {
+        _expand(current, true);
+      } else if (!current.disabled && current.children.isNotEmpty) {
+        // 展开键只进入直接子节点。按可见行向后查找会越过禁用分支，误选孙节点或兄弟。
+        final child = current.children.where((node) => !node.disabled).firstOrNull;
+        if (child != null) target = _controller.visibleIndexOf(child.value);
+      }
+    } else if (key == collapseKey && current != null) {
+      if (_controller.isExpanded(current.value)) {
+        _expand(current, false);
+      } else {
+        var parent = _controller.parentOf(current.value);
+        while (parent != null && parent.disabled) {
+          parent = _controller.parentOf(parent.value);
+        }
+        if (parent != null) target = _controller.visibleIndexOf(parent.value);
+      }
+    } else if ((key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) && current != null) {
+      if (event.originalEvent is KeyDownEvent) _activate(current);
+    } else {
+      return;
+    }
+    _dismissPreview();
+    event.preventDefault();
+    event.stopPropagation();
+    if (target != null) {
+      _select(rows[target].node);
+      _reveal(target);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = _controller.visibleNodes;
+    if (!identical(_items, _controller.items)) {
+      _items = _controller.items;
+      _widths.clear();
+    }
+    final previous = _rows;
+    if (!identical(previous, rows)) {
+      _rows = rows;
+      _viewport = null;
+      if (previous != null) {
+        _widths.remap((i) => _controller.visibleIndexOf(previous[i].node.value), shift: rows.shiftFrom(previous));
+      }
+      _scheduleClamp();
+    }
+    final style = _style;
+    final hints = labelTooltip != null && _fits(style);
+    final viewport = _TreeSelection(
+      selected: _controller.selectedKey,
+      preview: _preview,
+      child: _viewport ??= _buildViewport(rows, style),
+    );
+    return Div(
+      focusNode: _focusNode,
+      event: .new(
+        onKeyDown: _handleKey,
+        onKeyRepeat: _handleKey,
+        onPointerDown: hints ? (_) => _dismissPreview() : null,
+        onFocus: hints
+            ? (event) {
+                if (event.focusReason != .keyboard) return;
+                final selected = _controller.selectedKey;
+                if (selected == null) return;
+                final index = _controller.visibleIndexOf(selected);
+                if (index != null) _reveal(index);
+              }
+            : null,
+        onBlur: hints ? (_) => _dismissPreview() : null,
+      ),
+      semantics: const .new(container: true, explicitChildNodes: true),
+      style: style.height == null ? style.tree : style.tree.copyWith(height: style.height),
+      child: viewport,
+    );
+  }
+
+  Widget _buildViewport(List<({TreeItem node, int depth})> rows, TreeStyle style) {
+    final rowStyle = style.row.userSelect == null ? style.row.copyWith(userSelect: UserSelect.none) : style.row;
+    final expand = style.expand;
+    final expandStyle = expand.copyWith(
+      width: expand.width ?? 24,
+      height: expand.height ?? style.rowHeight,
+      alignment: expand.alignment ?? Alignment.center,
+      userSelect: expand.userSelect ?? UserSelect.none,
+    );
+    // 叶子没有可交互的展开控件。固定尺寸只留一个空盒，不为每行解析样式；
+    // 百分比、表达式或外边距仍由 Div 处理，和同层分支对齐。
+    final gap = switch ((expandStyle.width, expandStyle.height, expandStyle.margin)) {
+      (num w, num h, null) when w.isFinite && h.isFinite && w >= 0 && h >= 0 => SizedBox(
+        width: w.toDouble(),
+        height: h.toDouble(),
+      ),
+      (final w, final h, final margin) => Div(
+        style: .new(width: w, height: h, margin: margin),
+      ),
+    };
+    final fit = _fits(style);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedWidth) {
+          throw FlutterError('Tree 需要有界宽度，请通过 Style.width 或 Expanded 限定视口。');
+        }
+        final width = constraints.maxWidth;
+        if (_preview != null) WidgetsBinding.instance.addPostFrameCallback(_syncPreview);
+        final reserve = fit ? math.min(style.labelReserve, math.max(48.0, width / 2)) : null;
+        if (_labelReserve != reserve) {
+          // 仅在有效预留宽度改变时作废旧页，拖动大窗口不会反复丢弃离屏行测量。
+          _labelReserve = reserve;
+          _widths.clear();
+          _scheduleClamp();
+        }
+        final labelFit = reserve == null ? null : (width: width, reserve: reserve);
+        // 与表格一样按内容取高；有限高度下仍只挂载视口附近的行。
+        return Div(
+          style: .new(height: constraints.constrainHeight(rows.length * style.rowHeight)),
+          child: Scroll(
+            key: _scroll,
+            overflowX: true,
+            children: [
+              _TreeRows(
+                itemExtent: style.rowHeight,
+                scrollCacheExtent: .pixels(style.rowHeight * 2),
+                itemBuilder: (_, index) {
+                  final row = rows[index];
+                  // 订阅必须落在独立的行元素，不能用整个 sliver 共用的 builder context。
+                  return Builder(
+                    key: _SlotKey(row.node.value),
+                    builder: (context) => _row(context, index, row, rowStyle, expandStyle, gap, labelFit),
+                  );
+                },
+                itemCount: rows.length,
+                findChildIndexCallback: (key) => key is _SlotKey ? _controller.visibleIndexOf(key.value) : null,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    int index,
+    ({TreeItem node, int depth}) row,
+    Style style,
+    Style expandStyle,
+    Widget gap,
+    TreeLabelFit? labelFit,
+  ) {
+    final node = row.node;
+    final key = node.value;
+    final branch = node.children.isNotEmpty;
+    final doubleTap = branch && !expandOnTap;
+    final immediate = doubleTap && immediateTap;
+    final tapConfig = immediate ? const EventConfig(ignoreDoubleTapDelay: true) : null;
+    final expanded = _controller.isExpanded(key);
+    final selected = InheritedModel.inheritFrom<_TreeSelection>(context, aspect: key)!.selected == key;
+    final hint = labelFit != null && labelTooltip != null && node.label is String;
+    final direction = Directionality.of(context);
+    void toggle() => _expand(node, !_controller.isExpanded(key));
+    return Div(
+      key: ValueKey<Object>(key),
+      selected: selected,
+      disabled: node.disabled,
+      style: style,
+      event: .new(
+        config: tapConfig,
+        onPointerHover: hint ? (_) => _previewAfterPause(node, hover: true) : null,
+        onPointerExit: hint
+            ? (_) {
+                if (_hovered == key) _dismissPreview();
+              }
+            : null,
+        onTap: (e) {
+          if (!immediate || e.tapCount <= 1) _activate(node);
+        },
+        onDoubleTapDown: immediate ? (_) => toggle() : null,
+        onDoubleTap: doubleTap && !immediate ? (_) => toggle() : null,
+        onSecondaryTap: widget.event.onNodeSecondaryTap == null
+            ? null
+            : (event) {
+                _select(node);
+                widget.event.onNodeSecondaryTap!(node, event.globalPosition);
+              },
+      ),
+      semantics: .new(
+        container: true,
+        // 不能只清空行自己的动作：自定义编辑器可能另有独立语义节点。
+        blockUserActions: node.disabled,
+        properties: SemanticsProperties(
+          label:
+              node.semanticLabel ??
+              switch (node.label) {
+                String label => label,
+                num label => '$label',
+                _ => null,
+              },
+          enabled: !node.disabled,
+          selected: selected,
+          expanded: branch ? expanded : null,
+          onTap: node.disabled ? null : () => _activate(node),
+          onExpand: !node.disabled && branch && !expanded ? () => _expand(node, true) : null,
+          onCollapse: !node.disabled && expanded ? () => _expand(node, false) : null,
+        ),
+      ),
+      child: TreeRow(
+        widths: _widths,
+        index: index,
+        padding: _style.rowPadding.add(EdgeInsetsDirectional.only(start: row.depth * _style.indent)).resolve(direction),
+        labelFit: labelFit,
+        textDirection: direction,
+        lead: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              branch
+                  ? Div(
+                      disabled: node.disabled,
+                      selected: selected,
+                      semantics: .new(
+                        container: true,
+                        mergeDescendants: true,
+                        button: true,
+                        enabled: !node.disabled,
+                        onTap: node.disabled ? null : toggle,
+                      ),
+                      event: .new(
+                        config: tapConfig,
+                        onTapDown: (event) => event.stopPropagation(),
+                        onTap: (event) {
+                          event.stopPropagation();
+                          if (!event.defaultPrevented && (!immediate || event.tapCount <= 1)) toggle();
+                        },
+                        // 行本身不识别双击时，箭头也要立即响应单击。
+                        onDoubleTapDown: expandOnTap ? null : (event) => event.stopPropagation(),
+                      ),
+                      style: expandStyle,
+                      child: Div(
+                        style: _expandMotion(expanded, direction),
+                        child: Builder(
+                          builder: (context) => Div(
+                            style: _expandIconStyle(context, expandStyle),
+                            child: Components.instance.icons.treeExpand,
+                          ),
+                        ),
+                      ),
+                    )
+                  : gap,
+              if (_controller.reservesLeading(key)) ...[
+                switch (node.leading) {
+                  null => SizedBox(width: style.iconSize ?? _style.tree.iconSize ?? 24),
+                  IconData icon => Icon(icon),
+                  final leading => Div(child: leading),
+                },
+                const SizedBox(width: 8),
+              ],
+            ],
+          ),
+        ),
+        label: widget.builder == null
+            ? _label(node)
+            : Builder(
+                builder: (context) {
+                  final custom = widget.builder!(context, node);
+                  return custom == null ? _label(node) : ExcludeFocus(excluding: node.disabled, child: custom);
+                },
+              ),
+      ),
+    );
+  }
+
+  /// 只隐藏和行语义重复的标签；自定义编辑器仍在行样式作用域内构建。
+  Widget _label(TreeItem node) {
+    final preview = _preview == node.value;
+    final child = Div(key: preview ? _labelKey : null, style: _labelStyle, child: node.label ?? '');
+    return ExcludeSemantics(
+      excluding: node.semanticLabel != null || node.label is String || node.label is num,
+      child: preview ? labelTooltip!(_popupKey, node.label as String, child) : child,
+    );
+  }
+}
+
+/// 与行根节点的 ValueKey 区分；行挪动时仍按稳定业务值复用编辑器、动画等状态。
+class _SlotKey extends ValueKey<Object> {
+  const _SlotKey(super.value);
+}
+
+/// 单选只影响旧行和新行；离屏行不保存监听器，再次挂载时直接读取当前值。
+class const _TreeSelection({required final Object? selected, required final Object? preview, required super.child})
+    extends InheritedModel<Object> {
+  @override
+  bool updateShouldNotify(_TreeSelection oldWidget) => oldWidget.selected != selected || oldWidget.preview != preview;
+
+  @override
+  bool updateShouldNotifyDependent(_TreeSelection oldWidget, Set<Object> dependencies) =>
+      selected != oldWidget.selected &&
+          (dependencies.contains(selected) || dependencies.contains(oldWidget.selected)) ||
+      preview != oldWidget.preview && (dependencies.contains(preview) || dependencies.contains(oldWidget.preview));
+}
+
+/// 树行布局已经用 TreeWidths 的峰值撑宽。不能把共享宽度作为各行的自然尺寸再次缓存。
+class _TreeRows extends VirtualList {
+  const _TreeRows({
+    required super.itemExtent,
+    required super.scrollCacheExtent,
+    required super.itemBuilder,
+    required super.itemCount,
+    required super.findChildIndexCallback,
+  }) : super.builder(addAutomaticKeepAlives: false);
+
+  @override
+  bool get sharedCrossExtent => true;
+}

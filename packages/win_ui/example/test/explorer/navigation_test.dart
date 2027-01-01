@@ -172,7 +172,7 @@ void main() {
 
   testWidgets('窄视口高文字倍率隐藏导航窗格，不影响切换视图和打开路径', (t) async {
     await setup(t, location: '此电脑', size: const Size(356, 376), scale: 1.55, dark: true);
-    expect(find.byType(WinTree), findsNothing);
+    expect(find.byType(Tree), findsNothing);
     await d.save('explorer-narrow');
     await d.press(LogicalKeyboardKey.keyD, alt: true);
     await d.type('文档', enter: true);

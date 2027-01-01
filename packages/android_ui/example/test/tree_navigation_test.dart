@@ -19,7 +19,7 @@ void main() {
         GalleryApp(initialPage: Exhibit.all.singleWhere((e) => e.id == 'tree'), initialRtl: rtl, initialDark: rtl),
         rtl ? const Size(360, 560) : const Size(1176, 720),
       );
-      final tree = tester.widget<AndroidTree>(find.byType(AndroidTree)).controller;
+      final tree = tester.widget<Tree>(find.byType(Tree)).controller;
       tree.expandAll();
       await tester.pumpAndSettle();
       Finder row(String id) => find.byKey(ValueKey<Object>(id));
@@ -75,13 +75,16 @@ void main() {
                 data: ThemeModeData(brightness: rtl ? .dark : .light),
                 child: Div(
                   style: .new(bgColor: .new(rtl ? 0xff252525 : 0xffffffff)),
-                  child: AndroidTree(
-                    controller: data,
+                  child: SizedBox(
                     height: 336,
-                    builder: (_, _) {
-                      builds++;
-                      return null;
-                    },
+                    child: Tree(
+                      controller: data,
+
+                      builder: (_, _) {
+                        builds++;
+                        return null;
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -170,7 +173,7 @@ void main() {
                 data: ThemeModeData(brightness: rtl ? .dark : .light),
                 child: Div(
                   style: .new(bgColor: .new(rtl ? 0xff252525 : 0xffffffff)),
-                  child: AndroidTree(controller: data, height: 336),
+                  child: SizedBox(height: 336, child: Tree(controller: data)),
                 ),
               ),
             ),

@@ -45,7 +45,7 @@ void main() {
 | 命令 | `WinCommandButton` 提供平面工具栏按钮。无回调即禁用；纯图标可提供 `tooltip` 和读屏标签。`WinTooltip` 可单独用于其他目标。 |
 | 工作区 | `WinWindowHost`、`WinWindowManager` 管理应用内窗口。`WinWindowThumbnail` 从现有图层生成预览，避免二次构建客户区。 |
 | 桌面外壳 | `WinTaskbar`、`WinTaskButton`、`WinFlyoutSurface`、`WinQuickAction` 与 `WinTileGrid`。 |
-| 文件与数据 | `WinTree`、`WinDetailsView`、`WinDetailsHeader`、`WinBreadcrumb`、`WinSplitView`、`WinSelectionItem`、`WinHistoryChart`。 |
+| 文件与数据 | `Tree`、`WinDetailsView`、`WinDetailsHeader`、`WinBreadcrumb`、`WinSplitView`、`WinSelectionItem`、`WinHistoryChart`。 |
 | 窗口命令 | `WinDialog` 和 `WinPropertySheet` 提供确认、输入和多页属性窗口；`WinTabs` 与 `WinDocumentTabs` 区分属性页和文档页。 |
 | 常用对话框 | `WinMessageBox`、`WinTaskDialog`、`WinWizard`、`WinFindReplaceDialog`、`WinFontDialog`、`WinFileDialog`、`WinPageSetupDialog`、`WinPrintDialog`。 |
 

@@ -100,39 +100,43 @@ class _FolderTreeState extends State<_FolderTree> {
         onPointerUp: (_) => scheduleMicrotask(() => _secondary = false),
         onPointerCancel: (_) => _secondary = false,
       ),
-      child: WinTree(
-        controller: _tree,
-        rowHeight: 26,
-        active: owner.treeFocus.hasFocus && owner.active,
-        event: TreeEvent(
-          onSelected: _open,
-          onNodeTap: _open,
-          onNodeSecondaryTap: (node, position) {
-            owner.contextMenu((node.value as _TreeKey).$2, position, tree: true);
+      child: Div(
+        style: .new(
+          vars: {Tokens.tree: WinTreeThemeData(rowHeight: 26, active: owner.treeFocus.hasFocus && owner.active)},
+        ),
+        child: Tree(
+          controller: _tree,
+
+          event: TreeEvent(
+            onSelected: _open,
+            onNodeTap: _open,
+            onNodeSecondaryTap: (node, position) {
+              owner.contextMenu((node.value as _TreeKey).$2, position, tree: true);
+            },
+          ),
+          builder: (context, node) {
+            final (mount, item) = node.value as _TreeKey;
+            final pin = mount == fs.quick && item != mount;
+            final text = Text(
+              item.name,
+              style: .new(fontSize: 13, color: owner.ink, maxLines: 1, textOverflow: .ellipsis),
+            );
+            return FileSite(
+              directory: item,
+              child: ExcludeSemantics(
+                child: pin
+                    ? Row(
+                        children: [
+                          Expanded(child: text),
+                          WinIcon(.pin, size: 12, color: owner.muted),
+                          const SizedBox(width: 7),
+                        ],
+                      )
+                    : text,
+              ),
+            );
           },
         ),
-        builder: (context, node) {
-          final (mount, item) = node.value as _TreeKey;
-          final pin = mount == fs.quick && item != mount;
-          final text = Text(
-            item.name,
-            style: .new(fontSize: 13, color: owner.ink, maxLines: 1, textOverflow: .ellipsis),
-          );
-          return FileSite(
-            directory: item,
-            child: ExcludeSemantics(
-              child: pin
-                  ? Row(
-                      children: [
-                        Expanded(child: text),
-                        WinIcon(.pin, size: 12, color: owner.muted),
-                        const SizedBox(width: 7),
-                      ],
-                    )
-                  : text,
-            ),
-          );
-        },
       ),
     ),
   );

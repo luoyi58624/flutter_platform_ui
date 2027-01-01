@@ -113,10 +113,13 @@ class _Data extends State<DataSample> {
                 extent: _extent,
                 resetExtent: 168,
                 onChanged: (v) => setState(() => _extent = v),
-                pane: WinTree(
-                  controller: _tree,
-                  rowHeight: 24 * scale,
-                  event: .new(onSelected: (node) => _select(node.value as int)),
+                pane: Div(
+                  style: .new(vars: {Tokens.tree: WinTreeThemeData(rowHeight: 24 * scale)}),
+                  child: Tree(
+                    controller: _tree,
+
+                    event: .new(onSelected: (node) => _select(node.value as int)),
+                  ),
                 ),
                 child: WinDetailsView(
                   rowHeight: 24 * scale,

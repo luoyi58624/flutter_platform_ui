@@ -14,6 +14,7 @@ import '../basic/icon_button/default.dart' show DefaultIconButtonState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonThemeData;
 import '../basic/tag/index.dart' show TagState;
 import '../data/list_tile/index.dart' show ListTileState;
+import '../data/tree/index.dart' show TreeState;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
 import '../forms/form/form.dart' show DefaultFormItemState, FormItemState, FormState;
@@ -145,6 +146,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 树的输入、可见行与控制器共用，平台仅选择外观与默认手势。
+  TreeState createTreeState() => .new();
 
   /// 标签的选择、关闭和键盘移焦由公共状态统一处理。
   TagState createTagState() => .new();

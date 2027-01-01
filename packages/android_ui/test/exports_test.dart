@@ -56,7 +56,6 @@ void main() {
         'Table',
         'Tabs',
         'Tooltip',
-        'Tree',
       };
       expect(names.where(implementations.contains), isEmpty);
     }

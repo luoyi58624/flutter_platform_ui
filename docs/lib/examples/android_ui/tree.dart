@@ -58,7 +58,7 @@ class AndroidTreeExample extends HookWidget {
             ),
           ],
         ),
-        Flexible(child: AndroidTree(controller: project)),
+        Flexible(child: Tree(controller: project)),
       ],
     );
     // #endregion usage

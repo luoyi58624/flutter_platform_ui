@@ -182,7 +182,7 @@ class const ControlSample(
       .details,
       '目录、排序与分栏',
       [
-        'WinTree',
+        'Tree',
         'WinDetailsView',
         'WinDetailsHeader',
         'WinSplitView',

@@ -123,7 +123,7 @@ class _Run {
                   width: 900,
                   height: 600,
                   child: isTree
-                      ? AndroidTree(controller: tree, height: 600)
+                      ? SizedBox(height: 600, child: Tree(controller: tree))
                       : AndroidTable(controller: table, height: 600),
                 ),
               ),

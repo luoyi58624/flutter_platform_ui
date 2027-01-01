@@ -111,11 +111,13 @@ class _LocationsState extends State<_Locations> {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const .only(top: 7, bottom: 3),
-    child: WinTree(
-      controller: _tree,
-      rowHeight: 26,
-      active: false,
-      event: .new(onSelected: _open, onNodeTap: _open, onExpansionChanged: _expand),
+    child: Div(
+      style: .new(vars: {Tokens.tree: WinTreeThemeData(rowHeight: 26, active: false)}),
+      child: Tree(
+        controller: _tree,
+
+        event: .new(onSelected: _open, onNodeTap: _open, onExpansionChanged: _expand),
+      ),
     ),
   );
 }

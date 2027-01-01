@@ -72,6 +72,8 @@ export 'package:core_widgets/base_widgets.dart'
         Tag,
         TagGroup,
         TagThemeData,
+        Tree,
+        TreeThemeData,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -114,7 +116,7 @@ export 'package:core_widgets/base_widgets.dart'
         TableSort;
 export 'package:core_widgets/event.dart' show TreeEvent, TableEvent;
 export 'package:core_widgets/style.dart'
-    show Style, BorderSide, BorderStyle, MenuStyle, TableStyle, CaretStyle, CaretBlink;
+    show Style, BorderSide, BorderStyle, MenuStyle, TreeStyle, TableStyle, CaretStyle, CaretBlink;
 export 'package:core_widgets/foundation.dart' show Shortcut;
 
 export 'src/app/index.dart' show WinComponents, WinFluent, WinLabels;

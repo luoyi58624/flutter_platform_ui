@@ -46,10 +46,13 @@ void main() {
         AndroidTestHost.build(
           SizedBox(
             width: 224,
-            child: AndroidTree(
-              controller: data,
+            child: SizedBox(
               height: 240,
-              event: TreeEvent(onNodeTap: (item) => calls.add(item.value)),
+              child: Tree(
+                controller: data,
+
+                event: TreeEvent(onNodeTap: (item) => calls.add(item.value)),
+              ),
             ),
           ),
           direction: dir,
@@ -120,7 +123,10 @@ void main() {
               },
               child: const SizedBox(height: 50, width: 120),
             ),
-            SizedBox(width: 210, child: AndroidTree(controller: data, height: 240)),
+            SizedBox(
+              width: 210,
+              child: SizedBox(height: 240, child: Tree(controller: data)),
+            ),
           ],
         ),
       ),
@@ -162,13 +168,16 @@ void main() {
           data: const MediaQueryData(textScaler: TextScaler.linear(2)),
           child: SizedBox(
             width: 210,
-            child: AndroidTree(
-              controller: data,
+            child: SizedBox(
               height: 216,
-              builder: (_, _) {
-                builds++;
-                return null;
-              },
+              child: Tree(
+                controller: data,
+
+                builder: (_, _) {
+                  builds++;
+                  return null;
+                },
+              ),
             ),
           ),
         ),
@@ -213,7 +222,10 @@ void main() {
           mainAxisSize: .min,
           children: [
             Focus(focusNode: before, child: const SizedBox(height: 50, width: 120)),
-            SizedBox(width: 210, child: AndroidTree(controller: data, height: 240)),
+            SizedBox(
+              width: 210,
+              child: SizedBox(height: 240, child: Tree(controller: data)),
+            ),
           ],
         ),
       ),
@@ -249,7 +261,7 @@ void main() {
           child: ValueListenableBuilder<double>(
             valueListenable: width,
             builder: (_, value, child) => SizedBox(width: value, child: child),
-            child: AndroidTree(controller: data),
+            child: Tree(controller: data),
           ),
         ),
       ),

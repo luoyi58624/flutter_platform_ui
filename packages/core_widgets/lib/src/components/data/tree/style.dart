@@ -18,7 +18,7 @@ final _labelStyles = {
   for (final overflow in TextOverflow.values) overflow: Style(softWrap: false, maxLines: 1, textOverflow: overflow),
 };
 
-extension on _TreeViewState {
+extension on TreeState {
   Style get _labelStyle =>
       _labelStyles[_style.row.textOverflow ?? _style.tree.textOverflow] ?? const .new(softWrap: false, maxLines: 1);
 

@@ -131,7 +131,7 @@ void main() {
         SizedBox(
           width: 230,
           height: 280,
-          child: WinTree(
+          child: Tree(
             controller: controller,
             event: TreeEvent(onSelected: (node) => picked = node.value),
           ),

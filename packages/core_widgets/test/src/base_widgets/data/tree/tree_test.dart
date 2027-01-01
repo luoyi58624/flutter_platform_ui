@@ -890,7 +890,7 @@ void main() {
         Tree(
           builder: _content,
           controller: controller,
-          expandIcon: const Icon(IconData(0xe001)),
+
           style: const TreeStyle(expand: Style(iconSize: 16)),
         ),
       ),

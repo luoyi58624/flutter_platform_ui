@@ -159,7 +159,7 @@ void main() {
     await d.click(DeskLabels.text('大小 (KB)'));
     final sorted = table.sortState;
     expect(sorted, isNotNull);
-    final tree = find.byType(WinTree);
+    final tree = find.byType(Tree);
     await d.click(find.descendant(of: tree, matching: find.byWidgetPredicate((w) => w is Div && w.child == '图片')));
     expect(table.data, hasLength(512));
     expect(table.data.every((row) => row['kind'] == 'PNG'), isTrue);

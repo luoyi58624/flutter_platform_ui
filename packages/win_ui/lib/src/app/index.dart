@@ -10,6 +10,7 @@ import '../components/basic/group_box/index.dart' show WinGroupBoxState;
 import '../components/basic/icon_button/index.dart' show WinIconButtonState;
 import '../components/data/list_item/index.dart' show WinListTileState;
 import '../components/data/person_picture/index.dart' show WinBadgeState;
+import '../components/data/tree/index.dart' show WinTreeState;
 import '../components/form/combo_box/index.dart' show WinSelectState;
 import '../components/form/date_time_picker/index.dart' show WinDatePickerState, WinTimePickerState, WinPickerThemeData;
 import '../components/form/input/index.dart' show WinInputState, WinInputThemeData;
@@ -120,6 +121,9 @@ class WinComponents extends Components {
 
   @override
   WinInputState createInputState() => .new();
+
+  @override
+  WinTreeState createTreeState() => .new();
 
   @override
   WinListTileState createListTileState() => .new();

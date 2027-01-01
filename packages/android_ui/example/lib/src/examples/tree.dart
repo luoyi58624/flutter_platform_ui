@@ -80,7 +80,7 @@ class _TreeExampleState extends State<TreeExample> {
           ],
         ),
         const Divider(),
-        AndroidTree(controller: _project),
+        Tree(controller: _project),
         const Divider(),
         // 选择变更只更新路径和新旧行，不重新构造整棵树。
         ListenableBuilder(

@@ -42,7 +42,7 @@ export 'data/selection_item/index.dart' show WinSelectionItem;
 export 'layout/splitter/index.dart' show WinSplitView, WinSplitter;
 export 'basic/stock/index.dart' show WinStockIcon, WinStockSymbol;
 export 'navigation/status_bar/index.dart' show WinStatusBar, WinStatusPart;
-export 'data/tree/index.dart' show WinTree;
+export 'data/tree/index.dart' show WinTreeThemeData;
 export 'basic/symbol/index.dart' show WinSymbol, WinIcon;
 export 'navigation/tabs/index.dart' show WinTabs, WinDocumentTabs, WinScrollStrip;
 export 'basic/text_block/index.dart' show WinTextBlock;

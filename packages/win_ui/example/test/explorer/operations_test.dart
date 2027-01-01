@@ -306,10 +306,10 @@ void main() {
     expect(model.folder, fs.downloads);
     expect(openMenu().getItems!().first.title, '打开(O)');
     await d.press(LogicalKeyboardKey.escape);
-    final pane = t.getRect(find.byType(WinTree));
+    final pane = t.getRect(find.byType(Tree));
     await t.dragFrom(pane.centerRight, const Offset(62, 0), kind: PointerDeviceKind.mouse);
     await d.settle();
-    expect(t.getRect(find.byType(WinTree)).width, greaterThan(pane.width + 40));
+    expect(t.getRect(find.byType(Tree)).width, greaterThan(pane.width + 40));
     await d.click(node(fs.desktop));
     expect(model.folder, fs.desktop);
     await d.press(LogicalKeyboardKey.arrowDown);

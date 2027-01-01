@@ -26,6 +26,9 @@ void main() {
       focus.dispose();
     });
     final hints = <String>[];
+    final saved = Components.instance;
+    addTearDown(() => Components.instance = saved);
+    Components.instance = _PreviewTreeComponents(hints);
     Widget page({bool fit = false}) => ElTestApp(
       home: Center(
         child: SizedBox(
@@ -34,14 +37,6 @@ void main() {
             controller: data,
             style: TreeStyle(row: Style(textOverflow: fit ? .ellipsis : null)),
             builder: (_, item) => item.value == 2 ? const SizedBox(width: 80) : null,
-            labelTooltip: (key, text, child) {
-              hints.add(text);
-              return Popup(
-                key: key,
-                builder: (_) => Div(child: text),
-                child: child,
-              );
-            },
           ),
         ),
       ),
@@ -147,4 +142,21 @@ void main() {
     expect((expanded, taps), (0, 0));
     expect(tester.takeException(), isNull);
   });
+}
+
+class const _PreviewTreeComponents(final List<String> hints) extends Components {
+  @override
+  TreeState createTreeState() => _PreviewTree(hints);
+}
+
+class _PreviewTree(final List<String> hints) extends TreeState {
+  @override
+  Widget Function(GlobalKey<PopupState>, String, Widget) get labelTooltip => (key, text, child) {
+    hints.add(text);
+    return Popup(
+      key: key,
+      builder: (_) => Div(child: text),
+      child: child,
+    );
+  };
 }

@@ -168,7 +168,7 @@ void main() {
     await setup(t, narrow: true);
     final future = VirtualFileDialog.open(parent, filter: .text);
     await d.settle();
-    expect(find.byType(WinTree), findsNothing);
+    expect(find.byType(Tree), findsNothing);
     await d.type(r'文档\待办事项.txt');
     await d.save('picker-narrow');
     await d.click(d.key('picker-submit'));
