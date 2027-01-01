@@ -145,10 +145,10 @@ void main() {
     var draft = '';
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    final input = AndroidInput(autofocus: true, focusNode: focus, onChanged: (value) => draft = value);
+    final input = Input(autofocus: true, focusNode: focus, onChanged: (value) => draft = value);
     final result = AndroidDialogConfirm.show(context, onConfirm: () => draft.trim().isNotEmpty, child: input);
     await tester.pumpAndSettle();
-    final state = tester.state<InputState>(find.byType(AndroidInput));
+    final state = tester.state<InputState>(find.byType(Input));
     await tester.tap(button('确定'));
     await tester.pumpAndSettle();
     expect(find.byType(AndroidDialogConfirm), findsOneWidget);
@@ -175,7 +175,7 @@ void main() {
         child: Column(
           mainAxisSize: .min,
           children: [
-            const AndroidInput(placeholder: '活动名称'),
+            const Input(placeholder: '活动名称'),
             const SizedBox(height: 16),
             Button(
               focusNode: focus,
@@ -187,7 +187,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(AndroidInput));
+    await tester.tap(find.byType(Input));
     tester.view.viewInsets = const FakeViewPadding(bottom: 320);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);

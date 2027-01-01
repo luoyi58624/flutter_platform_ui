@@ -122,7 +122,7 @@ class _SimpleComboState extends State<WinSimpleComboBox> {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              WinInput(
+              Input(
                 key: _edit,
                 tapRegionGroupId: _edit,
                 value: widget.value,
@@ -130,7 +130,7 @@ class _SimpleComboState extends State<WinSimpleComboBox> {
                 autofocus: widget.autofocus,
                 focusNode: _focus,
                 disabled: disabled,
-                error: widget.error,
+                themeData: WinInputThemeData(error: widget.error),
                 onKeyEvent: _key,
                 style: .new(height: math.min(input, height), minHeight: 0, lineHeight: 1.3),
               ),

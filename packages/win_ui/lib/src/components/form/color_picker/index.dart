@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button, Components, Slider;
+import 'package:core_widgets/base_widgets.dart' show Button, Components, Slider, Input, InputNumber;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -7,7 +7,6 @@ import '../../../windows/dialog/index.dart';
 import '../color_palette/index.dart';
 import '../color_spectrum/index.dart';
 import '../input/index.dart';
-import '../number_box/index.dart';
 import '../../skin/index.dart';
 
 /// Windows 自定义颜色。光谱、明度条、十六进制和 RGB 编辑的是同一份草稿。
@@ -190,10 +189,10 @@ class _ColorState extends State<WinColorPicker> {
             Expanded(
               child: Div(
                 semantics: const .new(label: '十六进制'),
-                child: WinInput(
+                child: Input(
                   modelValue: _hex,
                   placeholder: widget.alpha ? '#AARRGGBB' : '#RRGGBB',
-                  error: !_valid,
+                  themeData: WinInputThemeData(error: !_valid),
                   onChanged: _parseHex,
                   onSubmitted: (_) {
                     if (_valid) _sync();
@@ -220,7 +219,7 @@ class _ColorState extends State<WinColorPicker> {
                       children: [
                         Text(english ? 'RGB'[i] : const ['红', '绿', '蓝'][i]),
                         const SizedBox(height: 5),
-                        WinNumberBox(
+                        InputNumber(
                           modelValue: _channels[i],
                           min: 0,
                           max: 255,

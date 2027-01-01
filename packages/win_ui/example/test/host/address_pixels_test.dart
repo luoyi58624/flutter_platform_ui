@@ -134,7 +134,7 @@ void main() {
         }
 
         expect(baseline(labels.last), closeTo(baseline(labels.first), .001));
-        final search = find.byType(WinInput).first;
+        final search = find.byType(Input).first;
         final other = t.getRect(search);
         expect(other.top, closeTo(rect.top, .001));
         expect(other.bottom, closeTo(rect.bottom, .001));

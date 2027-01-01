@@ -263,7 +263,7 @@ void main() {
             layouts++;
             return const Padding(
               padding: .fromLTRB(13.3, 16.4, 9.1, 0),
-              child: Align(alignment: .topLeft, child: WinInput()),
+              child: Align(alignment: .topLeft, child: Input()),
             );
           },
         ),
@@ -286,7 +286,7 @@ void main() {
       Future<void> verify() async {
         final p = await Pixels.read(t, key);
         final client = t.getRect(find.byKey(const ValueKey('client')));
-        final input = t.getRect(find.byType(WinInput));
+        final input = t.getRect(find.byType(Input));
         for (final v in [client.left, client.right, client.top, client.bottom]) {
           expect(v * ratio, closeTo(px(v), .0001), reason: '客户区不能从半个物理像素开始');
         }

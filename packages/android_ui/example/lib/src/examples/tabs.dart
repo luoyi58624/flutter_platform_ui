@@ -140,12 +140,13 @@ class _TabsExampleState extends State<TabsExample> {
         .new(
           value: 1,
           label: '草稿',
-          child: AndroidInput.textarea(
+          child: Input.textarea(
             value: '周六 09:00 在湖边集合。',
             key: _editor,
-            rows: 4,
+            minLine: 4,
+            maxLine: 4,
             maxLength: 200,
-            showWordLimit: true,
+            themeData: AndroidInputThemeData(showWordLimit: true),
             placeholder: '输入活动安排',
           ),
         ),

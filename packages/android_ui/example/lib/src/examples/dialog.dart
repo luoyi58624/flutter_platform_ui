@@ -49,10 +49,10 @@ class _DialogExampleState extends State<DialogExample> {
           child: FormItem(
             prop: 'name',
             child: Builder(
-              builder: (context) => AndroidInput(
+              builder: (context) => Input(
                 placeholder: '相册名称',
                 autofocus: true,
-                clearable: true,
+                themeData: AndroidInputThemeData(clearable: true),
                 onSubmitted: (_) => AndroidDialogConfirm.of(context).confirm(),
               ),
             ),

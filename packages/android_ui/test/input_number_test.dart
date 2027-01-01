@@ -20,14 +20,14 @@ void main() {
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: SizedBox(
               width: width,
-              child: AndroidInputNumber(
+              child: InputNumber(
                 key: key,
                 value: .1,
                 step: .1,
                 precision: 2,
                 max: .4,
                 unit: 'kg',
-                themeData: const .new(compact: true),
+                themeData: const AndroidInputThemeData(compact: true),
                 onChanged: changes.add,
               ),
             ),
@@ -58,15 +58,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidInputNumber(
-          key: key,
-          value: 2,
-          min: 1,
-          max: 3,
-          unit: 'kg',
-          onChanged: changes.add,
-          onPressed: (_) => taps++,
-        ),
+        InputNumber(key: key, value: 2, min: 1, max: 3, unit: 'kg', onChanged: changes.add, onPressed: (_) => taps++),
       ),
     );
     expect(tester.getSize(frame()), const Size(144, 36));
@@ -97,7 +89,13 @@ void main() {
         child: FormItem(
           label: '座位数',
           labelPosition: .top,
-          child: AndroidInputNumber(key: key, focusNode: focus, value: 1, block: block, style: style),
+          child: InputNumber(
+            key: key,
+            focusNode: focus,
+            value: 1,
+            themeData: AndroidInputThemeData(block: block),
+            style: style,
+          ),
         ),
       ),
       direction: direction,
@@ -136,9 +134,9 @@ void main() {
         const Row(
           mainAxisSize: .min,
           children: [
-            AndroidInputNumber(),
-            AndroidInputNumber(block: true),
-            AndroidInputNumber(controls: false, style: .new(width: 200)),
+            InputNumber(),
+            InputNumber(themeData: AndroidInputThemeData(block: true)),
+            InputNumber(themeData: AndroidInputThemeData(controls: false), style: .new(width: 200)),
           ],
         ),
       ),
@@ -150,7 +148,7 @@ void main() {
       AndroidTestHost.build(
         const SizedBox(
           width: 320,
-          child: AndroidInputNumber(block: true, controls: false, themeData: .new(compact: true)),
+          child: InputNumber(themeData: AndroidInputThemeData(compact: true, block: true, controls: false)),
         ),
       ),
     );
@@ -166,9 +164,9 @@ void main() {
             mainAxisSize: .min,
             crossAxisAlignment: .start,
             children: [
-              AndroidInputNumber(style: .new(width: '75%')),
+              InputNumber(style: .new(width: '75%')),
               Button(child: '确认'),
-              AndroidInputNumber(block: true),
+              InputNumber(themeData: AndroidInputThemeData(block: true)),
               Button(block: true, child: '确认'),
             ],
           ),
@@ -190,7 +188,7 @@ void main() {
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidInputNumber(key: key, modelValue: model, focusNode: focus, step: .1, stepStrictly: true, precision: 2),
+        InputNumber(key: key, modelValue: model, focusNode: focus, step: .1, stepStrictly: true, precision: 2),
       ),
     );
     focus.requestFocus();
@@ -216,7 +214,7 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         Div(
-          style: .new(vars: {Tokens.input: InputThemeData(filled: true)}),
+          style: .new(vars: {Tokens.input: AndroidInputThemeData(filled: true)}),
           child: Form(
             key: form,
             model: data,
@@ -225,7 +223,12 @@ void main() {
             },
             child: FormItem(
               prop: 'amount',
-              child: AndroidInputNumber(key: key, focusNode: focus, precision: 2, themeData: .new(filled: false)),
+              child: InputNumber(
+                key: key,
+                focusNode: focus,
+                precision: 2,
+                themeData: AndroidInputThemeData(filled: false),
+              ),
             ),
           ),
         ),
@@ -257,16 +260,14 @@ void main() {
     final key = GlobalKey<InputNumberState>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    await tester.pumpWidget(
-      AndroidTestHost.build(AndroidInputNumber(key: key, value: 2, readOnly: true), direction: .rtl),
-    );
+    await tester.pumpWidget(AndroidTestHost.build(InputNumber(key: key, value: 2, readOnly: true), direction: .rtl));
     expect(tester.widget<IconButton>(action('增加')).disabled, isTrue);
     await tester.tap(action('减少'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 2);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidInputNumber(key: key, value: 2, controls: false, focusNode: focus),
+        InputNumber(key: key, value: 2, themeData: AndroidInputThemeData(controls: false), focusNode: focus),
         direction: .rtl,
       ),
     );
@@ -276,7 +277,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 3);
-    await tester.pumpWidget(AndroidTestHost.build(AndroidInputNumber(key: key, value: 4, disabled: true)));
+    await tester.pumpWidget(AndroidTestHost.build(InputNumber(key: key, value: 4, disabled: true)));
     expect(tester.widget<IconButton>(action('增加')).disabled, isTrue);
     expect(key.currentState!.value, 4);
   });

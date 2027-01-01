@@ -39,10 +39,10 @@ void main() {
                       required: true,
                       error: error,
                       errorStyle: errorStyle,
-                      child: AndroidInput(
+                      child: Input(
                         style: style,
                         placeholder: '选填',
-                        themeData: .new(filled: filled),
+                        themeData: AndroidInputThemeData(filled: filled),
                       ),
                     ),
                     Div(child: '备用邮箱'),
@@ -62,13 +62,13 @@ void main() {
         AndroidTestHost.build(
           Div(
             style: .new(bgColor: surface, color: const .new(0xff232137), vars: {Tokens.currentBgColor: surface}),
-            child: const AndroidInput(placeholder: '输入项目名称'),
+            child: const Input(placeholder: '输入项目名称'),
           ),
         ),
       );
-      final context = tester.element(find.byType(AndroidInput));
+      final context = tester.element(find.byType(Input));
       for (final filled in [false, true]) {
-        final appearance = InputAppearance.resolve(context, themeData: .new(filled: filled));
+        final appearance = InputAppearance.of(context, AndroidInputThemeData(filled: filled)).resolve(context);
         final field = appearance.style!;
         for (final state in [field, field.onHover!, field.onFocusWithin!]) {
           final bg = Color.alphaBlend(state.bgColor ?? field.bgColor!, surface);
@@ -76,7 +76,7 @@ void main() {
           expect(contrast(state.border!.borderBottom.borderColor!, bg), greaterThanOrEqualTo(3));
         }
       }
-      final disabled = InputAppearance.resolve(context, disabled: true);
+      final disabled = InputAppearance.of(context, null).resolve(context, disabled: true);
       expect(disabled.placeholderStyle!.color!.a, closeTo(.38, .001));
     }
   });
@@ -89,7 +89,7 @@ void main() {
       final next = tester.getTopLeft(text('备用邮箱'));
       final context = tester.element(frame);
       expect(Div.of(context).currentBgColor, surface);
-      final appearance = InputAppearance.resolve(context, themeData: .new(filled: filled));
+      final appearance = InputAppearance.of(context, AndroidInputThemeData(filled: filled)).resolve(context);
       final field = appearance.style!;
       final background = Color.alphaBlend(field.bgColor!, surface);
       expect(contrast(appearance.placeholderStyle!.color!, background), greaterThanOrEqualTo(4.5));

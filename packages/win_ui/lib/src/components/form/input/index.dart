@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Input, InputState;
+import 'package:core_widgets/base_widgets.dart' show Button, FormItem, Input, InputState, InputThemeData, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -13,92 +13,13 @@ import '../../basic/symbol/index.dart';
 
 part 'password_box.dart';
 
-/// 紧凑的 Windows 编辑框。换肤只改变卡面，不重建输入法、选区或撤销历史。
-class WinInput extends Input {
-  const WinInput({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.placeholder,
-    super.placeholderStyle,
-    super.style,
-    super.caretStyle,
-    super.focusNode,
-    super.readOnly,
-    super.autofocus,
-    super.disabled,
-    super.tapRegionGroupId,
-    super.inputConfiguration,
-    super.onPressed,
-    super.onFocus,
-    super.onBlur,
-    super.onKeyEvent,
-    super.onAction,
-    super.maxLength,
-    super.inputFormatters,
-    super.obscureText,
-    super.obscuringCharacter,
-    super.onSubmitted,
-    super.onClear,
-    this.clearable = false,
-    this.error = false,
-    this.prefix,
-    this.suffix,
-  });
+part 'theme.dart';
 
-  /// 固定行数或按输入自动增高的文本框。
-  const WinInput.textarea({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.placeholder,
-    super.placeholderStyle,
-    super.style,
-    super.caretStyle,
-    super.focusNode,
-    super.readOnly,
-    super.autofocus,
-    super.disabled,
-    super.tapRegionGroupId,
-    super.inputConfiguration,
-    super.onPressed,
-    super.onFocus,
-    super.onBlur,
-    super.onKeyEvent,
-    super.onAction,
-    super.maxLength,
-    super.inputFormatters,
-    super.onSubmitted,
-    super.onClear,
-    super.rows,
-    super.autosize,
-    super.minLine,
-    super.maxLine,
-    this.clearable = false,
-    this.error = false,
-    this.prefix,
-    this.suffix,
-  }) : super.textarea();
-
-  /// 非空时显示清除命令，禁用或只读状态下隐藏。
-  final bool clearable;
-
-  /// 标出输入错误而不替换正文。
-  final bool error;
-
-  /// 沿输入方向排列的辅助图标或自定义内容。
-  final Widget? prefix;
-  final Widget? suffix;
-
-  @override
-  InputState createState() => _WinInputState();
-}
-
-class _WinInputState extends InputState {
-  WinInput get field => widget as WinInput;
-  Widget? get _suffix => field.suffix;
+/// 只替换输入框外观和附件，不重建选区与输入法。
+class WinInputState extends InputState {
+  late WinInputThemeData _input;
+  Widget? get _suffix => _input.suffix;
+  bool get _clearable => _input.clearable == true;
   InputFrame? _frame;
   double _width = 0;
   (ControlSkin, Color, double, Object)? _clearAppearance;
@@ -115,23 +36,26 @@ class _WinInputState extends InputState {
 
   @override
   Widget build(BuildContext context) {
+    _input = const WinInputThemeData()
+        .merge(StyleContext(context).getVar<InputThemeData>(Tokens.input))
+        .merge(widget.themeData);
     _frame = InputFrame(
       context,
-      field.style,
-      error: field.error || formError?.isNotEmpty == true,
+      _input.style?.merge(widget.style) ?? widget.style,
+      error: _input.error == true || (FormItem.maybeOf(context)?.error ?? formError)?.isNotEmpty == true,
       readOnly: readOnly,
-      singleLine: field.singleLine,
-      fixed: field.minLine == field.maxLine ? field.minLine : null,
+      singleLine: widget.singleLine,
+      fixed: widget.minLine == widget.maxLine ? widget.minLine : null,
     );
-    if (!field.clearable || disabled || readOnly) {
+    if (!_clearable || disabled || readOnly) {
       _clearAction = null;
       _clearAppearance = null;
     }
-    if (!field.clearable && field.prefix == null && _suffix == null) return super.build(context);
+    if (!_clearable && _input.prefix == null && _suffix == null) return buildWithTheme(context, _input);
     return LayoutBuilder(
       builder: (context, constraints) {
         _width = _frame!.width(constraints);
-        return super.build(context);
+        return buildWithTheme(context, _input);
       },
     );
   }
@@ -139,10 +63,10 @@ class _WinInputState extends InputState {
   @override
   Widget buildContent(BuildContext context, Widget editable) {
     final suffix = _suffix;
-    if (!field.clearable && field.prefix == null && suffix == null) return editable;
+    if (!_clearable && _input.prefix == null && suffix == null) return editable;
     // 给正文保留一个字、插入点和内边距。窄窗先收紧附属间距，清除键仍保留独立命中区。
     final free = _width - math.min(56.0, _width * .55);
-    final slots = (field.prefix == null ? 0 : 1) + (suffix == null ? 0 : 1);
+    final slots = (_input.prefix == null ? 0 : 1) + (suffix == null ? 0 : 1);
     Widget content(Widget editor, bool clear) {
       final action = clear ? math.min(22.0, free) : 0.0;
       final limit = (free - action) / math.max(slots, 1);
@@ -156,9 +80,9 @@ class _WinInputState extends InputState {
         ),
       );
       return Row(
-        crossAxisAlignment: field.singleLine ? .center : .start,
+        crossAxisAlignment: widget.singleLine ? .center : .start,
         children: [
-          if (field.prefix case final prefix?) slot(prefix, true),
+          if (_input.prefix case final prefix?) slot(prefix, true),
           Expanded(child: editor),
           if (clear)
             Padding(
@@ -170,7 +94,7 @@ class _WinInputState extends InputState {
       );
     }
 
-    if (!field.clearable || readOnly || disabled) return content(editable, false);
+    if (!_clearable || readOnly || disabled) return content(editable, false);
     // 光标、拖选与组字都会触发通知，但只有空与非空的切换改变布局。
     // 直接读缓冲区长度，不为清除按钮组装 TextEditingValue 或拼接全文。
     // 两种行只在这次 buildContent 有效，正文、前后缀或宽度变化后由下一轮重新构建。

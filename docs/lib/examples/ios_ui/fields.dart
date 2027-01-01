@@ -37,17 +37,19 @@ class _Places extends HookWidget {
         mainAxisSize: .min,
         spacing: 14,
         children: [
-          IosTextField(
+          Input(
             modelValue: title,
             placeholder: 'List name',
-            clearable: true,
-            clearButtonLabel: 'Clear name',
+            themeData: IosInputThemeData(
+              clearable: true,
+              clearButtonLabel: 'Clear name',
+            ),
             maxLength: 28,
           ),
           IosSearchTextField(
             modelValue: query,
             placeholder: 'Search places',
-            clearButtonLabel: 'Clear search',
+            themeData: IosInputThemeData(clearButtonLabel: 'Clear search'),
           ),
           _Results(
             name: title.value.trim().isEmpty ? 'Untitled' : title.value,

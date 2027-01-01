@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Radio;
+import 'package:core_widgets/base_widgets.dart' show Radio, Input;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -130,12 +130,12 @@ class _PageSetupState extends State<_PageSetup> {
       if (v) _change(() => _wide = horizontal);
     },
   );
-  Widget _margin(int i, DialogUnits? d) => WinInput(
+  Widget _margin(int i, DialogUnits? d) => Input(
     key: ValueKey(_labels[i]),
     focusNode: _focus[i + 2],
     value: _text[i],
     maxLength: 6,
-    error: _bad.contains(i),
+    themeData: WinInputThemeData(error: _bad.contains(i)),
     style: d?.editStyle,
     onChanged: (v) => _change(() => _text[i] = v),
     onSubmitted: (_) => _accept(),

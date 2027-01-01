@@ -313,22 +313,24 @@ class _NameState extends State<FileNameEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => WinInput(
+  Widget build(BuildContext context) => Input(
     key: _field,
     value: _initial,
     focusNode: _focus,
     autofocus: true,
     style: const Style(fontSize: 12, lineHeight: 1.35, minHeight: 20, padding: EdgeInsets.symmetric(horizontal: 3)),
-    error: _problem != null,
+    themeData: WinInputThemeData(
+      error: _problem != null,
+      suffix: _problem == null
+          ? null
+          : WinTooltip(
+              message: _problem!,
+              child: const WinIcon(.info, color: Color(0xffc22b1c)),
+            ),
+    ),
     onChanged: (_) {
       if (_problem != null) setState(() => _problem = null);
     },
-    suffix: _problem == null
-        ? null
-        : WinTooltip(
-            message: _problem!,
-            child: const WinIcon(.info, color: Color(0xffc22b1c)),
-          ),
     onKeyEvent: (_, e) {
       if (e is! KeyDownEvent || _field.currentState?.editingValue.value.composing.isCollapsed == false) {
         return .ignored;

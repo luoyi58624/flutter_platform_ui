@@ -49,7 +49,7 @@ class _FormExampleState extends State<FormExample> {
               FormItem(
                 prop: 'name',
                 label: '姓名',
-                child: AndroidInput(placeholder: '你的姓名', clearable: true, maxLength: 20),
+                child: Input(placeholder: '你的姓名', themeData: AndroidInputThemeData(clearable: true), maxLength: 20),
               ),
               FormItem(
                 prop: 'attendance',
@@ -89,7 +89,7 @@ class _FormExampleState extends State<FormExample> {
               FormItem(
                 prop: 'notes',
                 label: '备注',
-                child: AndroidInput.textarea(placeholder: '想问讲师的问题（选填）', minLine: 2, maxLine: 4),
+                child: Input.textarea(placeholder: '想问讲师的问题（选填）', minLine: 2, maxLine: 4),
               ),
               Builder(
                 builder: (context) {

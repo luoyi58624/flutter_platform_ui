@@ -75,7 +75,7 @@ class _FileSample extends State<FileSample> {
         WinPropertyRow('起始目录', _start.path, labelWidth: 76, leading: const WinStockIcon(.folder)),
         WinPropertyRow('文件名', _file?.name ?? '未保存', labelWidth: 76, leading: const WinStockIcon(.text)),
       ]),
-      WinInput.textarea(key: const ValueKey('demo-draft'), modelValue: _text, rows: 4),
+      Input.textarea(key: const ValueKey('demo-draft'), modelValue: _text, minLine: 4, maxLine: 4),
       const Text('打开、另存为和选择文件夹只使用此桌面的虚拟磁盘。'),
     ],
   );

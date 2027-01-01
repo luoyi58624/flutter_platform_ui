@@ -35,7 +35,7 @@ void main() {
                   spacing: 6.25,
                   crossAxisAlignment: .stretch,
                   children: [
-                    const WinInput(
+                    const Input(
                       style: .new(border: .all(borderColor: .new(0xff2468ab))),
                     ),
                     const WinStatusBar(parts: [.new(96.25, SizedBox.shrink())]),
@@ -89,7 +89,7 @@ void main() {
         image.check(px(x), row + 1, below);
       }
 
-      final input = bounds(WinInput);
+      final input = bounds(Input);
       vertical(input.left, input.center.dy, 0x2468ab);
       vertical(input.right, input.center.dy, 0x2468ab, right: true);
       horizontal(input.center.dx, input.top, 0x2468ab);

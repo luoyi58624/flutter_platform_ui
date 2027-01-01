@@ -9,43 +9,14 @@ import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 import '../form/form.dart' show FormEditor;
 import '../form/index.dart' show FormModelValueMixin, RequiredFormRule;
 
 part 'editable.dart';
 part 'input_number.dart';
-part 'style.dart';
-
-/// [Tokens.input]：文本、数字及选择字段共用同一份主题。显式样式和开关优先。
-@immutable
-class const InputThemeData({
-  /// 输入区域的基础样式。
-  final Style? style,
-
-  /// 占位样式。
-  final Style? placeholderStyle,
-
-  /// 光标样式。
-  final CaretStyle? caretStyle,
-
-  /// 使用填充外观而非描边。
-  final bool? filled,
-
-  /// 使用紧凑尺寸，未指定时由字段选择。
-  final bool? compact,
-}) implements ElMergeModel<InputThemeData> {
-  @override
-  InputThemeData merge(InputThemeData? other) => other == null
-      ? this
-      : .new(
-          style: style?.merge(other.style) ?? other.style,
-          placeholderStyle: placeholderStyle?.merge(other.placeholderStyle) ?? other.placeholderStyle,
-          caretStyle: caretStyle?.merge(other.caretStyle) ?? other.caretStyle,
-          filled: other.filled ?? filled,
-          compact: other.compact ?? compact,
-        );
-}
+part 'default.dart';
+part 'theme.dart';
 
 /// 文本输入框。使用 [value] 提供初值，或用 [modelValue] 双向绑定字符串。
 ///
@@ -70,10 +41,7 @@ class Input extends _InputBase<String> {
     super.tapRegionGroupId,
     super.inputConfiguration,
     super.inlineRules,
-    super.onTapDown,
     super.onPressed,
-    super.onDoubleTap,
-    super.onLongPress,
     super.onFocus,
     super.onBlur,
     super.onKeyEvent,
@@ -87,10 +55,7 @@ class Input extends _InputBase<String> {
   }) : assert(maxLength == null || maxLength >= 0),
        super(maxLine: 1);
 
-  /// 多行输入，默认显示两行。设置 [autosize] 随内容增高，或用 [minLine] 和 [maxLine] 指定范围。
-  ///
-  /// 未指定行数范围时 [rows] 为初始行数。至少需要两行才能用相同的上下限固定高度，
-  /// 因为编辑器保留 maxLine = 1 表示单行模式。
+  /// 多行默认两行。只设 [minLine] 时随内容增高，设相同的 [minLine]、[maxLine] 固定行数。
   const Input.textarea({
     super.key,
     super.value,
@@ -108,10 +73,7 @@ class Input extends _InputBase<String> {
     super.tapRegionGroupId,
     super.inputConfiguration,
     super.inlineRules,
-    super.onTapDown,
     super.onPressed,
-    super.onDoubleTap,
-    super.onLongPress,
     super.onFocus,
     super.onBlur,
     super.onKeyEvent,
@@ -120,15 +82,12 @@ class Input extends _InputBase<String> {
     this.inputFormatters,
     this.onSubmitted,
     this.onClear,
-    int rows = 2,
-    bool autosize = false,
     int? minLine,
     int? maxLine,
-  }) : assert(rows > 0),
-       assert(maxLength == null || maxLength >= 0),
+  }) : assert(maxLength == null || maxLength >= 0),
        assert(maxLine == null || maxLine > 1),
        obscureText = false,
-       super(minLine: minLine ?? rows, maxLine: maxLine ?? (autosize || minLine != null || rows == 1 ? null : rows));
+       super(minLine: minLine ?? 2, maxLine: maxLine ?? (minLine == null ? 2 : null));
 
   /// 用户输入的 UTF-16 长度上限，程序改值不受限制。
   final int? maxLength;
@@ -146,7 +105,8 @@ class Input extends _InputBase<String> {
   final VoidCallback? onClear;
 
   @override
-  InputState createState() => InputState();
+  // ignore: no_logic_in_create_state
+  InputState createState() => Components.instance.createInputState();
 }
 
 /// 文本输入框状态；可通过 GlobalKey 清空、选中、替换文本或操作撤销历史。

@@ -231,7 +231,11 @@ class _MemberEditorState extends State<_MemberEditor> {
           child: Column(
             mainAxisSize: .min,
             children: [
-              FormItem(label: '姓名', prop: 'name', child: AndroidInput(autofocus: true, clearable: true, maxLength: 24)),
+              FormItem(
+                label: '姓名',
+                prop: 'name',
+                child: Input(autofocus: true, themeData: AndroidInputThemeData(clearable: true), maxLength: 24),
+              ),
               FormItem(
                 label: '项目角色',
                 prop: 'role',
@@ -244,7 +248,13 @@ class _MemberEditorState extends State<_MemberEditor> {
                 prop: 'pending',
                 // 操作栏已有留白，末项下方只留 8。错误提示仍按实际行数增加高度。
                 style: const .new(margin: .only(bottom: 8)),
-                child: AndroidInputNumber(block: true, min: 0, max: 99, precision: 0, stepStrictly: true),
+                child: InputNumber(
+                  themeData: AndroidInputThemeData(block: true),
+                  min: 0,
+                  max: 99,
+                  precision: 0,
+                  stepStrictly: true,
+                ),
               ),
             ],
           ),

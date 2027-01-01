@@ -6,7 +6,7 @@ import '../support/stage.dart';
 
 void main() {
   Finder command(String name) => find.byWidgetPredicate((w) => w is Button && w.child == name);
-  Finder edit(int i) => find.descendant(of: find.byType(WinSimpleComboBox).at(i), matching: find.byType(WinInput));
+  Finder edit(int i) => find.descendant(of: find.byType(WinSimpleComboBox).at(i), matching: find.byType(Input));
 
   Future<List<WinTextFormat?>> open(WidgetTester t, {double scale = 1, bool dark = false}) async {
     final results = <WinTextFormat?>[];

@@ -41,7 +41,7 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            WinInput(placeholder: '查找设置'),
+            Input(placeholder: '查找设置'),
             Button(child: '确定'),
             Checkbox.toggle(label: '通知', value: true),
             Radio.toggle(toggleable: false, label: '默认', value: true),
@@ -57,7 +57,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(t.getSize(find.byType(WinInput)).height, 32);
+    expect(t.getSize(find.byType(Input)).height, 32);
     expect(t.getSize(find.byType(Button).first).height, 32);
     expect(t.getSize(find.byKey(compact)).height, 24);
     expect(indicator(20, 20), findsNWidgets(2));
@@ -132,7 +132,7 @@ void main() {
         const Column(
           mainAxisSize: .min,
           children: [
-            WinInput(placeholder: '查找设置'),
+            Input(placeholder: '查找设置'),
             Button(child: '确认'),
             Switch(),
           ],
@@ -143,7 +143,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(t.getSize(find.byType(WinInput)).height, greaterThan(42));
+    expect(t.getSize(find.byType(Input)).height, greaterThan(42));
     expect(t.getSize(find.byType(Button)).height, greaterThan(34));
     await t.tap(find.byType(Switch));
     await t.pump();

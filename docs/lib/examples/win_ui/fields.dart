@@ -25,10 +25,10 @@ class WinFieldsExample extends HookWidget {
       spacing: 12,
       children: [
         // #region usage
-        WinInput(
+        Input(
           value: name.value,
           placeholder: 'Name',
-          clearable: true,
+          themeData: WinInputThemeData(clearable: true),
           onChanged: (v) => name.value = v,
         ),
         // #endregion usage
@@ -45,7 +45,7 @@ class WinFieldsExample extends HookWidget {
         ),
         // #endregion combo
         // #region number
-        WinNumberBox(
+        InputNumber(
           value: quality.value,
           min: 1,
           max: 100,

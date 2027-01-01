@@ -147,7 +147,7 @@ void main() {
       await t.tap(at('win10'));
       await t.pumpAndSettle();
       expect(Div.of(t.element(target)).getVar<bool>(#win7), isFalse);
-      expect(t.widget<WinInput>(at('search')).value, '汇报');
+      expect(t.widget<Input>(at('search')).value, '汇报');
       await t.tap(at('dark'));
       await t.pumpAndSettle();
       expect(ThemeModeProvider.isDark(t.element(target)), isTrue);

@@ -180,13 +180,12 @@ extension _Devices on _Page {
       toggle('在我键入内容时显示文本建议', device.showSuggestions, (v) => device.change(() => device.showSuggestions = v)),
       note('试一试', bottom: 6),
       block(
-        WinInput(
+        Input(
           key: const ValueKey('typing-test'),
           placeholder: '键入 win、windwos 或“文件”',
           value: filter,
-          clearable: true,
+          themeData: WinInputThemeData(clearable: true, error: fix != null && device.spelling),
           onChanged: (v) => local(() => filter = v),
-          error: fix != null && device.spelling,
         ),
         bottom: 6,
       ),

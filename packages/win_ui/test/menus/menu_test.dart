@@ -152,7 +152,7 @@ void main() {
                 ],
               ),
               const Spacer(),
-              WinInput(focusNode: editor, autofocus: true),
+              Input(focusNode: editor, autofocus: true),
             ],
           ),
           win7: aero,

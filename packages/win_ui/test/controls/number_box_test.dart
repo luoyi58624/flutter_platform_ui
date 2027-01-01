@@ -21,7 +21,7 @@ void main() {
           builder: (_, w, field) => Center(
             child: SizedBox(width: w, child: field),
           ),
-          child: WinNumberBox(modelValue: value),
+          child: InputNumber(modelValue: value),
         ),
         fluent: true,
       ),
@@ -44,7 +44,14 @@ void main() {
     Future<void> build({String more = '增加', bool readOnly = false}) async {
       await t.pumpWidget(
         WinStage.build(
-          WinNumberBox(modelValue: value, min: 0, max: 5, autofocus: true, increaseLabel: more, readOnly: readOnly),
+          InputNumber(
+            modelValue: value,
+            min: 0,
+            max: 5,
+            autofocus: true,
+            themeData: WinInputThemeData(increaseLabel: more),
+            readOnly: readOnly,
+          ),
         ),
       );
       await t.pumpAndSettle();
@@ -86,7 +93,7 @@ void main() {
       final key = GlobalKey();
       await t.pumpWidget(
         WinStage.build(
-          RepaintBoundary(key: key, child: const WinNumberBox(value: 0, min: 0, max: 20)),
+          RepaintBoundary(key: key, child: const InputNumber(value: 0, min: 0, max: 20)),
           width: 240,
           animations: false,
         ),
@@ -126,7 +133,7 @@ void main() {
       final values = <num?>[];
       await t.pumpWidget(
         WinStage.build(
-          WinNumberBox(
+          InputNumber(
             modelValue: model,
             focusNode: focus,
             min: 0,
@@ -141,7 +148,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final box = find.byType(WinNumberBox);
+      final box = find.byType(InputNumber);
       expect(t.getSize(box), Size(140, fluent ? 32 : 24));
       final up = press('增加'), down = press('减少');
       if (fluent) {
@@ -182,7 +189,7 @@ void main() {
   testWidgets('动态窄窗纵向步进、禁用和只读边界，快速重建保留数字草稿', (t) async {
     final updates = <num?>[];
     Widget stage(double width, {bool disabled = false, bool readOnly = false}) => WinStage.build(
-      WinNumberBox(value: 2, autofocus: true, onChanged: updates.add, disabled: disabled, readOnly: readOnly),
+      InputNumber(value: 2, autofocus: true, onChanged: updates.add, disabled: disabled, readOnly: readOnly),
       width: width,
       fluent: true,
       scale: 1.65,
@@ -192,7 +199,7 @@ void main() {
     await t.pumpAndSettle();
     final up = press('增加'), down = press('减少');
     expect(t.getCenter(up).dy, lessThan(t.getCenter(down).dy));
-    expect(t.getCenter(up).dx, lessThan(t.getCenter(find.byType(WinNumberBox)).dx));
+    expect(t.getCenter(up).dx, lessThan(t.getCenter(find.byType(InputNumber)).dx));
     t.testTextInput.enterText('-');
     await t.pumpAndSettle();
     expect(updates, isEmpty);

@@ -491,12 +491,11 @@ class _ProjectFilesState extends State<ProjectFiles> {
     ),
   );
 
-  Widget _search() => WinInput(
+  Widget _search() => Input(
     key: const Key('search'),
     placeholder: '搜索项目文档',
     value: _query,
-    clearable: true,
-    prefix: WinIcon(.search, color: _muted),
+    themeData: WinInputThemeData(clearable: true, prefix: WinIcon(.search, color: _muted)),
     onChanged: (value) => _filter(query: value, type: _type, favorites: _favorites),
   );
 

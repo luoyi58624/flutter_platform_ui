@@ -44,7 +44,7 @@ class const AndroidTabStateExample({super.key}) extends HookWidget {
                 label: 'Write',
                 child: Padding(
                   padding: .all(10),
-                  child: AndroidInput(placeholder: 'Type here'),
+                  child: Input(placeholder: 'Type here'),
                 ),
               ),
               .new(

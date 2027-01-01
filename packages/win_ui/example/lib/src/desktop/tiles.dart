@@ -298,7 +298,7 @@ class _GroupHeadingState extends State<_GroupHeading> {
   Widget _editor() => Focus(
     canRequestFocus: false,
     onKeyEvent: (_, _) => .skipRemainingHandlers,
-    child: WinInput(
+    child: Input(
       key: _input,
       focusNode: _focus,
       value: group.name,

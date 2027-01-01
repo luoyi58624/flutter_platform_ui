@@ -14,7 +14,7 @@ void main() {
       child: Column(
         mainAxisSize: .min,
         children: [
-          AndroidInput(key: field, value: '草稿'),
+          Input(key: field, value: '草稿'),
           Button(type: .primary, onTap: (_) => taps++, child: '确定'),
         ],
       ),
@@ -66,8 +66,8 @@ void main() {
             mainAxisSize: .min,
             children: [
               const base.Input(),
-              AndroidInput(key: key, focusNode: focus, value: '草稿'),
-              const AndroidInput(style: .new(bgColor: .new(0xff654321))),
+              Input(key: key, focusNode: focus, value: '草稿'),
+              const Input(style: .new(bgColor: .new(0xff654321))),
             ],
           ),
         ),

@@ -142,11 +142,11 @@ extension _TaskActions on _TasksState {
                 ),
               ),
             Flexible(
-              child: WinInput(
+              child: Input(
                 key: ValueKey('host-task-filter-${_tab.name}'),
                 focusNode: _filterFocus,
                 placeholder: '名称或 PID',
-                clearable: true,
+                themeData: WinInputThemeData(clearable: true),
                 onChanged: _filterTasks,
                 style: const .new(height: 26, fontSize: 13),
               ),
@@ -229,11 +229,11 @@ class _NewTaskState extends State<_NewTask> {
             const Text('打开(O)：'),
             const SizedBox(width: 8),
             Expanded(
-              child: WinInput(
+              child: Input(
                 key: const ValueKey('host-program'),
                 autofocus: true,
                 value: _value,
-                error: _error != null,
+                themeData: WinInputThemeData(error: _error != null),
                 onChanged: (value) {
                   _value = value;
                   if (_error != null) setState(() => _error = null);

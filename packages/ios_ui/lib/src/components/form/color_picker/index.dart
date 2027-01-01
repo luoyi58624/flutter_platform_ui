@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui show Gradient;
 
-import 'package:core_widgets/base_widgets.dart' show ButtonGroup, Slider, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show ButtonGroup, Slider, TokenExt, Input;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
@@ -271,10 +271,10 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
           children: [
             ColorSample(color: color, diameter: 38),
             Expanded(
-              child: IosTextField(
+              child: Input(
                 modelValue: _code,
                 disabled: widget.disabled,
-                prefix: '#',
+                themeData: IosInputThemeData(prefix: '#'),
                 inputConfiguration: const .new(autocorrect: false, inputAction: .done),
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp('[a-fA-F0-9]')),

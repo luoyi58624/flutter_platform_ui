@@ -86,7 +86,7 @@ void main() {
     await d.save('settings-palette');
     await d.hit(d.link('自定义颜色'));
     await d.save('settings-color-picker');
-    await d.click(find.descendant(of: find.byType(WinColorPicker), matching: find.byType(WinInput)));
+    await d.click(find.descendant(of: find.byType(WinColorPicker), matching: find.byType(Input)));
     await d.type('#225599');
     await d.click(d.command('完成'));
     expect(p.accent, const Color(0xff225599));
@@ -147,7 +147,7 @@ void main() {
     await d.setup(page: .colors);
     await d.hit(d.link('自定义颜色'));
     final picker = find.byType(WinColorPicker);
-    await d.click(find.descendant(of: picker, matching: find.byType(WinInput)));
+    await d.click(find.descendant(of: picker, matching: find.byType(Input)));
     await d.type('#335588');
     final old = d.session.prefs.accent;
     final focus = FocusManager.instance.primaryFocus;

@@ -70,9 +70,11 @@ class _Session extends HookWidget {
           spacing: 12,
           children: [
             const Text('Focus', style: .new(fontSize: 22)),
-            AndroidInput(
+            Input(
               modelValue: task,
-              prefixIcon: Icons.bookmark_border,
+              themeData: AndroidInputThemeData(
+                prefixIcon: Icons.bookmark_border,
+              ),
               placeholder: 'Task name',
             ),
             Row(

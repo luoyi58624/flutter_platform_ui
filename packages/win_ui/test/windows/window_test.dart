@@ -562,7 +562,7 @@ void main() {
       child: Builder(
         builder: (context) {
           WidgetsBinding.instance.addPostFrameCallback((_) => front.requestFocus());
-          return WinInput(focusNode: front);
+          return Input(focusNode: front);
         },
       ),
     );
@@ -575,7 +575,7 @@ void main() {
     expect(front.hasPrimaryFocus, isTrue);
     t.testTextInput.enterText('继续编辑');
     await t.pumpAndSettle();
-    expect(t.state<InputState>(find.byType(WinInput)).text, '继续编辑');
+    expect(t.state<InputState>(find.byType(Input)).text, '继续编辑');
   });
 
   testWidgets('同帧打开两扇窗口，首次点击非活动窗口的输入框即可输入且不会被旧焦点夺回', (t) async {
@@ -585,7 +585,7 @@ void main() {
       'A',
       child: Align(
         alignment: Alignment.centerLeft,
-        child: SizedBox(width: 168, child: WinInput(focusNode: input)),
+        child: SizedBox(width: 168, child: Input(focusNode: input)),
       ),
     );
     final b = open('B', position: const Offset(310, 100));
@@ -593,13 +593,13 @@ void main() {
     await t.pumpAndSettle();
     expect(manager.active, same(b));
     expect(input.hasFocus, isFalse);
-    await t.tap(find.byType(WinInput), kind: PointerDeviceKind.mouse);
+    await t.tap(find.byType(Input), kind: PointerDeviceKind.mouse);
     await t.pumpAndSettle();
     expect(manager.active, same(a));
     expect(input.hasPrimaryFocus, isTrue);
     t.testTextInput.enterText('可编辑');
     await t.pumpAndSettle();
-    expect(t.state<InputState>(find.byType(WinInput)).text, '可编辑');
+    expect(t.state<InputState>(find.byType(Input)).text, '可编辑');
     b.activate();
     await t.pumpAndSettle();
     expect(input.hasFocus, isFalse);
@@ -615,7 +615,7 @@ void main() {
     expect(input.hasPrimaryFocus, isTrue);
     t.testTextInput.enterText('还原后编辑');
     await t.pumpAndSettle();
-    expect(t.state<InputState>(find.byType(WinInput)).text, '还原后编辑');
+    expect(t.state<InputState>(find.byType(Input)).text, '还原后编辑');
     await t.tapAt(const Offset(768, 556));
     await t.pumpAndSettle();
     expect(manager.active, isNull);

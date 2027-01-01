@@ -251,11 +251,13 @@ class _GalleryHome extends HookWidget {
             children: [
               Padding(
                 padding: const .fromLTRB(16, 16, 16, 0),
-                child: AndroidInput(
+                child: Input(
                   modelValue: search,
-                  prefixIcon: Icons.search,
+                  themeData: AndroidInputThemeData(
+                    prefixIcon: Icons.search,
+                    clearable: true,
+                  ),
                   placeholder: 'Search ${tab.label} examples',
-                  clearable: true,
                 ),
               ),
               Expanded(

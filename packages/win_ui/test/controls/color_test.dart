@@ -102,9 +102,9 @@ void main() {
     );
     await t.pumpWidget(view());
     await t.pumpAndSettle();
-    final hex = find.byType(WinInput);
+    final hex = find.byType(Input);
     String text() => t.state<InputState>(hex).text;
-    final numbers = find.byType(WinNumberBox);
+    final numbers = find.byType(InputNumber);
     expect(text(), '#FF0000');
     await t.tap(hex);
     await t.pumpAndSettle();
@@ -117,7 +117,7 @@ void main() {
     await t.pumpAndSettle();
     expect(valid, [false, true]);
     expect(selected, blue);
-    expect(t.widget<WinNumberBox>(numbers.last).modelValue!.value, 255);
+    expect(t.widget<InputNumber>(numbers.last).modelValue!.value, 255);
     expect(hits.length, 1);
     await t.tapAt(t.getTopLeft(numbers.first) + const Offset(28, 15));
     await t.pumpAndSettle();
@@ -163,7 +163,7 @@ void main() {
     expect(values, [null]);
     await t.tap(button('选择'));
     await t.pumpAndSettle();
-    await t.tap(find.byType(WinInput));
+    await t.tap(find.byType(Input));
     await t.pumpAndSettle();
     t.testTextInput.enterText('F103');
     await t.pumpAndSettle();

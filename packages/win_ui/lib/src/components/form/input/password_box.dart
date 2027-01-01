@@ -2,7 +2,7 @@ part of 'index.dart';
 
 /// 密码框。按住眼睛或 Alt+F8 仅临时显示字形，松开、移出、失焦或切换应用即遮蔽。
 /// 输入法、读屏、复制和剪切仍按密码处理，不创建第二份文本或隐藏的明文编辑器。
-class WinPasswordBox extends WinInput {
+class WinPasswordBox extends Input {
   const WinPasswordBox({
     super.key,
     super.value,
@@ -25,8 +25,7 @@ class WinPasswordBox extends WinInput {
     super.placeholderStyle,
     super.caretStyle,
     super.style,
-    super.error,
-    super.prefix,
+    super.themeData,
     this.allowReveal = true,
   }) : super(
          obscureText: true,
@@ -46,10 +45,10 @@ class WinPasswordBox extends WinInput {
   InputState createState() => _PasswordState();
 }
 
-class _PasswordState extends _WinInputState {
+class _PasswordState extends WinInputState {
   int? _pointer;
   bool _key = false;
-  bool get _available => (field as WinPasswordBox).allowReveal && !disabled && !readOnly;
+  bool get _available => (widget as WinPasswordBox).allowReveal && !disabled && !readOnly;
 
   @override
   bool get revealObscuredText => _available && (_pointer != null || _key);
@@ -67,9 +66,9 @@ class _PasswordState extends _WinInputState {
   void didUpdateWidget(covariant WinPasswordBox oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_available ||
-        field.modelValue != oldWidget.modelValue ||
-        field.value != oldWidget.value ||
-        field.focusNode != oldWidget.focusNode) {
+        widget.modelValue != oldWidget.modelValue ||
+        widget.value != oldWidget.value ||
+        widget.focusNode != oldWidget.focusNode) {
       _clearReveal();
     }
   }

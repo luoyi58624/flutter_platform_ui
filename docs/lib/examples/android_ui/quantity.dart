@@ -26,7 +26,7 @@ class const AndroidQuantityExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
-        AndroidInputNumber(
+        InputNumber(
           value: kg.value,
           min: 0,
           max: 10,

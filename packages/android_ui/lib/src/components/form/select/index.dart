@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Select, SelectOptionState, SelectState;
+import 'package:core_widgets/base_widgets.dart' show Select, SelectOptionState, SelectState, Input;
 import 'package:flutter/services.dart' show TextInputConfiguration;
 import 'package:material_ui/material_ui.dart' show Icons;
 
@@ -97,9 +97,9 @@ class AndroidSelect<T extends Object> extends Select<T> {
     final view = state is _AndroidSelectState<T> ? state : null;
     final vars = Div.of(context);
     final local = vars.getStyle(Tokens.select, style);
-    final input = vars.getVar<InputThemeData>(Tokens.input)?.merge(themeData) ?? themeData;
-    final compact = input?.compact ?? false;
-    final inputPadding = input?.style?.padding;
+    final input = InputAppearance.of(context, themeData);
+    final compact = input.compact ?? false;
+    final inputPadding = input.style?.padding;
     final fieldStyle = Style(
       direction: Directionality.of(context),
       alignment: AlignmentDirectional.centerStart,
@@ -119,7 +119,7 @@ class AndroidSelect<T extends Object> extends Select<T> {
     if (searchable) {
       Widget editor(String? hint) => ListenableBuilder(
         listenable: state.triggerFocusNode,
-        builder: (context, _) => AndroidInput(
+        builder: (context, _) => Input(
           key: state.searchInputKey,
           inlineRules: state.isOpen || state.triggerFocusNode.hasFocus || state.value == null ? null : view?._summary,
           modelValue: state.queryModel,
@@ -128,17 +128,20 @@ class AndroidSelect<T extends Object> extends Select<T> {
           readOnly: readOnly,
           disabled: disabled,
           placeholder: hint,
-          themeData: themeData,
-          error: invalid,
+          themeData: input.merge(
+            AndroidInputThemeData(
+              error: invalid,
+              suffix: LayoutBuilder(
+                builder: (context, constraints) => _actions(context, state, constraints.maxWidth, compact),
+              ),
+            ),
+          ),
           style: fieldStyle,
           inputConfiguration: TextInputConfiguration(inputAction: .search),
           onPressed: (_) => state.open(),
           onChanged: state.setQuery,
           onKeyEvent: state.handleKey,
           onSubmitted: (_) => state.chooseActive(),
-          suffix: LayoutBuilder(
-            builder: (context, constraints) => _actions(context, state, constraints.maxWidth, compact),
-          ),
         ),
       );
       final showSelection = state.isOpen && (!multiple || state.query.isEmpty) && state.value != null;
@@ -150,13 +153,7 @@ class AndroidSelect<T extends Object> extends Select<T> {
             editor(showSelection ? view._searchHint(context, constraints, fieldStyle, themeData, compact, hint) : hint),
       );
     }
-    final appearance = InputAppearance.resolve(
-      context,
-      style: fieldStyle,
-      themeData: themeData,
-      error: invalid,
-      disabled: disabled,
-    );
+    final appearance = input.resolve(context, style: fieldStyle, error: invalid, disabled: disabled);
     final text = state.displayText;
     return state.buildTriggerBox(
       style: appearance.style!,
@@ -293,7 +290,7 @@ class _AndroidSelectState<T extends Object> extends SelectState<T> {
     bool compact,
     String text,
   ) {
-    final appearance = InputAppearance.resolve(context, style: style, themeData: theme);
+    final appearance = InputAppearance.of(context, theme).resolve(context, style: style);
     final direction = Directionality.of(context);
     final width = appearance.availableWidth(constraints, direction);
     final padding = appearance.style!.padding!.resolve(direction);

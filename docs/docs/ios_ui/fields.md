@@ -16,11 +16,11 @@
 
 独立运行时，先把[入门示例](./#运行第一个按钮)的 **Full example** 保存为 `lib/start.dart`，再把本页的 **Full example** 保存为 `lib/main.dart`。
 
-## IosTextField 输入框
+## Input 输入框
 
 - 用 `value` 设置初值，或用 `modelValue` 双向绑定 `ValueNotifier<String>`，不能同时传入。只需要监听修改时使用 `onChanged`。
-- 默认单行；密码用 `obscureText` 遮蔽。多行笔记用 `IosTextField.textarea`，通过 `rows`、`autosize` 和 `maxLine` 控制高度。
-- `prefix`、`suffix` 在正文两侧显示附件。开启 `clearable` 后，编辑非空文本时显示清除按钮。清除会同步模型并调用 `onClear`，只读或禁用时不显示该按钮。
+- 默认单行；密码用 `obscureText` 遮蔽。多行笔记用 `Input.textarea`，通过 `minLine` 和 `maxLine` 控制高度。
+- 使用 `themeData: IosInputThemeData(...)` 配置附件。`prefix`、`suffix` 在正文两侧显示内容。开启 `clearable` 后，编辑非空文本时显示清除按钮。清除会同步模型并调用 `onClear`，只读或禁用时不显示该按钮。
 - `focusNode` 由调用方管理和释放。需要主动选中或清除文本时，可以用 `GlobalKey<InputState>` 访问编辑器。
 - 长按可拖选文字。自定义选区工具栏、追加文字替换命令见[文本选择与放大镜](./text_selection)。
 

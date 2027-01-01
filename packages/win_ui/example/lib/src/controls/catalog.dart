@@ -73,7 +73,7 @@ class const ControlSample(
       ToggleSample(),
       size: .new(562, 418),
     ),
-    .new('inputs', '文本输入', .edit, '单行、多行和文字选择', ['WinInput', 'WinTextBlock'], InputSample()),
+    .new('inputs', '文本输入', .edit, '单行、多行和文字选择', ['Input', 'WinTextBlock'], InputSample()),
     .new(
       'fields',
       '专用输入框',
@@ -102,7 +102,7 @@ class const ControlSample(
       '数值和进度',
       .sliders,
       '数字框、滑块和进度环',
-      ['WinNumberBox', 'Slider<double>', 'WinProgressBar', 'WinProgressRing'],
+      ['InputNumber', 'Slider<double>', 'WinProgressBar', 'WinProgressRing'],
       LevelSample(),
       size: .new(532, 425),
     ),

@@ -8,6 +8,7 @@ import '../components/basic/button_group/index.dart' show IosButtonGroupState;
 import '../components/basic/icon_button/index.dart' show IosIconButtonState;
 import '../components/form/choice/index.dart' show IosCheckboxState, IosRadioState;
 import '../components/form/form/index.dart' show IosFormItemState, IosFormState;
+import '../components/form/text_field/index.dart' show IosInputState, IosInputThemeData;
 import '../components/form/slider/index.dart' show IosSliderState;
 import '../components/form/switch/index.dart' show IosSwitchState;
 import '../components/form/text_selection/index.dart';
@@ -55,6 +56,9 @@ class IosComponents extends Components {
 
   @override
   IosRadioState<T> createRadioState<T>() => .new();
+
+  @override
+  IosInputState createInputState() => .new();
 
   @override
   IosSliderState<D> createSliderState<D>() => .new();
@@ -128,6 +132,7 @@ class IosComponents extends Components {
           padding: const .symmetric(horizontal: 16, vertical: 8),
         ),
         Tokens.iconButton: const IconButtonThemeData(size: 44, iconSize: 22, rounded: 22),
+        Tokens.input: const IosInputThemeData(),
         Tokens.radio: const RadioThemeData(
           size: 23,
           style: .new(minWidth: 44, minHeight: 44, alignment: .center, widthFactor: 1, heightFactor: 1),

@@ -49,7 +49,7 @@ void main() {
     final results = await start(t, [
       .new(
         '内容',
-        builder: (_) => WinInput(value: '草稿'),
+        builder: (_) => Input(value: '草稿'),
         validate: () => ready ? null : '名称不可为空',
       ),
       .new(
@@ -61,7 +61,7 @@ void main() {
       ),
     ]);
     expect(builds, 0);
-    final state = t.state(find.byType(WinInput));
+    final state = t.state(find.byType(Input));
     await alt(t, .keyN);
     expect(t.widget<WinInfoBar>(find.byType(WinInfoBar)).message, '名称不可为空');
     expect(builds, 0);
@@ -69,10 +69,10 @@ void main() {
     await t.tap(button('下一步(N)'));
     await t.pumpAndSettle();
     expect(find.byType(WinInfoBar), findsNothing);
-    expect(find.byType(WinInput), findsNothing);
+    expect(find.byType(Input), findsNothing);
     expect(builds, greaterThan(0));
     await alt(t, .keyB);
-    expect(t.state(find.byType(WinInput)), same(state));
+    expect(t.state(find.byType(Input)), same(state));
     revision++;
     await alt(t, .keyN);
     expect(t.widget<Text>(find.byKey(const ValueKey('summary'))).data, '版本：1');
@@ -126,19 +126,19 @@ void main() {
         builder: (_) => Column(
           mainAxisSize: .min,
           children: [
-            WinInput(focusNode: node),
+            Input(focusNode: node),
             Text('多行说明。' * 80),
           ],
         ),
       ),
       .new('完成', builder: (_) => const SizedBox.shrink()),
     ], scale: 1.4);
-    final field = t.state(find.byType(WinInput));
+    final field = t.state(find.byType(Input));
     node.requestFocus();
     await t.pumpAndSettle();
     t.view.physicalSize = const .new(306, 320);
     await t.pumpAndSettle();
-    expect(t.state(find.byType(WinInput)), same(field));
+    expect(t.state(find.byType(Input)), same(field));
     expect(node.hasFocus, isTrue);
     final cancel = button('取消');
     await Scroll.reveal(t.element(cancel));

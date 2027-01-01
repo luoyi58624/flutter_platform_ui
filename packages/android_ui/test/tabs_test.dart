@@ -309,7 +309,7 @@ void main() {
                 TabItem(
                   value: 1,
                   label: '账户资料',
-                  child: AndroidInput(key: input, value: 'draft'),
+                  child: Input(key: input, value: 'draft'),
                 ),
                 TabItem(value: 2, label: '通知设置', child: Switch()),
               ],

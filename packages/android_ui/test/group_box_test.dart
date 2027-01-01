@@ -56,7 +56,7 @@ void main() {
             themeData: .new(
               titleStyle: .new(fontWeight: .w700, padding: .all(10)),
             ),
-            child: AndroidInput(key: input, focusNode: focus, value: '原值'),
+            child: Input(key: input, focusNode: focus, value: '原值'),
           ),
         ),
       ),
@@ -90,7 +90,7 @@ void main() {
             width: 240,
             child: AndroidGroupBox(
               title: '多语言标题与账户资料',
-              child: AndroidInput(value: 'Test'),
+              child: Input(value: 'Test'),
             ),
           ),
         ),

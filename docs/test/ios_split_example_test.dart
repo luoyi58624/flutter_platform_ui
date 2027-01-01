@@ -6,7 +6,7 @@ import 'ios_preview.dart';
 
 void main() {
   testWidgets('花卉手记从侧栏进入，折叠保留编辑器，返回后重新进入同一页可见原笔记', (tester) async {
-    final field = find.byType(IosTextField);
+    final field = find.byType(Input);
     final sidebar = find.byType(IosSidebar<int>);
     final back = find.byType(IosNavigationBarBackButton);
     await tester.preview(iosSplitView(), width: 716, height: 436);

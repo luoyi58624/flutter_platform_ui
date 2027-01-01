@@ -50,12 +50,12 @@ void main() {
     expect(data.isExpanded(data.rowByKey(3)!), true);
     await click(control('行详情 1'));
     await click(edit('周言'));
-    expect(find.byType(AndroidInput), findsOneWidget);
+    expect(find.byType(Input), findsOneWidget);
     tester.testTextInput.enterText('    ');
     await tester.pump();
     await click(action('保存'));
     expect(label('请输入姓名'), findsOneWidget);
-    await tester.tapAt(tester.getCenter(find.byType(AndroidInput)));
+    await tester.tapAt(tester.getCenter(find.byType(Input)));
     await tester.pump();
     tester.testTextInput.enterText('陆小七');
     await tester.pump();
@@ -74,7 +74,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(tester.state<InputState>(find.byType(AndroidInput)).isComposing, isTrue);
+    expect(tester.state<InputState>(find.byType(Input)).isComposing, isTrue);
     await click(action('取消'));
     expect(data.rowByKey(3)!['name'], '陆小七');
     await click(label('待办'));
@@ -108,7 +108,7 @@ void main() {
     await click(edit('周言'));
     tester.testTextInput.enterText('  周明  ');
     await tester.pump();
-    await click(find.byType(AndroidInputNumber));
+    await click(find.byType(InputNumber));
     tester.testTextInput.enterText('1');
     await tester.pump();
     // 在确认前模拟收到最新行数据以及排序指令。未编辑的角色、其他记录的更改都应保留。
@@ -166,7 +166,7 @@ void main() {
     await Evidence.save(tester, key, 'm2-table-detail-large');
     await tester.tap(edit);
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidInput), findsOneWidget);
+    expect(find.byType(Input), findsOneWidget);
     await Evidence.save(tester, key, 'm2-table-editor-large');
     expect(tester.takeException(), isNull);
   });

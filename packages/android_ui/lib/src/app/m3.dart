@@ -57,7 +57,7 @@ final _m3Style = Style(
     ),
 
     // 表单
-    Tokens.input: const InputThemeData(filled: true),
+    Tokens.input: const AndroidInputThemeData(filled: true),
     Tokens.checkbox: _choice,
     Tokens.radio: RadioThemeData(
       size: 20,

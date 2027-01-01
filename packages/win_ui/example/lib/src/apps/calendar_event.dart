@@ -96,13 +96,13 @@ class _AppointmentState extends State<_Appointment> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (error != null) ...[WinInfoBar(error!, severity: .warning), const SizedBox(height: 10)],
-        WinInput(
+        Input(
           key: const ValueKey('event-title'),
           value: title,
           focusNode: focus,
           placeholder: '事件名称',
           autofocus: true,
-          error: error != null,
+          themeData: WinInputThemeData(error: error != null),
           maxLength: 160,
           onChanged: (v) {
             title = v;
@@ -111,11 +111,11 @@ class _AppointmentState extends State<_Appointment> {
           onSubmitted: (_) => _save(),
         ),
         const SizedBox(height: 14),
-        WinInput(
+        Input(
           key: const ValueKey('event-place'),
           value: place,
           placeholder: '位置',
-          prefix: const WinIcon(.pin, size: 16),
+          themeData: WinInputThemeData(prefix: const WinIcon(.pin, size: 16)),
           onChanged: (v) => place = v,
         ),
         const SizedBox(height: 14),
@@ -199,10 +199,11 @@ class _AppointmentState extends State<_Appointment> {
           ],
         ),
         const SizedBox(height: 14),
-        WinInput.textarea(
+        Input.textarea(
           key: const ValueKey('event-notes'),
           value: notes,
-          rows: 3,
+          minLine: 3,
+          maxLine: 3,
           placeholder: '添加备注',
           onChanged: (v) => notes = v,
         ),

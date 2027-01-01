@@ -8,7 +8,7 @@ import '../support/desktop.dart';
 void main() {
   WindowContent create(DesktopSession s, AppInstance a) => WindowContent(
     child: Center(
-      child: a.app == .notepad ? const SizedBox(width: 200, child: WinInput(autofocus: true)) : Text(a.app.title),
+      child: a.app == .notepad ? const SizedBox(width: 200, child: Input(autofocus: true)) : Text(a.app.title),
     ),
   );
   DesktopSession fresh() => DesktopSession(buildContent: create);
@@ -94,7 +94,7 @@ void main() {
     final w = d.session.launch(.notepad);
     await d.settle();
     await d.type('保持草稿');
-    final field = find.byType(WinInput);
+    final field = find.byType(Input);
     final original = t.state<InputState>(field);
     final p = d.session.prefs;
     p.update((p) => p.display = (resolution: const Size(1440, 900), portrait: false, scale: 1.5));

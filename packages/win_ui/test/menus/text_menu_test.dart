@@ -26,7 +26,7 @@ void main() {
             key: boundary,
             child: core.Div(
               style: style,
-              child: WinInput(key: key, autofocus: true, value: '     world'),
+              child: Input(key: key, autofocus: true, value: '     world'),
             ),
           ),
         ),
@@ -55,7 +55,7 @@ void main() {
               height: 120,
               child: WinTextEditor(key: key, autofocus: true, value: text),
             )
-          : WinInput(key: key, autofocus: true, value: text);
+          : Input(key: key, autofocus: true, value: text);
       t.view.devicePixelRatio = 1;
       t.view.physicalSize = const Size(800, 500);
       addTearDown(t.view.reset);
@@ -124,9 +124,9 @@ void main() {
   }, variant: windows);
 
   testWidgets('触摸长按保留选区工具栏，不打开鼠标菜单', (t) async {
-    await t.pumpWidget(WinStage.build(const WinInput(value: text)));
+    await t.pumpWidget(WinStage.build(const Input(value: text)));
     await t.pumpAndSettle();
-    await t.longPressAt(t.getTopLeft(find.byType(WinInput)) + const Offset(21, 10));
+    await t.longPressAt(t.getTopLeft(find.byType(Input)) + const Offset(21, 10));
     await t.pumpAndSettle();
     expect(find.byType(core.FloatingToolbar), findsOneWidget);
     expect(menu, findsNothing);

@@ -100,11 +100,11 @@ void main() {
       builder: (_) => AndroidDialog(
         title: '编辑资料',
         footer: const SizedBox(height: 48),
-        child: const Column(mainAxisSize: .min, children: [SizedBox(height: 190), AndroidInput(autofocus: true)]),
+        child: const Column(mainAxisSize: .min, children: [SizedBox(height: 190), Input(autofocus: true)]),
       ),
     );
     await tester.pumpAndSettle();
-    final input = find.byType(AndroidInput);
+    final input = find.byType(Input);
     final state = tester.state<InputState>(input);
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(

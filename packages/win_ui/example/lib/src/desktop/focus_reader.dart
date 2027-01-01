@@ -37,7 +37,7 @@ class _ReaderState extends State<FocusReader> {
           final w = ancestor.widget;
           String? name(Object? value) => value is String && value.trim().isNotEmpty ? value : null;
           switch (w) {
-            case WinInput():
+            case Input():
               summary = w.obscureText ? '密码输入框' : '${name(w.placeholder) ?? ''} 输入框';
             case Button():
               summary = '${w.semanticLabel ?? name(w.child) ?? ''} 按钮';

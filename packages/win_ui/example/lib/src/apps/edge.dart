@@ -294,20 +294,22 @@ class _Edge extends State<EdgeApp> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: WinFluent(
                   enabled: false,
-                  child: WinInput(
+                  child: Input(
                     key: addressKey,
                     modelValue: address,
                     focusNode: addressFocus,
                     placeholder: '搜索此桌面或输入本地地址',
                     style: Style(bgColor: chrome, borderRadius: BorderRadius.circular(17), fontSize: 14, height: 34),
-                    prefix: WinIcon(
-                      route == LocalBrowser.home
-                          ? .search
-                          : model.entry(route) != null
-                          ? .document
-                          : .info,
-                      size: 15,
-                      color: ink,
+                    themeData: WinInputThemeData(
+                      prefix: WinIcon(
+                        route == LocalBrowser.home
+                            ? .search
+                            : model.entry(route) != null
+                            ? .document
+                            : .info,
+                        size: 15,
+                        color: ink,
+                      ),
                     ),
                     maxLength: 2048,
                     onSubmitted: _submit,

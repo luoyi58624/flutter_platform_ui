@@ -41,7 +41,7 @@ void main() {
         ),
       );
       final state = select.currentState!;
-      await tester.tapAt(tester.getCenter(find.byType(AndroidInput)) + Offset(rtl ? 55 : -55, 0));
+      await tester.tapAt(tester.getCenter(find.byType(Input)) + Offset(rtl ? 55 : -55, 0));
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.end);
       await tester.pumpAndSettle();
@@ -66,7 +66,7 @@ void main() {
       state.triggerFocusNode.unfocus();
       await tester.pumpAndSettle();
       final summary = find.descendant(
-        of: find.byType(AndroidInput),
+        of: find.byType(Input),
         matching: find.byWidgetPredicate((w) => w is Div && w.child is String && (w.child! as String).contains('…')),
       );
       expect(tester.widget<Div>(summary).child, contains('$chosen'));

@@ -62,7 +62,7 @@ void main() {
         SizedBox(height: 16),
         Div(child: '联络人手机号与姓名'),
         SizedBox(height: 12),
-        AndroidInput(key: target, autofocus: true, error: true),
+        Input(key: target, autofocus: true, themeData: AndroidInputThemeData(error: true)),
         SizedBox(height: 8),
         Div(style: Style(fontSize: 12), child: '请填写完整姓名和手机号'),
       ],

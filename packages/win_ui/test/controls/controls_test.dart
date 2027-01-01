@@ -112,7 +112,13 @@ void main() {
           data: MediaQueryData(textScaler: TextScaler.linear(2)),
           child: SizedBox(
             width: 240,
-            child: WinInput.textarea(rows: 2, value: '草稿', readOnly: true, clearable: true, error: true),
+            child: Input.textarea(
+              minLine: 2,
+              maxLine: 2,
+              value: '草稿',
+              readOnly: true,
+              themeData: WinInputThemeData(clearable: true, error: true),
+            ),
           ),
         ),
         brightness: .dark,
@@ -137,11 +143,11 @@ void main() {
     Widget page({bool aero = false, bool readOnly = false}) => host(
       SizedBox(
         width: 220,
-        child: WinInput(
+        child: Input(
           key: key,
           focusNode: focus,
           modelValue: model,
-          clearable: true,
+          themeData: WinInputThemeData(clearable: true),
           readOnly: readOnly,
           onClear: () => clears++,
           onPressed: (_) => presses++,
@@ -153,7 +159,7 @@ void main() {
     await tester.pumpWidget(page(aero: true));
     focus.requestFocus();
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(WinInput)), const Size(220, 24));
+    expect(tester.getSize(find.byType(Input)), const Size(220, 24));
     final editor = key.currentState!;
     editor.setSelection(const TextSelection(baseOffset: 0, extentOffset: 2));
     await tester.pumpWidget(page());
@@ -187,12 +193,12 @@ void main() {
       Widget page({bool disabled = false}) => host(
         SizedBox(
           width: 160,
-          child: WinInput(
+          child: Input(
             key: editor,
             focusNode: focus,
             modelValue: model,
             disabled: disabled,
-            clearable: true,
+            themeData: WinInputThemeData(clearable: true),
             onChanged: changes.add,
             onSubmitted: submitted.add,
             onClear: () => clears++,
@@ -237,7 +243,7 @@ void main() {
       expect(focus.hasPrimaryFocus, isTrue);
       await t.pumpWidget(page(disabled: true));
       await t.pumpAndSettle();
-      await t.tapAt(t.getTopRight(find.byType(WinInput)) + const Offset(-11, 12));
+      await t.tapAt(t.getTopRight(find.byType(Input)) + const Offset(-11, 12));
       await t.pumpAndSettle();
       expect(clearButton, findsNothing);
       expect(focus.hasFocus, isFalse);
@@ -260,13 +266,15 @@ void main() {
           data: const MediaQueryData(textScaler: TextScaler.linear(1.75)),
           child: SizedBox(
             width: width,
-            child: WinInput(
+            child: Input(
               focusNode: focus,
               modelValue: model,
-              clearable: true,
+              themeData: WinInputThemeData(
+                clearable: true,
+                prefix: const SizedBox.square(key: prefix, dimension: 22),
+                suffix: const SizedBox(key: suffix, width: 38, height: 18),
+              ),
               onClear: () => clears++,
-              prefix: const SizedBox.square(key: prefix, dimension: 22),
-              suffix: const SizedBox(key: suffix, width: 38, height: 18),
             ),
           ),
         ),
@@ -305,18 +313,20 @@ void main() {
       host(
         const SizedBox(
           width: 340,
-          child: WinInput(
+          child: Input(
             value: 'task',
-            clearable: true,
-            prefix: WinIcon(WinSymbol.search, key: prefix, size: 19),
-            suffix: WinIcon(WinSymbol.help, key: suffix),
+            themeData: WinInputThemeData(
+              clearable: true,
+              prefix: WinIcon(WinSymbol.search, key: prefix, size: 19),
+              suffix: WinIcon(WinSymbol.help, key: suffix),
+            ),
             style: Style(height: 42, fontSize: 15, padding: EdgeInsets.symmetric(horizontal: 13)),
           ),
         ),
       ),
     );
     await t.pumpAndSettle();
-    final y = t.getCenter(find.byType(WinInput)).dy;
+    final y = t.getCenter(find.byType(Input)).dy;
     final clear = clearButton;
     for (final part in [find.byKey(prefix), find.byKey(suffix), clear]) {
       expect(t.getCenter(part).dy, closeTo(y, 1));
@@ -331,16 +341,17 @@ void main() {
     const ink = Color(0xff556677);
     await t.pumpWidget(
       host(
-        const WinInput.textarea(
-          rows: 2,
-          clearable: true,
+        const Input.textarea(
+          minLine: 2,
+          maxLine: 2,
+          themeData: WinInputThemeData(clearable: true),
           value: '测试\n文本',
           style: Style(width: 200, onDark: Style(color: ink, fontSize: 20, lineHeight: 1.5)),
         ),
         brightness: .dark,
       ),
     );
-    final field = t.getRect(find.byType(WinInput));
+    final field = t.getRect(find.byType(Input));
     expect(field.height, 68);
     expect(t.getCenter(clearButton).dy - field.top, 19);
     final frame = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.textField == true);
@@ -369,8 +380,8 @@ void main() {
                   mainAxisAlignment: .center,
                   spacing: 8,
                   children: [
-                    WinInput(value: 'HHHH', clearable: true, style: style),
-                    WinInput(placeholder: 'HHHH', style: style),
+                    Input(value: 'HHHH', themeData: WinInputThemeData(clearable: true), style: style),
+                    Input(placeholder: 'HHHH', style: style),
                   ],
                 ),
               ),
@@ -380,7 +391,7 @@ void main() {
       );
       await t.pumpAndSettle();
       final boundary = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
-      final origin = boundary.globalToLocal(t.getTopLeft(find.byType(WinInput).first));
+      final origin = boundary.globalToLocal(t.getTopLeft(find.byType(Input).first));
       final clear = boundary.globalToLocal(t.getCenter(clearButton));
       final scores = await t.runAsync(() async {
         final image = await boundary.toImage();
@@ -505,7 +516,7 @@ void main() {
         host(
           Column(
             children: [
-              WinInput(focusNode: start),
+              Input(focusNode: start),
               const WinListItem(title: '仅显示说明'),
               WinListItem(title: '选中文件', selected: true, onTap: (_) => calls++),
               WinListItem(title: '其他文件', onTap: (_) {}),

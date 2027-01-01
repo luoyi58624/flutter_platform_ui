@@ -7,6 +7,8 @@ import 'package:core_widgets/style.dart';
 import '../components/basic/button/index.dart' show WinButtonState;
 import '../components/basic/button_group/index.dart' show WinButtonGroupState;
 import '../components/basic/icon_button/index.dart' show WinIconButtonState;
+import '../components/form/input/index.dart' show WinInputState, WinInputThemeData;
+import '../components/form/number_box/index.dart' show WinInputNumberState;
 import '../components/form/slider/index.dart' show WinSliderState;
 import '../components/form/toggle/index.dart' show WinSwitchState, WinCheckboxState, WinRadioState;
 import '../menus/menu/index.dart' show WinSelectionStyle;
@@ -110,6 +112,12 @@ class WinComponents extends Components {
 
   @override
   WinRadioState<T> createRadioState<T>() => .new();
+
+  @override
+  WinInputState createInputState() => .new();
+
+  @override
+  WinInputNumberState createInputNumberState() => .new();
 
   @override
   WinSliderState<D> createSliderState<D>() => .new();
@@ -237,6 +245,7 @@ class WinComponents extends Components {
       ),
       Tokens.button: _button,
       Tokens.iconButton: _iconButton,
+      Tokens.input: const WinInputThemeData(),
       Tokens.radio: _radio,
     },
     onDark: .new(

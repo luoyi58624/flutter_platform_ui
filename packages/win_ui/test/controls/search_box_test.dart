@@ -111,7 +111,7 @@ void main() {
   testWidgets('自由输入框和候选同宽，方向键跳过不可用项，Enter 与原文提交互斥', (t) async {
     await t.pumpWidget(build());
     await t.pumpAndSettle();
-    final rect = t.getRect(find.byType(WinInput));
+    final rect = t.getRect(find.byType(Input));
     expect(rect.size, const Size(288, 32));
     expect(focus.hasPrimaryFocus, isTrue);
     await type(t, '设置');
@@ -171,7 +171,7 @@ void main() {
     expect(submitted, ['设置']);
     expect(selected, isEmpty);
     expect(option(8), findsNothing);
-    await t.tap(find.byType(WinInput));
+    await t.tap(find.byType(Input));
     await t.pumpAndSettle();
     expect(option(8), findsOne);
     await t.tapAt(const Offset(10, 10));

@@ -150,7 +150,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(find.byKey(const Key('back')), findsNothing);
-    // AndroidInput 与 AndroidInputNumber 同时匹配，前者精确命中。提交前故意不重建候选列表。
+    // Input 与 InputNumber 同时匹配，前者精确命中。提交前故意不重建候选列表。
     tester.testTextInput.enterText(' AndroidINPUT ');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();

@@ -27,7 +27,7 @@ void main() {
               onOpenChanged: steps.add,
               trigger: (context, flyout) =>
                   Button(key: const ValueKey('anchor'), focusNode: before, child: '打开', onTap: (_) => flyout.toggle()),
-              builder: (context, flyout) => WinInput(
+              builder: (context, flyout) => Input(
                 key: const ValueKey('inside'),
                 focusNode: edit,
                 autofocus: true,

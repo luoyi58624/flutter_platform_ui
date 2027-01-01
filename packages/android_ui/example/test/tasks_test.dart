@@ -2,7 +2,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Div, AndroidInput, AndroidProgress;
+import 'package:android_ui/android_ui.dart' show Div, Input, AndroidProgress;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -43,7 +43,7 @@ void main() {
 
   testWidgets('多次切换页签，预览读取最新草稿，返回同一个编辑器', (tester) async {
     await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('tabs')), const Size(390, 844));
-    final editor = find.byType(AndroidInput);
+    final editor = find.byType(Input);
     final input = tester.state(editor);
     Finder tab(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
     for (final text in ['第一次编辑', '第二次编辑']) {

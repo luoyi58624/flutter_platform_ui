@@ -30,12 +30,12 @@ import 'package:android_ui/android_ui.dart'
         AndroidComponents,
         Form,
         IconButton,
-        AndroidInput,
+        Input,
         Switch,
         AndroidVersion,
         InputState;
 import 'package:win_ui/win_ui.dart'
-    show WinComponents, WinInput, WinTaskButton, WinTextEditor;
+    show WinComponents, Input, WinTaskButton, WinTextEditor;
 
 void main() {
   Finder label(Object value) => find.byWidgetPredicate(
@@ -150,7 +150,7 @@ void main() {
     await tester.tap(label('Core'));
     await tester.pumpAndSettle();
     expect(catalog().offset, 180);
-    await tester.tap(find.byType(AndroidInput));
+    await tester.tap(find.byType(Input));
     await tester.pump();
     tester.testTextInput.enterText('DIVtheme');
     await tester.pumpAndSettle();
@@ -185,7 +185,7 @@ void main() {
   testWidgets('Windows 切换外观只更新入口预设，保留输入框与导航器', (tester) async {
     await webPreview(tester, 'winAppearance');
     await tester.pumpAndSettle();
-    final field = find.byType(WinInput);
+    final field = find.byType(Input);
     final editor = tester.state(field);
     final navigator = tester.state(find.byType(Navigator));
     expect(find.byType(App), findsOneWidget);
@@ -217,7 +217,7 @@ void main() {
     await webPreview(tester, 'androidVersions');
     await tester.pumpAndSettle();
     final navigator = tester.state(find.byType(Navigator));
-    final field = find.byType(AndroidInput);
+    final field = find.byType(Input);
     final editor = tester.state<InputState>(field);
     editor.selectAll();
     editor.insertText('Piano');
@@ -245,14 +245,14 @@ void main() {
     await tester.pumpAndSettle();
     final draft = label('Draft');
     final origin = tester.getCenter(draft);
-    final editor = tester.state(find.byType(AndroidInput));
+    final editor = tester.state(find.byType(Input));
     await tester.tapAt(tester.getCenter(label('Preview')));
     await tester.pumpAndSettle();
     expect(label('See you Saturday!'), findsOneWidget);
     expect(tester.getCenter(draft), origin);
     await tester.tap(draft);
     await tester.pumpAndSettle();
-    expect(tester.state(find.byType(AndroidInput)), same(editor));
+    expect(tester.state(find.byType(Input)), same(editor));
     expect(tester.getCenter(draft), origin);
   });
 
@@ -266,7 +266,7 @@ void main() {
     await tester.tap(buttons.first);
     await tester.pumpAndSettle();
     expect(label('Not sent'), findsOneWidget);
-    await tester.tap(find.byType(AndroidInput).first);
+    await tester.tap(find.byType(Input).first);
     await tester.pump();
     tester.testTextInput.enterText('Lin');
     await tester.pump();

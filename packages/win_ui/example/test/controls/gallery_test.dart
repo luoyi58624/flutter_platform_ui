@@ -541,7 +541,7 @@ void main() {
     await d.click(d.key('sample-copy'));
     await d.click(d.key('file-open-demo').last);
     await d.type('样本副本.txt', enter: true);
-    expect(t.widget<WinInput>(d.key('demo-draft').last).modelValue!.value, '示例中的文档');
+    expect(t.widget<Input>(d.key('demo-draft').last).modelValue!.value, '示例中的文档');
   });
 
   testWidgets('日期范围支持跨月快捷选择，单击后可用 Shift 向前扩展', (t) async {
@@ -573,7 +573,7 @@ void main() {
     expect(edit.text, original);
     edit.setSelection(const .new(baseOffset: 0, extentOffset: 2));
     await d.click(d.key('find-open'));
-    expect(t.widget<WinInput>(find.byType(WinInput)).value, '周六');
+    expect(t.widget<Input>(find.byType(Input)).value, '周六');
   });
 
   testWidgets('外观对照的数值联动，皮肤和高对比度只作用于预览区', (t) async {

@@ -1,7 +1,7 @@
 part of 'index.dart';
 
 /// 输入框、数字框和选择器共享的外观。布局不持有编辑状态或焦点。
-extension InputAppearance on InputThemeData {
+extension InputAppearance on AndroidInputThemeData {
   /// 附属按钮与编辑器共享焦点区域；阻止点击再次触发正文操作。
   Widget action(Object group, double width, String label, Object icon, VoidCallback? onTap, {Color? color}) =>
       TapRegion(
@@ -58,11 +58,17 @@ extension InputAppearance on InputThemeData {
     return AndroidContrast.readableInk(error, bg);
   }
 
+  /// 第三方只给通用输入样式时，填充模式仍由当前 Material 版本决定。
+  static AndroidInputThemeData of(BuildContext context, InputThemeData? local) {
+    final token = StyleContext(context).getVar<InputThemeData>(Tokens.input);
+    final preset = token is AndroidInputThemeData ? token : AndroidInputThemeData(filled: context.useM3).merge(token);
+    return preset.merge(local);
+  }
+
   /// 解析主题和局部样式；错误只改变描边，不在输入框内创建第二份错误提示。
-  static InputThemeData resolve(
+  AndroidInputThemeData resolve(
     BuildContext context, {
     Style? style,
-    InputThemeData? themeData,
     bool error = false,
     bool disabled = false,
     bool singleLine = true,
@@ -70,10 +76,10 @@ extension InputAppearance on InputThemeData {
     int? rows,
   }) {
     final vars = Div.of(context);
-    final theme = vars.getVar<InputThemeData>(Tokens.input)?.merge(themeData) ?? themeData;
-    style = theme?.style?.merge(style) ?? style;
+    error |= this.error == true;
+    style = this.style?.merge(style) ?? style;
     final local = style?.resolveEnvironment(context);
-    final filled = theme?.filled ?? false;
+    final filled = this.filled ?? context.useM3;
     final m3 = context.useM3;
     final ink = local?.color ?? vars.currentColor;
     final muted = ink.withValues(alpha: .38);
@@ -119,7 +125,7 @@ extension InputAppearance on InputThemeData {
       cursor: SystemMouseCursors.forbidden,
     );
     final buttons = vars.getVar<ButtonThemeData>(Tokens.button)!;
-    final compact = theme?.compact ?? compactByDefault;
+    final compact = this.compact ?? compactByDefault;
     final height = compact
         ? buttons.minHeight!
         : m3
@@ -180,8 +186,8 @@ extension InputAppearance on InputThemeData {
     return .new(
       compact: compact,
       style: field,
-      placeholderStyle: Style(color: hint).merge(theme?.placeholderStyle),
-      caretStyle: CaretStyle(color: active).merge(theme?.caretStyle),
+      placeholderStyle: Style(color: hint).merge(placeholderStyle),
+      caretStyle: CaretStyle(color: active).merge(caretStyle),
     );
   }
 }

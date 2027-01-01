@@ -51,7 +51,7 @@ void main() {
     );
     await t.tap(find.byType(Button));
     await t.pumpAndSettle();
-    final input = t.state<InputState>(find.byType(WinInput));
+    final input = t.state<InputState>(find.byType(Input));
     expect(input.focused, isTrue);
     expect(input.selection.end, draft.value.length);
     await t.tap(find.byKey(const ValueKey('choose')));

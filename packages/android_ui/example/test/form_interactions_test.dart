@@ -41,13 +41,13 @@ void main() {
     expect(form.fields, {'name', 'attendance', 'topics', 'reminder', 'notes'});
     await press(tester, label('提交'));
     expect(form.errorMessages.length, 3);
-    await press(tester, find.byType(AndroidInput).first);
+    await press(tester, find.byType(Input).first);
     tester.testTextInput.enterText('安然');
     await tester.pumpAndSettle();
     await press(tester, label('线上'));
     await press(tester, label('设计'));
     expect(form.errorMessages, isEmpty);
-    await press(tester, find.byType(AndroidInput).first);
+    await press(tester, find.byType(Input).first);
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(
         text: '安琪',
@@ -75,7 +75,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(page(const FormExample()));
     await tester.pumpAndSettle();
-    final name = find.byType(AndroidInput).first;
+    final name = find.byType(Input).first;
     await press(tester, label('提交'));
     expect(tester.state<InputState>(name).focused, isTrue);
     expect(name.hitTestable(), findsOneWidget);
@@ -97,7 +97,7 @@ void main() {
     await tester.pumpWidget(page(const FormItemExample()));
     await tester.pumpAndSettle();
     expect(find.byType(Form), findsNothing);
-    final field = find.byType(AndroidInput).at(1);
+    final field = find.byType(Input).at(1);
     final old = tester.state(field);
     await press(tester, label('居右'));
     await press(tester, find.byType(Switch));
@@ -120,7 +120,7 @@ void main() {
     expect(label('合计 ¥153.50'), findsOneWidget);
     await tester.pumpWidget(page(const InputNumberExample(), width: 326));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(AndroidInputNumber).last);
+    await tester.tap(find.byType(InputNumber).last);
     await tester.pump();
     tester.testTextInput.enterText('');
     await tester.pump();
@@ -132,7 +132,7 @@ void main() {
   testWidgets('城市自定义触发器在软键盘搜索时提交当前项，无匹配时不覆盖原选择', (tester) async {
     await tester.pumpWidget(page(const InputExample(), width: 326));
     await tester.pumpAndSettle();
-    final search = find.byWidgetPredicate((w) => w is AndroidInput && w.placeholder == '搜索城市');
+    final search = find.byWidgetPredicate((w) => w is Input && w.placeholder == '搜索城市');
     final state = tester.state<SelectState<String>>(find.byType(AndroidSelect<String>).last);
     await Scroll.reveal(tester.element(search));
     await tester.pumpAndSettle();
@@ -151,7 +151,7 @@ void main() {
   testWidgets('邮箱校验与自定义搜索重新打开', (tester) async {
     await tester.pumpWidget(page(const InputExample(), width: 326));
     await tester.pumpAndSettle();
-    Finder input(String hint) => find.byWidgetPredicate((w) => w is AndroidInput && w.placeholder == hint);
+    Finder input(String hint) => find.byWidgetPredicate((w) => w is Input && w.placeholder == hint);
     await tester.tap(input('邮箱'));
     await tester.pump();
     // 页面是 RTL，地址草稿末尾的 @ 仍要位于用户名之后；输入法必须使用同一段落方向。

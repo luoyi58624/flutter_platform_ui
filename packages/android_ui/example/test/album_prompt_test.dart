@@ -15,7 +15,7 @@ void main() {
     final screen = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('dialog')), const Size(400, 780));
     await tester.tap(button('新建相册'));
     await tester.pumpAndSettle();
-    expect(tester.state<InputState>(find.byType(AndroidInput)).focused, isTrue);
+    expect(tester.state<InputState>(find.byType(Input)).focused, isTrue);
     return screen;
   }
 
@@ -30,7 +30,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(tester.state<InputState>(find.byType(AndroidInput)).isComposing, isTrue);
+    expect(tester.state<InputState>(find.byType(Input)).isComposing, isTrue);
     await tester.tap(button('创建'));
     await tester.pumpAndSettle();
     expect(find.byType(AndroidDialogConfirm), findsNothing);
@@ -50,7 +50,7 @@ void main() {
     expect(error, findsOneWidget);
     expect(find.byType(AndroidMessage), findsNothing);
     expect(tester.getBottomLeft(error).dy, lessThanOrEqualTo(tester.getTopLeft(button('创建')).dy));
-    expect(tester.state<InputState>(find.byType(AndroidInput)).focused, isTrue);
+    expect(tester.state<InputState>(find.byType(Input)).focused, isTrue);
     await Evidence.save(tester, screen, 'album-inline');
     tester.testTextInput.enterText('临时');
     await tester.pumpAndSettle();
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(button('新建相册'));
     await tester.pumpAndSettle();
-    expect(tester.state<InputState>(find.byType(AndroidInput)).text, isEmpty);
+    expect(tester.state<InputState>(find.byType(Input)).text, isEmpty);
     tester.testTextInput.enterText('秋游');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();

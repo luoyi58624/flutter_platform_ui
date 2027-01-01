@@ -17,10 +17,7 @@ class const InputNumber({
   super.autofocus,
   super.tapRegionGroupId,
   super.disabled,
-  super.onTapDown,
   super.onPressed,
-  super.onDoubleTap,
-  super.onLongPress,
   super.onFocus,
   super.onBlur,
   super.onKeyEvent,
@@ -63,7 +60,8 @@ class const InputNumber({
       super(maxLine: 1);
 
   @override
-  InputNumberState createState() => InputNumberState();
+  // ignore: no_logic_in_create_state
+  InputNumberState createState() => Components.instance.createInputNumberState();
 }
 
 /// [InputNumber] 的编辑状态，负责文本与 `num?` 之间的转换和失焦规整。

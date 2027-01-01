@@ -479,7 +479,7 @@ void main() {
           prop: 'name',
           title: '姓名',
           slotBuilder: (_, cell) =>
-              AndroidInput(value: cell.value as String, onChanged: (value) => writes[cell.rowKey] = value),
+              Input(value: cell.value as String, onChanged: (value) => writes[cell.rowKey] = value),
         ),
       ],
     );
@@ -493,7 +493,7 @@ void main() {
     final toTail = data.scrollTo(79);
     await tester.pumpAndSettle();
     expect(await toTail, isTrue);
-    Finder editor(int id) => find.byWidgetPredicate((w) => w is AndroidInput && w.value == '成员$id');
+    Finder editor(int id) => find.byWidgetPredicate((w) => w is Input && w.value == '成员$id');
     final mounted = {for (var id = 77; id < 80; id++) id: tester.state<InputState>(editor(id))};
     final target = editor(79);
     final origin = tester.getCenter(target);
@@ -530,8 +530,7 @@ void main() {
         TableColumn(
           prop: 'name',
           title: 'Name',
-          slotBuilder: (_, cell) =>
-              cell.rowKey == 0 ? AndroidInput(key: input, focusNode: focus, value: 'draft') : cell.value,
+          slotBuilder: (_, cell) => cell.rowKey == 0 ? Input(key: input, focusNode: focus, value: 'draft') : cell.value,
         ),
       ],
     );

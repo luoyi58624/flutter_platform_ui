@@ -9,7 +9,7 @@ void main() {
     .new(value: 'b', title: 'Trips', subtitle: 'Later'),
     .new(value: 'c', title: 'Locked', disabled: true),
   ];
-  final field = find.byType(IosTextField);
+  final field = find.byType(Input);
   final side = find.byType(IosSidebar<String>);
   final back = find.byType(IosNavigationBarBackButton);
   final empty = find.byKey(const ValueKey('empty'));
@@ -41,7 +41,7 @@ void main() {
                 items: targets,
                 sidebarWidth: 230,
                 placeholder: const SizedBox.expand(key: ValueKey('empty')),
-                detailBuilder: (_, id) => Center(child: IosTextField(value: 'draft $id')),
+                detailBuilder: (_, id) => Center(child: Input(value: 'draft $id')),
               ),
             ),
           ),

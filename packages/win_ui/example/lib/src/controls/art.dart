@@ -64,7 +64,7 @@ class _Icons extends State<IconSample> {
           ),
           SizedBox(
             width: 96,
-            child: WinNumberBox(
+            child: InputNumber(
               value: _size,
               min: 12,
               max: 48,
@@ -75,10 +75,10 @@ class _Icons extends State<IconSample> {
             ),
           ),
         ]),
-        WinInput(
+        Input(
           key: const ValueKey('icon-query'),
           placeholder: '按英文名称筛选',
-          clearable: true,
+          themeData: WinInputThemeData(clearable: true),
           onChanged: (s) => setState(() {
             _query = s.trim().toLowerCase();
             _filter();

@@ -28,23 +28,34 @@ class _InputExampleState extends State<InputExample> {
         spacing: 8,
         children: [
           Div(child: '昵称'),
-          AndroidInput(placeholder: '活动中显示的昵称', clearable: true, maxLength: 12, showWordLimit: true),
+          Input(
+            placeholder: '活动中显示的昵称',
+            themeData: AndroidInputThemeData(clearable: true, showWordLimit: true),
+            maxLength: 12,
+          ),
           AndroidDivider(),
           Div(child: '密码'),
-          AndroidInput(placeholder: '密码', value: '12345678', clearable: true, showPassword: true),
+          Input(
+            placeholder: '密码',
+            value: '12345678',
+            obscureText: true,
+            themeData: AndroidInputThemeData(clearable: true, showPassword: true),
+          ),
           AndroidDivider(),
           Div(child: '联系邮箱'),
           FormItem(
             error: _emailError ? '请输入有效邮箱' : null,
             errorStyle: .new(padding: EdgeInsetsDirectional.only(start: 12, top: 4)),
-            child: AndroidInput(
+            child: Input(
               placeholder: '邮箱',
               value: 'xiaolin@',
               // 地址还没输入域名时，段尾的 @ 也要跟在用户名后面。前后缀仍随页面布局。
               style: .new(direction: .ltr, textAlign: Directionality.of(context) == .rtl ? .right : .left),
-              prefixIcon: Icons.email,
-              suffix: _emailError ? Icon(Icons.error, style: .new(iconColor: vars.error)) : null,
-              error: _emailError,
+              themeData: AndroidInputThemeData(
+                prefixIcon: Icons.email,
+                suffix: _emailError ? Icon(Icons.error, style: .new(iconColor: vars.error)) : null,
+                error: _emailError,
+              ),
               inputConfiguration: TextInputConfiguration(inputType: TextInputType.emailAddress, autocorrect: false),
               onChanged: (value) {
                 final error = !_email.hasMatch(value);
@@ -54,11 +65,10 @@ class _InputExampleState extends State<InputExample> {
           ),
           AndroidDivider(),
           Div(child: '活动预算'),
-          AndroidInput(
+          Input(
             placeholder: '预算',
             value: '680',
-            prefix: '¥',
-            suffix: '元',
+            themeData: AndroidInputThemeData(prefix: '¥', suffix: '元'),
             inputConfiguration: TextInputConfiguration(inputType: TextInputType.numberWithOptions(decimal: true)),
             inputFormatters: [
               TextInputFormatter.withFunction((old, next) => RegExp(r'^\d*\.?\d*$').hasMatch(next.text) ? next : old),
@@ -73,12 +83,12 @@ class _InputExampleState extends State<InputExample> {
             searchable: true,
             options: _cities,
             filter: (city, query) => city.text.startsWith(query),
-            triggerBuilder: (context, state) => AndroidInput(
+            triggerBuilder: (context, state) => Input(
               key: state.searchInputKey,
               modelValue: state.queryModel,
               focusNode: state.triggerFocusNode,
               placeholder: '搜索城市',
-              prefixIcon: Icons.search,
+              themeData: AndroidInputThemeData(prefixIcon: Icons.search),
               onPressed: (_) => state.open(),
               // 硬件回车经按键处理；软键盘只发送搜索动作，也应选择高亮城市。
               inputConfiguration: const TextInputConfiguration(inputAction: .search),
@@ -90,21 +100,19 @@ class _InputExampleState extends State<InputExample> {
           ),
           AndroidDivider(),
           Div(child: '报名编号 · 只读'),
-          AndroidInput(
+          Input(
             value: 'EVT-2026-0318',
             readOnly: true,
-            prefixIcon: Icons.receipt_long,
-            themeData: .new(filled: true, compact: true),
+            themeData: AndroidInputThemeData(filled: true, compact: true, prefixIcon: Icons.receipt_long),
           ),
           AndroidDivider(),
           Div(child: '课前提问'),
-          AndroidInput.textarea(
+          Input.textarea(
             placeholder: '想问讲师的问题（选填）',
             minLine: 2,
             maxLine: 5,
             maxLength: 120,
-            showWordLimit: true,
-            clearable: true,
+            themeData: AndroidInputThemeData(showWordLimit: true, clearable: true),
           ),
         ],
       ),

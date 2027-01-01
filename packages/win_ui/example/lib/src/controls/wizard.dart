@@ -43,7 +43,7 @@ class _Backups extends State<WizardSample> {
               crossAxisAlignment: .start,
               spacing: 14,
               children: [
-                DemoField('计划名称', WinInput(key: const ValueKey('plan-name'), value: name, onChanged: (v) => name = v)),
+                DemoField('计划名称', Input(key: const ValueKey('plan-name'), value: name, onChanged: (v) => name = v)),
                 Checkbox.toggle(
                   key: const ValueKey('include-images'),
                   label: '同时备份图片',

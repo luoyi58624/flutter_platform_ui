@@ -195,7 +195,7 @@ void main() {
     await setup(t);
     final first = pins.groups.first;
     await d.click(d.key('tile-group-0'));
-    expect(t.state<InputState>(find.byType(WinInput)).selection.textInside(first.name), '高效工作');
+    expect(t.state<InputState>(find.byType(Input)).selection.textInside(first.name), '高效工作');
     await d.type('  日常工具  ', enter: true);
     expect(first.name, '日常工具');
     expect(s.panel.value, ShellPanel.start);

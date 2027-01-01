@@ -55,9 +55,10 @@ class _Note extends StatelessWidget {
             style: .new(fontSize: 25, fontWeight: .w700),
             child: 'Friday',
           ),
-          const IosTextField.textarea(
+          const Input.textarea(
             value: 'Meet at the marina at sunset.\nBring the camera and a warm coat.',
-            rows: 4,
+            minLine: 4,
+            maxLine: 4,
           ),
           SelectionArea(
             child: Div(

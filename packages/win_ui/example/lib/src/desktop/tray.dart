@@ -295,17 +295,19 @@ class _TrayState extends State<TrayPanel> {
         if (_creating)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-            child: WinInput(
+            child: Input(
               autofocus: true,
               placeholder: '添加事件或提醒',
               onChanged: (value) => _draft = value,
               onSubmitted: (_) => add(),
-              suffix: WinCommandButton(
-                width: 26,
-                height: 22,
-                tooltip: '保存',
-                onPressed: add,
-                child: const WinIcon(.check),
+              themeData: WinInputThemeData(
+                suffix: WinCommandButton(
+                  width: 26,
+                  height: 22,
+                  tooltip: '保存',
+                  onPressed: add,
+                  child: const WinIcon(.check),
+                ),
               ),
             ),
           )

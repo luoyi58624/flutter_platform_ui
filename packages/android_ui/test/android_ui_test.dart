@@ -66,8 +66,8 @@ void main() {
 
   testWidgets('成品入口提供输入框预设，局部样式和多行配置直接送到底层', (tester) async {
     const local = Style(padding: EdgeInsets.all(7));
-    const field = AndroidInput.textarea(style: local, rows: 4);
-    expect(const AndroidInput().style, isNull);
+    const field = Input.textarea(style: local, minLine: 4, maxLine: 4);
+    expect(const Input().style, isNull);
     expect(field.style, same(local));
     expect(field.maxLine, 4);
     expect(field.minLine, 4);

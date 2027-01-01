@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on _FieldState {
+extension on IosInputState {
   /// 只有可用的搜索框才采样背景，覆盖圆角时退回普通模糊。
   _FieldSkin _ios26(StyleContext vars, {required bool search, required bool contrast}) {
     final glass = search && !contrast && !disabled;

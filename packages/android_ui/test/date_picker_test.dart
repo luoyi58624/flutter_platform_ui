@@ -139,7 +139,7 @@ void main() {
             placeholder: '选择日期',
             readOnly: readOnly,
             disabled: disabled,
-            themeData: .new(filled: true),
+            themeData: AndroidInputThemeData(filled: true),
           ),
         ),
       ),

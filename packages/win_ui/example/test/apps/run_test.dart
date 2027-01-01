@@ -40,7 +40,7 @@ void main() {
     expect(s.launch(.run), run);
     await d.settle();
     expect(run.title, '运行');
-    expect(t.state<InputState>(find.byType(WinInput)).selection.textInside('未知文件.exe'), '未知文件.exe');
+    expect(t.state<InputState>(find.byType(Input)).selection.textInside('未知文件.exe'), '未知文件.exe');
     await d.press(.enter);
     expect(find.byType(WinDialog), findsOne);
     expect(s.runHistory, isEmpty);
@@ -64,7 +64,7 @@ void main() {
     await d.press(.arrowDown);
     await d.press(.enter);
     expect(run.closed, false);
-    expect(t.state<InputState>(find.byType(WinInput)).text, first);
+    expect(t.state<InputState>(find.byType(Input)).text, first);
     await d.press(.enter);
     expect(run.closed, true);
     expect(s.running(.notepad).single.file, file);
@@ -86,7 +86,7 @@ void main() {
     await d.click(d.key('run-browse'));
     final app = s.applicationFile(.notepad)!;
     await d.click(d.key('file-${app.id}'), twice: true);
-    expect(t.state<InputState>(find.byType(WinInput)).text.toLowerCase(), app.path.toLowerCase());
+    expect(t.state<InputState>(find.byType(Input)).text.toLowerCase(), app.path.toLowerCase());
     expect(s.running(.notepad), isEmpty);
     await d.save('run-browse');
     await d.click(d.key('run-ok'));

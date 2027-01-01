@@ -42,7 +42,7 @@ class _InputNumberExampleState extends State<InputNumberExample> {
         LayoutBuilder(
           builder: (context, box) {
             final wide = box.maxWidth >= 600;
-            Widget field(String label, AndroidInputNumber input) => SizedBox(
+            Widget field(String label, InputNumber input) => SizedBox(
               width: wide ? (box.maxWidth - 32) / 3 : box.maxWidth,
               child: Column(
                 crossAxisAlignment: .start,
@@ -58,26 +58,18 @@ class _InputNumberExampleState extends State<InputNumberExample> {
               spacing: 16,
               runSpacing: 16,
               children: [
-                field(
-                  '重量 · 1–3 公斤',
-                  AndroidInputNumber(modelValue: _weight, min: 1, max: 3, stepStrictly: true, unit: 'kg'),
-                ),
-                field(
-                  '每公斤单价 · 步长 0.5',
-                  AndroidInputNumber(modelValue: _price, min: 0, step: .5, precision: 2, unit: '元'),
-                ),
+                field('重量 · 1–3 公斤', InputNumber(modelValue: _weight, min: 1, max: 3, stepStrictly: true, unit: 'kg')),
+                field('每公斤单价 · 步长 0.5', InputNumber(modelValue: _price, min: 0, step: .5, precision: 2, unit: '元')),
                 field(
                   '运费',
-                  AndroidInputNumber(
+                  InputNumber(
                     modelValue: _delivery,
-                    block: true,
-                    controls: false,
+                    themeData: AndroidInputThemeData(filled: true, compact: true, block: true, controls: false),
                     min: 0,
                     step: .01,
                     precision: 2,
                     unit: '元',
                     placeholder: '输入运费',
-                    themeData: const .new(filled: true, compact: true),
                   ),
                 ),
               ],

@@ -30,7 +30,7 @@ void main() {
                     FormItem(
                       prop: 'guest',
                       label: 'Guest',
-                      child: IosTextField(focusNode: focus),
+                      child: Input(focusNode: focus),
                     ),
                     const FormItem(
                       prop: 'optIn',
@@ -46,7 +46,7 @@ void main() {
       ),
     );
     final form = key.currentState!;
-    final editor = tester.state<InputState>(find.byType(IosTextField));
+    final editor = tester.state<InputState>(find.byType(Input));
     expect(form.submit(), isFalse);
     await tester.pumpAndSettle();
     expect(label('Name required'), findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
     form.reset();
     await tester.pumpAndSettle();
     expect(fields, {'guest': '', 'optIn': false, 'adults': 1});
-    expect(tester.state(find.byType(IosTextField)), same(editor));
+    expect(tester.state(find.byType(Input)), same(editor));
     expect(editor.text, '');
     form.setField('guest', 'Lin');
     await tester.pumpAndSettle();
@@ -118,7 +118,7 @@ void main() {
                         crossAxisAlignment: .start,
                         mainAxisSize: .min,
                         children: [
-                          IosTextField(value: 'No'),
+                          Input(value: 'No'),
                           Div(child: 'Optional'),
                         ],
                       ),

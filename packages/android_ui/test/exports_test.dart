@@ -59,8 +59,6 @@ void main() {
         'Drawer',
         'Dropdown',
         'GroupBox',
-        'Input',
-        'InputNumber',
         'ListTile',
         'MenuBar',
         'Notice',

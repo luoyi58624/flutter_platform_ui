@@ -49,7 +49,7 @@ void main() {
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            const AndroidInput(placeholder: '活动名称'),
+            const Input(placeholder: '活动名称'),
             ValueListenableBuilder(
               valueListenable: shift,
               builder: (_, s, _) => SizedBox(height: 20 + s),
@@ -63,7 +63,7 @@ void main() {
               onChanged: changes.add,
             ),
             const SizedBox(height: 22),
-            const AndroidInput(placeholder: '备注'),
+            const Input(placeholder: '备注'),
             const SizedBox(height: 160),
           ],
         ),

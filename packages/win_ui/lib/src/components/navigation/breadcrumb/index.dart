@@ -34,7 +34,7 @@ class const WinBreadcrumb({
   static const _inset = 4.0;
   static const _lineHeight = 1.35;
 
-  /// 地址栏切换为 WinInput 时复用路径标签的行框和文字留白。
+  /// 地址栏切换为 Input 时复用路径标签的行框和文字留白。
   /// 两种状态传入同样的高度、字号和 16 像素前缀，外框使用 WinComponents.nativeEdges。
   static Style editorStyle({required double height, required double fontSize}) => .new(
     height: height,

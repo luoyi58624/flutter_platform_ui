@@ -67,6 +67,7 @@ final _m2Style = Style(
       settleDuration: .new(milliseconds: 120),
       settleCurve: Curves.easeOut,
     ),
+    Tokens.input: const AndroidInputThemeData(filled: false),
     Tokens.picker: const PickerThemeData(
       labelStyle: .new(fontSize: 12),
       itemStyle: .new(padding: .symmetric(horizontal: 8), fontSize: 16, lineHeight: 1.5),

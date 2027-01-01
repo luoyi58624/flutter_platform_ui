@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show Dialog, InputState;
-import 'package:core_widgets/base_widgets.dart' show Button, Components;
+import 'package:core_widgets/base_widgets.dart' show Button, Components, Input;
 import 'package:core_widgets/cores.dart' show Div, Scroll, Stack, Text;
 import 'package:core_widgets/style.dart' show BoxShadow, Style;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
@@ -194,12 +194,12 @@ class _PromptState extends State<_Prompt> {
         spacing: 10,
         children: [
           Text(widget.message, style: const .new(lineHeight: 1.4)),
-          WinInput(
+          Input(
             key: _field,
             focusNode: _focus,
             autofocus: true,
             value: widget.initialValue,
-            error: _error != null,
+            themeData: WinInputThemeData(error: _error != null),
             maxLength: widget.maxLength,
             onChanged: (_) {
               if (_error != null) setState(() => _error = null);

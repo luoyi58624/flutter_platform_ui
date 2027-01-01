@@ -61,16 +61,16 @@ class const RegistrationFields({super.key}) extends StatelessWidget {
       FormItem(
         prop: 'name',
         label: 'Name',
-        child: AndroidInput(
+        child: Input(
           placeholder: 'Your name',
           maxLength: 12,
-          clearable: true,
+          themeData: AndroidInputThemeData(clearable: true),
         ),
       ),
       FormItem(
         prop: 'seats',
         label: 'Seats',
-        child: AndroidInputNumber(min: 1, max: 6, precision: 0),
+        child: InputNumber(min: 1, max: 6, precision: 0),
       ),
     ],
   );

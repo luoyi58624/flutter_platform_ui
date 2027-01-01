@@ -27,7 +27,7 @@ class _FormItemExampleState extends State<FormItemExample> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.textScalerOf(context).scale(14) * 3 + 24;
-    final theme = InputThemeData(compact: _compact);
+    final theme = AndroidInputThemeData(compact: _compact);
     return Div(
       style: .new(vars: {Tokens.formItem: FormItemThemeData(compact: _compact)}),
       child: MyCard(
@@ -59,7 +59,7 @@ class _FormItemExampleState extends State<FormItemExample> {
               label: '昵称',
               labelPosition: _position,
               labelWidth: width,
-              child: AndroidInput(value: '林小雨', placeholder: '显示名称', themeData: theme),
+              child: Input(value: '林小雨', placeholder: '显示名称', themeData: theme),
             ),
             FormItem(
               label: '账号',
@@ -67,12 +67,10 @@ class _FormItemExampleState extends State<FormItemExample> {
               labelWidth: width,
               required: true,
               error: _error,
-              child: AndroidInput(
-                prefix: '@',
+              child: Input(
+                themeData: AndroidInputThemeData(compact: _compact, prefix: '@', clearable: true),
                 value: 'lin yu',
                 placeholder: '例如 lin-yu',
-                clearable: true,
-                themeData: theme,
                 onChanged: _validateHandle,
               ),
             ),
@@ -81,7 +79,7 @@ class _FormItemExampleState extends State<FormItemExample> {
               labelPosition: _position,
               labelWidth: width,
               style: .new(margin: EdgeInsets.zero),
-              child: AndroidInput.textarea(placeholder: '简单介绍自己（选填）', minLine: 2, maxLine: 4, themeData: theme),
+              child: Input.textarea(placeholder: '简单介绍自己（选填）', minLine: 2, maxLine: 4, themeData: theme),
             ),
           ],
         ),

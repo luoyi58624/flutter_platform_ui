@@ -1,6 +1,6 @@
 # android_ui
 
-从 `package:android_ui/android_ui.dart` 导入 Android 组件。安装 `AndroidComponents` 后直接使用 **Button、AndroidInput**，不用在预设里注册控件构造器。
+从 `package:android_ui/android_ui.dart` 导入 Android 组件。安装 `AndroidComponents` 后直接使用 **Button、Input**，不用在预设里注册控件构造器。
 
 在应用入口用 `AndroidComponents(version: .m3)` 启用 Material 3。省略 `version` 时仍使用 Material 2。两版共享组件类、控制器和业务值，运行中切换不必替换页面。
 
@@ -24,7 +24,7 @@ void main() {
         child: SizedBox(
           width: 280,
           child: Column(mainAxisSize: .min, children: [
-            AndroidInput(placeholder: '城市', clearable: true, onChanged: (v) => city = v),
+            Input(placeholder: '城市', themeData: const AndroidInputThemeData(clearable: true), onChanged: (v) => city = v),
             Button(type: .primary, child: '保存', onTap: (_) => debugPrint(city)),
           ]),
         ),
@@ -43,7 +43,7 @@ void main() {
 | 组件 | 默认 M2 | M3 |
 | --- | --- | --- |
 | Button | 36 高、6 圆角 | 40 高、20 圆角；默认浮起，指定 `type` 实心填充，`.flat` 色调填充，另有 `.outline` 和 `.text` |
-| AndroidInput、AndroidSelect | 默认描边，44 高 | 默认填充，56 高，`themeData: .new(filled: false)` 可切回描边 |
+| Input、AndroidSelect | 默认描边，44 高 | 默认填充，56 高，`themeData: AndroidInputThemeData(filled: false)` 可切回描边 |
 | Switch | 细轨道，固定大小的圆形滑块 | 52 × 32 轨道，滑块直径关闭 16、开启 24、按住 28 |
 | 顶栏 / 底部导航 | 56 / 56 | 64 / 80，底部选中图标使用 64 × 32 指示器 |
 | 卡片 / 弹窗 | 卡面加投影 | 低层和高层表面，圆角分别为 12 / 28 |
@@ -77,12 +77,12 @@ final patterned = button.withRipple(version: .m3); // 只用 M3 波纹
 const Div(
   style: .new(vars: {
     Tokens.button: ButtonThemeData(bgColor: .new(0xffeeeeee), rounded: 8),
-    Tokens.input: InputThemeData(filled: true),
+    Tokens.input: AndroidInputThemeData(filled: true),
     Tokens.slider: SliderThemeData(height: 56),
   }),
   child: Column(mainAxisSize: .min, children: [
-    AndroidInput(placeholder: '填充输入框'),
-    AndroidInput(placeholder: '仅这一项用描边', themeData: .new(filled: false)),
+    Input(placeholder: '填充输入框'),
+    Input(placeholder: '仅这一项用描边', themeData: AndroidInputThemeData(filled: false)),
     Slider<double>(value: 30),
     Button(child: '保存'),
   ]),
@@ -101,7 +101,7 @@ const Div(
 - 操作与卡片：Button、ButtonGroup、IconButton、AndroidCard。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
 - 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
 - `RadioGroup<T>` 中用 `Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
-- 表单：Form、FormItem、AndroidInput、AndroidInput.textarea、AndroidInputNumber、AndroidSelect / AndroidSelect.multi、AndroidPicker、AndroidDatePicker、AndroidTimePicker、Slider、Radio、Checkbox、Switch。
+- 表单：Form、FormItem、Input、Input.textarea、InputNumber、AndroidSelect / AndroidSelect.multi、AndroidPicker、AndroidDatePicker、AndroidTimePicker、Slider、Radio、Checkbox、Switch。
 - 分组和数据：原来使用裸分组的地方改用 CheckboxGroup、RadioGroup、AndroidTagGroup、AndroidListGroup。选项、列、节点等沿用 SelectOption、TableColumn、TreeItem 等模型。
 - [列表行](example/lib/src/examples/list_tile.dart)：`AndroidListTile` 的单行、双行最小高度分别为 56、72。默认前缀给图标和头像预留 40，标题从起边 72 开始；没有前缀时从 16 开始。要让空前缀行也对齐，给 `AndroidListGroup` 设置 `leadingWidth: 40`。默认带前缀的[缩进分隔线](example/lib/src/examples/list_settings.dart)用 `AndroidListTile.titleInset`，自定义宽度或间距时按实际留白调整。
 - 行尾直接传时间、数量等短文本即可，超长会单行省略。独立操作传 `IconButton` 或 `Switch`，不会再次激活整行；整行控制同一个开关用 `Switch(label: '接收通知')`。

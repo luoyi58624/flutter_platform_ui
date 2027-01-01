@@ -8,7 +8,6 @@ import 'package:core_widgets/base_widgets.dart'
         FormItemThemeData,
         GroupBoxThemeData,
         IconButtonThemeData,
-        InputThemeData,
         PickerThemeData,
         RadioThemeData,
         SliderThemeData,
@@ -30,6 +29,8 @@ import '../components/basic/icon_button/index.dart' show AndroidIconButtonState,
 import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
 import '../components/form/form_item/index.dart' show AndroidFormItemState;
 import '../components/form/radio/index.dart' show AndroidRadioState;
+import '../components/form/input/index.dart' show AndroidInputState, AndroidInputThemeData;
+import '../components/form/input_number/index.dart' show AndroidInputNumberState;
 import '../components/form/slider/index.dart' show AndroidSliderState;
 import '../components/form/switch/index.dart' show AndroidSwitchState;
 import '../commons/color.dart';
@@ -101,6 +102,12 @@ class AndroidComponents extends Components {
 
   @override
   AndroidRadioState<T> createRadioState<T>() => .new();
+
+  @override
+  AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidInputNumberState createInputNumberState() => .new();
 
   @override
   AndroidSliderState<D> createSliderState<D>() => .new();

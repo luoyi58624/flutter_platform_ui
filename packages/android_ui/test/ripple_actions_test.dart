@@ -146,7 +146,14 @@ void main() {
     addTearDown(value.dispose);
     var pressed = 0;
     await tester.pumpWidget(
-      host(AndroidInput(modelValue: value, focusNode: focus, clearable: true, onPressed: (_) => pressed++)),
+      host(
+        Input(
+          modelValue: value,
+          focusNode: focus,
+          themeData: AndroidInputThemeData(clearable: true),
+          onPressed: (_) => pressed++,
+        ),
+      ),
     );
     focus.requestFocus();
     await tester.pumpAndSettle();
@@ -159,7 +166,17 @@ void main() {
   for (final block in [false, true]) {
     testWidgets('数字步进：圆形悬停和波纹同心，释放后只增加一次 block=$block', (tester) async {
       final values = <num?>[];
-      await tester.pumpWidget(host(AndroidInputNumber(block: block, value: 2, min: 1, max: 3, onChanged: values.add)));
+      await tester.pumpWidget(
+        host(
+          InputNumber(
+            themeData: AndroidInputThemeData(block: block),
+            value: 2,
+            min: 1,
+            max: 3,
+            onChanged: values.add,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       final plus = action('增加');
       // 距顶边 4px 检查圆内和四角，避开输入框本身的悬停描边。按压仍检查热区外的波纹。

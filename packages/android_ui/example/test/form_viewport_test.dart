@@ -11,8 +11,8 @@ import 'support/evidence.dart';
 
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
-  final name = find.byType(AndroidInput).first;
-  final notes = find.byType(AndroidInput).last;
+  final name = find.byType(Input).first;
+  final notes = find.byType(Input).last;
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final error = label('请输入姓名');
   final submit = label('提交');
@@ -103,7 +103,7 @@ void main() {
               FormItem(
                 prop: prop,
                 label: '$prop组姓名',
-                child: AndroidInput(key: Key(prop)),
+                child: Input(key: Key(prop)),
               ),
               const SizedBox(height: 255),
             ],

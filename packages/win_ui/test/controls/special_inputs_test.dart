@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Input;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,7 +87,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    InputState part(int i) => t.state<InputState>(find.byType(Input).at(i));
+    InputState part(int i) => t.state<InputState>(find.bySubtype<Input>().at(i));
     Future<void> type(String text) async {
       t.testTextInput.enterText(text);
       await t.pumpAndSettle();
@@ -122,7 +121,7 @@ void main() {
 
   testWidgets('整串粘贴一次提交，非法文字不改已有四段，外部更新、删除、禁用与 RTL 窄布局', (t) async {
     final calls = <String>[];
-    final parts = find.byType(Input);
+    final parts = find.bySubtype<Input>();
     List<String> text() => t.stateList<InputState>(parts).map((s) => s.text).toList();
     Widget frame(String value, {bool disabled = false}) => WinStage.build(
       WinIpAddressBox(value: value, onChanged: disabled ? null : calls.add, autofocus: true),

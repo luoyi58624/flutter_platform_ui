@@ -11,6 +11,7 @@ import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonT
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
 import '../forms/form/form.dart' show DefaultFormItemState, FormItemState, FormState;
+import '../forms/input/index.dart' show InputNumberState, InputState;
 import '../forms/radio/radio.dart' show RadioState, RadioThemeData;
 import '../forms/radio/default.dart' show DefaultRadioState;
 import '../forms/switch/switch.dart' show SwitchState;
@@ -131,6 +132,12 @@ class Components {
 
   /// 表单项自行布局标签和错误，不在平台外面重复包一层。
   FormItemState createFormItemState() => DefaultFormItemState();
+
+  /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
+  InputState createInputState() => InputState();
+
+  /// 各端共用数值草稿、校验、步进和表单提交。
+  InputNumberState createInputNumberState() => InputNumberState();
 
   /// 创建开关状态，平台共用表单、拖动和异步确认逻辑。
   SwitchState createSwitchState() => DefaultSwitchState();

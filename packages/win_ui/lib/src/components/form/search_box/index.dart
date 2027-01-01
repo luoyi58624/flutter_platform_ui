@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
+import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption, Input;
 import 'package:core_widgets/cores.dart'
     show Div, Scroll, ScrollState, VirtualList, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
 import 'package:core_widgets/style.dart' as core show BoxShadow, Style;
@@ -339,14 +339,33 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
               },
               popupBuilder: (_, child) => TapRegion(groupId: group, child: child),
               builder: _list,
-              child: WinInput(
+              child: Input(
                 key: _field,
                 modelValue: widget.modelValue,
                 value: widget.value,
                 focusNode: _focus,
                 autofocus: widget.autofocus,
                 disabled: widget.disabled,
-                clearable: !widget.historyMode,
+                themeData: WinInputThemeData(
+                  clearable: !widget.historyMode,
+                  suffix: StopPropagation(
+                    child: WinCommandButton(
+                      tooltip: widget.historyMode ? '显示历史记录' : widget.searchLabel,
+                      width: 22,
+                      height: 22,
+                      onPressed: widget.disabled
+                          ? null
+                          : widget.historyMode
+                          ? _toggleHistory
+                          : () => _submit(raw: true),
+                      child: WinIcon(
+                        widget.historyMode ? .down : .search,
+                        size: widget.historyMode ? 11 : 14,
+                        color: skin.muted,
+                      ),
+                    ),
+                  ),
+                ),
                 placeholder: widget.placeholder,
                 style: widget.historyMode
                     ? const core.Style(padding: EdgeInsetsDirectional.only(start: 5)).merge(widget.style)
@@ -362,23 +381,6 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                   widget.onChanged?.call(value);
                 },
                 onSubmitted: (_) => _submit(),
-                suffix: StopPropagation(
-                  child: WinCommandButton(
-                    tooltip: widget.historyMode ? '显示历史记录' : widget.searchLabel,
-                    width: 22,
-                    height: 22,
-                    onPressed: widget.disabled
-                        ? null
-                        : widget.historyMode
-                        ? _toggleHistory
-                        : () => _submit(raw: true),
-                    child: WinIcon(
-                      widget.historyMode ? .down : .search,
-                      size: widget.historyMode ? 11 : 14,
-                      color: skin.muted,
-                    ),
-                  ),
-                ),
               ),
             ),
           );

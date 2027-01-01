@@ -23,7 +23,7 @@ void main() {
         disabled: disabled,
         readOnly: readOnly,
         error: true,
-        themeData: .new(filled: true),
+        themeData: AndroidInputThemeData(filled: true),
       ),
       brightness: .dark,
       direction: .rtl,

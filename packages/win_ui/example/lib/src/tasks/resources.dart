@@ -478,13 +478,15 @@ class _ResourcesState extends State<ResourcesApp> {
         Flexible(
           child: SizedBox(
             width: 176,
-            child: WinInput(
+            child: Input(
               key: const ValueKey('res-search'),
               placeholder: '搜索句柄',
               value: report.handleQuery,
-              clearable: true,
+              themeData: WinInputThemeData(
+                clearable: true,
+                suffix: report.handleQuery.isEmpty ? const WinIcon(.search, size: 13) : null,
+              ),
               onChanged: (text) => setState(() => report.handleQuery = text),
-              suffix: report.handleQuery.isEmpty ? const WinIcon(.search, size: 13) : null,
               style: Style(
                 height: height,
                 padding: const EdgeInsets.symmetric(horizontal: 5),

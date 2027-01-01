@@ -49,10 +49,12 @@ class _Booking extends HookWidget {
               FormItem(
                 prop: 'name',
                 label: 'Name',
-                child: IosTextField(
+                child: Input(
                   placeholder: 'Full name',
-                  clearable: true,
-                  clearButtonLabel: 'Clear',
+                  themeData: IosInputThemeData(
+                    clearable: true,
+                    clearButtonLabel: 'Clear',
+                  ),
                 ),
               ),
               FormItem(

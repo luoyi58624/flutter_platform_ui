@@ -100,7 +100,7 @@ class _Paging extends State<PagingSample> {
           const Text('转到第'),
           SizedBox(
             width: 142,
-            child: WinNumberBox(
+            child: InputNumber(
               value: _page + 1,
               min: 1,
               max: _count,

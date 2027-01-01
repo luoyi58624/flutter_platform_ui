@@ -44,7 +44,7 @@ class _Levels extends State<LevelSample> {
                 children: [
                   DemoField(
                     '完成比例',
-                    WinNumberBox(
+                    InputNumber(
                       key: const ValueKey('level-number'),
                       value: _value,
                       min: 0,

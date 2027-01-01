@@ -19,9 +19,12 @@ void main() {
       host(
         Div(
           style: .new(
-            vars: {Tokens.input: InputThemeData(filled: true), Tokens.button: ButtonThemeData(blockMinHeight: 52)},
+            vars: {
+              Tokens.input: AndroidInputThemeData(filled: true),
+              Tokens.button: ButtonThemeData(blockMinHeight: 52),
+            },
           ),
-          child: AndroidInput(focusNode: focus, themeData: .new(filled: false)),
+          child: Input(focusNode: focus, themeData: AndroidInputThemeData(filled: false)),
         ),
       ),
     );
@@ -33,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
     final render = tester.renderObject<RenderDiv>(frame());
     expect(render.committedResolvedStyle.box.border!.borderTop.borderWidth, 2);
-    await tester.pumpWidget(host(AndroidInput(themeData: .new(filled: true))));
+    await tester.pumpWidget(host(Input(themeData: AndroidInputThemeData(filled: true))));
     expect(tester.widget<Div>(frame()).style!.bgColor!.a, closeTo(.06, .001));
   });
 
@@ -44,11 +47,11 @@ void main() {
       addTearDown(focus.dispose);
       await tester.pumpWidget(
         host(
-          AndroidInput(
+          Input(
             key: key,
             focusNode: focus,
             value: 'draft',
-            themeData: .new(filled: filled),
+            themeData: AndroidInputThemeData(filled: filled),
           ),
         ),
       );
@@ -92,13 +95,12 @@ void main() {
     final key = GlobalKey<InputState>();
     final changes = <String>[];
     Widget page(bool error) => host(
-      AndroidInput(
+      Input(
         key: key,
         modelValue: model,
         onChanged: changes.add,
         focusNode: focus,
-        clearable: true,
-        error: error,
+        themeData: AndroidInputThemeData(clearable: true, error: error),
       ),
     );
     await tester.pumpWidget(page(false));
@@ -139,11 +141,11 @@ void main() {
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       host(
-        AndroidInput(
+        Input(
           key: key,
           focusNode: focus,
           value: '项目',
-          clearable: true,
+          themeData: AndroidInputThemeData(clearable: true),
           onChanged: changes.add,
           onSubmitted: submitted.add,
           onKeyEvent: (_, event) {
@@ -188,7 +190,16 @@ void main() {
     final key = GlobalKey<InputState>();
     var taps = 0;
     await tester.pumpWidget(
-      host(AndroidInput(key: key, modelValue: model, focusNode: focus, showPassword: true, onPressed: (_) => taps++)),
+      host(
+        Input(
+          key: key,
+          modelValue: model,
+          focusNode: focus,
+          obscureText: true,
+          themeData: AndroidInputThemeData(showPassword: true),
+          onPressed: (_) => taps++,
+        ),
+      ),
     );
     focus.requestFocus();
     await tester.pump();
@@ -214,12 +225,10 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 280,
-          child: AndroidInput(
+          child: Input(
             key: key,
-            prefix: '¥',
-            suffix: '元',
+            themeData: AndroidInputThemeData(prefix: '¥', suffix: '元', showWordLimit: true),
             maxLength: 8,
-            showWordLimit: true,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           ),
         ),
@@ -250,7 +259,7 @@ void main() {
           },
           child: FormItem(
             prop: 'notes',
-            child: AndroidInput.textarea(key: key, rows: 3, placeholder: '备注'),
+            child: Input.textarea(key: key, minLine: 3, maxLine: 3, placeholder: '备注'),
           ),
         ),
       ),
@@ -265,9 +274,13 @@ void main() {
     form.currentState!.reset();
     await tester.pumpAndSettle();
     expect(key.currentState!.text, '');
-    await tester.pumpWidget(host(AndroidInput(value: '只读', readOnly: true, clearable: true)));
+    await tester.pumpWidget(
+      host(Input(value: '只读', readOnly: true, themeData: AndroidInputThemeData(clearable: true))),
+    );
     expect(action('清除'), findsNothing);
-    await tester.pumpWidget(host(AndroidInput(value: '禁用', disabled: true, clearable: true)));
+    await tester.pumpWidget(
+      host(Input(value: '禁用', disabled: true, themeData: AndroidInputThemeData(clearable: true))),
+    );
     expect(action('清除'), findsNothing);
     expect(tester.widget<Div>(frame()).disabled, isTrue);
     expect(tester.takeException(), isNull);

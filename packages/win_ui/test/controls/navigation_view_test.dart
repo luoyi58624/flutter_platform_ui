@@ -36,7 +36,7 @@ void main() {
           child: SizedBox.expand(
             key: childKey,
             child: Center(
-              child: SizedBox(width: 165, child: WinInput(focusNode: contentFocus)),
+              child: SizedBox(width: 165, child: Input(focusNode: contentFocus)),
             ),
           ),
         ),

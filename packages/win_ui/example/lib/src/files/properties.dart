@@ -126,7 +126,7 @@ class _FilePropertiesState extends State<_FileProperties> {
         child: item == null
             ? Text('${items.length} 个项目')
             : editable
-            ? WinInput(
+            ? Input(
                 key: const ValueKey('properties-name'),
                 modelValue: name,
                 onChanged: (_) => setState(() => error = null),
@@ -314,7 +314,7 @@ class _FilePropertiesState extends State<_FileProperties> {
         _rule,
         _row('目标类型:', file?.type ?? (app == null ? '未知' : '应用程序')),
         _row('目标位置:', file?.parent?.name ?? app?.title ?? '位置不可用'),
-        _row('目标(T):', WinInput(value: file?.path ?? app?.process ?? target ?? '', readOnly: true)),
+        _row('目标(T):', Input(value: file?.path ?? app?.process ?? target ?? '', readOnly: true)),
         if (file?.parent != null) _row('起始位置:', file!.parent!.path),
         _rule,
         Div(

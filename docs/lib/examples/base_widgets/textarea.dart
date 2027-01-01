@@ -60,7 +60,7 @@ class const NoteField({
     modelValue: note,
     placeholder: 'Write a note...',
     maxLength: limit,
-    autosize: true,
+
     minLine: 2,
     maxLine: 4,
     style: .new(

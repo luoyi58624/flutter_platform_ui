@@ -7,7 +7,7 @@ import 'package:android_ui/android_ui.dart';
 import 'support/evidence.dart';
 
 void main() {
-  final freight = find.byType(AndroidInputNumber).last;
+  final freight = find.byType(InputNumber).last;
   final reset = find.byWidgetPredicate((w) => w is Button && w.child == '重置');
   final total = find.byWidgetPredicate((w) => w is Div && w.child == '合计 ¥105.00');
 

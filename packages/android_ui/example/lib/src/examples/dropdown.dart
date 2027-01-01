@@ -157,11 +157,11 @@ class _DropdownExampleState extends State<DropdownExample> {
                 ),
               ),
             ),
-            child: AndroidInput(
+            child: Input(
               key: _input,
               focusNode: _focus,
               placeholder: '搜索开发技术',
-              clearable: true,
+              themeData: AndroidInputThemeData(clearable: true),
               inputConfiguration: const TextInputConfiguration(inputAction: .search),
               onFocus: (_) => _open(),
               onPressed: (_) => _open(),

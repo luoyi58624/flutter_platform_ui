@@ -35,7 +35,7 @@ void main() {
     await tester.preview(iosForm(), height: 410);
     await tester.tapLabel('Save');
     expect(tester.label('Enter a name'), findsWidgets);
-    final field = find.byType(IosTextField);
+    final field = find.byType(Input);
     await tester.tap(field);
     await tester.pumpAndSettle();
     tester.testTextInput.enterText('Ada');

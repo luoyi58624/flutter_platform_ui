@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Button, InputState;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Button, InputState, Input;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show KeyDownEvent;
 
-import '../../components/form/input/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/form/text_editor/index.dart';
 import '../../components/form/text_search/index.dart';
@@ -134,7 +133,7 @@ class _FindState extends State<_FindPanel> {
       }
     }
 
-    return WinInput(
+    return Input(
       key: key,
       autofocus: !second,
       focusNode: _focus[second ? 1 : 0],

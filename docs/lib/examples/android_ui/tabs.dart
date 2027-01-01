@@ -30,11 +30,12 @@ class AndroidTabsExample extends HookWidget {
         .new(
           value: 1,
           label: 'Draft',
-          child: AndroidInput.textarea(
+          child: Input.textarea(
             value: text.value,
-            rows: 3,
+            minLine: 3,
+            maxLine: 3,
             maxLength: 40,
-            showWordLimit: true,
+            themeData: AndroidInputThemeData(showWordLimit: true),
             onChanged: (v) => text.value = v,
           ),
         ),

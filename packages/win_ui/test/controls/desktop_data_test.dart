@@ -90,7 +90,7 @@ void main() {
     );
     await t.tap(find.byType(Button));
     await t.pumpAndSettle();
-    final input = t.state<InputState>(find.byType(WinInput));
+    final input = t.state<InputState>(find.byType(Input));
     expect(input.selection.textInside(input.text), '桌面 2');
     t.testTextInput.enterText('占用');
     await t.sendKeyEvent(.enter);

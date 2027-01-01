@@ -17,7 +17,7 @@ part 'rich_edit.dart';
 /// 无边框文档编辑区。放在有确定高度的客户区内，正文、选区、输入法与历史始终属于同一编辑状态。
 ///
 /// [wordWrap] 关闭时长行可以水平滚动，切换时不重置编辑历史。传入 `GlobalKey<InputState>`
-/// 即可将选区、撤销、剪贴板等操作接到应用自己的菜单。普通表单请使用 WinInput。
+/// 即可将选区、撤销、剪贴板等操作接到应用自己的菜单。普通表单请使用 Input。
 class WinTextEditor extends Input {
   const WinTextEditor({
     super.key,
@@ -40,7 +40,7 @@ class WinTextEditor extends Input {
     super.placeholder,
     this.wordWrap = false,
     this.fixedScrollbars = true,
-  }) : super.textarea(rows: 1);
+  }) : super.textarea(minLine: 1);
 
   /// 按客户区宽度自动折行，不向原文插入换行符。
   final bool wordWrap;

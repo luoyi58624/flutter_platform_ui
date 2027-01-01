@@ -71,10 +71,11 @@ class _Journal extends HookWidget {
                 painter: _Petals(color, petals),
               ),
             ),
-            IosTextField.textarea(
+            Input.textarea(
               value: notes[i] ?? 'Found near the ${place.toLowerCase()}.',
               placeholder: 'Field notes',
-              rows: 3,
+              minLine: 3,
+              maxLine: 3,
               onChanged: (text) => notes[i] = text,
             ),
           ],

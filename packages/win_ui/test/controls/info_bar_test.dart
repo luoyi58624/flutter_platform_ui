@@ -15,7 +15,7 @@ void main() {
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          WinInput(focusNode: field, autofocus: true),
+          Input(focusNode: field, autofocus: true),
           if (show)
             WinInfoBar(
               '此设备暂时离线。',

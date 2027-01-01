@@ -8,153 +8,34 @@ import '../../../commons/contrast.dart';
 import '../../../commons/ripple/index.dart';
 
 part 'appearance.dart';
-
 part 'm2.dart';
 part 'm3.dart';
+part 'theme.dart';
 
-/// Android 输入框，继承基础 [Input] 的编辑、表单与值绑定，不复制文本状态。
-class AndroidInput extends Input {
-  const AndroidInput({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.placeholder,
-    super.placeholderStyle,
-    super.style,
-    super.caretStyle,
-    super.focusNode,
-    super.readOnly,
-    super.autofocus,
-    super.disabled,
-    super.tapRegionGroupId,
-    super.inputConfiguration,
-    super.inlineRules,
-    super.onTapDown,
-    super.onPressed,
-    super.onDoubleTap,
-    super.onLongPress,
-    super.onFocus,
-    super.onBlur,
-    super.onKeyEvent,
-    super.onAction,
-    super.maxLength,
-    super.inputFormatters,
-    super.obscureText,
-    super.obscuringCharacter,
-    super.onSubmitted,
-    super.onClear,
-    super.themeData,
-    this.prefix,
-    this.suffix,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.clearable = false,
-    this.clearIcon,
-    this.showPassword = false,
-    this.showWordLimit = false,
-    this.error = false,
-  });
-
-  /// 多行输入，固定行数或自动增高由基础 textarea 的 rows/minLine/maxLine/autosize 控制。
-  const AndroidInput.textarea({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.placeholder,
-    super.placeholderStyle,
-    super.style,
-    super.caretStyle,
-    super.focusNode,
-    super.readOnly,
-    super.autofocus,
-    super.disabled,
-    super.tapRegionGroupId,
-    super.inputConfiguration,
-    super.inlineRules,
-    super.onTapDown,
-    super.onPressed,
-    super.onDoubleTap,
-    super.onLongPress,
-    super.onFocus,
-    super.onBlur,
-    super.onKeyEvent,
-    super.onAction,
-    super.maxLength,
-    super.inputFormatters,
-    super.onSubmitted,
-    super.onClear,
-    super.rows,
-    super.autosize,
-    super.minLine,
-    super.maxLine,
-    super.themeData,
-    this.prefix,
-    this.suffix,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.clearable = false,
-    this.clearIcon,
-    this.showWordLimit = false,
-    this.error = false,
-  }) : showPassword = false,
-       super.textarea();
-
-  /// 位于正文起始侧的文字、图标或组件。
-  final Object? prefix;
-
-  /// 位于正文结束侧的文字、图标或组件。
-  final Object? suffix;
-
-  /// 与 prefix 组合显示的图标。
-  final IconData? prefixIcon;
-
-  /// 与 suffix 组合显示的图标。
-  final IconData? suffixIcon;
-
-  /// 非空且正在编辑时显示清除按钮，只读/禁用时不显示。
-  final bool clearable;
-
-  /// 替换清除图标，不改变基础 clear 的撤销和模型语义。
-  final Object? clearIcon;
-
-  /// 显示密码眼睛按钮，默认遮蔽正文；切换时保留选区和输入法连接。
-  final bool showPassword;
-
-  /// maxLength 非空时在卡面下方显示已确认字数。
-  final bool showWordLimit;
-
-  /// 显式错误描边；表单项的外部错误和校验错误也会自动参与。
-  final bool error;
-
-  @override
-  InputState createState() => _AndroidInputState();
-}
-
-/// 只组合外壳与附属操作，正文始终是同一个基础编辑器。
-class _AndroidInputState extends InputState {
-  AndroidInput get input => widget as AndroidInput;
+/// 输入框复用公共编辑器，Material 只排版前后缀、清除操作与字数提示。
+class AndroidInputState extends InputState {
+  late AndroidInputThemeData _input;
   double _width = 0;
   bool _passwordVisible = false;
 
   @override
-  void didUpdateWidget(covariant AndroidInput oldWidget) {
+  void didUpdateWidget(covariant Input oldWidget) {
     // 普通重建保留用户选择；字段切换或禁用时不能把明文状态带给下一份密码。
-    if (oldWidget.showPassword != input.showPassword || oldWidget.modelValue != input.modelValue || input.disabled) {
+    if (oldWidget.obscureText != widget.obscureText || oldWidget.modelValue != widget.modelValue || widget.disabled) {
       _passwordVisible = false;
     }
     super.didUpdateWidget(oldWidget);
   }
 
-  bool get _canClear => input.clearable && focused && !disabled && !readOnly && text.isNotEmpty;
-  bool get _hasPrefix => input.prefix != null || input.prefixIcon != null;
-  bool get _hasTrailingSlot => input.suffix != null || input.suffixIcon != null;
-  bool get _hasSuffix => _hasTrailingSlot || _canClear || input.showPassword;
+  bool get _showPassword => widget.obscureText && _input.showPassword == true;
+  bool get _clearable => _input.clearable == true;
+  bool get _canClear => _clearable && focused && !disabled && !readOnly && buffer.length > 0;
+  bool get _hasPrefix => _input.prefix != null || _input.prefixIcon != null;
+  bool get _hasTrailingSlot => _input.suffix != null || _input.suffixIcon != null;
+  bool get _hasSuffix => _hasTrailingSlot || _canClear || _showPassword;
 
   @override
-  String? get obscuringCharacter =>
-      input.showPassword ? (_passwordVisible ? null : input.obscuringCharacter ?? '•') : super.obscuringCharacter;
+  String? get obscuringCharacter => _passwordVisible ? null : super.obscuringCharacter;
 
   /// 槽位承担边缘留白后，正文不再重复消费该侧 padding。
   @override
@@ -168,17 +49,18 @@ class _AndroidInputState extends InputState {
 
   @override
   Widget build(BuildContext context) {
-    final invalid = input.error || InputAppearance.hasError(context, formError);
-    final appearance = InputAppearance.resolve(
+    final invalid = InputAppearance.hasError(context, formError);
+    _input = InputAppearance.of(context, widget.themeData);
+    final appearance = _input.resolve(
       context,
-      style: input.style,
-      themeData: input.themeData,
+      style: widget.style,
       error: invalid,
       disabled: disabled,
-      singleLine: input.singleLine,
-      rows: input.minLine == input.maxLine ? input.minLine : null,
+      singleLine: widget.singleLine,
+      rows: widget.minLine == widget.maxLine ? widget.minLine : null,
     );
-    final editor = !_hasPrefix && !_hasSuffix && !input.clearable
+    if (!_showPassword) _passwordVisible = false;
+    final editor = !_hasPrefix && !_hasSuffix && !_clearable
         ? buildWithTheme(context, appearance)
         : LayoutBuilder(
             builder: (context, constraints) {
@@ -186,7 +68,7 @@ class _AndroidInputState extends InputState {
               return buildWithTheme(context, appearance);
             },
           );
-    if (!input.showWordLimit || input.maxLength == null) return editor;
+    if (_input.showWordLimit != true || widget.maxLength == null) return editor;
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
@@ -200,11 +82,11 @@ class _AndroidInputState extends InputState {
               padding: EdgeInsetsDirectional.only(end: 12, top: 4),
               fontSize: 12,
               alignment: AlignmentDirectional.centerEnd,
-              color: committedTextLength > input.maxLength!
+              color: committedTextLength > widget.maxLength!
                   ? InputAppearance.errorInk(context)
                   : Div.of(context).currentColor.withValues(alpha: .60),
             ),
-            child: '$committedTextLength/${input.maxLength}',
+            child: '$committedTextLength/${widget.maxLength}',
           ),
         ),
       ],
@@ -213,7 +95,7 @@ class _AndroidInputState extends InputState {
 
   @override
   Widget buildContent(BuildContext context, Widget editable) {
-    if (!input.clearable) return _decorate(context, editable);
+    if (!_clearable) return _decorate(context, editable);
     return ValueListenableBuilder(
       valueListenable: editingValue,
       child: editable,
@@ -223,34 +105,34 @@ class _AndroidInputState extends InputState {
 
   /// 先给正文和操作留出宽度，再给前后缀分配有限约束，附属动作出现时不重挂编辑器。
   Widget _decorate(BuildContext context, Widget editor) {
-    if (!_hasPrefix && !_hasSuffix && !input.clearable) return editor;
+    if (!_hasPrefix && !_hasSuffix && !_clearable) return editor;
     final canClear = _canClear;
     final width = _width;
     // 120px 窄栏也给正文保留 48，扣除单侧 12px 留白后可放下双倍字号与光标。
     final reserve = InputAppearance.contentReserve(width);
-    final buttons = (canClear ? 1 : 0) + (input.showPassword ? 1 : 0);
+    final buttons = (canClear ? 1 : 0) + (_showPassword ? 1 : 0);
     final slots = _hasPrefix && _hasTrailingSlot ? 2 : 1;
     final actionWidth = InputAppearance.actionWidth(
       width,
       count: buttons,
-      compact: theme!.compact!,
+      compact: _input.compact ?? false,
       reserve: reserve + (_hasPrefix || _hasTrailingSlot ? slots * 36 : 0),
     );
     final slotWidth = math.max(0.0, width - buttons * actionWidth - reserve) / slots;
     Widget action(String label, Object icon, VoidCallback onTap) =>
-        theme!.action(tapRegionGroup, actionWidth, label, icon, disabled ? null : onTap);
+        (theme! as AndroidInputThemeData).action(tapRegionGroup, actionWidth, label, icon, disabled ? null : onTap);
     return Row(
-      crossAxisAlignment: input.singleLine ? .center : .start,
+      crossAxisAlignment: widget.singleLine ? .center : .start,
       children: [
-        if (_hasPrefix) _slot(context, input.prefix, input.prefixIcon, true, slotWidth),
+        if (_hasPrefix) _slot(context, _input.prefix, _input.prefixIcon, true, slotWidth),
         Expanded(child: editor),
-        if (_hasTrailingSlot) _slot(context, input.suffix, input.suffixIcon, false, slotWidth),
+        if (_hasTrailingSlot) _slot(context, _input.suffix, _input.suffixIcon, false, slotWidth),
         if (canClear)
-          action('清除', input.clearIcon ?? Icons.clear, () {
+          action('清除', Icons.clear, () {
             clear();
             requestEditorFocus();
           }),
-        if (input.showPassword)
+        if (_showPassword)
           action(_passwordVisible ? '隐藏密码' : '显示密码', _passwordVisible ? Icons.visibility : Icons.visibility_off, () {
             setState(() => _passwordVisible = !_passwordVisible);
             requestEditorFocus();
@@ -260,7 +142,7 @@ class _AndroidInputState extends InputState {
   }
 }
 
-extension on _AndroidInputState {
+extension on AndroidInputState {
   Widget _slot(BuildContext context, Object? child, IconData? icon, bool start, double slotWidth) {
     final padding = style?.padding?.resolve(Directionality.of(context)) ?? EdgeInsets.zero;
     final rtl = Directionality.of(context) == .rtl;
@@ -275,7 +157,7 @@ extension on _AndroidInputState {
       padding: EdgeInsetsDirectional.only(
         start: start ? edge : gap,
         end: start ? gap : edge,
-        top: input.singleLine ? 0 : padding.top,
+        top: widget.singleLine ? 0 : padding.top,
       ),
       child: Row(
         mainAxisSize: .min,

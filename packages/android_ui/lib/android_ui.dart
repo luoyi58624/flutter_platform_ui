@@ -17,6 +17,8 @@ export 'package:core_widgets/base_widgets.dart'
         Form,
         FormState,
         FormItem,
+        Input,
+        InputNumber,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -182,8 +184,7 @@ export 'src/components/feedback/popup_menu/index.dart' show AndroidPopupMenu;
 export 'src/components/feedback/toast/index.dart' show AndroidToast;
 export 'src/components/feedback/tooltip/index.dart' show AndroidTooltip;
 export 'src/components/form/date_picker/index.dart' show AndroidDatePicker;
-export 'src/components/form/input/index.dart' show AndroidInput;
-export 'src/components/form/input_number/index.dart' show AndroidInputNumber;
+export 'src/components/form/input/index.dart' show AndroidInputThemeData;
 export 'src/components/form/select/index.dart' show AndroidSelect;
 export 'src/components/form/time_picker/index.dart' show AndroidTimePicker;
 export 'src/components/layout/app_bar/index.dart' show AndroidAppBar;

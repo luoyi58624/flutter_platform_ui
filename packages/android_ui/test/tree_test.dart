@@ -210,7 +210,7 @@ void main() {
       focus.dispose();
     });
     Widget? content(BuildContext context, TreeItem item) =>
-        item.value == 'editor' ? AndroidInput(value: 'draft', focusNode: focus) : null;
+        item.value == 'editor' ? Input(value: 'draft', focusNode: focus) : null;
     Widget scene(bool dark) => AndroidTestHost.build(
       SizedBox(
         width: 320,
@@ -221,13 +221,13 @@ void main() {
     await tester.pumpWidget(scene(false));
     focus.requestFocus();
     await tester.pump();
-    final editor = tester.state<InputState>(find.byType(AndroidInput));
+    final editor = tester.state<InputState>(find.byType(Input));
     editor.debugBuffer.applyInput(0, 0, '你', composing: TextRange(start: 0, end: 1));
     data.expand('folder');
     await tester.pumpAndSettle();
-    expect(tester.state<InputState>(find.byType(AndroidInput)), same(editor));
+    expect(tester.state<InputState>(find.byType(Input)), same(editor));
     await tester.pumpWidget(scene(true));
-    expect(tester.state<InputState>(find.byType(AndroidInput)), same(editor));
+    expect(tester.state<InputState>(find.byType(Input)), same(editor));
     expect(editor.isComposing, true);
     expect(focus.hasPrimaryFocus, true);
     expect(tester.testTextInput.hasAnyClients, true);

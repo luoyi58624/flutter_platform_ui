@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
-import 'package:core_widgets/cores.dart' show StopPropagation;
+import 'package:core_widgets/base_widgets.dart' show FormItem, InputNumberState, InputThemeData, Tokens;
+import 'package:core_widgets/cores.dart' show StopPropagation, StyleContext;
 import 'package:core_widgets/style.dart' as core show LinearGradient, Style, CaretStyle;
 import 'package:core_widgets/flutter_widgets.dart';
 
+import '../input/index.dart' show WinInputThemeData;
 import '../input_frame/index.dart';
 import '../../basic/repeat_button/index.dart';
 import '../../skin/index.dart';
@@ -13,51 +14,10 @@ import '../../basic/symbol/index.dart';
 part 'win7.dart';
 part 'win10.dart';
 
-/// 数值编辑器。数字解析、方向键、精度、小数草稿与约束全部交给基础数字框。
-///
-/// 可空值使用 [ValueNotifier<num?>]；编辑中允许短暂越界，失焦或步进时才按限制规整。
-/// 现代外观下横排减号、加号，紧凑桌面外观下纵排箭头。
-class WinNumberBox extends InputNumber {
-  const WinNumberBox({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.min,
-    super.max,
-    super.step,
-    super.stepStrictly,
-    super.precision,
-    super.unit,
-    super.focusNode,
-    super.autofocus,
-    super.disabled,
-    super.readOnly,
-    super.onFocus,
-    super.onBlur,
-    super.onAction,
-    super.onKeyEvent,
-    super.placeholder,
-    super.style,
-    super.placeholderStyle,
-    super.caretStyle,
-    this.showButtons = true,
-    this.error = false,
-    this.increaseLabel = '增加',
-    this.decreaseLabel = '减少',
-  });
-
-  /// 不隐藏方向键支持。宽度不足时也会优先为文字保留空间。
-  final bool showButtons;
-  final bool error;
-  final String increaseLabel, decreaseLabel;
-
-  @override
-  InputNumberState createState() => _NumberState();
-}
-
-class _NumberState extends InputNumberState {
-  WinNumberBox get field => widget as WinNumberBox;
+/// 现代外观横排加减号，桌面紧凑外观纵排箭头。草稿与校验由数字框维护。
+class WinInputNumberState extends InputNumberState {
+  late WinInputThemeData _input;
+  bool get _showButtons => _input.showButtons != false;
   InputFrame? _frame;
   double _width = 0;
   Record? _lastSteps;
@@ -72,24 +32,27 @@ class _NumberState extends InputNumberState {
 
   @override
   Widget build(BuildContext context) {
+    _input = const WinInputThemeData()
+        .merge(StyleContext(context).getVar<InputThemeData>(Tokens.input))
+        .merge(widget.themeData);
     _frame = InputFrame(
       context,
-      field.style,
-      error: field.error || formError?.isNotEmpty == true,
+      _input.style?.merge(fieldStyle) ?? fieldStyle,
+      error: _input.error == true || (FormItem.maybeOf(context)?.error ?? formError)?.isNotEmpty == true,
       readOnly: readOnly,
-      buttons: field.showButtons,
+      buttons: _showButtons,
     );
     return LayoutBuilder(
       builder: (context, box) {
         _width = _frame!.width(box);
-        return super.build(context);
+        return buildWithTheme(context, _input);
       },
     );
   }
 
   @override
   Widget buildContent(BuildContext context, Widget editable) {
-    if (!field.showButtons || _width < 38) return editable;
+    if (!_showButtons || _width < 38) return editable;
     final skin = ControlSkin.of(context);
     // PrintDlgW 的经典份数框只有 38–48 逻辑像素；保留双位数字和完整的窄箭头。
     final font = skin.controlFontSize;
@@ -127,7 +90,7 @@ class _NumberState extends InputNumberState {
     final enabled = !disabled && !readOnly && !isComposing;
     final more = enabled && canIncrease;
     final less = enabled && canDecrease;
-    final face = (skin, vertical, width, height, ratio, more, less, field.increaseLabel, field.decreaseLabel);
+    final face = (skin, vertical, width, height, ratio, more, less, _input.increaseLabel, _input.decreaseLabel);
     if (_lastSteps == face) return _steps;
     _lastSteps = face;
     final style = _surface(skin, width, vertical ? height / 2 : height);
@@ -136,7 +99,7 @@ class _NumberState extends InputNumberState {
       final icon = vertical ? (up ? WinSymbol.up : WinSymbol.down) : (up ? WinSymbol.add : WinSymbol.remove);
       final rows = ratio < 1.5 ? 3 : 5;
       return WinRepeatButton(
-        semanticLabel: up ? field.increaseLabel : field.decreaseLabel,
+        semanticLabel: up ? _input.increaseLabel ?? '增加' : _input.decreaseLabel ?? '减少',
         onPressed: active ? () => stepBy(up ? 1 : -1, selectText: true) : null,
         style: style,
         child: skin.classic

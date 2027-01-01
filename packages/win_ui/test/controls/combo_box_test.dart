@@ -275,7 +275,7 @@ void main() {
         fluent: true,
       ),
     );
-    await t.tap(find.byType(WinInput));
+    await t.tap(find.byType(Input));
     await t.pumpAndSettle();
     expect(focus.hasPrimaryFocus, isTrue);
     t.testTextInput.updateEditingValue(

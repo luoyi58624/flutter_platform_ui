@@ -68,7 +68,10 @@ void main() {
       expect(t.widget<Button>(button('确定')).disabled, isTrue, reason: raw);
       expect(preview(t), const WinPageSettings());
     }
-    expect(t.widgetList<WinInput>(find.byType(WinInput)).where((w) => w.error), hasLength(2));
+    expect(
+      t.widgetList<Input>(find.byType(Input)).where((w) => (w.themeData as WinInputThemeData?)?.error == true),
+      hasLength(2),
+    );
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
     expect(result, isEmpty);

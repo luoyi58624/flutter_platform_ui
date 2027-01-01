@@ -61,11 +61,11 @@ extension _PadDialogs on _PadState {
               children: [
                 const Text('行号(L):'),
                 const SizedBox(height: 5),
-                WinInput(
+                Input(
                   key: key,
                   autofocus: true,
                   value: value,
-                  error: error,
+                  themeData: WinInputThemeData(error: error),
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   onKeyEvent: (_, event) => _enter(event, key, submit),
                   onChanged: (v) => value = v,

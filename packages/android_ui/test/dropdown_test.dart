@@ -67,7 +67,7 @@ void main() {
           ),
           child: SizedBox(
             width: 240,
-            child: AndroidInput(key: editor, focusNode: focus, autofocus: true),
+            child: Input(key: editor, focusNode: focus, autofocus: true),
           ),
         ),
       ),

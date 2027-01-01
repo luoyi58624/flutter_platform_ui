@@ -263,13 +263,12 @@ class _Schedule extends State<CalendarApp> {
         children: [
           _tool('end-search', '返回', .back, () => _search(false)),
           Expanded(
-            child: WinInput(
+            child: Input(
               key: const ValueKey('agenda-query'),
               focusNode: _searchFocus,
               modelValue: _query,
-              clearable: true,
+              themeData: WinInputThemeData(clearable: true, prefix: const WinIcon(.search, size: 15)),
               placeholder: '搜索事件、地点和备注',
-              prefix: const WinIcon(.search, size: 15),
             ),
           ),
           const SizedBox(width: 10),

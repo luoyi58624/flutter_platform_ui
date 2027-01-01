@@ -182,7 +182,7 @@ class _AddressState extends State<WinIpAddressBox> {
               Expanded(
                 child: Div(
                   semantics: .new(label: '第 ${i + 1} 段', container: true, mergeDescendants: true),
-                  child: Input(
+                  child: _Octet(
                     key: _fields[i],
                     focusNode: _focus[i],
                     modelValue: _model[i],
@@ -191,8 +191,6 @@ class _AddressState extends State<WinIpAddressBox> {
                     disabled: !_enabled,
                     readOnly: widget.readOnly,
                     caretStyle: frame.caret,
-                    style: const .new(textAlign: .center, width: '100%'),
-                    inputConfiguration: const .new(inputType: .number, inputAction: .next),
                     inputFormatters: _rules[i],
                     onKeyEvent: (_, event) => _key(i, event),
                     onChanged: (text) => _edit(i, text),
@@ -205,4 +203,28 @@ class _AddressState extends State<WinIpAddressBox> {
       ),
     );
   }
+}
+
+/// 地址的四段共用父级输入框。每段只需要编辑行为，不能叠加四份外框和清除按钮。
+class const _Octet({
+  super.key,
+  super.focusNode,
+  super.modelValue,
+  super.autofocus,
+  super.tapRegionGroupId,
+  super.disabled,
+  super.readOnly,
+  super.caretStyle,
+  super.inputFormatters,
+  super.onKeyEvent,
+  super.onChanged,
+}) extends Input {
+  this
+    : super(
+        style: const .new(textAlign: .center, width: '100%'),
+        inputConfiguration: const .new(inputType: .number, inputAction: .next),
+      );
+
+  @override
+  InputState createState() => InputState();
 }

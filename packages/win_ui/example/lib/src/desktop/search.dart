@@ -341,14 +341,16 @@ class _SearchState extends State<DesktopSearch> {
                   ],
                 ),
               ),
-              WinInput(
+              Input(
                 key: _field,
                 focusNode: _focus,
                 autofocus: true,
-                clearable: true,
+                themeData: WinInputThemeData(
+                  clearable: true,
+                  prefix: const WinIcon(.search, size: 19, color: Color(0xff555555)),
+                ),
                 value: _query,
                 placeholder: '在这里输入你要搜索的内容',
-                prefix: const WinIcon(.search, size: 19, color: Color(0xff555555)),
                 style: const Style(height: 42, fontSize: 15, padding: EdgeInsets.symmetric(horizontal: 13)),
                 onChanged: (text) => _change(query: text),
                 onKeyEvent: _navigate,

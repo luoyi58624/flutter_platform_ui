@@ -80,7 +80,7 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.keyT, character: 't');
     await t.pumpAndSettle();
     expect(session.panel.value, ShellPanel.search);
-    final field = t.state<InputState>(find.byType(WinInput));
+    final field = t.state<InputState>(find.byType(Input));
     expect(field.text, 't');
     expect(t.testTextInput.hasAnyClients, isTrue);
     // 首字母由开始菜单转发，后续正文由平台输入连接送达而不是重复解释按键。

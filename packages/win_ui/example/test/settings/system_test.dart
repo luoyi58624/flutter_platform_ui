@@ -108,7 +108,7 @@ void main() {
     await d.type('1-2-3', enter: true);
     expect(DeskLabels.text('请输入有效的电脑名称。'), findsOne);
     expect(s.device.name, 'DESKTOP-WIN10');
-    await d.click(find.descendant(of: find.byType(WinDialog), matching: find.byType(WinInput)));
+    await d.click(find.descendant(of: find.byType(WinDialog), matching: find.byType(Input)));
     await d.type('Studio-07', enter: true);
     expect(s.device.name, 'STUDIO-07');
     expect(find.byType(WinDialog), findsNothing);

@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on _FieldState {
+extension on IosInputState {
   /// 普通输入框使用发丝线，搜索框用浅底区分输入区域。
   _FieldSkin _ios18(StyleContext vars, {required bool search}) => (
     minHeight: 36,

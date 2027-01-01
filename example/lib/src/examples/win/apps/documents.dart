@@ -54,7 +54,7 @@ class _EditorState extends State<_Editor> {
         child: Input.textarea(
           value: widget.apps.drafts[widget.entry] ?? _file.$2,
           autofocus: true,
-          rows: 1,
+          minLine: 1,
           style: .new(
             width: '100%',
             height: '100%',

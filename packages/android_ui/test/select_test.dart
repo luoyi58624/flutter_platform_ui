@@ -140,7 +140,7 @@ void main() {
       ),
     );
     final state = key.currentState!;
-    await tester.tap(find.byType(AndroidInput));
+    await tester.tap(find.byType(Input));
     await tester.pumpAndSettle();
     state.searchInputKey.currentState!
       ..selectAll()
@@ -170,7 +170,7 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         Div(
-          style: .new(vars: {Tokens.input: InputThemeData(filled: true)}),
+          style: .new(vars: {Tokens.input: AndroidInputThemeData(filled: true)}),
           child: SizedBox(
             width: 280,
             child: Form(
@@ -228,7 +228,7 @@ void main() {
         brightness: .dark,
       ),
     );
-    await tester.tap(find.byType(AndroidInput));
+    await tester.tap(find.byType(Input));
     await tester.pumpAndSettle();
     final input = key.currentState!.searchInputKey.currentState;
     await tester.sendKeyEvent(LogicalKeyboardKey.end);
@@ -283,10 +283,10 @@ void main() {
       final state = key.currentState!;
       final input = state.searchInputKey.currentState!;
       expect(input.text, '产品设计, 研发');
-      await tester.tap(find.byType(AndroidInput));
+      await tester.tap(find.byType(Input));
       await tester.pumpAndSettle();
       expect(input.text, isEmpty);
-      expect(tester.widget<AndroidInput>(find.byType(AndroidInput)).placeholder, state.displayText);
+      expect(tester.widget<Input>(find.byType(Input)).placeholder, state.displayText);
       input.insertText('质');
       await tester.pumpAndSettle();
       expect(state.query, '质');
@@ -299,7 +299,7 @@ void main() {
       expect(input.text, isEmpty);
       expect(state.displayText, '产品设计, 研发, 质量保证');
       expect(
-        tester.widget<AndroidInput>(find.byType(AndroidInput)).placeholder,
+        tester.widget<Input>(find.byType(Input)).placeholder,
         allOf(contains('产品设计'), contains('+2'), isNot(contains('研发'))),
       );
       expect(state.isOptionDisabled(state.visibleOptions.last), isTrue);
@@ -432,7 +432,7 @@ void main() {
           options: options,
           searchable: true,
           clearable: true,
-          themeData: const .new(compact: true),
+          themeData: const AndroidInputThemeData(compact: true),
           error: true,
           disabled: disabled,
           readOnly: readOnly,
@@ -445,7 +445,7 @@ void main() {
       final state = key.currentState!;
       final editor = state.searchInputKey.currentState!;
       expect(tester.getSize(find.byKey(key)).height, 36);
-      expect(tester.widget<AndroidInput>(find.byType(AndroidInput)).error, isTrue);
+      expect((tester.widget<Input>(find.byType(Input)).themeData as AndroidInputThemeData).error, isTrue);
       expect(tester.getSize(find.byKey(const ValueKey('select-toggle'))).width, 36);
       state.open();
       await tester.pumpAndSettle();

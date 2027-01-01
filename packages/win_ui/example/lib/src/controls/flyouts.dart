@@ -31,7 +31,7 @@ class _Flyouts extends State<FlyoutSample> {
       spacing: 10,
       children: [
         const Text('提醒名称'),
-        WinInput(key: _name, autofocus: true, value: _item, maxLength: 32, onSubmitted: (_) => save()),
+        Input(key: _name, autofocus: true, value: _item, maxLength: 32, onSubmitted: (_) => save()),
         DemoCommands([
           Button(type: .primary, onTap: (_) => save(), child: '保存'),
           Button(onTap: (_) => flyout.close(), child: '取消'),

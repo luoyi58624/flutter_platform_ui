@@ -33,7 +33,7 @@
 | [`IosMultiPicker`、`IosPickerField`、`IosDatePickerField`、`IosTimePickerField`](../../docs/docs/ios_ui/picker_field.md) | 独立或级联多列、Sheet 草稿和确认提交 |
 | [`Checkbox`、`CheckboxGroup`、`Radio`、`RadioGroup`](../../docs/docs/ios_ui/choice.md) | 半选、多选数量限制与键盘单选 |
 | [`IosStepper`](../../docs/docs/ios_ui/choice.md) | 步长、边界循环、长按连发和跨按钮滑选 |
-| [`Form`、`IosFormSection`、`FormItem`、`IosTextField`](../../docs/docs/ios_ui/form.md) | 可校验的内缩或平面表单，支持模型提交、纠错与重置 |
+| [`Form`、`IosFormSection`、`FormItem`、`Input`](../../docs/docs/ios_ui/form.md) | 可校验的内缩或平面表单，支持模型提交、纠错与重置 |
 | [`IosScrollView`、`IosSliverScrollView`、`IosSliverNavigationBar`](../../docs/docs/ios_ui/scroll_view.md) | 可折叠的大标题和吸顶栏，兼容两种滚动视口 |
 | [`IosScrollbar`、`IosSliverRefreshControl`](../../docs/docs/ios_ui/scroll_view.md) | 长按加宽拖动、下拉逐段点亮与异步刷新 |
 | [`IosApp`、`IosTheme`、`IosColors`](../../docs/docs/ios_ui/app.md) | 切换 iOS 版本、明暗模式、主题与导航器 |
@@ -43,7 +43,7 @@
 | `Slider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |
 | `ButtonGroup<T>.single` | 在一组 `Option` 之间滑动单选，支持逐项禁用 |
 | `IosActivityIndicator` | 八段加载指示器，支持暂停、自定义颜色、半径和读屏描述 |
-| `IosTextField` | 单行、密码与多行编辑，支持前后缀、长度限制和清除按钮 |
+| `Input` | 单行、密码与多行编辑，支持前后缀、长度限制和清除按钮 |
 | `IosSearchTextField` | 带放大镜和清除按钮的搜索框，支持键盘确认 |
 | `IosNavigationBar` | 居中标题、自动返回或关闭按钮、状态栏安全区 |
 | `IosTabBar` | 受控的底部标签栏，支持选中图标和单项禁用 |

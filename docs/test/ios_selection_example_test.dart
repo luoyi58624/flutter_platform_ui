@@ -17,7 +17,7 @@ void main() {
       height: 358,
       components: noteComponents,
     );
-    final state = tester.state<InputState>(find.byType(IosTextField));
+    final state = tester.state<InputState>(find.byType(Input));
     final start = state.text;
     final at = state
         .rectAtOffset(start.indexOf('marina') + 3, global: true)!

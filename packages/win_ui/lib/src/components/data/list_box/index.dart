@@ -1,7 +1,7 @@
 import 'dart:collection';
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Checkbox, InputState, SelectOption;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, InputState, SelectOption, Input;
 import 'package:core_widgets/cores.dart'
     show Div, PointerEventDetails, Scroll, ScrollState, VirtualGrid, VirtualList, Text;
 import 'package:core_widgets/flutter_widgets.dart';

@@ -43,6 +43,6 @@ void main() {
       expect(plane('Spectrum'), findsNothing);
       expect(tester.label(confirm ? '#FFFFFF' : '#000000'), findsOneWidget);
     }
-    expect(tester.state<InputState>(find.byType(IosTextField)).text, 'FFFFFF');
+    expect(tester.state<InputState>(find.byType(Input)).text, 'FFFFFF');
   });
 }

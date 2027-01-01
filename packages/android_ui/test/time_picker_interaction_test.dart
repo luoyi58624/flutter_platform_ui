@@ -45,7 +45,7 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AndroidInput(key: input, error: true, placeholder: '活动名称'),
+              Input(key: input, themeData: AndroidInputThemeData(error: true), placeholder: '活动名称'),
               const SizedBox(height: 16),
               AndroidTimePicker(
                 key: key,
@@ -61,7 +61,7 @@ void main() {
       ).then((value) => parent = value);
       await tester.pumpAndSettle();
       final field = key.currentState!;
-      await tester.tap(find.byType(AndroidInput));
+      await tester.tap(find.byType(Input));
       await tester.pumpAndSettle();
       tester.testTextInput.updateEditingValue(
         const TextEditingValue(

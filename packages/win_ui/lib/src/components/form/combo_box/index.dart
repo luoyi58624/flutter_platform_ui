@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Select, SelectOptionState, SelectState;
+import 'package:core_widgets/base_widgets.dart' show Button, Select, SelectOptionState, SelectState, Input;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -257,7 +257,7 @@ class WinComboBox<T extends Object> extends Select<T> {
     final base = cache[skin] ??= _triggerStyle(skin, state.isOpen);
     final appearance = (height == base.height ? base : base.copyWith(height: height)).merge(style);
     if (searchable) {
-      return WinInput(
+      return Input(
         key: state.searchInputKey,
         modelValue: state.queryModel,
         focusNode: state.triggerFocusNode,
@@ -270,7 +270,9 @@ class WinComboBox<T extends Object> extends Select<T> {
         onChanged: state.setQuery,
         onKeyEvent: state.handleKey,
         onSubmitted: (_) => state.chooseActive(),
-        suffix: LayoutBuilder(builder: (context, box) => _suffix(context, state, skin, box.maxWidth).child),
+        themeData: WinInputThemeData(
+          suffix: LayoutBuilder(builder: (context, box) => _suffix(context, state, skin, box.maxWidth).child),
+        ),
       );
     }
 

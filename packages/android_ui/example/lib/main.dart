@@ -197,7 +197,6 @@ class _GalleryAppState extends State<GalleryApp> {
                 Expanded(
                   child: Scroll(
                     key: ValueKey(page?.id ?? 'home'),
-
                     children: [
                       Padding(
                         padding: .all(wide ? 32 : 16),
@@ -409,14 +408,13 @@ class _NavigationState extends State<_Navigation> {
         children: [
           Padding(
             padding: const .fromLTRB(16, 20, 16, 12),
-            child: AndroidInput(
+            child: Input(
               key: const Key('search'),
               value: _initialText,
               placeholder: '搜索组件',
               inputConfiguration: const TextInputConfiguration(inputAction: .search),
               onSubmitted: _submit,
-              prefixIcon: Icons.search,
-              clearable: true,
+              themeData: AndroidInputThemeData(prefixIcon: Icons.search, clearable: true),
               onChanged: (v) {
                 widget.memory?.search = v;
                 _scroll.currentState?.jumpTo(0);

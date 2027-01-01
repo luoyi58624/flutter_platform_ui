@@ -107,13 +107,13 @@ void main() {
       child: Column(
         mainAxisSize: .min,
         children: [
-          AndroidInput(autofocus: true, focusNode: focus),
+          Input(autofocus: true, focusNode: focus),
           Div(child: '照片将在回收站中保留 30 天。' * 10),
         ],
       ),
     );
     await tester.pumpAndSettle();
-    final input = find.byType(AndroidInput);
+    final input = find.byType(Input);
     final state = tester.state<InputState>(input);
     state.insertText('保留');
     await tester.pump();

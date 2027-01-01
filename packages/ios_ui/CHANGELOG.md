@@ -22,7 +22,7 @@
 - 新增 `IosComponents` 和 `IosVersion`，支持 iOS 18 与 iOS 26 两套外观。
 - 提供 `Button` 和 `Button(variant: .flat)`，复用基础按钮的事件、焦点和语义。
 - 新增 `IosSwitch`、`IosSlider`、`IosSegmentedControl` 和 `IosActivityIndicator`，支持运行时切换两套外观。
-- 新增 `IosTextField`、`IosSearchTextField`、`IosNavigationBar`、`IosTabBar` 和 `IosActionSheet`，提供编辑、搜索、页面导航和底部操作菜单。
+- 新增 `Input`、`IosSearchTextField`、`IosNavigationBar`、`IosTabBar` 和 `IosActionSheet`，提供编辑、搜索、页面导航和底部操作菜单。
 - 新增日期和单列滚轮选择器、确认对话框、长按上下文菜单，以及由 `IosListSection` 和 `IosListTile` 组成的设置列表。
 - 修复滚轮吸附中再次按住会提前提交、中断后续拖动的问题，支持鼠标拖动并避免嵌套页面重复滚动。
 - 分段、iOS 26 底栏、操作菜单和确认框接入滑选；玻璃指示器、开关和滑块支持跟手高光、拉伸与回弹。

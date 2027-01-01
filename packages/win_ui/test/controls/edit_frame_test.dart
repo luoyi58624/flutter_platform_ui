@@ -24,12 +24,12 @@ void main() {
               child: Column(
                 mainAxisSize: .min,
                 children: [
-                  WinInput(focusNode: focus),
-                  const WinInput(readOnly: true),
-                  const WinInput(disabled: true),
-                  const WinInput(error: true),
-                  const WinNumberBox(value: 5, readOnly: true),
-                  const WinInput(readOnly: true, style: .new(bgColor: .new(0xffeeeeff))),
+                  Input(focusNode: focus),
+                  const Input(readOnly: true),
+                  const Input(disabled: true),
+                  const Input(themeData: WinInputThemeData(error: true)),
+                  const InputNumber(value: 5, readOnly: true),
+                  const Input(readOnly: true, style: .new(bgColor: .new(0xffeeeeff))),
                 ],
               ),
             ),
@@ -74,12 +74,12 @@ void main() {
     Future<void> build({bool readOnly = false, Color? ink, Object? group}) async {
       await t.pumpWidget(
         WinStage.build(
-          WinInput(
+          Input(
             key: input,
             autofocus: true,
             readOnly: readOnly,
             modelValue: model,
-            clearable: true,
+            themeData: WinInputThemeData(clearable: true),
             tapRegionGroupId: group,
             style: ink == null ? null : .new(color: ink),
           ),

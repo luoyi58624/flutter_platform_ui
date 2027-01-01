@@ -22,7 +22,7 @@
 
 - `IosFormSection.insetGrouped` 适合分组设置；去掉 `.insetGrouped` 使用整宽行。
 - 用 `FormItem.label` 声明标签；额外说明可直接与控件组合。窄屏和大字体下标签自动移到上方，长错误会推开下一行。
-- 把 `IosTextField` 放到表单项中会自动使用无边框外观。清除、密码、输入法配置和格式化直接传给[输入框](./fields)。
+- 把 `Input` 放到表单项中会自动使用无边框外观。清除、密码、输入法配置和格式化直接传给[输入框](./fields)。
 - `FormState.submit()` 会先提交编辑草稿再检查规则，失败时定位首错；`validate()` 仅校验。用 `setField` 更新指定字段，用 `reset()` 恢复接入这一份模型时的值并清空错误。
 
 可直接使用必填规则 `RequiredFormRule`、长度或数值范围规则 `RangeFormRule`，也可通过 `FormRule` 自定义同步校验。

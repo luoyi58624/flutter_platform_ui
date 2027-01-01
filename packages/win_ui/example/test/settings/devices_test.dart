@@ -102,12 +102,12 @@ void main() {
     await d.click(d.key('typing-test'));
     await d.type('windwos');
     await d.hit(d.link('你是不是要找：Windows'));
-    expect(t.widget<WinInput>(d.key('typing-test')).value, 'Windows');
+    expect(t.widget<Input>(d.key('typing-test')).value, 'Windows');
     await d.hit(d.key('在我键入内容时显示文本建议'));
     await d.click(d.key('typing-test'));
     await d.type('文件');
     await d.hit(d.link('文件资源管理器'));
-    expect(t.widget<WinInput>(d.key('typing-test')).value, '文件资源管理器');
+    expect(t.widget<Input>(d.key('typing-test')).value, '文件资源管理器');
   });
 
   testWidgets('设备页两倍字号下不裁切且窄窗的展开命令可以换行', (t) async {

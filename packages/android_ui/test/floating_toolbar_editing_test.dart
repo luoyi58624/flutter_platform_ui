@@ -32,7 +32,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 300,
-          child: AndroidInput(key: key, focusNode: focus, value: 'alpha bravo charlie'),
+          child: Input(key: key, focusNode: focus, value: 'alpha bravo charlie'),
         ),
       ),
     );

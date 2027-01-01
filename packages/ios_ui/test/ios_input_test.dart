@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:core_widgets/cores.dart' show Div, Icon, RenderDiv;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
@@ -38,7 +38,7 @@ void main() {
     );
     final search = find.byType(IosSearchTextField);
     final surface = find.byWidgetPredicate((w) => w is Div && w.focusNode == focus);
-    final magnifier = find.byWidgetPredicate((w) => w is Div && w.child == field.prefix);
+    final magnifier = find.byWidgetPredicate((w) => w is Div && w.child is Icon);
     await tester.pumpWidget(host(field, version: .ios18));
     final state = tester.state<InputState>(search);
     final firstLeft = tester.getTopLeft(magnifier).dx;
@@ -77,14 +77,12 @@ void main() {
     addTearDown(model.dispose);
     addTearDown(focus.dispose);
     Widget field({bool readOnly = false, bool disabled = false}) => host(
-      IosTextField(
+      Input(
         modelValue: model,
         focusNode: focus,
-        clearable: true,
+        themeData: IosInputThemeData(clearable: true, prefix: 'PIN', suffix: 'Code'),
         obscureText: true,
         maxLength: 4,
-        prefix: 'PIN',
-        suffix: 'Code',
         readOnly: readOnly,
         disabled: disabled,
       ),
@@ -107,7 +105,7 @@ void main() {
 
   testWidgets('多行编辑器保留换行，父级更新初值时同步但不重建编辑器', (tester) async {
     final key = GlobalKey<InputState>();
-    Widget field(String value) => host(IosTextField.textarea(key: key, value: value, autosize: true, maxLine: 4));
+    Widget field(String value) => host(Input.textarea(key: key, value: value, maxLine: 4));
     await tester.pumpWidget(field('A\nB'));
     final editor = key.currentState!;
     expect(editor.text, 'A\nB');

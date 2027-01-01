@@ -25,15 +25,16 @@ class const WinFieldsMoreExample({super.key}) extends StatelessWidget {
         WinPasswordBox(value: 'sample', placeholder: 'Test only'),
         // #endregion usage
         // #region textarea
-        WinInput.textarea(
-          rows: 3,
+        Input.textarea(
+          minLine: 3,
+          maxLine: 3,
           maxLength: 100,
           placeholder: 'Add notes...',
-          clearable: true,
+          themeData: WinInputThemeData(clearable: true),
         ),
         // #endregion textarea
         // #region number
-        WinNumberBox(
+        InputNumber(
           min: 0,
           max: 10,
           stepStrictly: true,
@@ -41,8 +42,10 @@ class const WinFieldsMoreExample({super.key}) extends StatelessWidget {
           precision: 1,
           value: 2,
           unit: ' kg',
-          increaseLabel: 'More',
-          decreaseLabel: 'Less',
+          themeData: WinInputThemeData(
+            increaseLabel: 'More',
+            decreaseLabel: 'Less',
+          ),
         ),
         // #endregion number
       ],

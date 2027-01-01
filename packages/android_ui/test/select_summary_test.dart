@@ -13,7 +13,7 @@ void main() {
   ];
   const chosen = [2, 1, 3];
   const full = 'QA, UX, 研发, 市场推广';
-  final field = find.byType(AndroidInput);
+  final field = find.byType(Input);
   final compact = allOf(contains('QA, UX'), contains('+2'), isNot(contains('研发')));
   final summary = find.byWidgetPredicate((w) => w is Div && w.child is String && (w.child! as String).contains('+2'));
   for (final direction in TextDirection.values) {
@@ -87,13 +87,13 @@ void main() {
       state.open();
       await tester.pumpAndSettle();
       expect(editor.text, isEmpty);
-      expect(tester.widget<AndroidInput>(field).placeholder, compact);
+      expect(tester.widget<Input>(field).placeholder, compact);
       width.value = 550;
       await tester.pump();
-      expect(tester.widget<AndroidInput>(field).placeholder, full);
+      expect(tester.widget<Input>(field).placeholder, full);
       width.value = 320;
       await tester.pump();
-      expect(tester.widget<AndroidInput>(field).placeholder, compact);
+      expect(tester.widget<Input>(field).placeholder, compact);
       tester.testTextInput.updateEditingValue(
         const TextEditingValue(
           text: 'shi',
@@ -113,7 +113,7 @@ void main() {
       expect(editor.text, isEmpty);
       expect(model.value, isEmpty);
       expect(queries, isEmpty);
-      expect(tester.widget<AndroidInput>(field).placeholder, '选择团队');
+      expect(tester.widget<Input>(field).placeholder, '选择团队');
       state.close();
       await tester.pumpAndSettle();
     });
@@ -151,7 +151,7 @@ void main() {
       expect(state.searchInputKey.currentState!.text, startsWith('杭州创意园 A 区 $first 栋, '));
       state.open();
       await tester.pumpAndSettle();
-      expect(tester.widget<AndroidInput>(field).placeholder, expected);
+      expect(tester.widget<Input>(field).placeholder, expected);
       expect(state.searchInputKey.currentState!.text, isEmpty);
       state.close();
       state.triggerFocusNode.unfocus();

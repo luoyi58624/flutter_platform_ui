@@ -19,7 +19,7 @@ void main() {
                 builder: (_, update) => Column(
                   mainAxisSize: .min,
                   children: [
-                    AndroidInput(placeholder: '城市', onChanged: (value) => update(() => city = value)),
+                    Input(placeholder: '城市', onChanged: (value) => update(() => city = value)),
                     Button(
                       type: .primary,
                       disabled: city.isEmpty,
@@ -39,7 +39,7 @@ void main() {
       ),
     );
 
-    final input = find.byType(AndroidInput);
+    final input = find.byType(Input);
     final submit = find.byType(Button);
     expect(Components.instance, same(const AndroidComponents()));
     await tester.tapAt(tester.getCenter(submit));

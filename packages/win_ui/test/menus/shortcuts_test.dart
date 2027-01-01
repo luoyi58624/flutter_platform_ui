@@ -80,7 +80,7 @@ void main() {
   }, variant: windows);
 
   for (final native in [false, true]) {
-    testWidgets('${native ? 'EditableText' : 'WinInput'} 组字不让出 Alt/F10、菜单键与组合键，提交后可反复接管', (t) async {
+    testWidgets('${native ? 'EditableText' : 'Input'} 组字不让出 Alt/F10、菜单键与组合键，提交后可反复接管', (t) async {
       final bar = GlobalKey<MenuBarState>();
       final popup = GlobalKey<PopupState>();
       final input = GlobalKey<InputState>();
@@ -102,7 +102,7 @@ void main() {
                     cursorColor: const Color(0xff000000),
                     backgroundCursorColor: const Color(0xff888888),
                   )
-                : WinInput(key: input, focusNode: focus),
+                : Input(key: input, focusNode: focus),
           ),
         ),
       );
@@ -164,7 +164,7 @@ void main() {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              WinInput(focusNode: search, autofocus: true),
+              Input(focusNode: search, autofocus: true),
               WinContextMenu(
                 popupKey: popup,
                 items: const [MenuItem(title: '属性')],

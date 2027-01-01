@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  final field = find.byType(IosTextField);
+  final field = find.byType(Input);
   final bar = find.byType(IosTextSelectionToolbar);
   final lens = find.byType(IosMagnifier);
   final menu = find.byType(Menu);
@@ -38,7 +38,7 @@ void main() {
               width: 480,
               child:
                   body ??
-                  IosTextField(
+                  Input(
                     value: text,
                     obscureText: secure,
                     readOnly: readOnly,
@@ -171,7 +171,7 @@ void main() {
         },
         body: const IosTheme(
           data: .new(brightness: .dark),
-          child: IosTextField(value: 'hello world again'),
+          child: Input(value: 'hello world again'),
         ),
       ),
     );

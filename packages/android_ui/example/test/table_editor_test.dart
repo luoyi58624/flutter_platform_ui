@@ -11,8 +11,8 @@ import 'support/evidence.dart';
 void main() {
   Evidence.enableShadows();
 
-  final name = find.byType(AndroidInput);
-  final count = find.byType(AndroidInputNumber);
+  final name = find.byType(Input);
+  final count = find.byType(InputNumber);
   final save = find.byWidgetPredicate((w) => w is Button && w.child == '保存');
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 

@@ -192,22 +192,22 @@ class _Inputs extends State<InputSample> {
       DemoGroup('文本框', [
         DemoField(
           '主题',
-          WinInput(
+          Input(
             key: const ValueKey('subject'),
             modelValue: _title,
-            clearable: true,
+            themeData: WinInputThemeData(clearable: true, prefix: const WinIcon(.mail)),
             maxLength: 40,
             readOnly: _readOnly,
             disabled: _disabled,
             placeholder: '请输入主题',
-            prefix: const WinIcon(.mail),
           ),
         ),
         DemoField(
           '正文',
-          WinInput.textarea(
+          Input.textarea(
             modelValue: _body,
-            rows: 4,
+            minLine: 4,
+            maxLine: 4,
             readOnly: _readOnly,
             disabled: _disabled,
             placeholder: '在此输入文字',

@@ -15,13 +15,12 @@ class InputPreview extends StatelessWidget {
       spacing: 8,
       children: [
         Text('项目名称', style: .new(color: muted, fontSize: 13)),
-        const AndroidInput(
+        const Input(
           key: Key('name'),
           // 居中时将 1px 描边对齐到像素。
           style: Style(options: .new(pixelSnap: true)),
-          prefixIcon: Icons.folder_open,
+          themeData: AndroidInputThemeData(prefixIcon: Icons.folder_open, clearable: true),
           placeholder: '输入项目名称',
-          clearable: true,
         ),
       ],
     );

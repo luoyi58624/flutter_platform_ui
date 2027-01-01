@@ -38,7 +38,7 @@ void main() {
 | `WinPopupMenu` | 从按钮旁展开。用 `items` 声明静态菜单，或用 `getItems` 在打开时读取最新选择，空列表不弹出。 |
 | `WinContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |
 | 按钮与选择 | `Button`、`IconButton`、`WinSplitButton`、`WinToggleSplitButton`、`WinRepeatButton`、`Checkbox`、`WinRadioButtons`、`Switch`、`WinSelectorBar`。 |
-| 输入与编辑 | `WinInput`、`WinPasswordBox`、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
+| 输入与编辑 | `Input`、`WinPasswordBox`、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
 | `WinComboBox` | 在 `WinFluent` 中，非编辑单选框展开时，当前选项原位覆盖触发框。经典窗口、搜索和多选默认沿边展开。显式 `placement` 优先；`.center` 居中的是整个面板，不是选中行。 |
 | 列表与导航 | `WinListBox`、`WinGridView` 和 `WinDragListBox` 支持按需读取；`WinNavigationView`、`WinFlipView`、`WinPagerControl` 管理导航和翻页。 |
 | 数值、日期和颜色 | `Slider`、`Slider.range`、`WinRatingControl`、`WinProgressBar`、`WinRangeCalendar`、`WinDatePicker`、`WinTimePicker`、`WinColorSpectrum`。 |
@@ -70,7 +70,7 @@ const frame = Div(
 
 `nativeLines` 只对齐直角装饰，线宽 1 表示一个物理像素；不要再手动除以设备像素比。需要内容和命中区域一起跟随外框时，使用 `options: WinComponents.nativeEdges`。边框不参与布局，填满框内的悬停按钮不必自行减去两倍线宽。圆角和斜线保留抗锯齿。
 
-地址栏切换编辑时，两态不能混用这两种吸附方式。只读外框用 `WinComponents.nativeEdges`，与经典 `WinInput` 一致；输入框使用 `WinBreadcrumb.editorStyle(height: height, fontSize: 13)`，与路径标签共用行高和文字留白。两态使用相同高度、字号和 16 逻辑像素的前缀。
+地址栏切换编辑时，两态不能混用这两种吸附方式。只读外框用 `WinComponents.nativeEdges`，与经典 `Input` 一致；输入框使用 `WinBreadcrumb.editorStyle(height: height, fontSize: 13)`，与路径标签共用行高和文字留白。两态使用相同高度、字号和 16 逻辑像素的前缀。
 
 ### 在工作区内开窗
 
@@ -81,7 +81,7 @@ WinWindow openNotes(WinWindowManager manager) => manager.open(
   id: 'notes',
   title: '记事本',
   size: const .new(720, 480),
-  child: const WinInput.textarea(placeholder: '键入笔记'),
+  child: const Input.textarea(placeholder: '键入笔记'),
 );
 ```
 

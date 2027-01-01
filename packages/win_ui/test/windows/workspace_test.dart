@@ -174,7 +174,7 @@ void main() {
     addTearDown(peek.dispose);
     final first = m.currentWorkspace;
     final minimized = open(const Text('收起'))..minimize();
-    final front = open(WinInput(key: editor, focusNode: focus, autofocus: true));
+    final front = open(Input(key: editor, focusNode: focus, autofocus: true));
     m.createWorkspace();
     final other = open(const Text('第二桌面'));
     first.activate();
@@ -197,7 +197,7 @@ void main() {
     await t.pumpAndSettle();
     peek.value = const WinWindowPeek.desktop();
     await t.pumpAndSettle();
-    expect(find.byType(WinInput), findsNothing);
+    expect(find.byType(Input), findsNothing);
     expect(focus.hasFocus, true);
     for (final (w, label) in [(minimized, '收起'), (other, '第二桌面')]) {
       peek.value = WinWindowPeek.window(w);
@@ -213,7 +213,7 @@ void main() {
     }
     other.close();
     await t.pumpAndSettle();
-    expect(find.byType(WinInput), findsOne);
+    expect(find.byType(Input), findsOne);
     expect(editor.currentState, same(before));
     expect(before!.text, '工作记录');
     expect(focus.hasFocus, true);
@@ -226,7 +226,7 @@ void main() {
     addTearDown(focus.dispose);
     final w = open(
       Center(
-        child: WinInput(key: key, focusNode: focus, autofocus: true),
+        child: Input(key: key, focusNode: focus, autofocus: true),
       ),
     );
     Components.instance = const WinComponents();
@@ -247,7 +247,7 @@ void main() {
     await t.pumpAndSettle();
     expect(focus.hasFocus, false);
     expect(w.minimized, false);
-    expect(find.byType(WinInput), findsNothing);
+    expect(find.byType(Input), findsNothing);
     expect(TickerMode.valuesOf(editor.context).enabled, false);
     final second = open();
     await t.pumpAndSettle();
@@ -261,7 +261,7 @@ void main() {
     expect(editor.text, '未保存草稿');
     w.moveTo(next);
     await t.pumpAndSettle();
-    expect(find.byType(WinInput), findsNothing);
+    expect(find.byType(Input), findsNothing);
     w.activate();
     await t.pumpAndSettle();
     expect(next.active, true);

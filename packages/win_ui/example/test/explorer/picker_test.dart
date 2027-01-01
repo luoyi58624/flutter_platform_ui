@@ -22,7 +22,7 @@ void main() {
 
   Finder item(Entry file) => d.key('file-${file.id}');
   ExplorerModel current(WidgetTester t) => t.widget<ExplorerApp>(find.byType(ExplorerApp)).model;
-  Finder input() => find.byWidgetPredicate((w) => w is WinInput && w.focusNode?.debugLabel == '文件名称');
+  Finder input() => find.byWidgetPredicate((w) => w is Input && w.focusNode?.debugLabel == '文件名称');
 
   testWidgets('打开面板浏览、在当前文件夹搜索，双击只传回虚拟文件不启动新窗口', (t) async {
     await setup(t);

@@ -128,14 +128,16 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
   Widget _address(double height) {
     if (_editing) {
       void submit(String value) => _navigate(value == '此电脑' ? null : value);
-      return WinInput(
+      return Input(
         key: _pathKey,
         focusNode: _pathFocus,
         autofocus: true,
         value: model.path ?? '此电脑',
-        prefix: const ShellIcon('computer', size: 16),
-        error: _invalid,
-        suffix: _invalid ? const WinTooltip(message: '请输入本地绝对路径，例如 D:\\', child: WinIcon(.info)) : null,
+        themeData: WinInputThemeData(
+          prefix: const ShellIcon('computer', size: 16),
+          error: _invalid,
+          suffix: _invalid ? const WinTooltip(message: '请输入本地绝对路径，例如 D:\\', child: WinIcon(.info)) : null,
+        ),
         onChanged: (_) {
           if (_invalid) setState(() => _invalid = false);
         },
@@ -211,7 +213,7 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
             SizedBox(width: narrow ? 5 : 10),
             SizedBox(
               width: (width * .235).clamp(75, 310),
-              child: WinInput(
+              child: Input(
                 key: ValueKey('host-filter-${model.route}'),
                 value: model.query,
                 focusNode: _searchFocus,
@@ -220,9 +222,11 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
                     : model.path == null
                     ? '筛选此电脑'
                     : '筛选当前文件夹',
-                clearable: true,
+                themeData: WinInputThemeData(
+                  clearable: true,
+                  suffix: model.query.isEmpty ? WinIcon(.search, size: 15, color: ink) : null,
+                ),
                 onChanged: model.search,
-                suffix: model.query.isEmpty ? WinIcon(.search, size: 15, color: ink) : null,
                 style: .new(height: height, fontSize: 13, lineHeight: 1.35, padding: const .symmetric(horizontal: 5)),
               ),
             ),

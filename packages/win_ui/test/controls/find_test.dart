@@ -80,7 +80,7 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            WinInput(key: editor),
+            Input(key: editor),
             Builder(
               builder: (context) => Button(
                 child: '查找',
@@ -128,7 +128,7 @@ void main() {
       final box = t.getRect(find.byType(WinDialog));
       expect((box.width - 2) * ratio, closeTo(w, .01));
       expect((box.height - 32) * ratio, closeTo(h, .01));
-      final input = t.state<InputState>(find.byType(WinInput).first);
+      final input = t.state<InputState>(find.byType(Input).first);
       expect(input.selection.end, 3);
       await t.sendKeyEvent(.enter);
       await t.pumpAndSettle();
@@ -145,7 +145,7 @@ void main() {
   testWidgets('Alt+P 修改替换内容，Alt+A 只产生一步撤销；只读正文回退查找窗口', (t) async {
     final editor = await open(t, replace: true);
     await alt(t, .keyP);
-    expect(t.state<InputState>(find.byType(WinInput).last).focused, isTrue);
+    expect(t.state<InputState>(find.byType(Input).last).focused, isTrue);
     t.testTextInput.enterText(r'$1');
     await t.pumpAndSettle();
     await alt(t, .keyA);
@@ -155,7 +155,7 @@ void main() {
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
     await open(t, replace: true, readOnly: true, scale: 1.7);
-    expect(find.byType(WinInput), findsOne);
+    expect(find.byType(Input), findsOne);
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);

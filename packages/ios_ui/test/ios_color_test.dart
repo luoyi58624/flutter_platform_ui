@@ -20,7 +20,7 @@ void main() {
   Finder plane(String title) => find.byWidgetPredicate(
     (w) => w is Div && w.semantics?.properties.label == title && w.semantics?.properties.slider == true,
   );
-  final field = find.byType(IosTextField);
+  final field = find.byType(Input);
   final well = find.byType(IosColorWell);
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.tapAt(tester.getCenter(finder.first));

@@ -74,7 +74,10 @@ void main() {
     await d.press(LogicalKeyboardKey.keyL, ctrl: true);
     await d.type(r'D:\不存在', enter: true);
     expect(model.quick, isTrue);
-    expect(t.widgetList<WinInput>(find.byType(WinInput)).where((w) => w.error), hasLength(1));
+    expect(
+      t.widgetList<Input>(find.byType(Input)).where((w) => (w.themeData as WinInputThemeData?)?.error == true),
+      hasLength(1),
+    );
     await d.type(r'D:\工作资料\桌面应用', enter: true);
     expect(model.folder.name, '桌面应用');
     await d.save('explorer-path');

@@ -25,7 +25,7 @@ class _CustomStyle extends AndroidSelectionStyle {
 }
 
 void main() {
-  final editor = find.byType(AndroidInput);
+  final editor = find.byType(Input);
   final handles = find.byKey(const ValueKey('selection-handle-visual'));
   final paint = find.descendant(of: handles, matching: find.byType(CustomPaint));
   final hit = find.ancestor(
@@ -64,9 +64,9 @@ void main() {
                   FormItem(
                     prop: 'name',
                     error: error,
-                    child: AndroidInput(
+                    child: Input(
                       focusNode: focus,
-                      themeData: .new(compact: compact),
+                      themeData: AndroidInputThemeData(compact: compact),
                     ),
                   ),
                 ],
@@ -138,7 +138,7 @@ void main() {
       width: 260,
       child: FormItem(
         error: message,
-        child: AndroidInput(value: 'abcd efgh'),
+        child: Input(value: 'abcd efgh'),
       ),
     ),
     components: components,

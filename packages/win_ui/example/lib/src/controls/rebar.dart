@@ -91,7 +91,7 @@ class _Rebar extends State<RebarSample> {
       spacing: 13,
       children: [
         WinRebar<String>(bands: _order.map(_band).toList(), onReorder: _locked ? null : _move),
-        WinInput(value: _text, maxLength: 100, onChanged: (v) => setState(() => _text = v), placeholder: '输入预览文字'),
+        Input(value: _text, maxLength: 100, onChanged: (v) => setState(() => _text = v), placeholder: '输入预览文字'),
         Div(
           style: .new(
             minHeight: 110,

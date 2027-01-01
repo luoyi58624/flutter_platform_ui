@@ -67,7 +67,7 @@ extension _Access on _Page {
   List<Widget> cursor() => [
     heading('更改文本光标外观', first: true),
     note('单击下面的文字，在示例中查看光标。'),
-    block(const WinInput(key: ValueKey('caret-preview'), value: '现在输入一些文本')),
+    block(const Input(key: ValueKey('caret-preview'), value: '现在输入一些文本')),
     slider(
       '更改文本光标粗细',
       prefs.caretWidth,
@@ -232,7 +232,7 @@ extension _Access on _Page {
     ),
     heading('试一试'),
     note('按 Tab 和 Shift + Tab 在控件间移动。这里只报告控件名称，不显示你输入的内容。', weak: true),
-    block(const WinInput(key: ValueKey('test-reader-input'), placeholder: '示例输入')),
+    block(const Input(key: ValueKey('test-reader-input'), placeholder: '示例输入')),
     button('示例按钮', () => message('示例', '已按下示例按钮。')),
     to(.cursor),
     to(.contrast),

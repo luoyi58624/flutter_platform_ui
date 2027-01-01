@@ -81,10 +81,9 @@ abstract final class PickerAppearance {
     InputThemeData? themeData,
     bool error = false,
   }) {
-    final appearance = InputAppearance.resolve(
+    final appearance = InputAppearance.of(context, themeData).resolve(
       context,
       style: style,
-      themeData: themeData,
       error: error || InputAppearance.hasError(context, state.validationError),
       disabled: state.widget.disabled || !state.hasCandidates,
     );

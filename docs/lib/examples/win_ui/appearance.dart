@@ -34,7 +34,7 @@ class WinAppearanceExample extends HookWidget {
             value: aero.value,
             onChanged: (v) => aero.value = v,
           ),
-          const WinInput(placeholder: 'Type here first'),
+          const Input(placeholder: 'Type here first'),
           Button(
             type: .primary,
             child: 'Switch look',

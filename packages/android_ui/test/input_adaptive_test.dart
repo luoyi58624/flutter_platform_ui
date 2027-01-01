@@ -34,7 +34,7 @@ void main() {
                   FormItem(
                     label: '昵称',
                     labelPosition: .top,
-                    child: AndroidInput(key: key, value: '林小雨', placeholder: '显示名称'),
+                    child: Input(key: key, value: '林小雨', placeholder: '显示名称'),
                   ),
                 ],
               ),
@@ -67,11 +67,11 @@ void main() {
     Widget page({bool readOnly = false, bool disabled = false}) => AndroidTestHost.build(
       SizedBox(
         width: 216,
-        child: AndroidInput(
+        child: Input(
           key: key,
           modelValue: model,
           focusNode: focus,
-          clearable: true,
+          themeData: AndroidInputThemeData(clearable: true),
           readOnly: readOnly,
           disabled: disabled,
           onChanged: changes.add,
@@ -80,7 +80,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(page());
-    await tester.tap(find.byType(AndroidInput));
+    await tester.tap(find.byType(Input));
     await tester.pump();
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(
@@ -126,14 +126,17 @@ void main() {
           data: const MediaQueryData(textScaler: TextScaler.linear(2)),
           child: SizedBox(
             width: 148,
-            child: AndroidInput(
+            child: Input(
               key: key,
               value: '密码',
-              prefixIcon: Icons.lock,
-              prefix: '账户',
-              suffixIcon: Icons.info,
-              clearable: true,
-              showPassword: true,
+              obscureText: true,
+              themeData: AndroidInputThemeData(
+                prefixIcon: Icons.lock,
+                prefix: '账户',
+                suffixIcon: Icons.info,
+                clearable: true,
+                showPassword: true,
+              ),
               autofocus: true,
             ),
           ),
@@ -168,7 +171,7 @@ void main() {
           rules: const {
             'name': [RequiredFormRule(message: '请填写姓名')],
           },
-          child: FormItem(prop: 'name', error: external, child: const AndroidInput()),
+          child: FormItem(prop: 'name', error: external, child: const Input()),
         ),
       ),
     );
@@ -176,7 +179,7 @@ void main() {
     Color? outline() => tester.widget<Div>(editor()).style!.border!.borderTop.borderColor;
     final message = find.byWidgetPredicate((w) => w is Div && w.child == '请填写姓名');
     await tester.pumpWidget(page(null));
-    final field = tester.element(find.byType(AndroidInput));
+    final field = tester.element(find.byType(Input));
     expect(Form.of(field), same(key.currentState));
     expect(Form.maybeOf(field), same(key.currentState));
     expect(Form.of(field).validate(), isFalse);
@@ -203,7 +206,12 @@ void main() {
     Widget page(ValueNotifier<String> model) => AndroidTestHost.build(
       SizedBox(
         width: 240,
-        child: AndroidInput(key: key, modelValue: model, showPassword: true),
+        child: Input(
+          key: key,
+          modelValue: model,
+          obscureText: true,
+          themeData: AndroidInputThemeData(showPassword: true),
+        ),
       ),
     );
     await tester.pumpWidget(page(first));
@@ -232,7 +240,11 @@ void main() {
         AndroidTestHost.build(
           SizedBox(
             width: 216,
-            child: AndroidInput(key: key, focusNode: focus, prefix: prefix, suffix: suffix, clearable: true),
+            child: Input(
+              key: key,
+              focusNode: focus,
+              themeData: AndroidInputThemeData(prefix: prefix, suffix: suffix, clearable: true),
+            ),
           ),
           direction: direction,
         ),
@@ -264,29 +276,35 @@ void main() {
         child: Directionality(
           textDirection: .rtl,
           child: Div(
-            style: const .new(vars: {Tokens.input: InputThemeData(compact: true, filled: true)}),
+            style: const .new(vars: {Tokens.input: AndroidInputThemeData(compact: true, filled: true)}),
             child: SizedBox(width: 256, child: input),
           ),
         ),
       ),
       brightness: .dark,
     );
-    await tester.pumpWidget(scene(const AndroidInput()));
+    await tester.pumpWidget(scene(const Input()));
     expect(tester.getSize(editor()).height, 36);
     expect(tester.widget<Div>(editor()).style!.fontSize, 14);
-    await tester.pumpWidget(scene(const AndroidInput(themeData: .new(compact: false))));
+    await tester.pumpWidget(scene(const Input(themeData: AndroidInputThemeData(compact: false))));
     expect(tester.getSize(editor()).height, 44);
     expect(tester.widget<Div>(editor()).style!.border!.borderTop.borderWidth, 0);
-    await tester.pumpWidget(scene(const AndroidInput.textarea(rows: 3), scale: 2));
+    await tester.pumpWidget(scene(const Input.textarea(minLine: 3, maxLine: 3), scale: 2));
     expect(tester.getSize(editor()).height, 136);
     await tester.pumpWidget(
       scene(
-        AndroidInput.textarea(key: key, minLine: 2, maxLine: 4, maxLength: 40, showWordLimit: true, clearable: true),
+        Input.textarea(
+          key: key,
+          minLine: 2,
+          maxLine: 4,
+          maxLength: 40,
+          themeData: AndroidInputThemeData(showWordLimit: true, clearable: true),
+        ),
       ),
     );
     final state = key.currentState!;
     expect(tester.getSize(editor()).height, 56);
-    await tester.tap(find.byType(AndroidInput));
+    await tester.tap(find.byType(Input));
     await tester.pump();
     tester.testTextInput.enterText('a\nb\nc\nd\ne');
     await tester.pumpAndSettle();
@@ -309,9 +327,9 @@ void main() {
       direction: .rtl,
       brightness: .dark,
     );
-    await tester.pumpWidget(page(const AndroidInput(value: '名称')));
+    await tester.pumpWidget(page(const Input(value: '名称')));
     expect(tester.getSize(editor()).height, 68);
-    await tester.pumpWidget(page(const AndroidInput.textarea(rows: 3, value: '第一行\n第二行\n第三行')));
+    await tester.pumpWidget(page(const Input.textarea(minLine: 3, maxLine: 3, value: '第一行\n第二行\n第三行')));
     expect(tester.getSize(editor()).height, 176);
     const label = '发送本次日程调整的通知';
     for (final option in [const Checkbox<bool>.toggle(label: label), const Radio<bool>.toggle(label: label)]) {

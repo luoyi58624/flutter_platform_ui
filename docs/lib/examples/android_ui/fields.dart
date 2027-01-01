@@ -22,28 +22,31 @@ class const AndroidFieldsExample({super.key}) extends StatelessWidget {
       spacing: 16,
       children: [
         // #region usage
-        AndroidInput(
-          prefixIcon: Icons.mail,
+        Input(
+          themeData: AndroidInputThemeData(
+            prefixIcon: Icons.mail,
+            clearable: true,
+          ),
           placeholder: 'Email',
-          clearable: true,
         ),
         // #endregion usage
         // #region password
-        AndroidInput(
+        Input(
           value: 'test123',
           obscureText: true,
-          showPassword: true,
-          prefixIcon: Icons.lock,
+          themeData: AndroidInputThemeData(
+            showPassword: true,
+            prefixIcon: Icons.lock,
+          ),
         ),
         // #endregion password
         // #region textarea
-        AndroidInput.textarea(
+        Input.textarea(
           placeholder: 'Short bio',
-          autosize: true,
           minLine: 2,
           maxLine: 4,
           maxLength: 60,
-          showWordLimit: true,
+          themeData: AndroidInputThemeData(showWordLimit: true),
         ),
         // #endregion textarea
       ],

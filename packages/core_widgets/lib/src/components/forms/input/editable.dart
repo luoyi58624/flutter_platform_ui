@@ -1,48 +1,35 @@
 part of 'input.dart';
 
 /// 输入框共用的值通道；文档、选区、焦点和输入法仍由 [Editable] 管理。
-abstract class _InputBase<D> extends Editable implements ModelValue<D> {
-  const _InputBase({
-    super.key,
-    this.value,
-    this.modelValue,
-    this.onChanged,
-    super.style,
-    this.themeData,
-    super.minLine,
-    super.maxLine,
-    super.placeholder,
-    super.placeholderStyle,
-    super.caretStyle,
-    super.inputConfiguration,
-    super.obscuringCharacter,
-    super.inlineRules,
-    super.focusNode,
-    super.readOnly,
-    super.autofocus,
-    super.tapRegionGroupId,
-    super.disabled,
-    super.onTapDown,
-    super.onPressed,
-    super.onDoubleTap,
-    super.onLongPress,
-    super.onFocus,
-    super.onBlur,
-    super.onKeyEvent,
-    super.onAction,
-  }) : assert(value == null || modelValue == null, 'value 与 modelValue 互斥，二选一');
+abstract class const _InputBase<D>({
+  super.key,
+  @override final D? value,
+  @override final ValueNotifier<D>? modelValue,
+  @override final ValueChanged<D>? onChanged,
+  super.style,
 
-  /// 局部外观，在 [Tokens.input] 上按字段覆盖。
-  final InputThemeData? themeData;
-
-  @override
-  final D? value;
-
-  @override
-  final ValueNotifier<D>? modelValue;
-
-  @override
-  final ValueChanged<D>? onChanged;
+  /// 在 [Tokens.input] 上按字段覆盖，端内配置使用当前设计的主题子类。
+  final InputThemeData? themeData,
+  super.minLine,
+  super.maxLine,
+  super.placeholder,
+  super.placeholderStyle,
+  super.caretStyle,
+  super.inputConfiguration,
+  super.obscuringCharacter,
+  super.inlineRules,
+  super.focusNode,
+  super.readOnly,
+  super.autofocus,
+  super.tapRegionGroupId,
+  super.disabled,
+  super.onPressed,
+  super.onFocus,
+  super.onBlur,
+  super.onKeyEvent,
+  super.onAction,
+}) extends Editable implements ModelValue<D> {
+  this : assert(value == null || modelValue == null, 'value 与 modelValue 互斥，二选一');
 }
 
 /// 连接编辑草稿与模型值，输入法确认组字后才提交文本。

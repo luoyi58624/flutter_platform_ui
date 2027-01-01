@@ -104,7 +104,7 @@ class _ExtractState extends State<_Extract> {
         Row(
           children: [
             Expanded(
-              child: WinInput(
+              child: Input(
                 key: const ValueKey('extract-path'),
                 modelValue: path,
                 autofocus: true,

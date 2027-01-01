@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:core_widgets/base_widgets.dart' show Button, InputState;
+import 'package:core_widgets/base_widgets.dart' show Button, InputState, Input;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../components/basic/command/index.dart';
-import '../../components/form/input/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/basic/stock/index.dart';
 import '../dialog/index.dart';
@@ -99,7 +98,7 @@ class _FileDialogState extends State<WinFileDialog> {
     final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
     final compact = box.maxWidth < 530 * scale.clamp(1, 1.4);
     final type = _folder ? null : widget.fileType;
-    final input = WinInput(
+    final input = Input(
       key: _input,
       focusNode: _focus,
       modelValue: widget.name,

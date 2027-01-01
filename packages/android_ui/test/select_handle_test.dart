@@ -5,7 +5,7 @@ import 'package:android_ui/android_ui.dart';
 import 'support/host.dart';
 
 void main() {
-  final field = find.byType(AndroidInput);
+  final field = find.byType(Input);
   final handles = find.byKey(const ValueKey('selection-handle-visual'));
   final clear = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择');
   for (final direction in TextDirection.values) {
@@ -21,7 +21,7 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              AndroidInput(focusNode: outside),
+              Input(focusNode: outside),
               const SizedBox(height: 48),
               AndroidSelect<String>(
                 key: key,

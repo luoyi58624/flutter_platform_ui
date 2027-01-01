@@ -28,7 +28,7 @@ import 'package:ios_ui/ios_ui.dart'
         IosSearchTextField,
         Slider,
         Switch,
-        IosTextField,
+        Input,
         IosVersion;
 import 'package:android_ui/android_ui.dart' show Button, ButtonGroup, Checkbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
@@ -131,7 +131,7 @@ void main() {
     tester,
   ) async {
     await show(tester, 'iosFields');
-    await tester.tap(find.byType(IosTextField));
+    await tester.tap(find.byType(Input));
     await tester.pumpAndSettle();
     tester.testTextInput.enterText('Holiday');
     await tester.pump();

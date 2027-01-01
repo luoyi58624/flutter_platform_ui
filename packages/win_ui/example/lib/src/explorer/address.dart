@@ -121,19 +121,21 @@ class _AddressState extends State<_Address> {
 
   Widget _breadcrumb(double height) {
     if (_editing) {
-      return WinInput(
+      return Input(
         key: _pathKey,
         focusNode: _pathFocus,
         autofocus: true,
         value: model.folder.path,
-        prefix: ShellIcon.entry(model.folder),
-        suffix: _invalid == null
-            ? null
-            : WinTooltip(
-                message: _invalid!,
-                child: const WinIcon(.info, color: Color(0xffbc2319)),
-              ),
-        error: _invalid != null,
+        themeData: WinInputThemeData(
+          prefix: ShellIcon.entry(model.folder),
+          suffix: _invalid == null
+              ? null
+              : WinTooltip(
+                  message: _invalid!,
+                  child: const WinIcon(.info, color: Color(0xffbc2319)),
+                ),
+          error: _invalid != null,
+        ),
         onChanged: (_) {
           if (_invalid != null) setState(() => _invalid = null);
         },
@@ -255,12 +257,20 @@ class _AddressState extends State<_Address> {
               SizedBox(width: narrow ? 6 : 10),
               SizedBox(
                 width: searchWidth,
-                child: WinInput(
+                child: Input(
                   key: _searchKey,
                   focusNode: _searchFocus,
                   value: model.query,
                   placeholder: narrow ? '搜索' : '在“${model.folder.name}”中搜索',
-                  clearable: true,
+                  themeData: WinInputThemeData(
+                    clearable: true,
+                    suffix: model.searching
+                        ? null
+                        : Div(
+                            event: .new(behavior: .opaque, onTap: (_) => search()),
+                            child: WinIcon(.search, size: 14, color: owner.muted),
+                          ),
+                  ),
                   onKeyEvent: _keys,
                   onChanged: model.search,
                   onSubmitted: (text) {
@@ -269,12 +279,6 @@ class _AddressState extends State<_Address> {
                     if (model.rows.isNotEmpty) model.point(model.rows.first);
                     owner.focusList();
                   },
-                  suffix: model.searching
-                      ? null
-                      : Div(
-                          event: .new(behavior: .opaque, onTap: (_) => search()),
-                          child: WinIcon(.search, size: 14, color: owner.muted),
-                        ),
                   style: Style(
                     height: height,
                     fontSize: 13,

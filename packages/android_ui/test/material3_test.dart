@@ -147,9 +147,9 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              const AndroidInput(placeholder: '填充'),
-              const AndroidInput(themeData: .new(filled: false), placeholder: '描边'),
-              const AndroidInputNumber(value: 1),
+              const Input(placeholder: '填充'),
+              const Input(themeData: AndroidInputThemeData(filled: false), placeholder: '描边'),
+              const InputNumber(value: 1),
               const AndroidSelect<int>(value: 1, options: [.new(value: 1, label: '选项')]),
               Checkbox<bool>.toggle(label: '开启', modelValue: checked),
               const Radio<bool>.toggle(label: '单选'),
@@ -160,9 +160,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(AndroidInput).first).height, 56);
+    expect(tester.getSize(find.byType(Input).first).height, 56);
     expect(tester.getSize(find.byType(AndroidSelect<int>)).height, 56);
-    expect(tester.getSize(find.byType(AndroidInputNumber)).height, 40);
+    expect(tester.getSize(find.byType(InputNumber)).height, 40);
     final fields = tester.widgetList<Div>(
       find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.textField == true),
     );

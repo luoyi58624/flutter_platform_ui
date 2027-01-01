@@ -68,17 +68,17 @@ void main() {
       const Column(
         mainAxisSize: .min,
         children: [
-          WinInput(placeholder: '输入文字'),
-          WinInput(caretStyle: .new(width: 3)),
+          Input(placeholder: '输入文字'),
+          Input(caretStyle: .new(width: 3)),
         ],
       ),
       components: .new(caretStyle: caret),
     );
     await t.pumpWidget(page(const .new(width: 2, color: .new(0xff0000ff))));
     await t.pumpAndSettle();
-    final field = find.byType(WinInput).first;
+    final field = find.byType(Input).first;
     final first = t.state<InputState>(field);
-    final second = t.state<InputState>(find.byType(WinInput).last);
+    final second = t.state<InputState>(find.byType(Input).last);
     await t.tap(field);
     await t.pumpAndSettle();
     t.testTextInput.enterText('草稿');
@@ -91,7 +91,7 @@ void main() {
     expect(t.state<InputState>(field), same(first));
     expect(FocusManager.instance.primaryFocus, same(focus));
     expect(first.text, '草稿');
-    await t.tap(find.byType(WinInput).last);
+    await t.tap(find.byType(Input).last);
     await t.pumpAndSettle();
     expect(second.caretGeometry.value?.width, 3);
   });

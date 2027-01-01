@@ -32,7 +32,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    final edit = t.state<InputState>(find.byType(WinInput));
+    final edit = t.state<InputState>(find.byType(Input));
     expect(edit.focused, isTrue);
     await t.sendKeyEvent(.arrowDown);
     await t.pumpAndSettle();

@@ -1,11 +1,10 @@
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Button;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Button, Input, InputNumber;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/cores.dart' show Text, TextPainter;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../components/form/combo_box/index.dart';
 import '../../components/form/input/index.dart';
-import '../../components/form/number_box/index.dart';
 import '../../components/data/page_preview/index.dart';
 import '../../components/skin/index.dart';
 import '../dialog/index.dart';
@@ -189,12 +188,12 @@ class _PrintState extends State<_PrintSheet> {
 
   Widget _field(int i, DialogUnits? d) {
     final page = _page(i);
-    return WinInput(
+    return Input(
       key: ValueKey(i == 0 ? '从(F):' : '到(T):'),
       focusNode: _focus[1 + i],
       value: _bounds[i],
       maxLength: 10,
-      error: _mode == .span && (page < 1 || page > widget.count || _page(0) > _page(1)),
+      themeData: WinInputThemeData(error: _mode == .span && (page < 1 || page > widget.count || _page(0) > _page(1))),
       style: d?.editStyle,
       onFocus: (_) {
         if (_mode != .span) setState(() => _mode = .span);
@@ -207,14 +206,13 @@ class _PrintState extends State<_PrintSheet> {
     );
   }
 
-  Widget _quantity(DialogUnits? d) => WinNumberBox(
+  Widget _quantity(DialogUnits? d) => InputNumber(
     value: _copies,
     min: 1,
     max: 999,
     precision: 0,
     focusNode: _focus[3],
-    increaseLabel: '增加份数',
-    decreaseLabel: '减少份数',
+    themeData: WinInputThemeData(increaseLabel: '增加份数', decreaseLabel: '减少份数'),
     style: d == null ? null : .new(height: d.y(12), minHeight: 0),
     onChanged: (value) => setState(() => _copies = value),
   );
