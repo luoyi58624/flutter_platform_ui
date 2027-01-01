@@ -19,31 +19,24 @@ class const WinColorSpectrum({
   required final HSVColor value,
   required final ValueChanged<HSVColor>? onChanged,
   final WinSpectrumShape shape = .box,
-  final double? height,
   final FocusNode? focusNode,
   final bool autofocus = false,
   final String semanticLabel = '色相与饱和度',
 }) extends StatefulWidget {
-  this : assert(height == null || height > 0 && height < double.infinity);
-
   @override
   State<WinColorSpectrum> createState() => _SpectrumState();
 }
 
 class _SpectrumState extends State<WinColorSpectrum> {
-  FocusNode? _local;
-  FocusNode get _focus => widget.focusNode ?? (_local ??= .new(debugLabel: '色相与饱和度'));
   bool get _enabled => widget.onChanged != null;
   bool get _ring => widget.shape == .ring;
 
-  @override
-  void dispose() {
-    _local?.dispose();
-    super.dispose();
-  }
-
   void _commit(HSVColor value) {
     if (value != widget.value) widget.onChanged?.call(value);
+  }
+
+  void _adjust(double delta) {
+    if (mounted && _enabled) _commit(_rotate(delta));
   }
 
   HSVColor _rotate(double delta) => widget.value.withHue((widget.value.hue + delta) % 360);
@@ -68,9 +61,9 @@ class _SpectrumState extends State<WinColorSpectrum> {
   }
 
   /// 与画笔使用同一圆心和半径。拖出色轮后固定在外沿，经过圆心保留原来的色相。
-  void _pick(Offset at, Size size) {
-    if (!_enabled || size.isEmpty) return;
-    _focus.requestFocus();
+  void _pick(FocusNode focus, Offset at, Size size) {
+    if (!mounted || !_enabled || size.isEmpty) return;
+    focus.requestFocus();
     final old = widget.value;
     if (_ring) {
       final vector = at - size.center(.zero);
@@ -86,17 +79,19 @@ class _SpectrumState extends State<WinColorSpectrum> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.hasBoundedWidth ? box.maxWidth : 340.0;
-        final height = widget.height ?? (_ring ? width : (width * .49).clamp(115.0, 190.0));
-        final size = box.constrain(.new(_ring ? math.min(width, height) : width, height));
-        return Focus(
-          focusNode: _focus,
-          canRequestFocus: _enabled,
-          autofocus: widget.autofocus,
-          onKeyEvent: _key,
-          child: Div(
+    return Focus(
+      debugLabel: widget.semanticLabel,
+      focusNode: widget.focusNode,
+      canRequestFocus: _enabled,
+      autofocus: widget.autofocus,
+      onKeyEvent: _key,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final focus = Focus.of(context, createDependency: false);
+          final width = box.hasBoundedWidth ? box.maxWidth : 340.0;
+          final height = box.constrainHeight(_ring ? width : (width * .49).clamp(115, 190));
+          final size = box.constrain(.new(_ring ? math.min(width, height) : width, height));
+          return Div(
             style: .new(
               width: size.width,
               height: size.height,
@@ -111,28 +106,25 @@ class _SpectrumState extends State<WinColorSpectrum> {
                 hint: _enabled ? '左右键调整色相，上下键调整饱和度' : null,
                 increasedValue: _enabled ? _label(_rotate(1)) : null,
                 decreasedValue: _enabled ? _label(_rotate(-1)) : null,
-                onIncrease: _enabled ? () => _commit(_rotate(1)) : null,
-                onDecrease: _enabled ? () => _commit(_rotate(-1)) : null,
+                onIncrease: _enabled ? () => _adjust(1) : null,
+                onDecrease: _enabled ? () => _adjust(-1) : null,
               ),
             ),
             event: !_enabled
                 ? null
                 : .new(
                     behavior: .opaque,
-                    onTap: (e) => _pick(e.localPosition, size),
-                    onDragStart: (e) => _pick(e.localPosition, size),
-                    onDragUpdate: (e) => _pick(e.localPosition, size),
+                    onTap: (e) => _pick(focus, e.localPosition, size),
+                    onDragStart: (e) => _pick(focus, e.localPosition, size),
+                    onDragUpdate: (e) => _pick(focus, e.localPosition, size),
                   ),
-            child: SizedBox.fromSize(
-              size: size,
-              child: CustomPaint(
-                foregroundPainter: _Marker(widget.value, _ring, _focus, skin.ink),
-                child: _ring ? _wheel : _plane,
-              ),
+            child: CustomPaint(
+              foregroundPainter: _Marker(widget.value, _ring, focus, skin.ink),
+              child: _ring ? _wheel : _plane,
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 

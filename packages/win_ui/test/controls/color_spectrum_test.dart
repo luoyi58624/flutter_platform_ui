@@ -46,6 +46,31 @@ void main() {
     expect(value.saturation, closeTo(.9, .001));
   });
 
+  testWidgets('光谱朗读命令随当前值递增，禁用或卸载后不再提交', (t) async {
+    final changes = <double>[];
+    Widget root(double hue, {bool enabled = true}) => WinStage.build(
+      SizedBox(
+        height: 128,
+        child: WinColorSpectrum(
+          value: .fromAHSV(1, hue, .6, 1),
+          onChanged: enabled ? (next) => changes.add(next.hue) : null,
+        ),
+      ),
+    );
+    await t.pumpWidget(root(22));
+    final hit = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '色相与饱和度');
+    final increase = t.widget<Div>(hit).semantics!.properties.onIncrease!;
+    await t.pumpWidget(root(359));
+    increase();
+    expect(changes, [0]);
+    await t.pumpWidget(root(10, enabled: false));
+    increase();
+    await t.pumpWidget(root(40));
+    await t.pumpWidget(const SizedBox.shrink());
+    increase();
+    expect(changes, [0]);
+  });
+
   testWidgets('合成像素与选中的颜色一致，读屏可调节，禁用后不占用焦点', (t) async {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -57,12 +82,15 @@ void main() {
       RepaintBoundary(
         key: key,
         child: StatefulBuilder(
-          builder: (_, set) => WinColorSpectrum(
-            shape: shape,
-            value: value,
+          builder: (_, set) => SizedBox(
             height: 200,
-            focusNode: focus,
-            onChanged: enabled ? (next) => set(() => value = next) : null,
+            child: WinColorSpectrum(
+              shape: shape,
+              value: value,
+
+              focusNode: focus,
+              onChanged: enabled ? (next) => set(() => value = next) : null,
+            ),
           ),
         ),
       ),

@@ -33,12 +33,15 @@ class const WinSpectrumExample({super.key}) extends HookWidget {
             onChanged: (v) => ring.value = v,
           ),
           // #region usage
-          WinColorSpectrum(
-            value: color.value,
-            onChanged: (v) => color.value = v,
+          SizedBox(
             height: 166,
-            shape: ring.value ? .ring : .box,
-            semanticLabel: 'Hue and saturation',
+            child: WinColorSpectrum(
+              value: color.value,
+              onChanged: (v) => color.value = v,
+
+              shape: ring.value ? .ring : .box,
+              semanticLabel: 'Hue and saturation',
+            ),
           ),
           // #endregion usage
           // #region color

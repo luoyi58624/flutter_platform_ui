@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,6 +84,22 @@ void main() {
     expect(t.widget<Tooltip>(last).message, startsWith('强调色 '));
   });
 
+  testWidgets('色板重排、缩短或卸载后，旧读屏命令不能误选新颜色', (t) async {
+    final hits = <Color>[];
+    Widget page(List<Color> colors) => WinStage.build(WinColorPalette(value: red, colors: colors, onChanged: hits.add));
+    await t.pumpWidget(page([red, blue]));
+    final match = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '#0000FF');
+    final select = t.widget<Div>(match).semantics!.properties.onTap!;
+    await t.pumpWidget(page([red, const .new(0xff00ff00)]));
+    select();
+    expect(hits, isEmpty);
+    await t.pumpWidget(page([red]));
+    select();
+    await t.pumpWidget(const SizedBox.shrink());
+    select();
+    expect(hits, isEmpty);
+  });
+
   testWidgets('自定义颜色保留未完成十六进制草稿，RGB、光谱、方向键与外部值同步且不重复通知', (t) async {
     Color selected = red;
     final hits = <int>[], valid = <bool>[];
@@ -125,7 +142,7 @@ void main() {
     await t.pumpAndSettle();
     expect(text(), '#8000FF');
     expect(hits.length, 2);
-    final plane = find.byWidgetPredicate((w) => w is Focus && w.focusNode?.debugLabel == '色相与饱和度');
+    final plane = find.byType(WinColorSpectrum);
     final rect = t.getRect(plane);
     await t.tapAt(rect.topLeft + Offset(rect.width / 3, 1));
     await t.pumpAndSettle();

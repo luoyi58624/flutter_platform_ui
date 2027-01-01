@@ -45,7 +45,10 @@ class _Colors extends State<SpectrumSample> {
         ]),
         DemoPair(
           Center(
-            child: WinColorSpectrum(shape: _shape, value: _color, height: 222, onChanged: _change),
+            child: SizedBox(
+              height: 222,
+              child: WinColorSpectrum(shape: _shape, value: _color, onChanged: _change),
+            ),
           ),
           Column(
             mainAxisSize: .min,

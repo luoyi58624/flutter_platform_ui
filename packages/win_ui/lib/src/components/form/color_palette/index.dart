@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show Tooltip;
-import 'package:core_widgets/cores.dart' as core show Div, Semantics;
-import 'package:core_widgets/style.dart' as skin show Border, Style;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -19,11 +18,10 @@ class const WinColorPalette({
   final String Function(Color)? label,
   final int columns = 8,
   final double size = 48,
-  final double gap = 2,
   final FocusNode? focusNode,
   final bool autofocus = false,
 }) extends StatefulWidget {
-  this : assert(columns > 0 && size > 0 && gap >= 0);
+  this : assert(columns > 0 && size > 0);
 
   /// Windows 10 设置中的常用强调色，从暖色过渡到冷色和中性色。
   static const accents = <Color>[
@@ -88,29 +86,28 @@ class const WinColorPalette({
 }
 
 class _PaletteState extends State<WinColorPalette> {
-  FocusNode? _own;
+  static const _gap = 2.0;
   final _anchor = GlobalKey();
-  FocusNode get _focus => widget.focusNode ?? (_own ??= .new(debugLabel: '颜色选择'));
+  FocusNode? get _focus {
+    final anchor = _anchor.currentContext;
+    return anchor == null ? null : Focus.maybeOf(anchor, createDependency: false);
+  }
+
   // 只在同一份配置内复用普通色块。带定位键的当前项始终单独构建，不放进列表。
   List<Widget?> _idle = const [];
   double? _size;
   int _columnCount = 1;
-  int _index = 0;
+  late int _index = start;
   bool _keyboard = false;
   bool get enabled => widget.onChanged != null && widget.colors.isNotEmpty;
   int get start => math.max(0, widget.colors.indexOf(widget.value));
-  @override
-  void initState() {
-    super.initState();
-    _index = start;
-  }
 
   @override
   void didUpdateWidget(WinColorPalette oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 自定义标签可能捕获外部状态，颜色列表也可能被调用方重新排序。
     _idle = const [];
-    if (oldWidget.value != widget.value || _index >= widget.colors.length || !_focus.hasFocus) _index = start;
+    if (oldWidget.value != widget.value || _index >= widget.colors.length || _focus?.hasFocus != true) _index = start;
   }
 
   @override
@@ -119,22 +116,18 @@ class _PaletteState extends State<WinColorPalette> {
     _idle = const [];
   }
 
-  @override
-  void dispose() {
-    _own?.dispose();
-    super.dispose();
-  }
-
-  void _select(int index, {bool pointer = false}) {
-    if (!enabled) return;
-    if (pointer) {
-      _focus.requestFocus();
+  /// 鼠标和读屏带上构建色块时的颜色；列表重排后，不能只按原下标提交。
+  void _select(int index, [Color? expected]) {
+    if (!mounted || !enabled || index >= widget.colors.length) return;
+    final value = widget.colors[index];
+    if (expected != null) {
+      if (expected != value) return;
+      _focus?.requestFocus();
       setState(() {
         _keyboard = false;
         _index = index;
       });
     }
-    final value = widget.colors[index];
     if (value != widget.value) widget.onChanged!(value);
   }
 
@@ -162,8 +155,7 @@ class _PaletteState extends State<WinColorPalette> {
       _index = next.clamp(0, last);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_focus.hasFocus || _anchor.currentContext == null) return;
-      _anchor.currentContext!.findRenderObject()?.showOnScreen();
+      if (mounted && _focus?.hasFocus == true) _anchor.currentContext?.findRenderObject()?.showOnScreen();
     });
     return .handled;
   }
@@ -172,55 +164,47 @@ class _PaletteState extends State<WinColorPalette> {
     final color = widget.colors[index];
     final label = widget.label?.call(color) ?? WinColorPalette.hex(color, alpha: color.a < 1);
     final selected = widget.value == color;
-    final active = _keyboard && _focus.hasFocus && _index == index;
+    final active = _keyboard && _index == index;
     final contrast = color.computeLuminance() > .32 ? const Color(0xff101010) : const Color(0xffffffff);
-    void choose() => _select(index, pointer: true);
-    return SizedBox.square(
+    void choose() => _select(index, color);
+    return Tooltip(
       key: index == _index ? _anchor : null,
-      dimension: size,
-      child: Tooltip(
-        message: label,
-        child: core.Div(
-          style: skin.Style(
-            options: theme.lines,
-            width: '100%',
-            height: '100%',
-            bgColor: color,
-            cursor: SystemMouseCursors.basic,
-            border: skin.Border.all(
-              borderColor: active ? contrast : theme.ink.withValues(alpha: .08),
-              borderWidth: active ? 2 : 1,
-            ),
-            onHover: enabled ? skin.Style(border: skin.Border.all(borderColor: theme.ink, borderWidth: 2)) : null,
-            onTap: enabled ? skin.Style(border: skin.Border.all(borderColor: contrast, borderWidth: 3)) : null,
-            opacity: enabled ? 1 : .5,
-          ),
-          event: enabled
-              ? .new(
-                  onTap: (e) {
-                    e.stopPropagation();
-                    choose();
-                  },
-                )
-              : null,
-          semantics: core.Semantics(
-            container: true,
-            button: true,
-            label: label,
-            enabled: enabled,
-            selected: selected,
-            onTap: enabled ? choose : null,
-          ),
-          child: !selected
-              ? null
-              : core.Div(
-                  style: .new(alignment: AlignmentDirectional.topEnd.resolve(Directionality.of(context))),
-                  child: Padding(
-                    padding: EdgeInsets.all(math.min(4, size * .09)),
-                    child: WinIcon(.check, color: contrast, size: math.min(15, size * .58)),
-                  ),
-                ),
+      message: label,
+      child: Div(
+        style: .new(
+          options: theme.lines,
+          width: size,
+          height: size,
+          alignment: AlignmentDirectional.topEnd.resolve(Directionality.of(context)),
+          bgColor: color,
+          cursor: SystemMouseCursors.basic,
+          border: .all(borderColor: active ? contrast : theme.ink.withValues(alpha: .08), borderWidth: active ? 2 : 1),
+          onHover: enabled ? .new(border: .all(borderColor: theme.ink, borderWidth: 2)) : null,
+          onTap: enabled ? .new(border: .all(borderColor: contrast, borderWidth: 3)) : null,
+          opacity: enabled ? 1 : .5,
         ),
+        event: enabled
+            ? .new(
+                onTap: (e) {
+                  e.stopPropagation();
+                  choose();
+                },
+              )
+            : null,
+        semantics: .new(
+          container: true,
+          button: true,
+          label: label,
+          enabled: enabled,
+          selected: selected,
+          onTap: enabled ? choose : null,
+        ),
+        child: !selected
+            ? null
+            : Padding(
+                padding: .all(math.min(4, size * .09)),
+                child: WinIcon(.check, color: contrast, size: math.min(15, size * .58)),
+              ),
       ),
     );
   }
@@ -230,7 +214,7 @@ class _PaletteState extends State<WinColorPalette> {
     if (widget.colors.isEmpty) return const SizedBox.shrink();
     final theme = ControlSkin.of(context);
     return Focus(
-      focusNode: _focus,
+      focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       canRequestFocus: enabled,
       onKeyEvent: _key,
@@ -250,20 +234,18 @@ class _PaletteState extends State<WinColorPalette> {
             _size = size;
             _idle = .filled(widget.colors.length, null);
           }
-          _columnCount = box.hasBoundedWidth
-              ? ((box.maxWidth + widget.gap) / (size + widget.gap)).floor().clamp(1, count)
-              : count;
-          return core.Div(
+          _columnCount = box.hasBoundedWidth ? ((box.maxWidth + _gap) / (size + _gap)).floor().clamp(1, count) : count;
+          return Div(
             style: .new(
               alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
               widthFactor: 1,
               heightFactor: 1,
             ),
             child: SizedBox(
-              width: _columnCount * (size + widget.gap) - widget.gap,
+              width: _columnCount * (size + _gap) - _gap,
               child: Wrap(
-                spacing: widget.gap,
-                runSpacing: widget.gap,
+                spacing: _gap,
+                runSpacing: _gap,
                 children: [
                   for (var i = 0; i < widget.colors.length; i++)
                     if (i == _index) _swatch(theme, i, size) else _idle[i] ??= _swatch(theme, i, size),
