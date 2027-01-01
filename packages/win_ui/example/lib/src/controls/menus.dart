@@ -102,8 +102,8 @@ class _Menus extends State<MenuSample> {
         children: [
           Div(
             style: .new(bgColor: .new(dark ? 0xff252525 : 0xffffffff)),
-            child: WinMenuBar(
-              globalShortcuts: window.active,
+            child: MenuBar(
+              style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: window.active)}),
               items: [
                 .new(
                   title: '文件(F)',

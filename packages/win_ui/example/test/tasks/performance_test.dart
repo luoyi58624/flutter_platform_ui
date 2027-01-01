@@ -33,11 +33,11 @@ void main() {
     expect(fifth.bottom, closeTo(plot.bottom, 1));
     await d.save('tasks-cores');
     await d.click(d.key('task-plot'), twice: true);
-    expect(find.byType(WinMenuBar), findsNothing);
+    expect(find.byType(MenuBar), findsNothing);
     expect(chart(), findsNWidgets(8));
     await d.save('tasks-summary');
     await d.press(LogicalKeyboardKey.escape);
-    expect(find.byType(WinMenuBar), findsOne);
+    expect(find.byType(MenuBar), findsOne);
   });
 
   testWidgets('内存组成、磁盘读写与无线收发同源，切换不同设备不重置一分钟历史', (t) async {

@@ -88,7 +88,7 @@ void main() {
     d.session.launch(.controls, page: 'menus');
     await d.settle();
     await d.press(.keyF, alt: true);
-    final bar = t.state<MenuBarState>(find.byType(WinMenuBar));
+    final bar = t.state<MenuBarState>(find.byType(MenuBar));
     expect(bar.openedKey, '文件(F)');
     await d.save('sample-menu-bar');
     await d.press(.escape);

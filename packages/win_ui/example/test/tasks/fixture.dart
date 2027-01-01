@@ -35,7 +35,7 @@ class TaskFixture extends DeskHarness {
   }
 
   MenuItem menu(String name) => t
-      .widget<WinMenuBar>(find.descendant(of: find.byType(TasksApp), matching: find.byType(WinMenuBar)))
+      .widget<MenuBar>(find.descendant(of: find.byType(TasksApp), matching: find.byType(MenuBar)))
       .items
       .singleWhere((m) => m.title == name);
   List<MenuItem> get commands => t

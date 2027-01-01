@@ -67,7 +67,7 @@ void main() {
     await d.settle();
     expect(t.getSize(first).height, greaterThan(150));
     void command(String title) {
-      final menu = t.widget<WinMenuBar>(find.byType(WinMenuBar)).items[1];
+      final menu = t.widget<MenuBar>(find.byType(MenuBar)).items[1];
       menu.children.singleWhere((m) => m.title == title).onPressed!();
     }
 

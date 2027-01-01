@@ -34,6 +34,7 @@ import '../forms/switch/switch.dart' show SwitchState;
 import '../navigation/layout/index.dart' show BottomTabBarState, AppBarState;
 import '../overlays/context_menu.dart' show ContextMenuState;
 import '../overlays/dialog/dialog.dart' show DialogState;
+import '../overlays/menu_bar/menu_bar.dart' show MenuBarState;
 import '../overlays/popup_menu.dart' show PopupMenuState;
 import '../overlays/tooltip/tooltip.dart' show TooltipState;
 import '../navigation/tabs/tabs.dart' show TabsState;
@@ -163,6 +164,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 共用顶层命令索引、互斥弹层与菜单键盘导航。
+  MenuBarState createMenuBarState() => .new();
 
   /// 共用菜单数据和开启条件，平台保留自己的焦点与过渡。
   ContextMenuState createContextMenuState() => .new();

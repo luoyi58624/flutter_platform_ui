@@ -66,7 +66,7 @@ void main() {
           '右键菜单' => ContextMenu(popupKey: popup, menus: items, child: target),
           '弹出菜单' => PopupMenu(popupKey: popup, menus: items, child: target),
           '更多菜单' => AndroidMoreButton(menus: items, child: target),
-          _ => AndroidMenuBar(
+          _ => MenuBar(
             key: bar,
             items: [MenuItem(title: '文件', children: items)],
           ),

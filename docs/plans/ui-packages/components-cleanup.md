@@ -55,3 +55,4 @@
 - 对话框：统一用 Dialog.show 和 Dialog，旧 placement 直接用已有 alignment。标题、正文和底部按钮留白转为平台布局职责，Material 2/3 共用一份计算。确认和取消沿用 DialogActions.of；定制停靠、根导航器、遮罩名称和路由设置直接交给 Dialog.show，不再由 AndroidDialogConfirm.show 重复转发。仍支持异步否决、焦点恢复和独立的系统警告框或可拖动窗口。
 - 抽屉统一调用 Drawer.show。原有三种滚动交接、弹簧、遮罩和返回行为不变。Dialog 和 Drawer 在 push 前复用端内遮罩默认值，Android 的侧边宽度、底部面板和圆角来自同一份计算。
 - Menu、PopupMenu、ContextMenu、Dropdown 不分品牌入口。WinPopupMenu/WinContextMenu 的 items、getItems 分别改为 menus、getMenus，IosContextMenu.actions 改为 menus，IosMenuAnchor 改为 PopupMenu。统一使用 MenuItem(title: …)；iOS 危险命令通过现有 style 设系统红。行装饰、默认样式和助记线由各端 MenuState 提供；显式系统菜单和收纳面板不叠加应用的行效果。
+- MenuBar 复用公共弹层、键盘与业务键索引，移除 MenuBarItemState 和三份相同的面板工厂。itemStyle、menuStyle 通过现有 Tokens.menuBarItem、Tokens.menu 设置；Windows 的 compact、globalShortcuts、accessKey 迁入 WinMenuBarThemeData。

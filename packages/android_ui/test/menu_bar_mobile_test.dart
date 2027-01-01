@@ -10,7 +10,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidMenuBar(
+        MenuBar(
           key: key,
           items: [
             MenuItem(

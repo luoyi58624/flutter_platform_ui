@@ -7,27 +7,10 @@ import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 import '../../basic/button/button.dart' show Button;
 
 part 'keyboard.dart';
-part 'style.dart';
-
-/// 顶层菜单项的只读外观状态，展开状态与业务 selected 状态互不混淆。
-@immutable
-class const MenuBarItemState({
-  /// 当前顶层命令或分支。
-  required final MenuItem item,
-
-  /// 忽略分组和分隔线后的顺序。
-  required final int index,
-
-  /// 此项的子面板是否正在显示。
-  required final bool expanded,
-
-  /// 合并菜单栏和命令本身的禁用状态。
-  required final bool disabled,
-});
 
 /// 横向命令菜单栏。每组使用既有 Menu 的层级、快捷键和平台行为，根项只处理横向导航。
 /// 单个 Tab 入口，左右/Home/End 移焦，Enter/空格/上下键展开；打开后悬停切换菜单。
@@ -43,18 +26,14 @@ class const MenuBar({
   /// 初次挂载时将焦点放到首个可用项。
   final bool autofocus = false,
 
-  /// 菜单栏自身的布局和各顶层项共享的外观。
+  /// 栏面外观。顶层项和下拉面板分别读取 [Tokens.menuBarItem] 和 [Tokens.menu]。
   final Style? style,
-  final Style? itemStyle,
-
-  /// 子面板共享样式，分支的 [MenuItem.submenuStyle] 可再按字段覆盖。
-  final MenuStyle? menuStyle,
 
   /// 默认用 title（无标题时用数据对象）保持重排身份；标题重复或动态本地化时应提供稳定业务键。
   final Object Function(MenuItem item)? itemKey,
 
   /// 弹出面板到视口边缘的最小距离。
-  final EdgeInsets viewportPadding = const EdgeInsets.all(8),
+  final EdgeInsets? viewportPadding,
 
   /// 级联菜单的悬停设备和展开、收起延时。
   final HoverIntent hoverIntent = Menu.defaultHoverIntent,
@@ -62,36 +41,15 @@ class const MenuBar({
   /// 顶级分支面板的进退场动画，默认无过渡。
   final PopupTransition? transition,
 }) extends StatefulWidget {
-  /// 仅在没有单项、共享或祖先样式时构建顶层行的默认外观。
-  Style buildItemStyle(BuildContext context, MenuBarItemState item) => item._defaultStyle;
-
-  /// 装饰已建立焦点/交互/语义的顶层行，不添加重复激活入口。
-  Widget decorateItem(BuildContext context, MenuBarItemState item, Div row) => row;
-
-  /// 只替换面板外观。close 和 onUnhandledKey 须交给基础 Menu，以保持跨浮层的完整键盘链路。
-  Widget buildMenu(
-    BuildContext context,
-    MenuItem item,
-    VoidCallback close,
-    KeyEventResult Function(KeyEvent) onUnhandledKey,
-  ) => Menu(
-    items: item.children,
-    style: (menuStyle ?? const MenuStyle()).merge(item.submenuStyle),
-    onClose: close,
-    onUnhandledKey: onUnhandledKey,
-    hoverIntent: hoverIntent,
-    viewportPadding: viewportPadding,
-  );
-
   @override
-  MenuBarState createState() => MenuBarState();
+  // ignore: no_logic_in_create_state
+  MenuBarState createState() => Components.instance.createMenuBarState();
 }
 
 /// 横向根项的焦点和互斥弹层入口，不接管子菜单的状态机。
 class MenuBarState extends State<MenuBar> {
-  final _nodes = <Object, FocusNode>{};
-  final _scopes = <Object, FocusScopeNode>{};
-  final _popups = <Object, GlobalKey<PopupState>>{};
+  // 同一个键拥有同一组焦点和弹层，重排复用、删除时成组释放。
+  final _anchors = <Object, ({FocusNode node, FocusScopeNode scope, GlobalKey<PopupState> popup})>{};
   Object? _active, _entry;
   Object? _builtActive, _builtEntry;
   bool _refreshQueued = false;
@@ -125,9 +83,42 @@ class MenuBarState extends State<MenuBar> {
   /// 当前打开的业务键；没有面板时为 null。
   Object? get openedKey => _active;
 
+  /// 在根项索引上解析助记键，不重复调用业务 itemKey。
+  @protected
+  Iterable<(Object, MenuItem)> get enabledItems => _enabled.map((key) => (key, _items[key]!));
+
+  /// 所有顶层项共用的局部样式。
+  @protected
+  late Style? themeData;
+
+  /// 展开态只跟随当前分支，不占用业务选中状态。
+  @protected
+  Style buildItemStyle(MenuItem item, bool expanded) => .new(
+    minHeight: 40,
+    widthFactor: 1,
+    heightFactor: 1,
+    padding: .symmetric(horizontal: 12),
+    alignment: .center,
+    userSelect: .none,
+    borderRadius: .circular(6),
+    color: expanded ? const .new(0xff2861dd) : null,
+    bgColor: expanded ? const .new(0xfff4f7fc) : null,
+    onHover: const .new(bgColor: .new(0xfff4f7fc), color: .new(0xff2861dd)),
+    onFocusVisible: const .new(bgColor: .new(0xffdce8ff), color: .new(0xff2861dd)),
+    onDisabled: const .new(opacity: .4),
+  );
+
+  /// 允许端内装饰，不再新增焦点或点击区域。
+  @protected
+  Widget decorateItem(Div row) => row;
+
+  /// 弹出面板和子菜单共用视口留白。
+  @protected
+  EdgeInsets get viewportPadding => widget.viewportPadding ?? const .all(8);
+
   /// 仅替换标题的呈现，例如给助记字符加下划线。业务键、激活和焦点始终使用原始命令。
   @protected
-  Object? buildItemTitle(MenuBarItemState item) => item.item.title;
+  Object? buildItemTitle(MenuItem item) => item.title;
 
   /// 指针展开时是否直接选中首个命令。关闭时由面板自身接管焦点，方向键仍可进入命令。
   @protected
@@ -137,7 +128,7 @@ class MenuBarState extends State<MenuBar> {
   void focusItem(Object key) {
     if (!mounted || !_available(key)) return;
     _entry = key;
-    final node = _nodes[key];
+    final node = _anchors[key]?.node;
     if (node != null) FocusUtil.requestFocus(node);
     _refresh();
   }
@@ -150,12 +141,12 @@ class MenuBarState extends State<MenuBar> {
       close(restoreFocus: false);
       _entry = key;
       setState(() => _active = key);
-      _popups[key]?.currentState?.open();
+      _anchors[key]?.popup.currentState?.open();
     }
     if (reason == .pointer && !focusFirstOnPointerOpen) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _active != key) return;
-      final scope = _scopes[key];
+      final scope = _anchors[key]?.scope;
       if (scope == null) return;
       // descendants 为后序，末尾可能是 Menu 自身的作用域，而不是最后一条命令。
       final candidates = scope.traversalDescendants.where((node) => node is! FocusScopeNode);
@@ -170,8 +161,8 @@ class MenuBarState extends State<MenuBar> {
     final key = _active;
     if (key == null) return;
     _active = null;
-    _popups[key]?.currentState?.close();
-    final node = _nodes[key];
+    _anchors[key]?.popup.currentState?.close();
+    final node = _anchors[key]?.node;
     if (restoreFocus && mounted && node != null && FocusUtil.canRestoreFocus(node)) {
       FocusUtil.requestFocus(node);
     }
@@ -184,7 +175,7 @@ class MenuBarState extends State<MenuBar> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshQueued = false;
       if (!mounted) return;
-      final target = _nodes[_entry]?.context;
+      final target = _anchors[_entry]?.node.context;
       if (target != null) Scroll.maybeOf(target, axis: .horizontal)?.ensureVisible(target, alignment: .5);
       // 同帧切换分支时，open 已重建标题和弹层。只滚动到目标，不再为同一状态重建一遍。
       if (_builtEntry != _entry || _builtActive != _active) setState(() {});
@@ -211,18 +202,16 @@ class MenuBarState extends State<MenuBar> {
     super.didUpdateWidget(oldWidget);
     final old = _items[_active];
     _indexItems();
-    final repairFocus = _nodes.keys.any(
-      (key) => !_available(key) && (_nodes[key]!.hasFocus || (_scopes[key]?.hasFocus ?? false)),
+    final repairFocus = _anchors.entries.any(
+      (e) => !_available(e.key) && (e.value.node.hasFocus || e.value.scope.hasFocus),
     );
     final next = _items[_active];
     if (_active != null &&
         (widget.disabled || next == null || next.disabled || !identical(old?.children, next.children))) {
       close(restoreFocus: next != null && !next.disabled && !widget.disabled);
     }
-    for (final key in _nodes.keys.where((k) => !_items.containsKey(k)).toList()) {
-      _nodes.remove(key)!.dispose();
-      _scopes.remove(key)?.dispose();
-      _popups.remove(key);
+    for (final key in _anchors.keys.where((k) => !_items.containsKey(k)).toList()) {
+      _remove(key);
     }
     if (repairFocus && _enabled.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -231,13 +220,16 @@ class MenuBarState extends State<MenuBar> {
     }
   }
 
+  void _remove(Object key) {
+    final anchor = _anchors.remove(key)!;
+    anchor.node.dispose();
+    anchor.scope.dispose();
+  }
+
   @override
   void dispose() {
-    for (final node in _nodes.values) {
-      node.dispose();
-    }
-    for (final scope in _scopes.values) {
-      scope.dispose();
+    for (final key in _anchors.keys.toList()) {
+      _remove(key);
     }
     super.dispose();
   }
@@ -246,27 +238,27 @@ class MenuBarState extends State<MenuBar> {
   Widget build(BuildContext context) {
     _builtEntry = _entry;
     _builtActive = _active;
-    Widget root(int index, Object key) {
+    final local = widget.style?.vars?[Tokens.menuBarItem] as Style?;
+    themeData = local ?? StyleContext(context).getVar<Style>(Tokens.menuBarItem);
+    final menu = widget.style?.vars?[Tokens.menu] as MenuStyle?;
+    Widget root(Object key) {
       final item = _items[key]!;
-      final data = MenuBarItemState(
-        item: item,
-        index: index,
-        expanded: _active == key,
-        disabled: widget.disabled || item.disabled,
+      final expanded = _active == key;
+      final disabled = widget.disabled || item.disabled;
+      final (:node, :scope, :popup) = _anchors.putIfAbsent(
+        key,
+        () => (
+          node: FocusNode(debugLabel: 'MenuBar $key'),
+          scope: FocusScopeNode(debugLabel: 'MenuBar panel $key'),
+          popup: GlobalKey<PopupState>(),
+        ),
       );
-      final node = _nodes.putIfAbsent(key, () => FocusNode(debugLabel: 'MenuBar $key'));
       node.skipTraversal = key != _entry;
-      final popup = _popups.putIfAbsent(key, () => GlobalKey<PopupState>());
-      final scope = _scopes.putIfAbsent(key, () => FocusScopeNode(debugLabel: 'MenuBar panel $key'));
-      final preset =
-          item.style ??
-          widget.itemStyle ??
-          StyleContext(context).getStyle(Tokens.menuBarItem) ??
-          widget.buildItemStyle(context, data);
+      final preset = item.style ?? buildItemStyle(item, expanded).merge(themeData);
       final row = Div(
         key: ValueKey(key),
         focusNode: node,
-        disabled: data.disabled,
+        disabled: disabled,
         autofocus: widget.autofocus && key == _entry,
         style: preset.widthFactor != null && preset.heightFactor != null
             ? preset
@@ -281,7 +273,7 @@ class MenuBarState extends State<MenuBar> {
               _refresh();
             },
             onPointerHover: (_) {
-              if (_active != null && _active != key && !data.disabled && item.children.isNotEmpty) {
+              if (_active != null && _active != key && !disabled && item.children.isNotEmpty) {
                 open(key, reason: .pointer);
               }
             },
@@ -291,17 +283,17 @@ class MenuBarState extends State<MenuBar> {
           container: true,
           mergeDescendants: true,
           role: SemanticsRole.menuItem,
-          enabled: !data.disabled,
-          expanded: item.children.isNotEmpty ? data.expanded : null,
-          onTap: data.disabled ? null : () => _activate(key),
+          enabled: !disabled,
+          expanded: item.children.isNotEmpty ? expanded : null,
+          onTap: disabled ? null : () => _activate(key),
         ),
-        child: buildItemTitle(data),
+        child: buildItemTitle(item),
       );
       return Popup(
         key: popup,
         preventBack: true,
         placement: PopupPlacement.bottomLeading(context),
-        viewportPadding: widget.viewportPadding,
+        viewportPadding: viewportPadding,
         dismissOn: {.outsidePress},
         transition: widget.transition,
         onOpening: (_) => mounted && _available(key) && _items[key]!.children.isNotEmpty,
@@ -314,33 +306,35 @@ class MenuBarState extends State<MenuBar> {
         builder: (context) => FocusScope(
           node: scope,
           autofocus: true,
-          child: widget.buildMenu(
-            context,
-            _items[key] ?? const MenuItem(),
-            () => close(restoreFocus: scope.hasFocus),
-            _menuKey,
+          child: Menu(
+            items: item.children,
+            style: (menu ?? const MenuStyle()).merge(item.submenuStyle),
+            onClose: () => close(restoreFocus: scope.hasFocus),
+            onUnhandledKey: _menuKey,
+            hoverIntent: widget.hoverIntent,
+            viewportPadding: viewportPadding,
           ),
         ),
-        child: widget.decorateItem(context, data, row),
+        child: decorateItem(row),
       );
     }
 
     return Div(
-      style: widget.style,
+      style: menu == null && local == null
+          ? widget.style
+          : widget.style!.copyWith(
+              vars: {...?widget.style?.vars}
+                ..remove(Tokens.menuBarItem)
+                ..remove(Tokens.menu),
+            ),
       semantics: Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.menuBar),
       child: TapRegion(
-        groupId: _popups[_active]?.currentState ?? this,
+        groupId: _anchors[_active]?.popup.currentState ?? this,
         child: Scroll(
           primary: false,
           scrollAxis: .horizontal,
           children: [
-            Row(
-              mainAxisSize: .min,
-              children: [
-                for (final (index, key) in _items.keys.indexed)
-                  KeyedSubtree(key: ValueKey(key), child: root(index, key)),
-              ],
-            ),
+            Row(mainAxisSize: .min, children: [for (final key in _items.keys) root(key)]),
           ],
         ),
       ),

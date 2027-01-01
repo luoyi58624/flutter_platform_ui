@@ -1,7 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show Components;
-import 'package:core_widgets/base_widgets.dart'
-    as base
-    show MenuBar, MenuBarItemState, MenuBarState, PopupMenuState, ContextMenuState;
+import 'package:core_widgets/base_widgets.dart' show Components, Tokens;
+import 'package:core_widgets/base_widgets.dart' as base show MenuBarState, PopupMenuState, ContextMenuState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -42,7 +40,7 @@ class WinMenuState extends MenuState {
     int index;
     if (custom != null) {
       final key = custom(item);
-      if (key == null || !_WinMenuBarState._letter.hasMatch(key)) return title;
+      if (key == null || !WinMenuBarState._letter.hasMatch(key)) return title;
       index = suffix != null && suffix.group(1)!.toUpperCase() == key.toUpperCase()
           ? suffix.start + 1
           : title.indexOf(RegExp(key, caseSensitive: false));
@@ -52,7 +50,7 @@ class WinMenuState extends MenuState {
     } else {
       if (!heading) return title;
       index = title.length - title.trimLeft().length;
-      if (index == title.length || !_WinMenuBarState._letter.hasMatch(title[index])) return title;
+      if (index == title.length || !WinMenuBarState._letter.hasMatch(title[index])) return title;
     }
     return TextSpan(
       text: title.substring(0, index),

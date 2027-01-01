@@ -5,7 +5,7 @@ extension _TaskCommands on _TaskState {
   void _newTask() => session.launch(.run, page: 'new-task');
 
   /// 采样只改表格和曲线，不替换正在展开的命令列表。各页只比较会影响菜单的选项。
-  WinMenuBar _commands(bool active) {
+  MenuBar _commands(bool active) {
     final options = switch (page) {
       .processes => (grouped, hidden.fold<int>(0, (mask, field) => mask | (1 << field.index))),
       .performance => (summary, showGraphs, resource, logicalCores, kernelTime),
@@ -14,7 +14,10 @@ extension _TaskCommands on _TaskState {
     };
     final state = (window, active, window.alwaysOnTop, minimizeOnSwitch, rate, page, options);
     if (_menuState != state) {
-      _menuBar = WinMenuBar(globalShortcuts: active, items: _menus());
+      _menuBar = MenuBar(
+        style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: active)}),
+        items: _menus(),
+      );
       _menuState = state;
     }
     return _menuBar;

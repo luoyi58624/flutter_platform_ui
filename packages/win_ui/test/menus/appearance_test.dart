@@ -39,7 +39,7 @@ void main() {
       WinStage.build(
         Column(
           children: [
-            WinMenuBar(key: state, items: items),
+            MenuBar(key: state, items: items),
             Focus(focusNode: focus, autofocus: true, child: const SizedBox(height: 30)),
           ],
         ),
@@ -99,7 +99,7 @@ void main() {
       WinStage.build(
         Column(
           children: [
-            WinMenuBar(
+            MenuBar(
               items: [
                 MenuItem(
                   title: 'File',
@@ -192,13 +192,16 @@ void main() {
       WinStage.build(
         RepaintBoundary(
           key: key,
-          child: const WinMenuBar(compact: false, items: entries),
+          child: const MenuBar(
+            style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(compact: false)}),
+            items: entries,
+          ),
         ),
         width: 400,
       ),
     );
     await t.pumpAndSettle();
-    final bar = t.getRect(find.byType(WinMenuBar));
+    final bar = t.getRect(find.byType(MenuBar));
     expect(bar.height, 24);
     final next = t.getRect(find.byKey(const ValueKey<Object>('编辑(E)')).first).left - bar.left;
     await t.sendKeyEvent(.f10);
@@ -471,7 +474,7 @@ void main() {
             children: [
               RepaintBoundary(
                 key: key,
-                child: const WinMenuBar(items: entries),
+                child: const MenuBar(items: entries),
               ),
             ],
           ),
@@ -483,7 +486,7 @@ void main() {
       final box = t.getRect(file);
       expect(box.topLeft, Offset.zero);
       expect(box.height * dpr, closeTo(height, .001));
-      expect(t.getSize(find.byType(WinMenuBar)).height * dpr, closeTo(height + 1, .001));
+      expect(t.getSize(find.byType(MenuBar)).height * dpr, closeTo(height + 1, .001));
       final mouse = await t.createGesture(kind: .mouse);
       await mouse.addPointer(location: const Offset(350, 100));
       addTearDown(mouse.removePointer);

@@ -33,7 +33,7 @@ class AndroidMenusExample extends HookWidget {
     return Column(
       mainAxisSize: .min,
       children: [
-        AndroidMenuBar(
+        MenuBar(
           items: [MenuItem(title: 'File', children: actions)],
         ),
         ContextMenu(

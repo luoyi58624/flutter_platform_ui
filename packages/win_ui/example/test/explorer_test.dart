@@ -85,7 +85,7 @@ void main() {
     testWidgets('$name 右键级联、删除和撤销', (t) async {
       final root = await Evidence.mount(t, ProjectExample(win7: aero), desktop);
       expect(text(t, 'count'), '12 个项目');
-      final bar = t.getRect(find.byType(WinMenuBar));
+      final bar = t.getRect(find.byType(MenuBar));
       expect(bar.left, 0);
       expect(bar.width, desktop.width);
       expect(t.getTopLeft(find.byKey(const ValueKey<Object>('文件(F)')).first).dx, lessThan(12));
@@ -170,7 +170,7 @@ void main() {
         t.view.physicalSize = Size(width.toDouble(), 700);
         await t.pumpAndSettle();
         expect(t.takeException(), isNull, reason: 'width=$width');
-        expect(t.getSize(find.byType(WinMenuBar)).width, width);
+        expect(t.getSize(find.byType(MenuBar)).width, width);
         if (width == 320 || width == 840) await Evidence.save(t, root, 'win10-$width');
       }
       // 320 宽、1.5 倍文字下切换按钮最长，给标题和文件大小单位留出独立空间。

@@ -25,9 +25,9 @@ void main() {
     Widget scene({bool disableHelp = false}) => AndroidTestHost.build(
       SizedBox(
         width: 240,
-        child: AndroidMenuBar(
+        child: MenuBar(
           key: key,
-          itemStyle: .new(lineHeight: 1.5),
+          style: .new(vars: {Tokens.menuBarItem: Style(lineHeight: 1.5)}),
           items: disableHelp
               ? [...items.take(3), MenuItem(title: '帮助', disabled: true, children: items.last.children)]
               : items,
@@ -46,9 +46,9 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(key.currentState!.openedKey, '帮助');
-    final menu = tester.widget<Menu>(find.byType(Menu));
+    final menu = tester.widget<Div>(find.descendant(of: find.byType(Menu), matching: find.byType(Div)).first);
     final surface = Div.of(tester.element(find.byType(Menu))).cardColor;
-    expect(menu.style.style!.bgColor!.computeLuminance(), greaterThan(surface.computeLuminance()));
+    expect(menu.style!.bgColor!.computeLuminance(), greaterThan(surface.computeLuminance()));
     final rect = tester.getRect(find.byType(Menu));
     expect(rect.left, greaterThanOrEqualTo(8));
     expect(rect.right, lessThanOrEqualTo(232));

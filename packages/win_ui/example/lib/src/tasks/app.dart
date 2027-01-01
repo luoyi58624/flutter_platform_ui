@@ -74,7 +74,7 @@ class _TaskState extends State<TasksApp> {
   Timer? _sampler;
   bool _visible = false;
   Record? _menuState;
-  late WinMenuBar _menuBar;
+  late MenuBar _menuBar;
 
   @override
   void initState() {

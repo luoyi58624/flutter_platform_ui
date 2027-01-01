@@ -82,6 +82,7 @@ export 'package:core_widgets/base_widgets.dart'
         TooltipThemeData,
         PopupMenu,
         ContextMenu,
+        MenuBar,
         Button,
         ButtonThemeData,
         ButtonGroup,

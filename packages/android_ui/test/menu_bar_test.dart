@@ -14,7 +14,7 @@ void main() {
     final key = GlobalKey<MenuBarState>();
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidMenuBar(
+        MenuBar(
           key: key,
           items: [
             MenuItem(
@@ -45,7 +45,10 @@ void main() {
     expect(style.bgColor, vars.primary.withValues(alpha: .08));
     expect(tester.widget<Div>(root('文件')).semantics!.properties.expanded, true);
     expect(tester.getSize(find.byType(Menu)).width, 196);
-    expect(tester.widget<Menu>(find.byType(Menu)).style.style!.boxShadow, AndroidShadow.menu);
+    expect(
+      tester.widget<Div>(find.descendant(of: find.byType(Menu), matching: find.byType(Div)).first).style!.boxShadow,
+      AndroidShadow.menu,
+    );
     await tester.tapAt(Offset(5, 5));
     await tester.pumpAndSettle();
     expect(key.currentState!.openedKey, isNull);
@@ -57,7 +60,7 @@ void main() {
     var exports = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidMenuBar(
+        MenuBar(
           key: key,
           items: [
             MenuItem(

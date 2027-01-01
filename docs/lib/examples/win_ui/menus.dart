@@ -34,7 +34,7 @@ class WinMenusExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 8,
       children: [
-        WinMenuBar(
+        MenuBar(
           items: [.new(title: 'File', children: actions)],
         ),
         ContextMenu(

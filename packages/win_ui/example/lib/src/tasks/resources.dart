@@ -52,7 +52,7 @@ class _ResourcesState extends State<ResourcesApp> {
   double _width = 219;
   Timer? _timer;
   Record? _menuState;
-  late WinMenuBar _menuBar;
+  late MenuBar _menuBar;
   MonitorLine? _contextLine;
   MonitorSection? _contextSection;
 
@@ -204,10 +204,13 @@ class _ResourcesState extends State<ResourcesApp> {
   }
 
   /// 采样值不属于命令状态；切换更新速度、过滤状态或布局时再刷新勾选和禁用项。
-  WinMenuBar _commands(bool narrow) {
+  MenuBar _commands(bool narrow) {
     final state = (window, window.active, rate, report.checked.isEmpty, narrow, narrow ? _narrowGraphs : _graphs);
     if (_menuState != state) {
-      _menuBar = WinMenuBar(globalShortcuts: window.active, items: _menus(narrow));
+      _menuBar = MenuBar(
+        style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: window.active)}),
+        items: _menus(narrow),
+      );
       _menuState = state;
     }
     return _menuBar;

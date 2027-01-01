@@ -19,7 +19,7 @@ class _MenuBarExampleState extends State<MenuBarExample> {
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        AndroidMenuBar(
+        MenuBar(
           items: [
             MenuItem(
               title: '文件',

@@ -106,7 +106,7 @@ const Div(
 - [列表行](example/lib/src/examples/list_tile.dart)：`ListTile` 的单行、双行最小高度分别为 56、72。默认前缀给图标和头像预留 40，标题从起边 72 开始；没有前缀时从 16 开始。要让空前缀行也对齐，给 `ListGroup` 设置 `leadingWidth: 40`。默认带前缀的[缩进分隔线](example/lib/src/examples/list_settings.dart)用 `ListTile.titleInset`，自定义宽度或间距时按实际留白调整。
 - 行尾直接传时间、数量等短文本即可，超长会单行省略。独立操作传 `IconButton` 或 `Switch`，不会再次激活整行；整行控制同一个开关用 `Switch(label: '接收通知')`。
 - `Tree` 默认文本过长时，鼠标[停在文件名上](example/screenshots/m2-tree-preview-hover.png)或用键盘定位（[浅色](example/screenshots/m2-tree-preview-wide.png)、[暗色 RTL](example/screenshots/m2-tree-preview-end.png)），停留半秒即可查看全名。鼠标移出或树持焦时按 Escape 收起，点击相邻文件仍然有效。自定义内容不自动添加提示。
-- 命令：Menu 和 AndroidMenuBar 用 `items`；PopupMenu 和 ContextMenu 用 `menus` 或 `getMenus`。都接受 MenuItem，使用 `children` 声明级联；快捷键只在菜单焦点范围执行。
+- 命令：Menu 和 MenuBar 用 `items`；PopupMenu 和 ContextMenu 用 `menus` 或 `getMenus`。都接受 MenuItem，使用 `children` 声明级联；快捷键只在菜单焦点范围执行。
 - 亮色下，已有投影的卡片和浮层不再叠加装饰性外框。暗色下可用细边区分相近的底色。参见[搜索下拉面板](example/lib/src/examples/dropdown.dart)，输入框的焦点线与候选面板的外框分别处理。
 - [命令菜单](example/lib/src/examples/menu.dart)默认最小宽度 196，长标题、快捷键和大字可撑宽，最终受视口限制。可像[文件操作](example/lib/src/examples/popup_menu.dart)一样用 `MenuStyle(style: .new(minWidth: 168))` 调整。窄屏先隐藏快捷键提示，再收紧图标槽；组合键仍可用。默认暗色面板随海拔提亮，显式指定底色不再叠加。自定义菜单中的 `ListTile` 最小高度为 48，副标题和大字仍可撑高。
 - 浮层与反馈：Dropdown、AndroidFloatingToolbar、Dialog、Drawer、Tooltip、AndroidToast、AndroidMessage。完整名称以[公开入口](lib/android_ui.dart)为准。

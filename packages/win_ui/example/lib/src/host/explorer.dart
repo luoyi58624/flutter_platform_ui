@@ -270,8 +270,8 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
     );
   }
 
-  Widget _commands() => WinMenuBar(
-    globalShortcuts: window.active && !busy,
+  Widget _commands() => MenuBar(
+    style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: window.active && !busy)}),
     items: [
       .new(
         title: '文件(F)',

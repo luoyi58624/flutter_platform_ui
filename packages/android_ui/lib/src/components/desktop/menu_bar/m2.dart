@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on AndroidMenuBar {
+extension on AndroidMenuBarState {
   AndroidRowInk _m2BarItem(StyleContext vars, Color surface, Color? fill, Color ink, bool expanded, bool adjust) =>
       AndroidRowInk(
         backdrop: surface,

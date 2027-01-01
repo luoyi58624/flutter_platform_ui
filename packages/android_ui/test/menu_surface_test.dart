@@ -41,7 +41,7 @@ void main() {
           child: const Column(
             mainAxisSize: .min,
             children: [
-              AndroidMenuBar(
+              MenuBar(
                 style: .new(bgColor: panel),
                 items: [MenuItem(title: '文件', children: commands)],
               ),

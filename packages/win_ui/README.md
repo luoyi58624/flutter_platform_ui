@@ -33,7 +33,7 @@ void main() {
 
 | 入口 | 用途 |
 | --- | --- |
-| `WinMenuBar` | 窗口菜单栏。Alt 或 F10 进入，Alt+F 定位“文件(F)”，方向键在层级间移动，Esc 逐级返回。一个窗口一般只保留一条启用 `globalShortcuts` 的主菜单栏。 |
+| `MenuBar` | 窗口菜单栏。Alt 或 F10 进入，Alt+F 定位“文件(F)”，方向键在层级间移动，Esc 逐级返回。一个窗口一般只保留一条主菜单栏，非活动窗口可在 `Tokens.menuBarItem` 中使用 `WinMenuBarThemeData(globalShortcuts: false)`。 |
 | `Menu` | 内嵌命令面板。支持选中、禁用、分组、分隔线、图标列、快捷键与多级子菜单。 |
 | `PopupMenu` | 从按钮旁展开。用 `menus` 声明静态菜单，或用 `getMenus` 在打开时读取最新选择，空列表不弹出。 |
 | `ContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |

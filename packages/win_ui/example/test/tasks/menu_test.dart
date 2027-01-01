@@ -17,9 +17,9 @@ void main() {
       final window = d.session.launch(app);
       await d.settle();
       final monitor = resources ? (window.child as ResourcesApp).monitor : (window.child as TasksApp).monitor;
-      final finder = find.byType(WinMenuBar);
+      final finder = find.byType(MenuBar);
       final state = t.state<MenuBarState>(finder);
-      final before = t.widget<WinMenuBar>(finder);
+      final before = t.widget<MenuBar>(finder);
       final title = resources ? '监视器(M)' : '查看(V)';
       await d.press(resources ? .keyM : .keyV, alt: true);
       expect(state.openedKey, title);
@@ -31,12 +31,12 @@ void main() {
       expect(monitor.tick, greaterThan(first), reason: '打开菜单不能暂停监视器');
       expect(state.openedKey, title);
       expect(FocusManager.instance.primaryFocus, same(focus));
-      expect(t.widget<WinMenuBar>(finder), same(before));
+      expect(t.widget<MenuBar>(finder), same(before));
       await d.save('${app.name}-sampling-menu');
 
       await d.press(.keyP);
       expect(state.openedKey, isNull);
-      final next = t.widget<WinMenuBar>(finder);
+      final next = t.widget<MenuBar>(finder);
       final commands = next.items.singleWhere((m) => m.title == title).children;
       final speed = commands.singleWhere((m) => m.title == '更新速度(U)').children;
       expect(speed.singleWhere((m) => m.selected).title, '已暂停(P)');

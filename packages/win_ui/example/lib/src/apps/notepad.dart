@@ -269,7 +269,10 @@ class _PadState extends State<NotepadApp> {
             if (height >= 90)
               ValueListenableBuilder(
                 valueListenable: menu,
-                builder: (context, _, _) => WinMenuBar(globalShortcuts: active, items: _menus()),
+                builder: (context, _, _) => MenuBar(
+                  style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: active)}),
+                  items: _menus(),
+                ),
               ),
             Expanded(
               child: WinTextEditor(

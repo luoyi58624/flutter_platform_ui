@@ -38,7 +38,7 @@ extension _MenuBarKeyboard on MenuBarState {
     if (key == LogicalKeyboardKey.tab) {
       final entry = _active ?? _entry;
       close(restoreFocus: false);
-      final node = _nodes[entry];
+      final node = _anchors[entry]?.node;
       if (node != null) FocusUtil.requestFocus(node, reason: .keyboard, immediate: true);
       if (HardwareKeyboard.instance.isShiftPressed) {
         node?.previousFocus();

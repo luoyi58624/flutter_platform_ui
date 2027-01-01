@@ -40,6 +40,7 @@ import '../components/data/table/index.dart' show AndroidTableState;
 import '../components/data/tag/index.dart' show AndroidTagState;
 import '../components/data/tree/index.dart' show AndroidTreeState;
 import '../components/desktop/group_box/index.dart' show AndroidGroupBoxState;
+import '../components/desktop/menu_bar/index.dart' show AndroidMenuBarState;
 import '../components/feedback/dialog/index.dart' show AndroidDialogState;
 import '../components/feedback/popup_menu/index.dart' show AndroidPopupMenuState, AndroidContextMenuState;
 import '../components/feedback/tooltip/index.dart' show AndroidTooltipState;
@@ -132,6 +133,9 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidMenuBarState createMenuBarState() => .new();
 
   @override
   AndroidContextMenuState createContextMenuState() => .new();

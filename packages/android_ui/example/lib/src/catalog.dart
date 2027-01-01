@@ -90,7 +90,7 @@ class Exhibit {
       PopupMenuExample(),
       maxWidth: 600,
     ),
-    Exhibit('操作', 'menu_bar', '菜单栏', 'AndroidMenuBar', Icons.web_asset, MenuBarExample(), maxWidth: 600),
+    Exhibit('操作', 'menu_bar', '菜单栏', 'MenuBar', Icons.web_asset, MenuBarExample(), maxWidth: 600),
     Exhibit('操作', 'dropdown', '下拉面板', 'Dropdown', Icons.arrow_drop_down_circle, DropdownExample()),
     Exhibit('表单', 'input', '输入框', 'Input', Icons.text_fields, InputExample()),
     Exhibit('表单', 'input_number', '数字输入', 'InputNumber', Icons.pin, InputNumberExample()),

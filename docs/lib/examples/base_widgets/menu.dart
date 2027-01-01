@@ -1,4 +1,6 @@
-import 'package:core_widgets/base_widgets.dart' show ContextMenu, MenuBar;
+import 'package:core_widgets/style.dart' show Style;
+import 'package:core_widgets/base_widgets.dart'
+    show ContextMenu, MenuBar, Tokens;
 import 'package:core_widgets/cores.dart' show Div, MenuItem;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
@@ -38,7 +40,14 @@ class const BaseMenuExample({super.key}) extends HookWidget {
         // #region usage
         MenuBar(
           items: [.new(title: 'File', children: items)],
-          itemStyle: const .new(padding: .all(9), onHover: .new(opacity: .65)),
+          style: .new(
+            vars: {
+              Tokens.menuBarItem: const Style(
+                padding: .all(9),
+                onHover: .new(opacity: .65),
+              ),
+            },
+          ),
         ),
         ContextMenu(
           getMenus: () => items,

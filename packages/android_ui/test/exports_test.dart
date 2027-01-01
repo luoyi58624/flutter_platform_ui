@@ -43,7 +43,6 @@ void main() {
         'LoadingWidget',
         'Watermark',
         'DialogActions',
-        'MenuBar',
         'Notice',
         'PickerField',
       };

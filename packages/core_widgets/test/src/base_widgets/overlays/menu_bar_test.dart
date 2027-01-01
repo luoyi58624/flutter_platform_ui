@@ -10,8 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/el_test_app.dart';
 
 void main() {
-  Widget host(Widget child) => ElTestApp(
-    home: Center(child: SizedBox(width: 320, child: child)),
+  Widget host(Widget child) => App(
+    child: ElTestApp(
+      home: Center(child: SizedBox(width: 320, child: child)),
+    ),
   );
   Finder root(String name) => find.byWidgetPredicate((w) => w is Div && w.key == ValueKey<Object>(name));
 
@@ -66,8 +68,12 @@ void main() {
       host(
         MenuBar(
           key: key,
-          menuStyle: const MenuStyle(style: Style(bgColor: Color(0xff331144), width: 180))
-              .merge(const MenuStyle(style: Style(width: 200, minHeight: 52))),
+          style: .new(
+            vars: {
+              Tokens.menu: const MenuStyle(style: Style(bgColor: Color(0xff331144), width: 180))
+                  .merge(const MenuStyle(style: Style(width: 200, minHeight: 52))),
+            },
+          ),
           items: [
             MenuItem(
               title: '文件',

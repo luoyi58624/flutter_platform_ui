@@ -12,8 +12,8 @@ void main() {
           const Column(
             mainAxisSize: .min,
             children: [
-              WinMenuBar(
-                compact: true,
+              MenuBar(
+                style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(compact: true)}),
                 items: [
                   MenuItem(title: '文件(F)'),
                   MenuItem(title: '编辑(E)'),
@@ -42,7 +42,7 @@ void main() {
       t.view.devicePixelRatio = ratio;
       t.view.physicalSize = const Size(800, 600) * ratio;
       await build(380);
-      expect(t.getSize(find.byType(WinMenuBar)).height * ratio, closeTo(pixels, .001));
+      expect(t.getSize(find.byType(MenuBar)).height * ratio, closeTo(pixels, .001));
     }
     expect(t.getSize(find.byType(WinStatusBar)).height, 23);
     expect(find.text('UTF-8'), findsOne);
@@ -52,7 +52,7 @@ void main() {
     await build(230, scale: 2);
     expect(find.text('100%'), findsNothing);
     expect(find.text('第 1 行，第 1 列'), findsOne);
-    expect(t.getSize(find.byType(WinMenuBar)).height, greaterThan(20));
+    expect(t.getSize(find.byType(MenuBar)).height, greaterThan(20));
     expect(t.getSize(find.byType(WinStatusBar)).height, greaterThan(23));
   });
 }

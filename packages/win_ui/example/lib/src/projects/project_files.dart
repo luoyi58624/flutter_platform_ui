@@ -345,8 +345,8 @@ class _ProjectFilesState extends State<ProjectFiles> {
                   _caption(tiny, tight: size.width < 244 * textScale),
                 SizedBox(
                   width: double.infinity,
-                  child: WinMenuBar(
-                    globalShortcuts: host?.active ?? true,
+                  child: MenuBar(
+                    style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: host?.active ?? true)}),
                     items: [file, if (!tiny) edit, view, appearance],
                   ),
                 ),

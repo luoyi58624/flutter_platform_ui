@@ -49,7 +49,7 @@ class _TasksState extends HostWindowState<HostTasks> {
       _selected == null ? null : monitor.frame?.processes.where((p) => p.process.key == _selected).firstOrNull;
   bool _group = true;
   _Resource _resource = .cpu;
-  WinMenuBar? _menu;
+  MenuBar? _menu;
   Record? _menuState;
 
   @override
@@ -109,8 +109,8 @@ class _TasksState extends HostWindowState<HostTasks> {
     final state = (window.active, window.alwaysOnTop, _group, monitor.paused, busy, _tab);
     if (_menuState != state) {
       _menuState = state;
-      _menu = WinMenuBar(
-        globalShortcuts: window.active && !busy,
+      _menu = MenuBar(
+        style: .new(vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: window.active && !busy)}),
         items: [
           .new(
             title: '文件(F)',

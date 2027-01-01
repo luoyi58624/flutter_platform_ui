@@ -152,7 +152,7 @@ void main() {
         _host(
           Column(
             children: [
-              WinMenuBar(
+              MenuBar(
                 items: [
                   MenuItem(
                     title: '操作(F)',
@@ -391,7 +391,7 @@ void main() {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const WinMenuBar(items: [MenuItem(title: '编辑(E)')]),
+            const MenuBar(items: [MenuItem(title: '编辑(E)')]),
             ContextMenu(
               popupKey: popup,
               menus: [MenuItem(title: '命令', onPressed: () => activated++)],
@@ -433,7 +433,7 @@ void main() {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            WinMenuBar(
+            MenuBar(
               key: key,
               items: const [
                 MenuItem(title: '禁用', disabled: true),
@@ -490,10 +490,12 @@ void main() {
     final editor = FocusNode();
     addTearDown(editor.dispose);
     final actions = <String>[];
-    WinMenuBar command(String value, {bool local = false, bool disabled = false}) => WinMenuBar(
-      globalShortcuts: !local,
+    MenuBar command(String value, {bool local = false, bool disabled = false}) => MenuBar(
+      style: .new(
+        vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: !local, accessKey: (_) => 'x')},
+      ),
       disabled: disabled,
-      accessKey: (_) => 'x',
+
       items: [MenuItem(title: value, onPressed: () => actions.add(value))],
     );
     await tester.pumpWidget(
@@ -564,7 +566,7 @@ void main() {
     for (final host in <Widget>[
       const PopupMenu(menus: commands, child: _target),
       const ContextMenu(menus: commands, child: _target),
-      const WinMenuBar(
+      const MenuBar(
         items: [MenuItem(title: '视图(V)', children: commands)],
       ),
     ]) {
@@ -572,7 +574,7 @@ void main() {
       if (host is ContextMenu) {
         await tester.tap(anchor, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
       } else {
-        await tester.tap(host is WinMenuBar ? _root('视图(V)') : anchor);
+        await tester.tap(host is MenuBar ? _root('视图(V)') : anchor);
       }
       await tester.pumpAndSettle();
       final panel = tester.element(menu);
@@ -612,7 +614,7 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            const WinMenuBar(
+            const MenuBar(
               items: [
                 MenuItem(
                   title: '文件(F)',
@@ -673,7 +675,7 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            const WinMenuBar(items: [MenuItem(title: '文件(F)')]),
+            const MenuBar(items: [MenuItem(title: '文件(F)')]),
             PopupMenu(
               popupKey: popup,
               menus: const [branch],
@@ -703,7 +705,7 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            WinMenuBar(
+            MenuBar(
               items: [MenuItem(title: '保存(S)', onPressed: () => count++)],
             ),
             Focus(focusNode: editor, autofocus: true, child: _target),
@@ -828,7 +830,7 @@ void main() {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            WinMenuBar(
+            MenuBar(
               key: key,
               items: const [
                 MenuItem(title: '视图(V)', children: [branch]),

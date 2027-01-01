@@ -19,7 +19,7 @@ void main() {
         builder: (_, navigator) => navigator!,
         home: Column(
           children: [
-            WinMenuBar(
+            MenuBar(
               key: bar,
               items: const [
                 MenuItem(
