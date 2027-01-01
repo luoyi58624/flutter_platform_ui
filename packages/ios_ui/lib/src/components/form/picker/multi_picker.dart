@@ -11,27 +11,19 @@ class IosPickerState<T extends Object> extends PickerState<T> {
 
     _Wheel wheel(int column) {
       final options = snapshot.columns[column];
-      final active = column < snapshot.selected.length;
-      final index = active ? options.indexWhere((o) => o.value == snapshot.selected[column]) : 0;
-      return .new(
-        index: index,
-        count: math.max(1, options.length),
+      final selected = snapshot.selected.elementAtOrNull(column);
+      return _Wheel.options(
+        options,
+        options.indexWhere((o) => o.value == selected),
+        (value) => choose(column, value),
         autofocus: column == 0 && widget.autofocus,
         focusNode: focusNodes.putIfAbsent(column, FocusNode.new),
-        semanticLabel: switch (widget.columnLabels.elementAtOrNull(column)) {
-          String text => text,
-          _ => null,
-        },
-        disabled: !active || widget.disabled || widget.readOnly,
-        disabledAt: (i) => options.isEmpty || options[i].disabled,
-        textAt: (i) => options.isEmpty ? '—' : options[i].text,
-        childAt: (i) => options.isEmpty ? '—' : options[i].label ?? options[i].value.toString(),
-        onSelected: (i) => choose(column, options[i].value),
+        label: widget.columnLabels.elementAtOrNull(column),
+        disabled: widget.disabled || widget.readOnly,
       );
     }
 
     final wheels = _WheelGroup(
-      itemExtent: widget.itemExtent,
       visibleItemCount: widget.visibleItemCount,
       style: widget.style,
       theme: theme,

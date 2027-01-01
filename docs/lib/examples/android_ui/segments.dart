@@ -28,7 +28,11 @@ class const AndroidSegmentsExample({super.key}) extends HookWidget {
       children: [
         Picker<String>(
           visibleItemCount: 3,
-          itemExtent: 42,
+          style: const .new(
+            vars: {
+              Tokens.picker: PickerThemeData(itemStyle: .new(minHeight: 42)),
+            },
+          ),
           value: slot.value,
           columns: const [
             [

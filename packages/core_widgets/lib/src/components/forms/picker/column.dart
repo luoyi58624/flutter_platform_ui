@@ -75,7 +75,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
     final path = widget.path;
     final selected = option.value == widget.selected;
     final disabled = !widget.enabled || option.disabled;
-    final state = PickerOptionState(
+    final state = (
       option: option,
       column: widget.column,
       index: index,

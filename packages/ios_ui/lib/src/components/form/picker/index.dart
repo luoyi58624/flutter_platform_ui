@@ -55,17 +55,13 @@ class const IosPicker<T extends Object>({
   /// 读屏时的列名称。
   final String? semanticLabel,
 
-  /// 每行的最小高度。
-  final double itemExtent = 36,
-
   /// 可见行数，使用奇数使选中行始终居中。
   final int visibleItemCount = 5,
 
   /// 滚轮外观，文字与图标样式由行继承。
   final Style? style,
 }) extends ModelValue<T> {
-  this
-    : assert(itemExtent > 0 && itemExtent < double.infinity), assert(visibleItemCount > 0 && visibleItemCount % 2 == 1);
+  this : assert(visibleItemCount > 0 && visibleItemCount % 2 == 1);
 
   @override
   State<IosPicker<T>> createState() => _PickerState<T>();
@@ -88,22 +84,18 @@ class _PickerState<T extends Object> extends State<IosPicker<T>>
     final current = items.indexWhere((item) => !item.disabled && item.value == value);
     final index = current < 0 ? items.indexWhere((item) => !item.disabled) : current;
     return _WheelGroup(
-      itemExtent: widget.itemExtent,
       visibleItemCount: widget.visibleItemCount,
       style: widget.style,
       theme: ._of(context, widget.style),
       columns: [
-        .new(
-          index: math.max(0, index),
-          count: items.length,
-          disabled: widget.disabled || index < 0,
+        _Wheel.options(
+          items,
+          index,
+          setValue,
+          disabled: widget.disabled,
           autofocus: widget.autofocus,
           focusNode: widget.focusNode,
-          semanticLabel: widget.semanticLabel,
-          disabledAt: (i) => items[i].disabled,
-          textAt: (i) => items[i].text,
-          childAt: (i) => items[i].label ?? items[i].value.toString(),
-          onSelected: (i) => setValue(items[i].value),
+          label: widget.semanticLabel,
         ),
       ],
     );
@@ -130,7 +122,6 @@ class const _WheelGroup({
   required final List<_Wheel> columns,
   required final IosPickerThemeData theme,
   final Style? style,
-  final double? itemExtent,
   final int visibleItemCount = 5,
 }) extends StatelessWidget {
   @override
@@ -138,8 +129,8 @@ class const _WheelGroup({
     IosComponents.of(context);
     final vars = Div.of(context);
     final itemStyle = theme.itemStyle;
-    final height = itemStyle?.height;
-    final min = itemExtent ?? (height is num && height.isFinite ? height.toDouble() : 36.0);
+    final height = itemStyle?.minHeight ?? itemStyle?.height;
+    final min = height is num && height.isFinite ? height.toDouble() : 36.0;
     final fontSize = itemStyle?.fontSize ?? style?.fontSize ?? 21;
     final extent = math.max(min, MediaQuery.textScalerOf(context).scale(fontSize) * 1.25 + 6);
     final contrast = MediaQuery.highContrastOf(context);
@@ -169,7 +160,13 @@ class const _WheelGroup({
                         Expanded(
                           child: _WheelView(column: column, extent: extent, contrast: contrast, itemStyle: itemStyle),
                         ),
-                        if (column.unit case final unit?) _FixedUnit(text: unit),
+                        if (column.unit case final unit?)
+                          ExcludeSemantics(
+                            child: Div(
+                              style: const .new(maxWidth: 32, fontSize: 13, maxLines: 1, textOverflow: .ellipsis),
+                              child: unit,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -180,17 +177,6 @@ class const _WheelGroup({
       ),
     );
   }
-}
-
-/// 固定单位不跟随数字滚动。长名称在窄屏下让位于数值。
-class const _FixedUnit({required final String text}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Div(
-      style: const .new(maxWidth: 32, fontSize: 13, maxLines: 1, textOverflow: .ellipsis),
-      child: text,
-    ),
-  );
 }
 
 /// 用索引描述列，长年份区间仅按需构建可见行，不预分配整列 Widget。
@@ -208,6 +194,28 @@ class const _Wheel({
   final int flex = 1,
   final String? unit,
 }) {
+  /// 单列与级联列用相同的选项和读屏文本；没有有效值的列只读，空列显示占位。
+  static _Wheel options<T extends Object>(
+    List<PickerOption<T>> items,
+    int index,
+    ValueChanged<T> select, {
+    required bool disabled,
+    required bool autofocus,
+    FocusNode? focusNode,
+    Object? label,
+  }) => .new(
+    index: math.max(0, index),
+    count: math.max(1, items.length),
+    disabled: disabled || index < 0,
+    autofocus: autofocus,
+    focusNode: focusNode,
+    semanticLabel: label is String ? label : null,
+    disabledAt: (i) => items.isEmpty || items[i].disabled,
+    textAt: (i) => items.isEmpty ? '—' : items[i].text,
+    childAt: (i) => items.isEmpty ? '—' : items[i].label ?? items[i].value.toString(),
+    onSelected: (i) => select(items[i].value),
+  );
+
   /// 从指定行起查找可用项，不跨越首尾边界。
   int? find(int start, int step) {
     for (var i = start; i >= 0 && i < count; i += step) {

@@ -7,19 +7,7 @@ import 'picker.dart';
 import 'picker_field.dart';
 
 /// 合法时间列的不可变快照，各列已按上游选择和上下界过滤。
-@immutable
-class TimePickerResolution {
-  TimePickerResolution({required List<List<int>> columns, required List<int> selected})
-    : columns = List.unmodifiable(columns.map((c) => List<int>.unmodifiable(c))),
-      selected = List.unmodifiable(selected);
-
-  /// 小时/分钟，以及可选的秒。
-  final List<List<int>> columns;
-  final List<int> selected;
-
-  /// 组合后的当天时间，不含日期。
-  Duration get duration => TimePicker.duration(selected);
-}
+typedef TimePickerResolution = ({List<List<int>> columns, List<int> selected, Duration duration});
 
 /// 当天时间的确认式字段。默认提供小时/分钟列，品牌可替换为表盘。
 /// 步长按各单位的零点对齐；选择距离请求时间最近的合法刻度，同距取较早者。
@@ -107,17 +95,18 @@ class TimePicker({
     List<int> column(int start, int length, int stride, int step) {
       final first = (math.max(_first, start) - start) ~/ stride;
       final last = (math.min(_last, start + length - 1) - start) ~/ stride;
-      return [for (var i = first; i <= last; i++) i * step];
+      return .unmodifiable([for (var i = first; i <= last; i++) i * step]);
     }
 
     final time = Duration(microseconds: _micros(index));
-    return .new(
-      columns: [
+    return (
+      duration: time,
+      columns: .unmodifiable([
         column(0, _count, _perHour, hourStep),
         column(index - index % _perHour, _perHour, _perMinute, minuteStep),
         if (showSeconds) column(index - index % _perMinute, _perMinute, 1, secondStep),
-      ],
-      selected: [time.inHours, time.inMinutes % 60, if (showSeconds) time.inSeconds % 60],
+      ]),
+      selected: .unmodifiable([time.inHours, time.inMinutes % 60, if (showSeconds) time.inSeconds % 60]),
     );
   }
 

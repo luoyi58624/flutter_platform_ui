@@ -21,7 +21,7 @@ class const PickerThemeData({
   /// 列标题。
   final Style? labelStyle,
 
-  /// 每项的内容和状态。
+  /// 每项的内容和状态。minHeight 是最小行高，大字号仍可向上撑开。
   final Style? itemStyle,
 }) implements ElMergeModel<PickerThemeData> {
   @override
@@ -56,35 +56,16 @@ class const PickerOption<T extends Object>({
 }
 
 /// 一次解析的不可变快照。无可用项的列会截断 selected，但不篡改外部业务模型。
-@immutable
-class PickerResolution<T extends Object> {
-  PickerResolution({required List<List<PickerOption<T>>> columns, required List<T> selected})
-    : columns = List.unmodifiable(columns.map((c) => List<PickerOption<T>>.unmodifiable(c))),
-      selected = List.unmodifiable(selected);
+typedef PickerResolution<T extends Object> = ({List<List<PickerOption<T>>> columns, List<T> selected});
 
-  /// 当前路径下的候选列和已解析的有效选择前缀。
-  final List<List<PickerOption<T>>> columns;
-  final List<T> selected;
-}
-
-/// 选项的只读外观状态；品牌层不接管选择或焦点。
-@immutable
-class const PickerOptionState<T extends Object>({
-  /// 当前行的业务数据。
-  required final PickerOption<T> option,
-
-  /// 从零开始的列号和列内索引。
-  required final int column,
-  required final int index,
-
-  /// 是否为当前列解析后的选中项，可能是未提交的回退值。
-  required final bool selected,
-
-  /// 当前行是否禁止交互，包含只读状态。
-  required final bool disabled,
-
-  /// 所在列具有键盘焦点且当前行选中。
-  required final bool focused,
+/// 行外观只读的快照。selected 包含界面回退，disabled 包含列只读，focused 只标记聚焦列的选中行。
+typedef PickerOptionState<T extends Object> = ({
+  PickerOption<T> option,
+  int column,
+  int index,
+  bool selected,
+  bool disabled,
+  bool focused,
 });
 
 /// 独立滚动的多列选择器。options 提供级联树，columns 提供互不关联的列，二选一。
@@ -109,47 +90,35 @@ class const Picker<T extends Object>({
   /// 初次挂载时请求第一列的焦点。
   final bool autofocus = false,
 
-  /// 可视行数与最小行高；大字号至少保持 scale(24)+24。
+  /// 可视行数。行高由 [PickerThemeData.itemStyle] 与系统文字缩放共同决定。
   final int visibleItemCount = 5,
-  final double? itemExtent,
 
   /// 容器外观；标题和选项通过 [Tokens.picker] 覆盖。
   final Style? style,
 }) extends ModelValue<List<T>> {
-  this
-    : assert((options == null) != (columns == null), 'options 与 columns 必须提供且只提供一个'),
-      assert(visibleItemCount > 0),
-      assert(itemExtent == null || itemExtent > 0 && itemExtent < double.infinity);
+  this : assert((options == null) != (columns == null), 'options 与 columns 必须提供且只提供一个'), assert(visibleItemCount > 0);
 
   /// 解析合法路径，不写回传入集合或外部模型。
   PickerResolution<T> resolve(List<T> requested) {
     final result = <List<PickerOption<T>>>[];
     final selected = <T>[];
-    var current = options;
     final visited = <List<PickerOption<T>>>{};
-    var index = 0;
-    while (columns != null ? index < columns!.length : current != null && current.isNotEmpty) {
-      final choices = columns != null ? columns![index] : current!;
-      if (columns == null && !visited.add(choices)) {
-        throw ArgumentError('Picker.options 不能包含循环引用');
-      }
+    var choices = columns?.firstOrNull ?? options;
+    while (choices != null && (columns != null || choices.isNotEmpty)) {
+      if (columns == null && !visited.add(choices)) throw ArgumentError('Picker.options 不能包含循环引用');
       assert(choices.map((o) => o.value).toSet().length == choices.length, 'Picker 同列业务值必须唯一');
-      result.add(choices);
-      if (selected.length == index) {
-        final requestedValue = requested.length > index ? requested[index] : null;
-        final choice =
-            choices.where((o) => !o.disabled && o.value == requestedValue).firstOrNull ??
-            choices.where((o) => !o.disabled).firstOrNull;
-        if (choice != null) {
-          selected.add(choice.value);
-          current = choice.children;
-        } else {
-          current = null;
-        }
-      }
-      index++;
+      final index = result.length;
+      result.add(.unmodifiable(choices));
+      // 独立列在首个空列之后仍要展示，但不能产生跳过空列的无效选择。
+      final value = requested.elementAtOrNull(index);
+      final enabled = choices.where((o) => !o.disabled);
+      final choice = selected.length == index
+          ? enabled.where((o) => o.value == value).firstOrNull ?? enabled.firstOrNull
+          : null;
+      if (choice != null) selected.add(choice.value);
+      choices = columns == null ? choice?.children : columns!.elementAtOrNull(index + 1);
     }
-    return .new(columns: result, selected: selected);
+    return (columns: .unmodifiable(result), selected: .unmodifiable(selected));
   }
 
   @override
@@ -273,7 +242,8 @@ class PickerState<T extends Object> extends State<Picker<T>>
     themeData = StyleContext(context).getVar<PickerThemeData>(Tokens.picker)?.merge(local) ?? local;
     final data = resolved;
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
-    final extent = math.max(widget.itemExtent ?? 48, scaler.scale(24) + 24);
+    final min = themeData?.itemStyle?.minHeight;
+    final extent = math.max(min is num && min.isFinite ? min.toDouble() : 48.0, scaler.scale(24) + 24);
     return Div(
       style: widget.style,
       semantics: .new(container: true, explicitChildNodes: true),

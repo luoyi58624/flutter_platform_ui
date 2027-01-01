@@ -27,4 +27,4 @@
 
 ## 尺寸与辅助操作
 
-`itemExtent` 表示最小行高，`visibleItemCount` 使用正奇数，默认五行。聚焦后可按上下方向键逐项调节，按 Home 或 End 选中首个或末个可用项。读屏软件也可以增减。需要点保存后再提交时，参阅[设置列表里的草稿示例](./list_section)。
+在 `Tokens.picker` 中通过 `PickerThemeData.itemStyle.minHeight` 设置最小行高，`visibleItemCount` 使用正奇数，默认五行。聚焦后可按上下方向键逐项调节，按 Home 或 End 选中首个或末个可用项。读屏软件也可以增减。需要点保存后再提交时，参阅[设置列表里的草稿示例](./list_section)。

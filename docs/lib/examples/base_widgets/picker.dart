@@ -65,7 +65,6 @@ class const CityPicker({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Picker<String>(
-    itemExtent: 38,
     visibleItemCount: 3,
     columnLabels: const ['Region', 'City'],
     options: options,
@@ -73,6 +72,7 @@ class const CityPicker({
       vars: {
         Tokens.picker: PickerThemeData(
           itemStyle: .new(
+            minHeight: 38,
             borderRadius: .circular(8),
             onSelected: const .new(
               bgColor: .new(0xffdbf4e9),
