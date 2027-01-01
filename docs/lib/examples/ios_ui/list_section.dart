@@ -83,17 +83,17 @@ class _Reminders extends HookWidget {
       header: 'Reminders',
       footer: 'Changes apply to this trip only.',
       children: [
-        IosListTile(
+        ListTile(
           title: 'Alerts',
           trailing: Switch(modelValue: enabled, semanticLabel: 'Alerts'),
         ),
-        IosListTile(
+        ListTile(
           title: 'Time',
-          additionalInfo: '${hour.value} AM',
+          trailing: '${hour.value} AM',
           disabled: !enabled.value,
           onTap: (_) => chooseTime(),
         ),
-        const IosListTile(title: 'Repeat', additionalInfo: 'Daily'),
+        const ListTile(title: 'Repeat', trailing: 'Daily'),
       ],
     );
     // #endregion usage

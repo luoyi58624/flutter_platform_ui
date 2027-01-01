@@ -55,7 +55,7 @@ class const SizeDialog({super.key, required final String selected})
       mainAxisSize: .min,
       children: [
         for (final label in ['Small', 'Medium', 'Large'])
-          AndroidListTile(
+          ListTile(
             title: label,
             selected: label == selected,
             onTap: (_) => Navigator.pop(context, label),

@@ -1,5 +1,4 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Divider, ListTile;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
@@ -21,6 +20,8 @@ void main() {
   }
 
   final rows = find.byType(ListTile);
+  Div surface(Finder tile) =>
+      find.descendant(of: tile, matching: find.byType(Div)).first.evaluate().single.widget as Div;
   final waves = find.byWidgetPredicate(
     (w) => w is Div && w.style?.bgColor != null && w.style?.animation?.isNotEmpty == true,
   );
@@ -28,12 +29,12 @@ void main() {
   testWidgets('分组行沿用 M2 预设配色，按单行、双行和实际内容确定高度', (tester) async {
     await tester.pumpWidget(
       host(
-        const AndroidListGroup(
+        const ListGroup(
           divider: Divider(),
           children: [
-            AndroidListTile(leading: Icons.home, title: '首页'),
-            AndroidListTile(title: '设置', subtitle: '主题和排版', trailing: Icons.settings),
-            AndroidListTile(title: SizedBox(height: 80)),
+            ListTile(leading: Icons.home, title: '首页'),
+            ListTile(title: '设置', subtitle: '主题和排版', trailing: Icons.settings),
+            ListTile(title: SizedBox(height: 80)),
           ],
         ),
       ),
@@ -43,24 +44,24 @@ void main() {
     expect(tester.getSize(rows.at(1)).height, 72);
     expect(tester.getSize(rows.last).height, 96);
     expect(find.byType(Divider), findsNWidgets(2));
-    expect(tester.widget<ListTile>(rows.first).style?.color, const Color(0xff242424));
+    expect(surface(rows.first).style?.color, const Color(0xff242424));
   });
 
   testWidgets('M2 分组覆盖品牌行距和字号，局部行样式仍优先，嵌套行不继承外组', (tester) async {
     const title = SizedBox.square(dimension: 10);
     const children = [
-      AndroidListTile(title: title, leading: Icons.home),
-      AndroidListTile(title: '设置', style: .new(fontSize: 19)),
-      AndroidListTile(title: AndroidListTile(title: '嵌套')),
+      ListTile(title: title, leading: Icons.home),
+      ListTile(title: '设置', style: .new(fontSize: 19)),
+      ListTile(title: ListTile(title: '嵌套')),
     ];
     for (final gap in [8.0, 16.0]) {
       await tester.pumpWidget(
-        host(AndroidListGroup(spacing: gap, leadingWidth: 36, itemStyle: const .new(fontSize: 17), children: children)),
+        host(ListGroup(spacing: gap, leadingWidth: 36, itemStyle: const .new(fontSize: 17), children: children)),
       );
       expect(tester.getTopLeft(find.byWidget(title)).dx - tester.getTopLeft(rows.first).dx, 16 + 36 + gap);
-      final tiles = tester.widgetList<ListTile>(rows).toList();
+      final tiles = [for (var i = 0; i < 4; i++) surface(rows.at(i))];
       expect(tiles.map((row) => row.style?.fontSize), [17, 19, 17, 16]);
-      expect(tiles.last.spacing, 16);
+      expect((tiles.last.child! as Row).spacing, 16);
     }
   });
 
@@ -71,12 +72,12 @@ void main() {
         host(
           const Div(
             style: .new(vars: {ThemeType.primary: primary, Tokens.listTile: Style(minHeight: 60, iconSize: 30)}),
-            child: AndroidListTile(title: '选中', selected: true, style: .new(minHeight: 64)),
+            child: ListTile(title: '选中', selected: true, style: .new(minHeight: 64)),
           ),
           brightness: mode,
         ),
       );
-      final tile = tester.widget<ListTile>(rows);
+      final tile = surface(rows);
       expect(tile.selected, isTrue);
       expect(tile.style?.bgColor, primary.withValues(alpha: mode == .dark ? .16 : .08));
       // 选中色仍决定背景；遇到对比不足的主题色，正文必须向黑或白调整。
@@ -94,20 +95,20 @@ void main() {
     var actions = 0;
     await tester.pumpWidget(
       host(
-        AndroidListGroup(
+        ListGroup(
           children: [
-            AndroidListTile(
+            ListTile(
               title: '文档',
               onTap: (_) => taps++,
               trailing: IconButton(icon: Icons.more_vert, onTap: (_) => actions++),
             ),
-            AndroidListTile(title: '禁用', disabled: true, onTap: (_) => taps++),
-            const AndroidListTile(title: '说明'),
+            ListTile(title: '禁用', disabled: true, onTap: (_) => taps++),
+            const ListTile(title: '说明'),
           ],
         ),
       ),
     );
-    expect(tester.widget<ListTile>(rows.first).style?.onTap?.bgColor, isNull);
+    expect(surface(rows.first).style?.onTap?.bgColor, isNull);
     for (final i in [1, 2, 0]) {
       final press = await tester.startGesture(tester.getCenter(rows.at(i)));
       await tester.pump();

@@ -21,11 +21,11 @@ class _SwitchExampleState extends State<SwitchExample> {
   @override
   Widget build(BuildContext context) => MyCard(
     title: '通知偏好',
-    child: AndroidListGroup(
+    child: ListGroup(
       children: [
         Switch(
           key: const Key('notifications'),
-          labelBuilder: (indicator) => AndroidListTile(title: '接收通知', subtitle: '关闭后保留偏好', trailing: indicator),
+          labelBuilder: (indicator) => ListTile(title: '接收通知', subtitle: '关闭后保留偏好', trailing: indicator),
           modelValue: _notifications,
         ),
         const Divider(),
@@ -65,7 +65,7 @@ class _SyncSettingState extends State<_SyncSetting> {
   @override
   Widget build(BuildContext context) => Switch(
     key: const Key('sync'),
-    labelBuilder: (indicator) => AndroidListTile(title: '跨设备同步', subtitle: _status, trailing: indicator),
+    labelBuilder: (indicator) => ListTile(title: '跨设备同步', subtitle: _status, trailing: indicator),
     onChanged: _save,
   );
 }

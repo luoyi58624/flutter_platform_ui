@@ -48,15 +48,15 @@ class _NavigationExampleState extends State<NavigationExample> {
             onPageChanged: (page) => setState(() => _index = page),
             children: [
               const Center(
-                child: AndroidListTile(leading: Icons.headphones, title: '漫步湖畔', subtitle: '城市声音 · 第 8 期'),
+                child: ListTile(leading: Icons.headphones, title: '漫步湖畔', subtitle: '城市声音 · 第 8 期'),
               ),
               Center(
                 child: _saved
-                    ? const AndroidListTile(leading: Icons.favorite, title: '漫步湖畔', subtitle: '城市声音 · 第 8 期')
-                    : const AndroidListTile(leading: Icons.favorite_border, title: '暂无收藏', subtitle: '点击顶栏爱心收藏节目'),
+                    ? const ListTile(leading: Icons.favorite, title: '漫步湖畔', subtitle: '城市声音 · 第 8 期')
+                    : const ListTile(leading: Icons.favorite_border, title: '暂无收藏', subtitle: '点击顶栏爱心收藏节目'),
               ),
               const Center(
-                child: AndroidListTile(leading: Icons.history, title: '清晨的街道', subtitle: '城市声音 · 第 7 期'),
+                child: ListTile(leading: Icons.history, title: '清晨的街道', subtitle: '城市声音 · 第 7 期'),
               ),
             ],
           ),

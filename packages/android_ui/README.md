@@ -102,13 +102,13 @@ const Div(
 - 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
 - `RadioGroup<T>` 中用 `Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
 - 表单：Form、FormItem、Input、Input.textarea、InputNumber、Select / Select.multi、Picker、DatePicker、TimePicker、Slider、Radio、Checkbox、Switch。
-- 分组和数据：原来使用裸分组的地方改用 CheckboxGroup、RadioGroup、AndroidTagGroup、AndroidListGroup。选项、列、节点等沿用 SelectOption、TableColumn、TreeItem 等模型。
-- [列表行](example/lib/src/examples/list_tile.dart)：`AndroidListTile` 的单行、双行最小高度分别为 56、72。默认前缀给图标和头像预留 40，标题从起边 72 开始；没有前缀时从 16 开始。要让空前缀行也对齐，给 `AndroidListGroup` 设置 `leadingWidth: 40`。默认带前缀的[缩进分隔线](example/lib/src/examples/list_settings.dart)用 `AndroidListTile.titleInset`，自定义宽度或间距时按实际留白调整。
+- 分组和数据：原来使用裸分组的地方改用 CheckboxGroup、RadioGroup、AndroidTagGroup、ListGroup。选项、列、节点等沿用 SelectOption、TableColumn、TreeItem 等模型。
+- [列表行](example/lib/src/examples/list_tile.dart)：`ListTile` 的单行、双行最小高度分别为 56、72。默认前缀给图标和头像预留 40，标题从起边 72 开始；没有前缀时从 16 开始。要让空前缀行也对齐，给 `ListGroup` 设置 `leadingWidth: 40`。默认带前缀的[缩进分隔线](example/lib/src/examples/list_settings.dart)用 `ListTile.titleInset`，自定义宽度或间距时按实际留白调整。
 - 行尾直接传时间、数量等短文本即可，超长会单行省略。独立操作传 `IconButton` 或 `Switch`，不会再次激活整行；整行控制同一个开关用 `Switch(label: '接收通知')`。
 - `AndroidTree` 默认文本过长时，鼠标[停在文件名上](example/screenshots/m2-tree-preview-hover.png)或用键盘定位（[浅色](example/screenshots/m2-tree-preview-wide.png)、[暗色 RTL](example/screenshots/m2-tree-preview-end.png)），停留半秒即可查看全名。鼠标移出或树持焦时按 Escape 收起，点击相邻文件仍然有效。自定义内容不自动添加提示。
 - 命令：AndroidMenu 和 AndroidMenuBar 用 `items`；AndroidPopupMenu 和 AndroidContextMenu 用 `menus` 或 `getMenus`。都接受 MenuItem，使用 `children` 声明级联；快捷键只在菜单焦点范围执行。
 - 亮色下，已有投影的卡片和浮层不再叠加装饰性外框。暗色下可用细边区分相近的底色。参见[搜索下拉面板](example/lib/src/examples/dropdown.dart)，输入框的焦点线与候选面板的外框分别处理。
-- [命令菜单](example/lib/src/examples/menu.dart)默认最小宽度 196，长标题、快捷键和大字可撑宽，最终受视口限制。可像[文件操作](example/lib/src/examples/popup_menu.dart)一样用 `MenuStyle(style: .new(minWidth: 168))` 调整。窄屏先隐藏快捷键提示，再收紧图标槽；组合键仍可用。默认暗色面板随海拔提亮，显式指定底色不再叠加。自定义菜单中的 `AndroidListTile` 最小高度为 48，副标题和大字仍可撑高。
+- [命令菜单](example/lib/src/examples/menu.dart)默认最小宽度 196，长标题、快捷键和大字可撑宽，最终受视口限制。可像[文件操作](example/lib/src/examples/popup_menu.dart)一样用 `MenuStyle(style: .new(minWidth: 168))` 调整。窄屏先隐藏快捷键提示，再收紧图标槽；组合键仍可用。默认暗色面板随海拔提亮，显式指定底色不再叠加。自定义菜单中的 `ListTile` 最小高度为 48，副标题和大字仍可撑高。
 - 浮层与反馈：AndroidDropdown、AndroidFloatingToolbar、AndroidDialog、AndroidDrawer、AndroidTooltip、AndroidToast、AndroidMessage。完整名称以[公开入口](lib/android_ui.dart)为准。
 - `AndroidDialogConfirm` 在[横屏键盘上方](example/screenshots/m2-dialog-compact-landscape.png)优先保留输入与按钮热区。两行操作放不下时，可以在操作区滚动，也可用 Tab 或 Shift+Tab [显露当前操作](example/screenshots/m2-dialog-scroll-confirm.png)。
 
@@ -144,7 +144,7 @@ AndroidMoreButton(
 
 - 在 `main()` 中设置 `Components.instance = const AndroidComponents();`。默认样式来自 `AndroidComponents.style`，应用级覆盖写在 `App.style`。
 - 自定义应用图标时，继承 `AndroidComponents` 并覆写 `icons`，在入口使用这份预设。只改局部变量用 `Div.style.vars`。
-- `Switch(label: '接收通知', modelValue: notifications)` 将整行作为一个开关。标题、说明和滑块共用焦点与读屏操作；只有滑块区接受横拖。若同一行还需要独立按钮，使用 `AndroidListTile` 和单独的 `Switch`，不要在整行开关上再包点击事件。
+- `Switch(label: '接收通知', modelValue: notifications)` 将整行作为一个开关。标题、说明和滑块共用焦点与读屏操作；只有滑块区接受横拖。若同一行还需要独立按钮，使用 `ListTile` 和单独的 `Switch`，不要在整行开关上再包点击事件。
 - `AndroidComponents.selectionStyle` 默认使用 `AndroidSelectionStyle`。右键菜单、手柄定位和放大镜沿用核心；浮动工具栏追加分享、打开链接和系统文本处理。表单错误显示在正文下方时，默认水滴绕尖端收小，不移动原有拖动区域，也不改变 iOS 选区杆或自定义手柄。`AndroidSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - 定制句柄时，覆写选区样式的 `handleBuilder`，也可以直接复用 `buildAndroidHandle` 或 `buildIosHandle`。定制放大镜时，覆写 `magnifierSize` 或 `magnifierBuilder`。`AndroidMenuStyle` 是核心 `PlatformMenuStyle` 的兼容别名。
 

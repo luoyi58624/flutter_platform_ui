@@ -24,9 +24,9 @@ void main() {
   }
 
   void selected(WidgetTester t, String name) {
-    final row = find.descendant(of: at(name), matching: find.byType(WinListItem));
+    final row = find.descendant(of: at(name), matching: find.byType(ListTile));
     expect(row.hitTestable(), findsOneWidget);
-    expect(t.widget<WinListItem>(row).selected, isTrue);
+    expect(t.widget<ListTile>(row).selected, isTrue);
   }
 
   for (final aero in [true, false]) {

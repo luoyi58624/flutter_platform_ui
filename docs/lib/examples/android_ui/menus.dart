@@ -38,7 +38,7 @@ class AndroidMenusExample extends HookWidget {
         ),
         AndroidContextMenu(
           getMenus: () => actions,
-          child: AndroidListTile(
+          child: ListTile(
             leading: starred.value ? Icons.star : Icons.star_border,
             title: 'Trip.pdf',
             trailing: AndroidPopupMenu(

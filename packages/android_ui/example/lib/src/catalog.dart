@@ -118,7 +118,7 @@ class Exhibit {
       '数据展示',
       'list_tile',
       '列表行',
-      'AndroidListTile',
+      'ListTile',
       Icons.view_list,
       ListTileExample(),
       maxWidth: 600,

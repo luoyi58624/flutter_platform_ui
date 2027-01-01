@@ -66,6 +66,8 @@ export 'package:core_widgets/base_widgets.dart'
         Divider,
         GroupBox,
         GroupBoxThemeData,
+        ListGroup,
+        ListTile,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -114,7 +116,6 @@ export 'package:core_widgets/foundation.dart' show Shortcut;
 export 'src/app/index.dart' show WinComponents, WinFluent, WinLabels;
 export 'src/menus/index.dart';
 export 'src/components/index.dart';
-export 'src/components/data/list_item/index.dart' show WinListItem;
 export 'src/windows/window/index.dart'
     show
         WinWindowHost,

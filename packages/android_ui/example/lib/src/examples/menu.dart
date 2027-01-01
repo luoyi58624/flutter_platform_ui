@@ -66,7 +66,7 @@ class _MenuExampleState extends State<MenuExample> {
         },
       );
     final files = AndroidCard(
-      child: AndroidListGroup(
+      child: ListGroup(
         children: [
           Padding(
             padding: const .symmetric(horizontal: 16, vertical: 14),
@@ -91,7 +91,7 @@ class _MenuExampleState extends State<MenuExample> {
             ),
           ),
           for (final file in ordered)
-            AndroidListTile(
+            ListTile(
               key: ValueKey(file.name),
               title: file.name,
               leading: _stars.contains(file.name) ? Icons.star : file.icon,

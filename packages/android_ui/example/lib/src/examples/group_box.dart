@@ -18,7 +18,7 @@ class GroupBoxExample extends StatelessWidget {
         ),
         GroupBox(
           title: '通知设置',
-          child: AndroidListTile(title: '接收活动通知', trailing: Switch(value: true)),
+          child: ListTile(title: '接收活动通知', trailing: Switch(value: true)),
         ),
       ],
     ),

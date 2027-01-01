@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show ListTile;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 import 'package:android_ui/src/core.dart';
@@ -17,16 +16,13 @@ void main() {
         AndroidTestHost.build(
           const SizedBox(
             width: 320,
-            child: AndroidListGroup(
-              divider: Padding(
-                padding: EdgeInsetsDirectional.only(start: AndroidListTile.titleInset),
-                child: Divider(),
-              ),
+            child: ListGroup(
+              divider: Padding(padding: EdgeInsetsDirectional.only(start: 72), child: Divider()),
               children: [
-                AndroidListTile(leading: Icons.home, title: '首页', trailing: Icons.chevron_right),
-                AndroidListTile(leading: avatar, title: '头像', subtitle: '介绍'),
-                AndroidListTile(leading: wide, title: '宽图'),
-                AndroidListTile(title: '纯文本'),
+                ListTile(leading: Icons.home, title: '首页', trailing: Icons.chevron_right),
+                ListTile(leading: avatar, title: '头像', subtitle: '介绍'),
+                ListTile(leading: wide, title: '宽图'),
+                ListTile(title: '纯文本'),
               ],
             ),
           ),
@@ -57,7 +53,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidListTile(
+          child: ListTile(
             title: '文档',
             onTap: (_) => taps++,
             trailing: IconButton(icon: Icons.more_vert, onTap: (_) => actions++),
@@ -82,7 +78,7 @@ void main() {
         AndroidTestHost.build(
           SizedBox(
             width: 320,
-            child: AndroidListTile(
+            child: ListTile(
               title: '文件',
               disabled: disabled,
               onTap: (_) => actions += 10,
@@ -109,7 +105,7 @@ void main() {
     t.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     for (final tight in [true, false]) {
-      const row = AndroidListTile(leading: Icons.star, title: title, subtitle: description, trailing: custom);
+      const row = ListTile(leading: Icons.star, title: title, subtitle: description, trailing: custom);
       await t.pumpWidget(
         AndroidTestHost.build(
           Div(
@@ -140,7 +136,7 @@ void main() {
         AndroidTestHost.build(
           Div(
             style: .new(minWidth: tight ? 248 : 0, maxWidth: 248),
-            child: const AndroidListTile(leading: Icons.star, title: '标题', trailing: wide),
+            child: const ListTile(leading: Icons.star, title: '标题', trailing: wide),
           ),
         ),
       );
@@ -161,7 +157,7 @@ void main() {
         AndroidTestHost.build(
           SizedBox(
             width: width,
-            child: const AndroidListTile(title: '标题', subtitle: '说明', trailing: note, disabled: true),
+            child: const ListTile(title: '标题', subtitle: '说明', trailing: note, disabled: true),
           ),
         ),
       );
@@ -190,7 +186,7 @@ void main() {
               child: Column(
                 mainAxisSize: .min,
                 children: [
-                  AndroidListTile(title: '当前', selected: true, onTap: (_) {}),
+                  ListTile(title: '当前', selected: true, onTap: (_) {}),
                   AndroidMenu(
                     style: .new(style: .new(bgColor: surface)),
                     items: const [AndroidMenuItem(title: '选中', selected: true)],
@@ -203,7 +199,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final tile = t.widget<ListTile>(rows).style!;
+      final tile = t.widget<Div>(find.descendant(of: rows, matching: find.byType(Div)).first).style!;
       final menu = find.ancestor(
         of: slot('选中'),
         matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.checked == true),
@@ -233,7 +229,7 @@ void main() {
       AndroidTestHost.build(
         AndroidPopupMenu(
           popupKey: key,
-          builder: (_) => const AndroidListTile(title: '打开', subtitle: '最近文件'),
+          builder: (_) => const ListTile(title: '打开', subtitle: '最近文件'),
           child: const SizedBox.square(dimension: 48),
         ),
       ),

@@ -53,7 +53,7 @@
 | `IosPicker<T>` | 单列定高滚轮，停稳后提交业务值，跳过禁用项 |
 | `IosAlertDialog` | 确认或取消，可在关闭前异步检查 |
 | `IosContextMenu` | 触屏长按或鼠标右击打开上下文菜单 |
-| `IosListSection`、`IosListTile` | 平面或内缩分组，组合标题、说明和独立的行尾操作 |
+| `IosListSection`、`ListTile` | 平面或内缩分组，组合标题、说明和独立的行尾操作 |
 
 开关、滑块、分段选择器、输入框和滚轮用 `value` 设置初值，或传 `modelValue` 双向绑定；用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。
 

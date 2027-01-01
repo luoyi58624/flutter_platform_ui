@@ -11,6 +11,7 @@ import '../basic/divider/divider.dart' show DividerState;
 import '../basic/group_box/group_box.dart' show GroupBoxState;
 import '../basic/icon_button/default.dart' show DefaultIconButtonState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonThemeData;
+import '../data/list_tile/index.dart' show ListTileState;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
 import '../forms/form/form.dart' show DefaultFormItemState, FormItemState, FormState;
@@ -142,6 +143,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 列表行的布局、点击和读屏激活在所有平台共用。
+  ListTileState createListTileState() => .new();
 
   /// 标题和正文共用语义边界，平台决定标题与边线的布局。
   GroupBoxState createGroupBoxState() => .new();

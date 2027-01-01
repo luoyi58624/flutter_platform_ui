@@ -85,7 +85,7 @@ class _Navigation extends State<NavigationSample> {
                     const WinPersonPicture(name: '张晓明', size: 72),
                     const DemoLine('张晓明'),
                     const DemoLine('Windows · 本地帐户'),
-                    WinListItem(title: '返回主页', leading: const WinIcon(.back), onTap: (_) => _go(0)),
+                    ListTile(title: '返回主页', leading: const WinIcon(.back), onTap: (_) => _go(0)),
                   ],
                 ],
               ),
@@ -122,7 +122,7 @@ class _People extends State<PeopleSample> {
     crossAxisAlignment: .stretch,
     children: [
       for (var i = 0; i < _avatars.length; ++i)
-        WinListItem(
+        ListTile(
           key: ValueKey('person-$i'),
           leading: Badge(
             value: _counts[i],

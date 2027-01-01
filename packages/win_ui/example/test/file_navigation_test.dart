@@ -59,8 +59,8 @@ void main() {
       await send(t, LogicalKeyboardKey.delete);
       expect(label(t, 'status'), '已删除 项目预算.xlsx');
       expect(label(t, 'count'), '10 个项目');
-      final selected = find.descendant(of: at('需求清单.xlsx'), matching: find.byType(WinListItem));
-      expect(t.widget<WinListItem>(selected).selected, isTrue);
+      final selected = find.descendant(of: at('需求清单.xlsx'), matching: find.byType(ListTile));
+      expect(t.widget<ListTile>(selected).selected, isTrue);
       if (!aero) await Evidence.save(t, screen, 'win10-previous');
       await send(t, LogicalKeyboardKey.contextMenu);
       expect(label(t, 'status'), '已删除 项目预算.xlsx', reason: '菜单键仍作用在当前行，未切到其他文件');

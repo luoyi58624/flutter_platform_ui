@@ -8,8 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/el_test_app.dart';
 
 void main() {
-  Widget host(Widget child) => ElTestApp(
-    home: Center(child: SizedBox(width: 240, child: child)),
+  Widget host(Widget child) => App(
+    child: ElTestApp(
+      home: Center(child: SizedBox(width: 240, child: child)),
+    ),
   );
 
   testWidgets('外层封装可订阅分组默认值，消费后子控件不重复继承', (tester) async {
@@ -74,7 +76,10 @@ void main() {
     expect(tester.getRect(find.byWidget(title)), row.topLeft & const Size(240, 18));
     expect(tester.getBottomLeft(find.byWidget(subtitle)), row.bottomLeft);
     expect(tester.getSize(find.byType(ListGroup)).height, 38);
-    expect(tester.widget<Div>(find.byType(Div).first).style, const Style());
+    expect(
+      tester.widget<Div>(find.descendant(of: find.byType(ListTile).first, matching: find.byType(Div)).first).style,
+      const Style(),
+    );
     expect(find.byType(Icon), findsNothing);
     expect(find.byType(Divider), findsNothing);
   });
@@ -172,25 +177,29 @@ void main() {
 
   testWidgets('外部装饰只为行本身提供按下反馈，不和行内控件重复响应', (tester) async {
     var presses = 0, taps = 0;
+    final previous = Components.instance;
+    addTearDown(() => Components.instance = previous);
+    Components.instance = _DecoratedList(
+      (item) => Padding(
+        padding: const EdgeInsets.all(4),
+        child: Div(
+          semantics: item.semantics,
+          event: item.event!.copyWith(
+            onTapDown: (event) {
+              item.event!.onTapDown!(event);
+              if (!event.defaultPrevented) presses++;
+            },
+          ),
+          child: item.child,
+        ),
+      ),
+    );
     await tester.pumpWidget(
       host(
         ListTile(
           title: '分享',
           trailing: Button(onTap: (_) {}, child: '更多'),
           onTap: (_) => taps++,
-          itemBuilder: (item) => Padding(
-            padding: const EdgeInsets.all(4),
-            child: Div(
-              semantics: item.semantics,
-              event: item.event!.copyWith(
-                onTapDown: (event) {
-                  item.event!.onTapDown!(event);
-                  if (!event.defaultPrevented) presses++;
-                },
-              ),
-              child: item.child,
-            ),
-          ),
         ),
       ),
     );
@@ -203,7 +212,9 @@ void main() {
   testWidgets('支持读屏点击，禁用后仍保留选中语义但不再激活', (tester) async {
     var taps = 0;
     Widget tile(bool disabled) => host(ListTile(title: '选中', selected: true, disabled: disabled, onTap: (_) => taps++));
-    Semantics surface() => tester.widget<Div>(find.byType(Div).first).semantics!;
+    Semantics surface() => tester
+        .widget<Div>(find.descendant(of: find.byType(ListTile).first, matching: find.byType(Div)).first)
+        .semantics!;
     await tester.pumpWidget(tile(false));
     expect(surface().properties.button, isTrue);
     surface().properties.onTap!();
@@ -215,4 +226,15 @@ void main() {
     await tester.tap(find.byType(ListTile), warnIfMissed: false);
     expect(taps, 1);
   });
+}
+
+class const _DecoratedList(final Widget Function(Div) decorate) extends Components {
+  @override
+  ListTileState createListTileState() => _DecoratedTile(decorate);
+}
+
+class _DecoratedTile(final Widget Function(Div) decorate) extends ListTileState {
+  @override
+  Widget build(BuildContext context) =>
+      buildListTile(style: const .new(), trailing: widget.trailing, itemBuilder: decorate);
 }

@@ -58,7 +58,7 @@ class _Inbox extends HookWidget {
             onPressed: () => toggle(flagged, name),
           ),
         ],
-        child: IosListTile(
+        child: ListTile(
           title: Div(
             style: .new(fontWeight: seen ? .w400 : .w600),
             child: name,
@@ -75,8 +75,8 @@ class _Inbox extends HookWidget {
               ),
             ),
           ),
-          trailing: flag ? const Badge(value: 'Flag') : null,
-          showChevron: false,
+          trailing: flag ? const Badge(value: 'Flag') : const SizedBox.shrink(),
+
           onTap: (_) => toggle(read, name),
         ),
       );
@@ -98,7 +98,7 @@ class _Inbox extends HookWidget {
               ),
               message(name),
             ],
-            if (active.isEmpty) const IosListTile(title: 'All done'),
+            if (active.isEmpty) const ListTile(title: 'All done'),
           ],
         ),
       ],
@@ -123,9 +123,25 @@ class _Inbox extends HookWidget {
           IosListSection.insetGrouped(
             footer: 'Swipe to read, flag or archive. Tap Inbox to collapse.',
             children: [
-              IosListTile(
-                title: 'Archive',
-                additionalInfo: '${archive.value.length}',
+              ListTile(
+                title: Row(
+                  mainAxisAlignment: .spaceBetween,
+                  spacing: 6,
+                  children: [
+                    Expanded(child: Div(child: 'Archive')),
+                    Flexible(
+                      child: Div(
+                        style: const .new(
+                          maxLines: 1,
+                          textOverflow: .ellipsis,
+                          fontSize: 16,
+                        ),
+                        child: '${archive.value.length}',
+                      ),
+                    ),
+                  ],
+                ),
+
                 trailing: archive.value.isEmpty
                     ? null
                     : Button(

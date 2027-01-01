@@ -22,6 +22,8 @@ export 'package:core_widgets/base_widgets.dart'
         Badge,
         Divider,
         GroupBox,
+        ListGroup,
+        ListTile,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -170,8 +172,6 @@ export 'src/components/basic/card/index.dart' show AndroidCard;
 export 'src/components/basic/icon/index.dart' show AndroidPlatformIcons;
 export 'src/components/basic/icon_button/index.dart' show AndroidIconButtonThemeData;
 export 'src/components/basic/more_button/index.dart' show AndroidMoreButton;
-export 'src/components/data/list_group/index.dart' show AndroidListGroup;
-export 'src/components/data/list_tile/index.dart' show AndroidListTile;
 export 'src/components/data/menu/index.dart' show AndroidMenu;
 export 'src/components/data/menu_item/index.dart' show AndroidMenuItem;
 export 'src/components/data/progress/index.dart' show AndroidProgress;

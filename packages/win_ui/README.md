@@ -96,7 +96,7 @@ Widget fileRow(String name, VoidCallback remove) => WinContextMenu(
     const .divider(),
     const .new(title: '共享', disabled: true),
   ],
-  child: WinListItem(title: name, onTap: (_) {}),
+  child: ListTile(title: name, onTap: (_) {}),
 );
 ```
 

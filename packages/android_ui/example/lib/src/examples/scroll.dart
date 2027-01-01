@@ -23,7 +23,7 @@ class _ScrollExampleState extends State<ScrollExample> {
         primary: false,
         children: <Widget>[
           for (var i = _latest; i > 0; i--)
-            AndroidListTile(
+            ListTile(
               leading: _selected == i ? Icons.check_circle : Icons.description_outlined,
               title: '第 $i 次会议纪要',
               selected: _selected == i,

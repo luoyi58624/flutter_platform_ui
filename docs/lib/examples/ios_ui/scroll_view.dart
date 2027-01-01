@@ -36,7 +36,7 @@ class _Inbox extends HookWidget {
       header: 'Updates: ${count.value}',
       children: [
         for (var i = 0; i < 18; i++)
-          IosListTile(
+          ListTile(
             title: 'Ticket ${100 + count.value - i}',
             subtitle: 'Travel desk',
           ),

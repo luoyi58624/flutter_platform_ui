@@ -9,13 +9,10 @@ class ListSettingsExample extends StatelessWidget {
   Widget build(BuildContext context) => MyCard(
     title: '行程详情',
     inset: false,
-    child: AndroidListGroup(
-      divider: const Padding(
-        padding: EdgeInsetsDirectional.only(start: AndroidListTile.titleInset),
-        child: Divider(),
-      ),
+    child: ListGroup(
+      divider: const Padding(padding: EdgeInsetsDirectional.only(start: 72), child: Divider()),
       children: [
-        const AndroidListTile(
+        const ListTile(
           leading: Icons.confirmation_number_outlined,
           title: '报名状态',
           trailing: AndroidTag(
@@ -29,7 +26,7 @@ class ListSettingsExample extends StatelessWidget {
           (Icons.access_time, '集合时间', '周六 08:45 在北门集合'),
           (Icons.description_outlined, '活动须知', '请穿防滑鞋，自备饮用水'),
         ])
-          AndroidListTile(
+          ListTile(
             leading: icon,
             title: title,
             trailing: Icons.chevron_right,

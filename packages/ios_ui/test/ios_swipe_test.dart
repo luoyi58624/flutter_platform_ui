@@ -44,14 +44,14 @@ void main() {
       .new(label: 'Delete', isDestructive: true, onPressed: blockDelete ? null : () => calls.add('delete')),
       .new(label: 'Flag', onPressed: () => calls.add('flag')),
     ],
-    child: IosListTile(title: 'Mail', onTap: (_) => calls.add('mail')),
+    child: ListTile(title: 'Mail', onTap: (_) => calls.add('mail')),
   );
 
   for (final version in IosVersion.values) {
     testWidgets('$version 短滑只是露出操作，滑过两个按钮时只执行松手处的命令', (tester) async {
       await tester.pumpWidget(host(row(), version: version));
       await tester.pumpAndSettle();
-      final mail = find.byType(IosListTile);
+      final mail = find.byType(ListTile);
       final before = tester.getTopLeft(mail);
       await tester.drag(mail, const .new(-140, 0));
       await tester.pumpAndSettle();
@@ -74,7 +74,7 @@ void main() {
     final controller = IosSwipeActionsController();
     await tester.pumpWidget(host(row(controller: controller, full: true)));
     await tester.pumpAndSettle();
-    final mail = find.byType(IosListTile);
+    final mail = find.byType(ListTile);
     final before = tester.getTopLeft(mail);
     await tester.drag(mail, const .new(-265, 0), kind: .mouse);
     await tester.pumpAndSettle();
@@ -97,7 +97,7 @@ void main() {
     expect(control.open(.leading), isFalse);
     await tester.pumpWidget(host(row(controller: control)));
     await tester.pumpAndSettle();
-    final mail = find.byType(IosListTile);
+    final mail = find.byType(ListTile);
     await tester.drag(mail, const .new(-260, 0));
     await tester.pumpAndSettle();
     expect(control.side, IosSwipeSide.trailing);
@@ -125,7 +125,7 @@ void main() {
   testWidgets('全滑越过阈值后可以退回或取消，松手只执行边缘一项', (tester) async {
     await tester.pumpWidget(host(row(full: true)));
     await tester.pumpAndSettle();
-    final mail = find.byType(IosListTile);
+    final mail = find.byType(ListTile);
     final center = tester.getCenter(mail);
     for (final cancel in [true, false]) {
       final finger = await tester.startGesture(center.translate(110, 0));
@@ -153,7 +153,7 @@ void main() {
     final control = IosSwipeActionsController();
     await tester.pumpWidget(host(row(controller: control, full: true, blockDelete: true), direction: .rtl));
     await tester.pumpAndSettle();
-    final mail = find.byType(IosListTile);
+    final mail = find.byType(ListTile);
     await tester.drag(mail, const .new(250, 0));
     await tester.pumpAndSettle();
     expect(calls, isEmpty);
@@ -220,7 +220,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(IosListTile), const .new(2, -100));
+    await tester.drag(find.byType(ListTile), const .new(2, -100));
     await tester.pumpAndSettle();
     expect(key.currentState!.offset, greaterThan(0));
     key.currentState!.jumpTo(0);

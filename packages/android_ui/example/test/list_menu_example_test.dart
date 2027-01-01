@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:android_ui/android_ui.dart'
-    show Div, Icons, AndroidListTile, AndroidMenu, AndroidPopupMenu, Select, Switch, Popup, PopupPlacement, Scroll;
+    show Div, Icons, ListTile, AndroidMenu, AndroidPopupMenu, Select, Switch, Popup, PopupPlacement, Scroll;
 
 import 'support/evidence.dart';
 
 void main() {
   Evidence.enableShadows();
-  Finder tile(String title) => find.byWidgetPredicate((w) => w is AndroidListTile && w.title == title);
+  Finder tile(String title) => find.byWidgetPredicate((w) => w is ListTile && w.title == title);
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   Future<void> choose(WidgetTester t, String text) async {
@@ -27,11 +27,11 @@ void main() {
       scale: 1.5,
     );
     final initial = t.getRect(tile('湖畔徒步'));
-    expect(t.widget<AndroidListTile>(tile('湖畔徒步')).selected, isTrue);
+    expect(t.widget<ListTile>(tile('湖畔徒步')).selected, isTrue);
     await Evidence.save(t, key, 'm2-list_tile-large');
     await choose(t, '北门集合');
-    expect(t.widget<AndroidListTile>(tile('北门集合')).selected, isTrue);
-    expect(t.widget<AndroidListTile>(tile('湖畔徒步')).selected, isFalse);
+    expect(t.widget<ListTile>(tile('北门集合')).selected, isTrue);
+    expect(t.widget<ListTile>(tile('湖畔徒步')).selected, isFalse);
     expect(t.getRect(tile('湖畔徒步')), initial);
     await Scroll.reveal(t.element(tile('集合时间')));
     await t.pumpAndSettle();
@@ -54,7 +54,7 @@ void main() {
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
     await choose(t, '收藏');
-    expect(t.widget<AndroidListTile>(tile('项目排期')).leading, Icons.star);
+    expect(t.widget<ListTile>(tile('项目排期')).leading, Icons.star);
     expect(label('取消收藏'), findsOneWidget);
     await choose(t, '排序方式');
     expect(t.getRect(label('大小')).left, greaterThan(t.getRect(find.byType(AndroidMenu)).right));
@@ -62,10 +62,10 @@ void main() {
     await choose(t, '大小');
     expect(label('按大小排序'), findsOneWidget);
     expect(t.getCenter(tile('项目排期')).dy, lessThan(t.getCenter(tile('会议纪要')).dy));
-    expect(t.widget<AndroidListTile>(tile('项目排期')).selected, isTrue);
+    expect(t.widget<ListTile>(tile('项目排期')).selected, isTrue);
     await choose(t, '会议纪要');
     expect(label('收藏'), findsOneWidget);
-    expect(t.widget<AndroidListTile>(tile('项目排期')).leading, Icons.star);
+    expect(t.widget<ListTile>(tile('项目排期')).leading, Icons.star);
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('覆盖行尾的菜单在原处退场，文件可以连续下移和上移', (t) async {
@@ -152,7 +152,7 @@ void main() {
     await choose(t, '文件');
     await choose(t, '导出');
     await choose(t, 'PDF');
-    expect(t.widget<AndroidListTile>(tile('行程安排')).subtitle, '导出 PDF');
+    expect(t.widget<ListTile>(tile('行程安排')).subtitle, '导出 PDF');
     expect(find.byType(AndroidMenu), findsNothing);
   }, variant: TargetPlatformVariant.only(.android));
 }

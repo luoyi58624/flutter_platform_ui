@@ -143,9 +143,21 @@ void main() {
           width: 232,
           child: IosListSection.insetGrouped(
             children: [
-              IosListTile(
-                title: '声音',
-                additionalInfo: info,
+              ListTile(
+                title: Row(
+                  mainAxisAlignment: .spaceBetween,
+                  spacing: 6,
+                  children: [
+                    Expanded(child: Div(child: '声音')),
+                    Flexible(
+                      child: Div(
+                        style: const .new(maxLines: 1, textOverflow: .ellipsis, fontSize: 16),
+                        child: info,
+                      ),
+                    ),
+                  ],
+                ),
+
                 trailing: Switch(modelValue: sound),
               ),
             ],
@@ -172,14 +184,14 @@ void main() {
         header: '设置',
         footer: '本机生效',
         children: [
-          IosListTile(
+          ListTile(
             title: '声音',
             subtitle: '提示音',
             onTap: (_) => taps++,
             disabled: disabled,
             trailing: Switch(modelValue: sound),
           ),
-          const IosListTile(title: '时区', additionalInfo: '上海'),
+          const ListTile(title: '时区', trailing: '上海'),
         ],
       ),
     );

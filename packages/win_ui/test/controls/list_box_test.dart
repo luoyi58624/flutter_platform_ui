@@ -268,7 +268,7 @@ void main() {
                 for (var i = 0; i < 2; i++)
                   SizedBox(
                     height: 38,
-                    child: WinListItem(key: ValueKey(i), title: '项目$i', selected: true, onTap: (_) {}),
+                    child: ListTile(key: ValueKey(i), title: '项目$i', selected: true, onTap: (_) {}),
                   ),
               ],
             ),

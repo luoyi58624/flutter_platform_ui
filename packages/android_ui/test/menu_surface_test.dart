@@ -190,8 +190,8 @@ void main() {
                 child: Column(
                   mainAxisSize: .min,
                   children: [
-                    AndroidListTile(title: '列表', onTap: (_) => calls++),
-                    AndroidListTile(title: '选中', selected: true, onTap: (_) => calls++),
+                    ListTile(title: '列表', onTap: (_) => calls++),
+                    ListTile(title: '选中', selected: true, onTap: (_) => calls++),
                     AndroidMenu(
                       autofocus: false,
                       style: const .new(style: .new(boxShadow: [])),
@@ -208,8 +208,8 @@ void main() {
       await t.pumpAndSettle();
       final surface = dark ? 0x252525 : 0xffffff;
       for (final (target, idle, held) in [
-        (find.byType(AndroidListTile).first, surface, dark ? 0x484848 : 0xdbdbdb),
-        (find.byType(AndroidListTile).last, dark ? 0x38253b : 0xf2ebfe, dark ? 0x492550 : 0xd9c3fb),
+        (find.byType(ListTile).first, surface, dark ? 0x484848 : 0xdbdbdb),
+        (find.byType(ListTile).last, dark ? 0x38253b : 0xf2ebfe, dark ? 0x492550 : 0xd9c3fb),
         (row('命令'), surface, dark ? 0x6f6f6f : 0xa8a8a8),
       ]) {
         final spot = t.getCenter(target);

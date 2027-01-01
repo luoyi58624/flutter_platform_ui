@@ -6,7 +6,9 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
 import '../../../presentation/page_route/index.dart';
-import '../../data/list_section/index.dart';
+
+import 'package:core_widgets/base_widgets.dart' show ListTile;
+
 import '../../layout/page_scaffold/index.dart';
 import '../../layout/scroll_view/index.dart';
 import '../../skin/index.dart';
@@ -144,17 +146,17 @@ class _SidebarState<T extends Object> extends State<IosSidebar<T>> {
               key: ValueKey<T>(item.value),
               builder: (context) {
                 if (_revealScheduled && index == _active) _current = context;
-                return IosListTile(
+                return ListTile(
                   title: Div(
                     style: const .new(maxLines: 1, textOverflow: .ellipsis),
                     child: item.title,
                   ),
                   subtitle: item.subtitle,
                   leading: item.leading,
-                  trailing: item.trailing,
+                  trailing: item.trailing ?? (widget.showChevron && !item.disabled ? null : const SizedBox.shrink()),
                   selected: index == _active,
                   disabled: item.disabled,
-                  showChevron: widget.showChevron && !item.disabled,
+
                   onTap: (_) => widget.onSelected(item.value),
                   style: .new(
                     borderRadius: .circular(skin.sidebarRadius),

@@ -53,7 +53,7 @@ class _CardExampleState extends State<CardExample> {
                 style: .new(maxHeight: 220, aspectRatio: 2.3),
                 child: CustomPaint(painter: _LakeSunset()),
               ),
-              AndroidListTile(
+              ListTile(
                 title: '湖畔日落',
                 subtitle: loading ? '正在加载…' : '点击卡片加载图片',
                 trailing: StopPropagation(

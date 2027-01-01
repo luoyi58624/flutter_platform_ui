@@ -143,9 +143,9 @@ class _DropdownExampleState extends State<DropdownExample> {
                     Column(
                       mainAxisSize: .min,
                       children: [
-                        if (results.items.isEmpty) const AndroidListTile(title: '没有匹配项', disabled: true),
+                        if (results.items.isEmpty) const ListTile(title: '没有匹配项', disabled: true),
                         for (final value in results.items)
-                          AndroidListTile(
+                          ListTile(
                             key: value == results.active ? _highlight : null,
                             title: value,
                             selected: value == results.active,

@@ -96,7 +96,7 @@ class _ProgressExampleState extends State<ProgressExample> {
           ),
           const Divider(),
           MergeSemantics(
-            child: AndroidListTile(
+            child: ListTile(
               style: const Style(padding: .zero),
               title: '检查文件',
               subtitle: _scanning ? '正在读取目录' : '总量未知时显示加载动画',

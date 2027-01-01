@@ -156,7 +156,7 @@ void main() {
     await tester.pumpWidget(host(740, model: model, targets: targets));
     await tester.pumpAndSettle();
     expect(row('Folder 951').hitTestable(), findsOneWidget);
-    expect(find.byType(IosListTile).evaluate().length, lessThan(44));
+    expect(find.byType(ListTile).evaluate().length, lessThan(44));
     model.value = '12';
     await tester.pumpAndSettle();
     expect(row('Folder 12').hitTestable(), findsOneWidget);

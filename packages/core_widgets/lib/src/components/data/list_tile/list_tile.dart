@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-/// 列表项默认至少高 40，选中时高亮。只有可点击的行才显示悬停和按下反馈。
+/// 列表项由当前平台设置行高和选中外观。只有可点击的行才显示悬停和按下反馈。
 ///
 /// 各槽位均支持 [Div.child] 接受的内容。需要独立样式时可直接传入带样式的 [Div]。
 class const ListTile({
@@ -15,17 +15,13 @@ class const ListTile({
   /// 正文前的图标或控件。
   final Object? leading,
 
-  /// 正文后的内容。即使整行可点击，也不会自动添加箭头。
+  /// 正文后的内容。平台可在未指定时补充导航指示。
   final Object? trailing,
 
-  /// 整份替换组内或默认行外观，支持 [Style.onSelected]、[Style.onDisabled] 等状态样式。
+  /// 覆盖组内或默认行外观，支持 [Style.onSelected]、[Style.onDisabled] 等状态样式。
   final Style? style,
 
-  /// 装饰已配置好事件和语义的整行，例如给 [Div] 添加波纹。
-  /// 装饰器应先转发原按下回调，若事件已被阻止则跳过反馈，避免和行内控件重复响应。
-  final Widget Function(Div item)? itemBuilder,
-
-  /// 前缀、正文、后缀之间的水平间距。默认沿用 [ListGroup.spacing]，独立使用时为 8。
+  /// 前缀、正文、后缀之间的水平间距。默认沿用 [ListGroup.spacing]，独立使用时按当前平台设置。
   final double? spacing,
 
   /// 前缀槽宽度，设置后即使没有前缀也会占位。默认沿用 [ListGroup.leadingWidth]。
@@ -39,96 +35,8 @@ class const ListTile({
 
   /// 点击、键盘或读屏激活整行时调用。行内按钮、开关等控件独立响应。
   final EventHandler<TapEventDetails>? onTap,
-}) extends StatelessWidget {
-  /// 品牌传入的组件本身就是槽位，不必再包空盒。带键的内容保留独立父级，允许不同槽位复用同名键。
-  static Widget _slot(Object value) => value is Widget && value.key == null ? value : Div(child: value);
-
+}) extends StatefulWidget {
   @override
-  Widget build(BuildContext context) {
-    final group = ListGroup.maybeOf(context);
-    final width = leadingWidth ?? group?.leadingWidth;
-    final row = Row(
-      spacing: spacing ?? group?.spacing ?? _defaultSpacing,
-      children: [
-        if (width != null)
-          SizedBox(
-            width: width,
-            child: Center(heightFactor: 1, child: leading == null ? null : _slot(leading!)),
-          )
-        else if (leading != null)
-          _slot(leading!),
-        Expanded(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .start,
-            children: [_slot(title), if (subtitle != null) _slot(subtitle!)],
-          ),
-        ),
-        if (trailing != null) _slot(trailing!),
-      ],
-    );
-    final interactive = onTap != null;
-    final tap = disabled ? null : onTap;
-    final semantics = Semantics(
-      container: true,
-      button: interactive ? true : null,
-      selected: selected ? true : null,
-      enabled: interactive ? !disabled : null,
-      onTap: tap == null
-          ? null
-          : () => tap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
-    );
-    final item = Div(
-      style:
-          style ??
-          group?.itemStyle ??
-          StyleContext(context).getStyle(Tokens.listTile) ??
-          (interactive ? _interactiveStyle : _defaultStyle),
-      selected: selected,
-      disabled: disabled,
-      semantics: semantics,
-      event: tap == null
-          ? null
-          : Event(
-              config: const EventConfig(keyboardActivation: .button),
-              onTapDown: itemBuilder == null
-                  ? null
-                  : (event) {
-                      if (_hitsControl(context, event, semantics)) event.preventDefault();
-                    },
-              onTap: (event) {
-                if (!event.defaultPrevented && !_hitsControl(context, event, semantics)) tap(event);
-              },
-            ),
-      child: group == null ? row : _ListScope(child: row),
-    );
-    final result = itemBuilder?.call(item) ?? item;
-    return interactive && TouchActionScope.contains(context) ? TouchAction(enabled: !disabled, child: result) : result;
-  }
-
-  /// 向外冒泡的点击不能再次激活整行。键盘看主焦点，指针只检查行内命中的控件。
-  static bool _hitsControl(BuildContext context, TapEventDetails event, Semantics row) {
-    if (event.keyEvent != null) return !event.hasPrimaryFocus;
-    final root = context.findRenderObject();
-    if (event.pointerEvent == null || root is! RenderBox || !root.hasSize) return false;
-    final hits = BoxHitTestResult();
-    root.hitTest(hits, position: root.globalToLocal(event.globalPosition));
-    for (final hit in hits.path) {
-      final target = hit.target;
-      final props =
-          (target is RenderDiv ? target.semantics?.properties : null) ??
-          (target is RenderSemanticsAnnotations ? target.properties : null);
-      // 外部装饰或滑选可能在行外再包一层，命中路径到本行的语义节点为止。
-      if (identical(props, row.properties)) break;
-      if (props != null &&
-          (props.button == true ||
-              props.link == true ||
-              props.checked != null ||
-              props.toggled != null ||
-              props.textField == true)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  // ignore: no_logic_in_create_state
+  ListTileState createState() => Components.instance.createListTileState();
 }

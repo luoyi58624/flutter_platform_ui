@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show ListGroup, ListTile;
+import 'package:core_widgets/base_widgets.dart' show ListGroup, ListTileState;
 
 import '../../../commons/row_ink.dart';
 
@@ -16,51 +16,23 @@ extension AndroidMenuTiles on StyleContext {
   ).merge(getStyle(Tokens.listTile));
 }
 
-/// Material 列表行。布局、键盘、读屏和内嵌控件的点击由 [ListTile] 处理。
-class const AndroidListTile({
-  super.key,
-
-  /// 行标题，支持文字和自定义组件。
-  required final Object title,
-
-  /// 补充说明。提供时按双行的最小高度布局，长文本可继续撑高。
-  final Object? subtitle,
-
-  /// 起始侧的图标或组件。默认给图标和头像留 40 的空间，较宽的自定义内容按实际宽度排布。
-  final Object? leading,
-
-  /// 结束侧的图标、控件或简短信息。字符串按辅助信息排版，省略时不添加导航箭头。
-  final Object? trailing,
-
-  /// 由外部维护的选中状态。
-  final bool selected = false,
-
-  /// 禁用整行及其内部控件。
-  final bool disabled = false,
-
-  /// 点击、键盘和读屏激活整行时调用。未设置时不添加行波纹。
-  final EventHandler<TapEventDetails>? onTap,
-
-  /// 局部样式，优先于祖先以 [Tokens.listTile] 为键提供的行样式。
-  final Style? style,
-}) extends StatelessWidget {
-  static const _inset = 16.0;
-  static const _leading = 40.0;
-  static const _slot = Style(minWidth: _leading, alignment: .center, heightFactor: 1);
-
-  /// 使用默认间距、带前缀的行的标题起边，可用于分隔线缩进。无前缀的行仍从 16 开始。
-  static const titleInset = _inset + _leading + _inset;
+/// Material 列表行只处理图标槽、文字层次、配色和波纹。
+class AndroidListTileState extends ListTileState {
+  static const _slot = Style(minWidth: 40, alignment: .center, heightFactor: 1);
 
   @override
   Widget build(BuildContext context) {
-    final group = ListGroup.maybeOf(context);
     final theme = Div.of(context);
-    final grouped = theme.getStyle(Tokens.listTile, group?.itemStyle);
-    final overrides = grouped?.merge(style) ?? style;
+    final overrides = style;
+    final leading = widget.leading;
+    final trailing = widget.trailing;
+    final subtitle = widget.subtitle;
+    final selected = widget.selected;
+    final disabled = widget.disabled;
     final local = overrides?.resolveEnvironment(context, selected: selected, disabled: disabled);
     final menuSlot = local?.vars?[#_tileIconSlot] as Style?;
-    final slot = menuSlot ?? AndroidListTile._slot;
-    final interactive = onTap != null && !disabled;
+    final slot = menuSlot ?? _slot;
+    final interactive = widget.onTap != null && !disabled;
     final m3 = context.useM3;
     final colors = m3 ? _m3Colors(theme, local, interactive) : _m2Colors(theme, local, interactive);
     final accessory = leading is Widget || trailing is Widget;
@@ -73,7 +45,7 @@ class const AndroidListTile({
             minHeight: subtitle == null ? 56 : 72,
             // 菜单的单行热区与行尾按钮均为 48，不额外撑高；普通列表维持 56。
             padding: .symmetric(
-              horizontal: AndroidListTile._inset,
+              horizontal: 16,
               vertical: subtitle == null && accessory ? (menuSlot == null ? 4 : 0) : 8,
             ),
             fontSize: 16,
@@ -90,15 +62,13 @@ class const AndroidListTile({
         )
         .merge(overrides);
     final secondary = subtitle == null && !metadata ? null : (disabled ? colors.disabled : colors.supporting);
-    return ListTile(
+    return buildListTile(
       style: surface,
-      spacing: group?.spacing ?? AndroidListTile._inset,
-      selected: selected,
-      disabled: disabled,
-      onTap: onTap,
-      itemBuilder: onTap == null ? null : AndroidRowInk.ripple,
-      leading: leading == null || group?.leadingWidth != null ? leading : Div(style: slot, child: leading),
-      title: title,
+      spacing: 16,
+      itemBuilder: interactive ? AndroidRowInk.ripple : null,
+      leading: leading == null || (widget.leadingWidth ?? ListGroup.maybeOf(context)?.leadingWidth) != null
+          ? leading
+          : Div(style: slot, child: leading),
       subtitle: subtitle == null
           ? null
           : Div(
@@ -114,11 +84,10 @@ class const AndroidListTile({
       trailing: _trailing(slot, metadata ? secondary : null),
     );
   }
-}
 
-extension on AndroidListTile {
   /// 尾部控件按自身大小命中；尾注统一在同一段落排版，让省略号也作用于嵌套文字。
   Object? _trailing(Style slot, Color? metadata) {
+    final trailing = widget.trailing;
     if (trailing is IconData) return Div(style: slot, child: trailing);
     if (metadata == null) {
       // Row 会先用无界宽度测量非弹性子节点。给任意自定义尾件留半行，避免它挤掉标题。

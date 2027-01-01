@@ -63,7 +63,7 @@ class _Ticket extends HookWidget {
         IosListSection.insetGrouped(
           header: 'Passengers',
           children: [
-            IosListTile(
+            ListTile(
               title: '${seats.value.toInt()}',
               trailing: IosStepper(
                 modelValue: seats,

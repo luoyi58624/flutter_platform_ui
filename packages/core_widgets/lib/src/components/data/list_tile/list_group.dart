@@ -13,8 +13,8 @@ class const ListGroup({
   /// 仅应用于直属行，单行的 [ListTile.style] 优先。
   final Style? itemStyle,
 
-  /// 组内前缀、正文、后缀之间的水平间距，默认 8。
-  final double spacing = _defaultSpacing,
+  /// 组内前缀、正文、后缀之间的水平间距，默认由当前平台决定。
+  final double? spacing,
 
   /// 统一前缀槽宽度，未提供前缀的行也占位。省略时各行按内容布局。
   final double? leadingWidth,
@@ -24,7 +24,7 @@ class const ListGroup({
 }) extends StatelessWidget {
   /// 读取并订阅当前列表行所属组的行样式、间距和前缀宽度。
   ///
-  /// 供品牌封装在创建 [ListTile] 前合并默认值。行内嵌套的控件不继承外组，
+  /// 行内嵌套的控件不继承外组，
   /// 在行的标题、前缀或后缀中调用时返回 null，除非重新建立了分组。
   static ListGroup? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_ListScope>()?.group;
 

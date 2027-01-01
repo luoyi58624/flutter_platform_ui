@@ -155,7 +155,7 @@ class _Editor extends HookWidget {
                 children: [
                   for (final (i, (city, country, color))
                       in _Trip.places.indexed)
-                    IosListTile(
+                    ListTile(
                       leading: Div(
                         style: .new(
                           width: 14,
@@ -167,13 +167,13 @@ class _Editor extends HookWidget {
                       title: city,
                       subtitle: country,
                       selected: draft.value == i,
-                      showChevron: false,
+
                       trailing: draft.value == i
                           ? const Icon.svg(
                               '<svg viewBox="0 0 20 20"><path d="m3 10 5 5 9-11" fill="none" '
                               'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
                             )
-                          : null,
+                          : const SizedBox.shrink(),
                       onTap: (_) => draft.value = i,
                     ),
                 ],

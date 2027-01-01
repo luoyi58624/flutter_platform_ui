@@ -109,7 +109,7 @@ class _Library extends HookWidget {
             header: '${sort.value} · ${visible.length}',
             children: [
               for (final name in visible)
-                IosListTile(
+                ListTile(
                   title: name,
                   leading: Div(
                     style: .new(

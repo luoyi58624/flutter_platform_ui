@@ -168,7 +168,7 @@ void main() {
               WinContextMenu(
                 popupKey: popup,
                 items: const [MenuItem(title: '属性')],
-                child: WinListItem(key: row, title: '会议记录.docx', onTap: (_) {}),
+                child: ListTile(key: row, title: '会议记录.docx', onTap: (_) {}),
               ),
             ],
           ),
@@ -183,7 +183,7 @@ void main() {
       await t.pumpAndSettle();
       expect(bar.currentState!.openedKey, isNull);
       final document = FocusManager.instance.primaryFocus!;
-      expect(document.context!.findAncestorWidgetOfExactType<WinListItem>()?.key, row);
+      expect(document.context!.findAncestorWidgetOfExactType<ListTile>()?.key, row);
       for (final fromPopup in [false, true]) {
         if (fromPopup) {
           await send(t, LogicalKeyboardKey.contextMenu);

@@ -114,7 +114,7 @@ class const _Performance({
       padding: const .all(5),
       children: <Widget>[
         for (final id in _Resource.values)
-          WinListItem(
+          ListTile(
             key: ValueKey('host-resource-${id.name}'),
             selected: resource == id,
             onTap: (_) => onChanged(id),

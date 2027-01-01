@@ -103,7 +103,7 @@ void main() {
                 Builder(
                   builder: (context) {
                     surface = Div.of(context).currentBgColor;
-                    return const IosListTile(title: 'Preview');
+                    return const ListTile(title: 'Preview');
                   },
                 ),
               ],
@@ -131,7 +131,7 @@ void main() {
               padding: EdgeInsetsDirectional.only(start: 30, end: 10),
               child: Divider(),
             ),
-            IosListTile(title: 'Inbox', onTap: (_) {}),
+            ListTile(title: 'Inbox', onTap: (_) {}),
           ],
         ),
         direction: .rtl,

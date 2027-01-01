@@ -122,7 +122,7 @@ void main() {
               mainAxisSize: .min,
               children: [
                 for (final title in ['编辑', '分享'])
-                  AndroidListTile(leading: Icons.folder, title: title, onTap: (_) => Popup.of(context).close()),
+                  ListTile(leading: Icons.folder, title: title, onTap: (_) => Popup.of(context).close()),
               ],
             );
           },
@@ -134,17 +134,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AndroidCard), findsOneWidget);
     expect(tester.widget<AndroidCard>(find.byType(AndroidCard)).style!.boxShadow, AndroidShadow.menu);
-    for (final tile in find.byType(AndroidListTile).evaluate()) {
+    for (final tile in find.byType(ListTile).evaluate()) {
       final rect = tester.getRect(find.byWidget(tile.widget));
-      final label = find.byWidgetPredicate((w) => w is Div && w.child == (tile.widget as AndroidListTile).title);
+      final label = find.byWidgetPredicate((w) => w is Div && w.child == (tile.widget as ListTile).title);
       expect(rect.height, 48);
       expect(tester.getRect(label).left - rect.left, 56);
     }
-    final original = tester.element(find.byType(AndroidListTile).first);
-    await tester.tap(find.byType(AndroidListTile).first);
+    final original = tester.element(find.byType(ListTile).first);
+    await tester.tap(find.byType(ListTile).first);
     await tester.pump();
     await tester.pump(Duration(milliseconds: 100));
-    expect(tester.element(find.byType(AndroidListTile).first), same(original));
+    expect(tester.element(find.byType(ListTile).first), same(original));
     await tester.pumpAndSettle();
     expect(contexts, hasLength(1));
   });

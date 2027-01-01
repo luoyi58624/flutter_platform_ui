@@ -188,7 +188,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
     for (final node in _table.traversalDescendants) {
       final context = node.context;
       if (context?.findAncestorWidgetOfExactType<WinContextMenu>()?.key == key &&
-          context?.findAncestorWidgetOfExactType<WinListItem>() != null) {
+          context?.findAncestorWidgetOfExactType<ListTile>() != null) {
         return node;
       }
     }
@@ -500,11 +500,11 @@ class _ProjectFilesState extends State<ProjectFiles> {
   );
 
   Widget _sidebar(double width) {
-    Widget link(String label, Widget icon, {Kind? type, bool pinned = false}) => WinListItem(
+    Widget link(String label, Widget icon, {Kind? type, bool pinned = false}) => ListTile(
       title: label,
       leading: icon,
       selected: _type == type && _favorites == pinned,
-      compact: _compact,
+      style: _compact ? const .new(minHeight: 26, padding: .symmetric(horizontal: 8, vertical: 2)) : null,
       onTap: (_) => _filter(type: type, favorites: pinned),
     );
     return Div(
@@ -661,9 +661,11 @@ class _ProjectFilesState extends State<ProjectFiles> {
                               if (e.buttons == kSecondaryMouseButton && _current != item) _choose(item);
                             },
                           ),
-                          child: WinListItem(
+                          child: ListTile(
                             selected: item == _current,
-                            compact: _compact,
+                            style: _compact
+                                ? const .new(minHeight: 26, padding: .symmetric(horizontal: 8, vertical: 2))
+                                : null,
                             leading: item.kind.glyph(),
                             title: columns(
                               item.name,

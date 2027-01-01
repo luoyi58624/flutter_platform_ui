@@ -70,7 +70,7 @@ class _Messages extends HookWidget {
             child: IosLabel(title: 'Inbox', icon: envelope),
           ),
           const IosListSection.insetGrouped(
-            children: [IosListTile(title: 'Nora', subtitle: 'New sketches')],
+            children: [ListTile(title: 'Nora', subtitle: 'New sketches')],
           ),
           Button(variant: .flat, onTap: (_) => archive(), child: 'Archive'),
         ],

@@ -3,7 +3,7 @@ library;
 
 export 'basic/content/index.dart' show IosLabel, IosLabelStyle, IosContentUnavailableView;
 export 'data/expansion_tile/index.dart' show IosExpansionTile, IosExpansionTileController;
-export 'data/list_section/index.dart' show IosListSection, IosListTile, IosListTileChevron;
+export 'data/list_section/index.dart' show IosListSection, IosListTileChevron;
 export 'data/swipe_actions/index.dart' show IosSwipeActions, IosSwipeAction, IosSwipeActionsController, IosSwipeSide;
 export 'feedback/activity_indicator/index.dart' show IosActivityIndicator;
 export 'feedback/notice/index.dart' show IosBanner, IosToast;

@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart' show Icons;
 import '../../../commons/contrast.dart';
 import '../../../commons/ripple/index.dart';
 import '../../../commons/shadow.dart';
-import '../../data/list_tile/index.dart';
+
+import 'package:core_widgets/base_widgets.dart' show ListTile;
 
 part 'm2.dart';
 part 'm3.dart';
@@ -39,8 +40,7 @@ class AndroidSwitchState extends SwitchState {
   }
 
   @override
-  Widget buildLabel(Widget indicator) =>
-      AndroidListTile(title: widget.label!, disabled: widget.disabled, trailing: indicator);
+  Widget buildLabel(Widget indicator) => ListTile(title: widget.label!, disabled: widget.disabled, trailing: indicator);
 
   @override
   Widget buildIndicator(BuildContext context) {

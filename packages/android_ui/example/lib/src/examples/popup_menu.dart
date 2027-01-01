@@ -44,7 +44,7 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
   Widget _file(BuildContext context, int index) {
     final file = _files[index];
     final favorite = _favorites.contains(file.title);
-    final tile = AndroidListTile(
+    final tile = ListTile(
       leading: favorite ? Icon(Icons.star, color: Div.of(context).primary) : file.icon,
       title: file.title,
       subtitle: file.info,

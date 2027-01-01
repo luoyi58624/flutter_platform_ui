@@ -21,10 +21,10 @@ class _ListTileExampleState extends State<ListTileExample> {
   Widget build(BuildContext context) => MyCard(
     title: '周六行程',
     inset: false,
-    child: AndroidListGroup(
+    child: ListGroup(
       children: [
         for (final (icon, title, detail, time) in _stops)
-          AndroidListTile(
+          ListTile(
             leading: icon,
             title: title,
             subtitle: detail,

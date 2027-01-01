@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt, ListTile;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -115,11 +115,31 @@ class _ExpansionState extends State<IosExpansionTile> with SingleTickerProviderS
       children: [
         Div(
           semantics: .new(expanded: _open),
-          child: IosListTile(
-            title: widget.title,
+          child: ListTile(
+            title: widget.additionalInfo == null
+                ? widget.title
+                : Row(
+                    mainAxisAlignment: .spaceBetween,
+                    spacing: 6,
+                    children: [
+                      Expanded(child: Div(child: widget.title)),
+                      Flexible(
+                        child: Div(
+                          style: .new(
+                            maxLines: 1,
+                            textOverflow: .ellipsis,
+                            fontSize: 16,
+                            color: Div.of(context).textColor
+                                .withValues(alpha: MediaQuery.highContrastOf(context) ? .85 : .58),
+                          ),
+                          child: widget.additionalInfo,
+                        ),
+                      ),
+                    ],
+                  ),
             subtitle: widget.subtitle,
             leading: widget.leading,
-            additionalInfo: widget.additionalInfo,
+
             disabled: widget.disabled,
             trailing: RotationTransition(
               turns: _motion.drive(Tween<double>(begin: 0, end: turns)),

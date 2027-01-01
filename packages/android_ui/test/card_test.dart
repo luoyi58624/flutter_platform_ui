@@ -25,7 +25,7 @@ void main() {
   final waves = find.byWidgetPredicate(
     (w) => w is Div && w.style?.bgColor != null && (w.style?.animation?.isNotEmpty ?? false),
   );
-  const row = AndroidListTile(title: '账户');
+  const row = ListTile(title: '账户');
 
   testWidgets('四种卡面复用基础 Card，列表贴边，只有默认卡片有投影', (tester) async {
     for (final variant in ComponentVariant.values) {
@@ -33,7 +33,7 @@ void main() {
         host(
           AndroidCard(
             variant: variant,
-            child: const AndroidListGroup(children: [row]),
+            child: const ListGroup(children: [row]),
           ),
         ),
       );

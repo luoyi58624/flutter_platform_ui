@@ -218,7 +218,7 @@ class const ControlSample(
       '联系人和通知',
       .people,
       '头像、徽标与信息条',
-      ['WinPersonPicture', 'Badge', 'WinListItem', 'WinInfoBar', 'WinSeverity'],
+      ['WinPersonPicture', 'Badge', 'ListTile', 'WinInfoBar', 'WinSeverity'],
       PeopleSample(),
       size: .new(615, 404),
       modern: true,

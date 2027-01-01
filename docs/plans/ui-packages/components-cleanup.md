@@ -34,3 +34,4 @@
 - DatePicker、TimePicker 统一确认式字段；保留内嵌的 IosDatePicker、IosTimePicker 及倒计时滚轮。iOS 面板使用 IosPickerThemeData，Windows 的 today、firstWeekday 使用 WinPickerThemeData。原 minuteInterval、secondInterval 改用现有 minuteStep、secondStep。确认、取消文字由实例优先，未传时使用各端默认值。
 - Badge 统一用 value、hidden、isDot、bgColor。零值显隐和颜色沿用各平台习惯。Divider 只负责线段和对称留白，单边留白使用 Padding，避免把 iOS 的 endIndent 搬到公共参数里。
 - GroupBox 去掉重复的 themeData 参数，分区主题仍可用 Tokens.groupBox 覆盖。Windows 的 background、padding 使用标题的 bgColor 和正文的 padding 表达。
+- ListTile、ListGroup 统一所有平台。组间距未指定时由平台决定。原 itemBuilder 仅在平台内部挂载波纹，Windows compact 用行样式，iOS 的文字尾注用 trailing，复合内容直接组合标题与尾件。

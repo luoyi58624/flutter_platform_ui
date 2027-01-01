@@ -75,7 +75,7 @@ class _Cities extends StatelessWidget {
             header: 'Cities',
             children: [
               for (final city in cities)
-                IosListTile(
+                ListTile(
                   title: city,
                   onTap: (_) => Navigator.of(context).push<void>(
                     IosPageRoute(
@@ -98,7 +98,7 @@ class _Cities extends StatelessWidget {
           ),
           IosListSection.insetGrouped(
             children: [
-              IosListTile(
+              ListTile(
                 title: 'Dark',
                 trailing: Switch(
                   modelValue: dark,

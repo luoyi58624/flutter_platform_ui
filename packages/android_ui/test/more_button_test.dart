@@ -215,14 +215,14 @@ void main() {
         AndroidMoreButton(
           builder: (_) => const SizedBox(
             width: 196,
-            child: AndroidListTile(title: '选项', trailing: Checkbox.toggle(value: true)),
+            child: ListTile(title: '选项', trailing: Checkbox.toggle(value: true)),
           ),
         ),
       ),
     );
     await t.tap(button);
     await t.pumpAndSettle();
-    final row = find.byType(AndroidListTile);
+    final row = find.byType(ListTile);
     final title = find.byWidgetPredicate((w) => w is Div && w.child == '选项');
     expect(t.getSize(row), const Size(196, 48));
     expect(t.getCenter(title).dy, t.getCenter(row).dy);

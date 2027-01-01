@@ -39,7 +39,7 @@ class WinMenusExample extends HookWidget {
         ),
         WinContextMenu(
           getItems: () => actions,
-          child: WinListItem(
+          child: ListTile(
             title: 'Plan.txt',
             leading: const WinStockIcon(.text),
             trailing: WinMenuButton(

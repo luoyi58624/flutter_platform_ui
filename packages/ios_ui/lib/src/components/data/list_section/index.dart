@@ -1,6 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show ListGroup, ListTile, TokenExt, Tokens, Divider;
+import 'package:core_widgets/base_widgets.dart' show ListGroup, ListTile, ListTileState, TokenExt, Tokens, Divider;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -43,7 +42,7 @@ class IosListSection extends StatelessWidget {
 
   final bool _inset;
 
-  /// 按顺序排列的设置行。可传入 [IosListTile] 或自定义组件。
+  /// 按顺序排列的设置行。可传入 [ListTile] 或自定义组件。
   final List<Widget> children;
 
   /// 组标题和下方说明，可使用文字或组件。
@@ -108,62 +107,22 @@ class IosListSection extends StatelessWidget {
   }
 }
 
-/// 设置行。整行操作与行内开关、按钮互相独立，不重复触发。
-class IosListTile extends StatelessWidget {
-  /// 有 onTap 且没有 trailing 时自动显示箭头，可通过 showChevron 关闭。
-  const IosListTile({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.leading,
-    this.additionalInfo,
-    this.trailing,
-    this.onTap,
-    this.showChevron = true,
-    this.disabled = false,
-    this.selected = false,
-    this.style,
-  });
-
-  /// 主标题和可选副标题。
-  final Object title;
-  final Object? subtitle;
-
-  /// 起始侧的图标或组件。
-  final Object? leading;
-
-  /// 结束侧的辅助信息，例如当前选择的名称。
-  final Object? additionalInfo;
-
-  /// 末尾操作，可直接放入 Switch。
-  final Object? trailing;
-
-  /// 点击、键盘或读屏激活整行时回调。
-  final EventHandler<TapEventDetails>? onTap;
-
-  /// 是否在可点击行上自动补充导航箭头。
-  final bool showChevron;
-
-  /// 禁止整行及嵌套控件交互。
-  final bool disabled;
-
-  /// 是否标记为已选中。
-  final bool selected;
-
-  /// 局部样式，覆盖默认高度、留白和颜色。
-  final Style? style;
-
+/// iOS 设置行把文字尾注放在弹性区内，保留导航箭头和末尾控件的操作空间。
+class IosListTileState extends ListTileState {
   @override
   Widget build(BuildContext context) {
+    final subtitle = widget.subtitle;
+    final trailing = widget.trailing;
+    final additionalInfo = trailing is String || trailing is num ? trailing : null;
+    final title = widget.title;
+    final onTap = widget.onTap;
+    final disabled = widget.disabled;
     final appearance = ControlSkin.of(context)._list;
     final vars = Div.of(context);
     final ink = vars.textColor;
     final detail = ink.withValues(alpha: MediaQuery.highContrastOf(context) ? .85 : .58);
-    final end = trailing ?? (showChevron && onTap != null ? const IosListTileChevron() : null);
-    return ListTile(
-      disabled: disabled,
-      selected: selected,
-      onTap: onTap,
+    final end = additionalInfo == null ? trailing : null;
+    return buildListTile(
       spacing: 10,
       style: Style(
         minHeight: appearance.rowHeight,
@@ -199,22 +158,22 @@ class IosListTile extends StatelessWidget {
               style: .new(fontSize: 13, color: detail),
               child: subtitle,
             ),
-      leading: leading,
-      trailing: end,
+      trailing: end ?? (onTap == null ? null : const IosListTileChevron()),
     );
   }
 }
 
 /// 列表末端的导航指示。默认按文字方向指向下一页，不单独响应点击。
-class IosListTileChevron extends StatelessWidget {
-  /// 默认使用 20 点的方形图标槽。
-  const IosListTileChevron({super.key, this.size = 20, this.color}) : assert(size >= 0);
+class const IosListTileChevron({
+  super.key,
 
   /// 正方形边长。
-  final double size;
+  final double size = 20,
 
   /// 省略时使用随对比度变化的次要图标色。
-  final Color? color;
+  final Color? color,
+}) extends StatelessWidget {
+  this : assert(size >= 0);
 
   @override
   Widget build(BuildContext context) => Icon.svg(

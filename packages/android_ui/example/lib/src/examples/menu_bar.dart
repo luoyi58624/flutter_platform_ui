@@ -56,7 +56,7 @@ class _MenuBarExampleState extends State<MenuBarExample> {
           ],
         ),
         const Divider(),
-        AndroidListTile(leading: Icons.description_outlined, title: '行程安排', subtitle: _lastCommand),
+        ListTile(leading: Icons.description_outlined, title: '行程安排', subtitle: _lastCommand),
       ],
     ),
   );

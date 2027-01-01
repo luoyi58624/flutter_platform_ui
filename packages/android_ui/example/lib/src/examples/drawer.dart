@@ -73,7 +73,7 @@ class _DrawerExampleState extends State<DrawerExample> {
                         primary: false,
                         children: [
                           for (final type in _options)
-                            AndroidListTile(
+                            ListTile(
                               title: type,
                               selected: group.hasElement(type),
                               trailing: Checkbox<String>(value: type),

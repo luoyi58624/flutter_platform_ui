@@ -27,7 +27,7 @@ class AndroidNavigationExample extends HookWidget {
         ignoreStatusBar: true,
         actions: [
           AndroidMoreButton(
-            builder: (context) => AndroidListTile(
+            builder: (context) => ListTile(
               title: 'Inbox',
               onTap: (_) {
                 Popup.of(context).close();

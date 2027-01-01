@@ -60,7 +60,7 @@ class const FolderList({super.key, required final String selected})
   Widget build(BuildContext context) => Column(
     children: [
       for (final name in ['Inbox', 'Work', 'Home'])
-        AndroidListTile(
+        ListTile(
           title: name,
           selected: name == selected,
           onTap: (_) => Navigator.pop(context, name),

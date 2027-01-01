@@ -29,7 +29,7 @@ class AndroidSettingsExample extends HookWidget {
         children: [
           // #region usage
           Switch(
-            labelBuilder: (indicator) => AndroidListTile(
+            labelBuilder: (indicator) => ListTile(
               title: 'Alerts',
               subtitle: enabled.value ? 'On' : 'Paused',
               trailing: indicator,
@@ -40,9 +40,9 @@ class AndroidSettingsExample extends HookWidget {
           // #endregion usage
           const Divider(),
           // #region list
-          AndroidListGroup(
+          ListGroup(
             children: [
-              AndroidListTile(
+              ListTile(
                 leading: Icons.volume_up,
                 title: 'Sound',
                 disabled: !enabled.value,
@@ -52,7 +52,7 @@ class AndroidSettingsExample extends HookWidget {
                   onChanged: (v) => sound.value = v,
                 ),
               ),
-              AndroidListTile(
+              ListTile(
                 leading: Icons.notifications,
                 title: 'Unread',
                 trailing: '3',

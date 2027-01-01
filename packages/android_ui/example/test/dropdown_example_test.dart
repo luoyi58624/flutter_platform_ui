@@ -11,8 +11,8 @@ void main() {
   Evidence.enableShadows();
   final field = find.byWidgetPredicate((w) => w is Input && w.placeholder == '搜索开发技术');
   final clear = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除');
-  final active = find.byWidgetPredicate((w) => w is AndroidListTile && w.selected);
-  Finder item(String text) => find.byWidgetPredicate((w) => w is AndroidListTile && w.title == text);
+  final active = find.byWidgetPredicate((w) => w is ListTile && w.selected);
+  Finder item(String text) => find.byWidgetPredicate((w) => w is ListTile && w.title == text);
 
   Future<GlobalKey> mount(WidgetTester tester, {Size size = const Size(320, 760)}) async {
     final root = await Evidence.mount(
@@ -82,7 +82,7 @@ void main() {
       if (chooseLast) await press(tester, LogicalKeyboardKey.arrowUp);
       await press(tester, LogicalKeyboardKey.enter);
       expect(editor.text, result);
-      expect(find.byType(AndroidListTile), findsNothing);
+      expect(find.byType(ListTile), findsNothing);
     }
     await tester.tap(field);
     await tester.pumpAndSettle();
@@ -100,10 +100,10 @@ void main() {
     tester.testTextInput.enterText('D');
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
-    expect(tester.widget<AndroidListTile>(active).title, 'Android');
+    expect(tester.widget<ListTile>(active).title, 'Android');
     compose(tester, 'Dar', 1);
     await press(tester, LogicalKeyboardKey.arrowUp);
-    expect(tester.widget<AndroidListTile>(active).title, 'Android');
+    expect(tester.widget<ListTile>(active).title, 'Android');
     await press(tester, LogicalKeyboardKey.enter);
     expect(editor.isComposing, isTrue);
     expect(editor.value, 'D');
@@ -113,7 +113,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(editor.isComposing, isFalse);
     expect(editor.value, 'Dart');
-    expect(find.byType(AndroidListTile), findsNothing);
+    expect(find.byType(ListTile), findsNothing);
     await Evidence.save(tester, root, 'm2-dropdown-completed');
   });
 
@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(editor.text, 'Dart');
     expect(editor.focused, isTrue);
-    expect(find.byType(AndroidListTile), findsNothing);
+    expect(find.byType(ListTile), findsNothing);
     await undo(tester);
     expect(editor.text, 'Da');
     compose(tester, 'Daji', 2);
@@ -145,7 +145,7 @@ void main() {
     final root = await mount(tester, size: const Size(550, 270));
     final editor = tester.state<InputState>(field);
     await press(tester, LogicalKeyboardKey.arrowUp);
-    expect(tester.widget<AndroidListTile>(active).title, 'iOS');
+    expect(tester.widget<ListTile>(active).title, 'iOS');
     expect(active.hitTestable(), findsOneWidget);
     expect(field.hitTestable(), findsOneWidget);
     expect(tester.getBottomRight(active).dy, lessThanOrEqualTo(tester.getTopLeft(field).dy));
