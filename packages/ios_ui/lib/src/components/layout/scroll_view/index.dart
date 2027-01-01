@@ -40,18 +40,13 @@ class const IosScrollView({
   /// 超过触发距离后松手执行。完成或抛出异常后自动收起。
   final Future<void> Function()? onRefresh,
 
-  /// 下拉至可刷新状态所需的距离。
-  final double refreshTriggerDistance = 100,
-
   /// 长按后可拖动的浮动滚动条。
   final bool showScrollbar = true,
 
-  /// 可选的主滚动区、状态恢复和键盘策略。
+  /// 是否作为主滚动区。
   final bool? primary,
-  final String? restorationId,
-  final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior,
 }) extends StatelessWidget {
-  this : assert(refreshTriggerDistance > 0), assert(spacing >= 0);
+  this : assert(spacing >= 0);
 
   @override
   Widget build(BuildContext context) {
@@ -64,10 +59,8 @@ class const IosScrollView({
       primary: primary,
       padding: padding,
       spacing: spacing,
-      restorationId: restorationId,
-      keyboardDismissBehavior: keyboardDismissBehavior,
       onRefresh: onRefresh,
-      refresher: IosRefresher(triggerExtent: refreshTriggerDistance),
+      refresher: const IosRefresher(triggerExtent: 100),
       scrollbar: showScrollbar ? const IosScrollbar() : const NoScrollbar(),
       builder: title == null
           ? null
@@ -116,11 +109,6 @@ class const IosSliverScrollView({
   final bool showScrollbar = true,
   super.controller,
   super.primary,
-  super.keyboardDismissBehavior,
-  super.restorationId,
-  super.scrollCacheExtent,
-  super.semanticChildCount,
-  super.clipBehavior,
 }) extends ScrollView {
   this
     : super(
@@ -158,20 +146,16 @@ class const IosSliverNavigationBar({
   final Widget? leading,
   final Widget? trailing,
 
-  /// 是否自动推断返回按钮、忽略状态栏或保持吸顶。
+  /// 是否自动推断返回按钮或忽略状态栏。
   final bool automaticallyImplyLeading = true,
   final bool ignoreStatusBar = false,
-  final bool pinned = true,
-
-  /// 自定义顶栏背景色。
-  final Color? backgroundColor,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final safe = ignoreStatusBar ? 0.0 : MediaQuery.paddingOf(context).top;
     return SliverPersistentHeader(
-      pinned: pinned,
+      pinned: true,
       delegate: _PinnedHeader(this, skin.navigationHeight + safe, _LargeTitle.extentOf(context)),
     );
   }
@@ -186,7 +170,7 @@ class _PinnedHeader(final IosSliverNavigationBar config, @override final double 
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final progress = (shrinkOffset / extra).clamp(0.0, 1.0);
     return Div(
-      style: .new(bgColor: config.backgroundColor ?? Div.of(context).bgColor, clipBehavior: .hardEdge),
+      style: .new(bgColor: Div.of(context).bgColor, clipBehavior: .hardEdge),
       child: Stack(
         fit: .expand,
         children: [

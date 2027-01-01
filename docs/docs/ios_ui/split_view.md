@@ -27,4 +27,4 @@
 
 同一目标在调整窗口宽度、改变系统外观或重新排列侧栏后保留详情状态。主动切换目标或退出详情会移除对应的编辑器，示例通过 `notes` 保留每种花的草稿。
 
-只需要列表时单独使用 `IosSidebar`，传入 `items`、`selectedValue` 和 `onSelected`。侧栏按需构建行，切换到尚未创建的目标会定位到对应行；已可见时不移动。手指上下滑只滚动，不会像[固定页签](./tabs)那样切换目标。
+单独的列表使用 `IosScrollView` 和 `ListTile`。分栏的返回按钮文案由 `Tokens.appBar` 中的 `IosAppBarThemeData.backButtonLabel` 指定。侧栏按需构建行，切换到尚未创建的目标会定位到对应行；已可见时不移动。手指上下滑只滚动，不会像[固定页签](./tabs)那样切换目标。

@@ -10,7 +10,7 @@ void main() {
     .new(value: 'c', title: 'Locked', disabled: true),
   ];
   final field = find.byType(Input);
-  final side = find.byType(IosSidebar<String>);
+  final side = find.byType(IosScrollView);
   final back = find.byType(IosNavigationBarBackButton);
   final empty = find.byKey(const ValueKey('empty'));
   Finder row(String name) =>

@@ -33,16 +33,13 @@ class IosPageView extends StatefulWidget {
     super.key,
     required this.children,
     this.controller,
-    this.initialPage = 0,
     this.onPageChanged,
     this.showPageControl = true,
     this.overlayPageControl = false,
-    this.indicatorColor,
     this.semanticLabel,
     this.restorationId,
   }) : itemBuilder = null,
-       itemCount = null,
-       assert(initialPage >= 0);
+       itemCount = null;
 
   /// 只构建视口需要的页面。
   const IosPageView.builder({
@@ -50,15 +47,12 @@ class IosPageView extends StatefulWidget {
     required IndexedWidgetBuilder this.itemBuilder,
     required int this.itemCount,
     this.controller,
-    this.initialPage = 0,
     this.onPageChanged,
     this.showPageControl = true,
     this.overlayPageControl = false,
-    this.indicatorColor,
     this.semanticLabel,
     this.restorationId,
   }) : children = const [],
-       assert(initialPage >= 0),
        assert(itemCount >= 0);
 
   /// 现成页面。按需构建时为空。
@@ -71,17 +65,13 @@ class IosPageView extends StatefulWidget {
   /// 外部控制器，可共享、跳转或读取分数页码；由创建者释放。
   final PageDriver? controller;
 
-  /// 仅在使用内部控制器时指定起始页。
-  final int initialPage;
-
   /// 实际翻页经过中线时报告最接近的页码。
   final ValueChanged<int>? onPageChanged;
 
   /// 显示内置圆点。默认在正文下方，开启覆盖时浮在页面底部。
   final bool showPageControl, overlayPageControl;
 
-  /// 当前页圆点颜色和指示器读屏名称。
-  final Color? indicatorColor;
+  /// 指示器的读屏名称。
   final String? semanticLabel;
 
   /// 传给分页视口的状态恢复标识。
@@ -93,7 +83,7 @@ class IosPageView extends StatefulWidget {
 
 class _PageViewState extends State<IosPageView> {
   PageDriver? _owned;
-  PageDriver get _driver => widget.controller ?? (_owned ??= .new(initialPage: widget.initialPage));
+  PageDriver get _driver => widget.controller ?? (_owned ??= .new());
 
   @override
   void dispose() {
@@ -126,7 +116,6 @@ class _PageViewState extends State<IosPageView> {
             numberOfPages: count,
             currentPage: progress.round().clamp(0, count - 1),
             progress: progress,
-            activeColor: widget.indicatorColor,
             semanticLabel: widget.semanticLabel,
             backgroundStyle: widget.overlayPageControl ? .always : .automatic,
             onPageChanged: (page) {
@@ -169,18 +158,8 @@ class const IosPageControl({
   /// 用户确认不同页码后通知。未传入时只读。
   final ValueChanged<int>? onPageChanged,
 
-  /// 只有一页时隐藏控件。
-  final bool hidesForSinglePage = true,
-
-  /// 最多同时绘制几个圆点，默认 7。实际空间较小时还会继续减少。
-  final int maxVisibleDots = 7,
-
   /// 在滑动时、始终或从不显示底板。
   final IosPageControlBackgroundStyle backgroundStyle = .automatic,
-
-  /// 当前圆点和其他圆点的颜色。
-  final Color? activeColor,
-  final Color? inactiveColor,
 
   /// 读屏控件名称。
   final String? semanticLabel,
@@ -191,7 +170,7 @@ class const IosPageControl({
   /// 键盘焦点由调用方持有。
   final FocusNode? focusNode,
 }) extends StatefulWidget {
-  this : assert(numberOfPages >= 0), assert(maxVisibleDots >= 3);
+  this : assert(numberOfPages >= 0);
 
   @override
   State<IosPageControl> createState() => _ControlState();
@@ -200,6 +179,7 @@ class const IosPageControl({
 typedef _PageSkin = ({double stretch, Filter? filter, Gradient? gradient, List<BoxShadow>? shadow});
 
 class _ControlState extends State<IosPageControl> with GlassSurface {
+  static const _maxDots = 7;
   final _area = GlobalKey();
   double? _preview;
   double _first = 0;
@@ -258,12 +238,12 @@ class _ControlState extends State<IosPageControl> with GlassSurface {
 
   @override
   Widget build(BuildContext context) {
-    if (_end < 0 || (_end == 0 && widget.hidesForSinglePage)) return const SizedBox.shrink();
+    if (_end <= 0) return const SizedBox.shrink();
     final skin = ControlSkin.of(context);
     final contrast = MediaQuery.highContrastOf(context);
     final vars = Div.of(context);
-    final tint = widget.activeColor ?? vars.textColor;
-    final muted = widget.inactiveColor ?? tint.withValues(alpha: contrast ? .45 : .24);
+    final tint = vars.currentColor;
+    final muted = tint.withValues(alpha: contrast ? .45 : .24);
     _rtl = Directionality.of(context) == .rtl;
     final progress = widget.progress;
     final page = (_preview ?? (progress?.isFinite == true ? progress! : _current.toDouble())).clamp(
@@ -275,10 +255,8 @@ class _ControlState extends State<IosPageControl> with GlassSurface {
     final canBack = _interactive && _current > 0;
     return LayoutBuilder(
       builder: (_, constraints) {
-        final capacity = constraints.hasBoundedWidth
-            ? math.max(1, (constraints.maxWidth / 16).floor())
-            : widget.maxVisibleDots;
-        _slots = math.min(widget.numberOfPages, math.min(capacity, widget.maxVisibleDots));
+        final capacity = constraints.hasBoundedWidth ? math.max(1, (constraints.maxWidth / 16).floor()) : _maxDots;
+        _slots = math.min(widget.numberOfPages, math.min(capacity, _maxDots));
         // 真实翻页时圆点窗口逐像素平移。若按四舍五入后的页码换窗，越过中线会跳一整个点。
         final limit = (widget.numberOfPages - _slots).toDouble();
         if (_preview == null) _first = (page - (_slots - 1) / 2).clamp(0.0, limit);

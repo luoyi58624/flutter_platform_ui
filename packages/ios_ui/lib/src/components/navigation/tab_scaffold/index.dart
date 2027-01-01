@@ -1,6 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' show Scaffold, BottomTabBar, BottomTabBarItem;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show Style;
 
 import '../../../presentation/page_route/index.dart';
 
@@ -29,110 +28,69 @@ class const IosTabScaffold({
   /// 按下标构建页面，不会提前创建未访问的页面。
   required final IndexedWidgetBuilder tabBuilder,
 
-  /// 可选的外部控制器。提供时优先于 [initialIndex]。
+  /// 要指定初始页或从外部切换时，传入由调用方持有的控制器。
   final IosTabController? controller,
-
-  /// 无控制器时的初始页。
-  final int initialIndex = 0,
 
   /// 用户操作回调，包括再点同一标签。
   final ValueChanged<int>? onTap,
 
   /// 再点当前标签时额外通知，可用于回到该标签的根路由。
   final ValueChanged<int>? onReselect,
-
-  /// 整页底色。
-  final Color? backgroundColor,
-
-  /// 底栏的额外样式。
-  final Style? tabBarStyle,
-
-  /// 是否避让键盘或让正文延伸至底栏背后。
-  final bool resizeToAvoidBottomInset = true,
-  final bool extendBody = false,
 }) extends StatefulWidget {
-  this : assert(initialIndex >= 0);
-
   @override
   State<IosTabScaffold> createState() => _TabScaffoldState();
 }
 
 class _TabScaffoldState extends State<IosTabScaffold> {
-  late int _index;
-  final Set<int> _visited = {};
-
-  /// 动态删除标签或禁用当前项时，寻找仍可用的页面。
-  int _validIndex(int index) {
-    if (index >= 0 && index < widget.items.length && widget.items[index].enabled) return index;
-    final first = widget.items.indexWhere((item) => item.enabled);
-    if (first < 0) throw FlutterError('IosTabScaffold 至少需要一个可用的标签。');
-    final controller = widget.controller;
-    if (controller != null) {
-      // 不能在父级 build 期间通知控制器的其他订阅者，也不能覆盖同一帧内的新选择。
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && widget.controller == controller && controller.index == index) controller.index = _index;
-      });
-    }
-    return first;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _index = _validIndex(widget.controller?.index ?? widget.initialIndex);
-    widget.controller?.addListener(_sync);
-  }
+  final _visited = <int>{};
+  IosTabController? _local;
+  IosTabController get _controller => widget.controller ?? (_local ??= .new());
 
   @override
   void didUpdateWidget(IosTabScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.controller != oldWidget.controller) {
-      oldWidget.controller?.removeListener(_sync);
-      widget.controller?.addListener(_sync);
-    }
+    if (widget.controller == null && oldWidget.controller != null) _controller.index = oldWidget.controller!.index;
     _visited.removeWhere((i) => i >= widget.items.length);
-    _index = _validIndex(widget.controller?.index ?? _index);
-  }
-
-  void _sync() {
-    final index = _validIndex(widget.controller!.index);
-    if (_index != index) setState(() => _index = index);
-  }
-
-  void _select(int index) {
-    final reselect = index == _index;
-    if (widget.controller != null) {
-      widget.controller!.index = index;
-    } else if (!reselect) {
-      setState(() => _index = index);
-    }
-    widget.onTap?.call(index);
-    if (reselect) widget.onReselect?.call(index);
   }
 
   @override
   void dispose() {
-    widget.controller?.removeListener(_sync);
+    _local?.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    assert(widget.items.length >= 2, 'IosTabScaffold 至少需要两个标签。');
-    _visited.add(_index);
+  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: _controller, builder: _buildTabs);
+
+  Widget _buildTabs(BuildContext context, int requested, Widget? _) {
+    final items = widget.items;
+    assert(items.length >= 2, 'IosTabScaffold 至少需要两个标签。');
+    final index = requested >= 0 && requested < items.length && items[requested].enabled
+        ? requested
+        : items.indexWhere((t) => t.enabled);
+    if (index < 0) throw FlutterError('IosTabScaffold 至少需要一个可用的标签。');
+    final controller = _controller;
+    if (index != requested) {
+      // 恢复有效索引时，不能在 build 中通知其他观察者，也不能覆盖同一帧内的新选择。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && controller == _controller && controller.index == requested) controller.index = index;
+      });
+    }
+    _visited.add(index);
     return Scaffold(
       safeArea: false,
-      style: widget.backgroundColor == null ? null : .new(bgColor: widget.backgroundColor),
-      resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
-      extendBody: widget.extendBody,
       footer: BottomTabBar(
-        selectedIndex: _index,
-        children: widget.items,
-        style: widget.tabBarStyle,
-        onChanged: _select,
+        selectedIndex: index,
+        children: items,
+        onChanged: (next) {
+          final reselect = next == controller.index;
+          controller.index = next;
+          widget.onTap?.call(next);
+          if (reselect) widget.onReselect?.call(next);
+        },
       ),
       body: IndexedStack(
-        index: _index,
+        index: index,
         sizing: .expand,
         children: [
           for (var i = 0; i < widget.items.length; i++)
@@ -140,9 +98,9 @@ class _TabScaffoldState extends State<IosTabScaffold> {
               const SizedBox.shrink()
             else
               ExcludeFocus(
-                excluding: _index != i,
+                excluding: index != i,
                 child: TickerMode(
-                  enabled: _index == i,
+                  enabled: index == i,
                   child: Builder(builder: (context) => widget.tabBuilder(context, i)),
                 ),
               ),
@@ -169,16 +127,6 @@ class const IosTabView({
 
   /// 本标签的命名路由。
   final Map<String, WidgetBuilder> routes = const {},
-
-  /// 命名路由未匹配时的路由工厂。
-  final RouteFactory? onGenerateRoute,
-  final RouteFactory? onUnknownRoute,
-
-  /// 仅观察本标签的路由。
-  final List<NavigatorObserver> navigatorObservers = const [],
-
-  /// 标签内的状态恢复作用域。
-  final String? restorationScopeId,
 }) extends StatefulWidget {
   @override
   State<IosTabView> createState() => _TabViewState();
@@ -191,7 +139,7 @@ class _TabViewState extends State<IosTabView> {
   Route<dynamic>? _route(RouteSettings settings) {
     final root = settings.name == Navigator.defaultRouteName;
     final builder = root ? widget.builder : widget.routes[settings.name];
-    if (builder == null) return widget.onGenerateRoute?.call(settings);
+    if (builder == null) return null;
     return IosPageRoute<dynamic>(
       settings: settings,
       title: root ? widget.defaultTitle : null,
@@ -212,13 +160,7 @@ class _TabViewState extends State<IosTabView> {
       },
       child: _RootBuilder(
         builder: widget.builder,
-        child: Navigator(
-          key: _key,
-          onGenerateRoute: _route,
-          onUnknownRoute: widget.onUnknownRoute,
-          observers: widget.navigatorObservers,
-          restorationScopeId: widget.restorationScopeId,
-        ),
+        child: Navigator(key: _key, onGenerateRoute: _route),
       ),
     );
   }

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show AppBar, Scaffold, Tokens, TokenExt, Divider, ListTile;
+import 'package:core_widgets/base_widgets.dart' show AppBar, Scaffold, TokenExt, Divider, ListTile;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
@@ -9,7 +9,6 @@ import '../../../presentation/page_route/index.dart';
 
 import '../../layout/scroll_view/index.dart';
 import '../../skin/index.dart';
-import '../navigation_bar/index.dart';
 
 /// 侧边栏中的一个目标。用 [value] 表示身份，不依赖顺序或翻译后的名称。
 ///
@@ -30,144 +29,6 @@ class const IosSidebarItem<T extends Object>({
   /// 禁止此目标被选择。
   final bool disabled = false,
 });
-
-/// 独立侧边栏。内部可滚动，放在高度有限的区域。由父级管理当前选择。
-/// 导航目标需要直接激活；上下滑动只滚动列表，不会切换目标。
-///
-/// [selectedValue] 为空时没有高亮行。
-class const IosSidebar<T extends Object>({
-  super.key,
-
-  /// 按显示顺序排列的目标。
-  required final List<IosSidebarItem<T>> items,
-
-  /// 激活可用行时通知，包括重新点击当前行。
-  required final ValueChanged<T> onSelected,
-
-  /// 已选业务键。重新排序不影响选择。
-  final T? selectedValue,
-
-  /// 可跟随列表滚动的头部和尾部。
-  final Widget? header,
-  final Widget? footer,
-
-  /// 在没有末尾附件的可用行显示导航箭头。
-  final bool showChevron = false,
-}) extends StatefulWidget {
-  @override
-  State<IosSidebar<T>> createState() => _SidebarState<T>();
-}
-
-class _SidebarState<T extends Object> extends State<IosSidebar<T>> {
-  final _scroll = GlobalKey<ScrollState>();
-  final _list = UniqueKey();
-  final _indices = <T, int>{};
-  BuildContext? _current;
-  bool _revealScheduled = false;
-  int _active = -1;
-
-  @override
-  void initState() {
-    super.initState();
-    _indexItems();
-  }
-
-  @override
-  void didUpdateWidget(IosSidebar<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _indexItems(previous: oldWidget.selectedValue);
-  }
-
-  /// 可见目标只补足遮挡部分，未构建的目标直接按下标定位。普通刷新不抢走用户手动滚动的位置。
-  void _indexItems({T? previous}) {
-    _indices.clear();
-    for (final (index, item) in widget.items.indexed) {
-      _indices[item.value] = index;
-    }
-    assert(_indices.length == widget.items.length, '侧边栏的 value 必须唯一。');
-    final index = _indices[widget.selectedValue];
-    final active = index == null || widget.items[index].disabled ? -1 : index;
-    if (previous == widget.selectedValue && active == _active) return;
-    _active = active;
-    _current = null;
-    if (active < 0 || _revealScheduled) return;
-    _revealScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _revealScheduled = false;
-      if (!mounted || _active < 0) return;
-      final scroll = _scroll.currentState;
-      final target = _current;
-      _current = null;
-      if (target != null && target.mounted) {
-        scroll?.ensureVisible(target);
-      } else {
-        scroll?.jumpToIndex(_active, listKey: _list, alignment: .5);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final skin = ControlSkin.of(context);
-    final vars = Div.of(context);
-    final contrast = MediaQuery.maybeHighContrastOf(context) == true;
-    final tint = vars.primary;
-    return IosScrollView(
-      scrollKey: _scroll,
-      primary: false,
-      padding: const .fromLTRB(10, 8, 10, 16),
-      spacing: 4,
-      children: [
-        ?widget.header,
-        VirtualList.builder(
-          key: _list,
-          itemCount: widget.items.length,
-          spacing: 4,
-          findChildIndexCallback: (key) => key is ValueKey<T> ? _indices[key.value] : null,
-          itemBuilder: (_, index) {
-            final item = widget.items[index];
-            return Builder(
-              key: ValueKey<T>(item.value),
-              builder: (context) {
-                if (_revealScheduled && index == _active) _current = context;
-                return ListTile(
-                  title: Div(
-                    style: const .new(maxLines: 1, textOverflow: .ellipsis),
-                    child: item.title,
-                  ),
-                  subtitle: item.subtitle,
-                  leading: item.leading,
-                  trailing: item.trailing ?? (widget.showChevron && !item.disabled ? null : const SizedBox.shrink()),
-                  selected: index == _active,
-                  disabled: item.disabled,
-
-                  onTap: (_) => widget.onSelected(item.value),
-                  style: .new(
-                    borderRadius: .circular(skin.sidebarRadius),
-                    iconColor: tint,
-                    padding: .symmetric(horizontal: 14, vertical: item.subtitle == null ? 0 : 8),
-                    onSelected: .new(
-                      bgColor: tint.withValues(
-                        alpha: contrast
-                            ? .26
-                            : vars.isDark
-                            ? .23
-                            : .13,
-                      ),
-                      color: contrast ? vars.textColor : tint,
-                      fontWeight: .w600,
-                    ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
-        ?widget.footer,
-      ],
-    );
-  }
-}
 
 /// 自适应主从导航。宽屏并列展示侧边栏与详情；窄屏使用独立的 iOS 页面栈。
 ///
@@ -200,9 +61,6 @@ class const IosNavigationSplitView<T extends Object>({
 
   /// 根据父级约束而非屏幕宽度判断。可用宽度小于此值时改为单栏。
   final double breakpoint = 680,
-
-  /// 窄屏详情页返回按钮的读屏文案。
-  final String backButtonLabel = '返回',
 }) extends ModelValue<T?> {
   this
     : assert(sidebarWidth > 0 && sidebarWidth < double.infinity),
@@ -215,7 +73,6 @@ class const IosNavigationSplitView<T extends Object>({
 class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
     with ModelValueMixin<IosNavigationSplitView<T>, T?> {
   final _navigator = GlobalKey<NavigatorState>();
-  final _sidebar = GlobalKey();
   T? _shown;
   GlobalKey? _detail;
 
@@ -225,14 +82,97 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
     if (widget.modelValue == null && widget.value == null && oldWidget.value != null) receiveValue(null);
   }
 
-  /// 一次展示对应一把身份键。窗口折叠时移动原子树；换目标后，旧路由的退场不能清空新值。
+  final _scroll = GlobalKey<ScrollState>();
+  final _list = UniqueKey();
+  final _indices = <T, int>{};
+  BuildContext? _current;
+  bool _revealScheduled = false;
+  int _active = -1;
+
+  /// 只索引一遍。无效值没有详情，外部选择不被回写；同一目标重排时复用原编辑子树。
   IosSidebarItem<T>? _resolve() {
-    final current = widget.items.where((item) => !item.disabled && item.value == value).firstOrNull;
-    if (current?.value != _shown) {
-      _shown = current?.value;
-      _detail = current == null ? null : GlobalKey();
+    _indices.clear();
+    for (final (index, item) in widget.items.indexed) {
+      _indices[item.value] = index;
     }
-    return current;
+    assert(_indices.length == widget.items.length, '侧边栏的 value 必须唯一。');
+    final index = _indices[value];
+    final item = index == null || widget.items[index].disabled ? null : widget.items[index];
+    final active = item == null ? -1 : index!;
+    if (item?.value == _shown && active == _active) return item;
+    if (item?.value != _shown) {
+      _shown = item?.value;
+      _detail = item == null ? null : GlobalKey();
+    }
+    _active = active;
+    _current = null;
+    if (active < 0 || _revealScheduled) return item;
+    _revealScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealScheduled = false;
+      if (!mounted || _active < 0) return;
+      final scroll = _scroll.currentState;
+      final target = _current;
+      _current = null;
+      if (target != null && target.mounted) {
+        scroll?.ensureVisible(target);
+      } else {
+        scroll?.jumpToIndex(_active, listKey: _list, alignment: .5);
+      }
+    });
+    return item;
+  }
+
+  Widget _sidebar(BuildContext context, bool compact) {
+    final skin = ControlSkin.of(context);
+    final vars = Div.of(context);
+    final contrast = MediaQuery.maybeHighContrastOf(context) == true;
+    final tint = vars.primary;
+    final selected = tint.withValues(alpha: contrast ? .26 : (vars.isDark ? .23 : .13));
+    final ink = contrast ? vars.textColor : tint;
+    return IosScrollView(
+      scrollKey: _scroll,
+      primary: false,
+      padding: const .fromLTRB(10, 8, 10, 16),
+      spacing: 4,
+      children: [
+        ?widget.sidebarHeader,
+        VirtualList.builder(
+          key: _list,
+          itemCount: widget.items.length,
+          spacing: 4,
+          findChildIndexCallback: (key) => key is ValueKey<T> ? _indices[key.value] : null,
+          itemBuilder: (_, index) {
+            final item = widget.items[index];
+            return Builder(
+              key: ValueKey<T>(item.value),
+              builder: (context) {
+                if (_revealScheduled && index == _active) _current = context;
+                return ListTile(
+                  title: Div(
+                    style: const .new(maxLines: 1, textOverflow: .ellipsis),
+                    child: item.title,
+                  ),
+                  subtitle: item.subtitle,
+                  leading: item.leading,
+                  trailing: item.trailing ?? (compact && !item.disabled ? null : const SizedBox.shrink()),
+                  selected: index == _active,
+                  disabled: item.disabled,
+                  onTap: (_) => setValue(item.value),
+                  style: .new(
+                    borderRadius: .circular(skin.sidebarRadius),
+                    iconColor: tint,
+                    padding: .symmetric(horizontal: 14, vertical: item.subtitle == null ? 0 : 8),
+                    onSelected: .new(bgColor: selected, color: ink, fontWeight: .w600),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+        ?widget.sidebarFooter,
+      ],
+    );
   }
 
   @override
@@ -247,24 +187,12 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
         final sidebar = Scaffold(
           style: compact ? null : .new(bgColor: vars.cardColor),
           appBar: AppBar.buildToolbar(title: widget.sidebarTitle, automaticallyImplyLeading: false),
-          body: IosSidebar<T>(
-            key: _sidebar,
-            items: widget.items,
-            selectedValue: current?.value,
-            onSelected: setValue,
-            header: widget.sidebarHeader,
-            footer: widget.sidebarFooter,
-            showChevron: compact,
-          ),
+          body: _sidebar(context, compact),
         );
         final detail = current == null
             ? null
             : Scaffold(
-                appBar: AppBar.buildToolbar(
-                  title: current.title,
-                  automaticallyImplyLeading: compact,
-                  style: .new(vars: {Tokens.appBar: IosAppBarThemeData(backButtonLabel: widget.backButtonLabel)}),
-                ),
+                appBar: AppBar.buildToolbar(title: current.title, automaticallyImplyLeading: compact),
                 body: Builder(key: _detail, builder: (context) => widget.detailBuilder(context, current.value)),
               );
         if (compact) {

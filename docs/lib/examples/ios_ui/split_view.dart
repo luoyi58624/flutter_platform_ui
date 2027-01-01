@@ -31,56 +31,62 @@ class _Journal extends HookWidget {
     // #region usage
     final notes = useMemoized(() => <int, String>{});
     final selected = useState<int?>(null);
-    return IosNavigationSplitView<int>(
-      modelValue: selected,
-      sidebarTitle: 'Field journal',
-      sidebarWidth: 248,
-      breakpoint: 600,
-      backButtonLabel: 'Back to journal',
-      items: [
-        for (final (i, plant) in _flowers.indexed)
-          .new(
-            value: i,
-            title: plant.$1,
-            subtitle: plant.$2,
-            leading: CustomPaint(
-              size: const .square(28),
-              painter: _Petals(plant.$3, plant.$4),
-            ),
-          ),
-      ],
-      placeholder: const IosContentUnavailableView(
-        title: 'Choose a flower',
-        description: 'Open a page to add a field note.',
+    return Div(
+      style: const .new(
+        vars: {
+          Tokens.appBar: IosAppBarThemeData(backButtonLabel: 'Back to journal'),
+        },
       ),
-      detailBuilder: (context, i) {
-        final (_, place, color, petals) = _flowers[i];
-        return Scroll(
-          padding: const .all(16),
-          spacing: 14,
-          children: [
-            Div(
-              style: .new(
-                height: 176,
-                alignment: .center,
-                bgColor: color.withValues(alpha: .11),
-                borderRadius: .circular(24),
-              ),
-              child: CustomPaint(
-                size: const .square(136),
-                painter: _Petals(color, petals),
+      child: IosNavigationSplitView<int>(
+        modelValue: selected,
+        sidebarTitle: 'Field journal',
+        sidebarWidth: 248,
+        breakpoint: 600,
+        items: [
+          for (final (i, plant) in _flowers.indexed)
+            .new(
+              value: i,
+              title: plant.$1,
+              subtitle: plant.$2,
+              leading: CustomPaint(
+                size: const .square(28),
+                painter: _Petals(plant.$3, plant.$4),
               ),
             ),
-            Input.textarea(
-              value: notes[i] ?? 'Found near the ${place.toLowerCase()}.',
-              placeholder: 'Field notes',
-              minLine: 3,
-              maxLine: 3,
-              onChanged: (text) => notes[i] = text,
-            ),
-          ],
-        );
-      },
+        ],
+        placeholder: const IosContentUnavailableView(
+          title: 'Choose a flower',
+          description: 'Open a page to add a field note.',
+        ),
+        detailBuilder: (context, i) {
+          final (_, place, color, petals) = _flowers[i];
+          return Scroll(
+            padding: const .all(16),
+            spacing: 14,
+            children: [
+              Div(
+                style: .new(
+                  height: 176,
+                  alignment: .center,
+                  bgColor: color.withValues(alpha: .11),
+                  borderRadius: .circular(24),
+                ),
+                child: CustomPaint(
+                  size: const .square(136),
+                  painter: _Petals(color, petals),
+                ),
+              ),
+              Input.textarea(
+                value: notes[i] ?? 'Found near the ${place.toLowerCase()}.',
+                placeholder: 'Field notes',
+                minLine: 3,
+                maxLine: 3,
+                onChanged: (text) => notes[i] = text,
+              ),
+            ],
+          );
+        },
+      ),
     );
     // #endregion usage
   }
