@@ -71,3 +71,4 @@
 - 分栏的虚拟侧栏和详情共用业务键索引、选择与定位，不再二次转发给 IosSidebar。单独的列表用 IosScrollView + ListTile；分栏返回名称读取已有的 IosAppBarThemeData.backButtonLabel。横竖窗口切换仍移动原详情和滚动状态。
 - iOS 标签页使用 IosTabController 作为唯一索引来源，保留重选、禁用回退和独立路由，去掉重复初值、页面与底栏样式及透传的 Navigator 参数。分页视口用 PageDriver 指定首屏，圆点继承前景色；精简两种滚动视图与 RawScrollbar 的 SDK 转发，保留实际的吸顶、刷新、拖动和控制器。
 - 输入框的占位与光标样式不再同时从构造参数和主题读取，统一写入 themeData。数字框只保留与数值编辑相关的事件，方向键仍交给 onKeyEvent，使用数字键盘。Windows 文档编辑器不再转发单行表单的限制与回调；换行使用 style.softWrap，默认纯文本关闭、富文本开启。
+- Select 的面板宽度、最大高度、候选行高不再单列参数，改读 panelStyle.width、panelStyle.maxHeight、optionStyle.minHeight。删除 icons 和 triggerBuilder：由当前 Components 选图标，平台 State 的 buildDefaultTrigger 负责触发器。Android 搜索示例用已有输入主题配置前缀，键盘和组字仍交给选择器。

@@ -36,7 +36,7 @@ class _DenseSelect extends Select<int> {
     super.onChanged,
     super.panelStyle,
     super.transition,
-  }) : super(optionExtent: 32, menuMaxHeight: 96);
+  });
   @override
   SelectState<int> createState() => _DenseSelectState();
 }
@@ -48,7 +48,10 @@ class _DenseSelectState extends SelectState<int> {
   @override
   Object? selectedMark(BuildContext context) => null;
   @override
-  double resolveOptionExtent(BuildContext context) => widget.optionExtent!;
+  double resolveOptionExtent(BuildContext context) => 32;
+
+  @override
+  double get menuMaxHeight => 96;
 }
 
 void main() {
@@ -171,8 +174,7 @@ void main() {
           values: const [477, 20, 411],
           searchable: true,
           emptyText: '无匹配项',
-          menuMaxHeight: 132,
-          panelStyle: const .new(padding: .only(top: 3, bottom: 7)),
+          panelStyle: const .new(maxHeight: 132, padding: .only(top: 3, bottom: 7)),
         ),
       ),
     );
@@ -216,7 +218,13 @@ void main() {
           const SizedBox(height: 52),
           SizedBox(
             width: 240,
-            child: Select(key: key, options: items, value: 3, optionExtent: extent, menuMaxHeight: 220),
+            child: Select(
+              key: key,
+              options: items,
+              value: 3,
+              optionStyle: .new(minHeight: extent),
+              panelStyle: const .new(maxHeight: 220),
+            ),
           ),
         ],
       ),
@@ -255,8 +263,15 @@ void main() {
   testWidgets('面板不足一行时高亮文字稳定居中；增高后显露整行，收窄后仍可点击', (tester) async {
     final key = GlobalKey<SelectState<String>>();
     final changes = <String?>[];
-    Widget page(double height) =>
-        host(Select(key: key, options: options, optionExtent: 72, menuMaxHeight: height, onChanged: changes.add));
+    Widget page(double height) => host(
+      Select(
+        key: key,
+        options: options,
+        optionStyle: const .new(minHeight: 72),
+        panelStyle: .new(maxHeight: height),
+        onChanged: changes.add,
+      ),
+    );
     await tester.pumpWidget(page(40));
     key.currentState!.open();
     await tester.pump();
@@ -287,7 +302,8 @@ void main() {
   testWidgets('拖动与滚轮不吸回高亮，键盘可重新定位；候选异步换序保留活动项', (tester) async {
     final key = GlobalKey<SelectState<int>>();
     final items = [for (var i = 1; i <= 40; i++) SelectOption(value: i, label: '地点 $i')];
-    Widget page(List<SelectOption<int>> rows) => host(Select(key: key, options: rows, menuMaxHeight: 180));
+    Widget page(List<SelectOption<int>> rows) =>
+        host(Select(key: key, options: rows, panelStyle: const .new(maxHeight: 180)));
     await tester.pumpWidget(page(items));
     key.currentState!.open();
     await tester.pumpAndSettle();
@@ -491,30 +507,28 @@ void main() {
     expect(tester.widget<Div>(option('c')).style?.bgColor, isNotNull);
   });
 
-  testWidgets('基础选择器使用实例图标与局部读屏名，显式样式不叠加默认外观', (tester) async {
+  testWidgets('基础选择器使用平台图标与局部读屏名，显式样式不叠加默认外观', (tester) async {
     final key = GlobalKey<SelectState<String>>();
-    const icons = PlatformIcons.mobile();
+    final icons = Components.instance.icons;
     Finder icon(Object data) => find.byWidgetPredicate((w) => w is Div && w.child == data);
     await tester.pumpWidget(
       host(
         Select(
-          icons: (check: icons.check, close: icons.close, expand: icons.expand, collapse: icons.collapse),
           key: key,
           value: 'a',
           options: options,
           clearable: true,
           clearLabel: '清空目的地',
-          style: const .new(minHeight: 42),
           panelStyle: const .new(padding: .all(4)),
           optionStyle: const .new(fontSize: 15),
         ),
       ),
     );
-    expect(icon(icons.expand), findsOneWidget);
+    expect(icon(icons.sortDescending), findsOneWidget);
     expect(tester.widget<Div>(icon(icons.close)).semantics!.properties.label, '清空目的地');
     key.currentState!.open();
     await tester.pumpAndSettle();
-    expect(icon(icons.collapse), findsOneWidget);
+    expect(icon(icons.sortAscending), findsOneWidget);
     expect(icon(icons.check), findsOneWidget);
     final style = tester.widget<Div>(option('a')).style!;
     expect(style.fontSize, 15);

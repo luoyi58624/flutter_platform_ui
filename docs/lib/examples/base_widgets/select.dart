@@ -29,7 +29,7 @@ class const BaseSelectExample({super.key}) extends HookWidget {
         children: [
           Select<String>(
             value: city.value,
-            optionExtent: 36,
+            optionStyle: const .new(minHeight: 36),
             options: const [
               .new(value: 'Bath'),
               .new(value: 'York'),

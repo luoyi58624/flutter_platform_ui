@@ -113,11 +113,8 @@ class AndroidSelectState<T extends Object> extends SelectState<T> {
   /// 搜索框已为编辑器留出空间；普通触发器则在扣除留白后按整行宽度分配操作区。
   Widget _actions(double available, bool compact) {
     final icons = Components.instance.icons;
-    final custom = widget.icons;
     final showClear = canClear;
-    final arrow = custom != null
-        ? (isOpen ? custom.collapse : custom.expand)
-        : identical(icons, const AndroidPlatformIcons())
+    final arrow = identical(icons, const AndroidPlatformIcons())
         ? (isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down)
         : (isOpen ? icons.collapse : icons.expand);
     final width = widget.searchable
@@ -130,7 +127,7 @@ class AndroidSelectState<T extends Object> extends SelectState<T> {
         if (showClear)
           StopPropagation(
             child: IconButton(
-              icon: custom?.close ?? icons.close,
+              icon: icons.close,
               tooltip: clearLabel,
               style: action(math.min(width, 40)),
               onTap: (event) {
@@ -207,7 +204,7 @@ class AndroidSelectState<T extends Object> extends SelectState<T> {
   @override
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => AndroidRowInk.ripple(row);
 
-  /// 仅搜索器自身的操作有确定尺寸；自定义触发器、用户的前后缀不经过此路径。
+  /// 仅搜索器自身的操作有确定尺寸；用户的前后缀不经过此路径。
   String _searchHint(
     BuildContext context,
     BoxConstraints constraints,

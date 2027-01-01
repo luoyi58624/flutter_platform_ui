@@ -170,8 +170,7 @@ void main() {
           child: Select<int>(
             key: key,
             options: options,
-            menuMaxHeight: 48,
-            panelStyle: const Style(padding: padding),
+            panelStyle: const .new(maxHeight: 48, padding: padding),
           ),
         ),
       ),

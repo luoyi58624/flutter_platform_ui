@@ -1,6 +1,6 @@
 part of 'select.dart';
 
-/// 选择器统一操作入口。自定义搜索器须把 searchInputKey、queryModel、triggerFocusNode
+/// 选择器统一操作入口。平台搜索器须把 searchInputKey、queryModel、triggerFocusNode
 /// 和 handleKey 交给基础 Input，保证组字候选按键不触发选择。
 class SelectState<T extends Object> extends State<Select<T>> {
   final _popup = GlobalKey<PopupState>();
@@ -10,7 +10,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   _SelectAnchor? _anchor;
   bool _alignSelection = false;
 
-  /// 当前搜索编辑器，用于识别输入法组字；由自定义搜索触发器原样使用。
+  /// 当前搜索编辑器，用于识别输入法组字；由平台搜索触发器原样使用。
   final searchInputKey = GlobalKey<InputState>();
 
   /// 搜索文字模型，外部同步不会被当作用户查询再次打开面板。
@@ -368,7 +368,10 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   double _extent(BuildContext context) {
-    final extent = resolveOptionExtent(context);
+    final extent = math.max(
+      resolveOptionExtent(context),
+      Style.resolveLength(widget.optionStyle?.minHeight, double.infinity) ?? 0.0,
+    );
     assert(extent.isFinite && extent > 0);
     return extent;
   }
@@ -528,7 +531,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   Object get emptyText => widget.emptyText ?? 'No options';
 
   @protected
-  double get menuMaxHeight => widget.menuMaxHeight ?? 320;
+  double get menuMaxHeight => 320;
 
   @protected
   PopupTransition? get transition => widget.transition;
@@ -546,10 +549,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
   /// 计算一个候选实际占用的高度。品牌可调整行密度；虚拟列表和键盘定位共用该结果。
   /// 结果必须是有限正数，并能容纳当前字号的文字、图标及内边距。
   @protected
-  double resolveOptionExtent(BuildContext context) => math.max(
-    widget.optionExtent ?? 48,
-    (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(24) + 24,
-  );
+  double resolveOptionExtent(BuildContext context) =>
+      math.max(48, (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(24) + 24);
 
   /// 行外观与行装饰独立于基础激活入口。
   @protected
@@ -562,7 +563,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 业务选中标记。只用背景色表示选中的品牌可返回 null；没有前缀时不再预留空列。
   @protected
-  Object? selectedMark(BuildContext context) => widget.icons?.check ?? Components.instance.icons.check;
+  Object? selectedMark(BuildContext context) => Components.instance.icons.check;
 
   /// 非搜索触发器只换外观，焦点、键盘和点击共用基础选择器的事件入口。
   /// 需要长按方向键连续导航时开启 [repeatKeys]，默认只处理按下与松开。
@@ -584,9 +585,9 @@ class SelectState<T extends Object> extends State<Select<T>> {
     child: child,
   );
 
-  /// 默认触发器。平台只覆写外观，自定义触发器优先且共用焦点、搜索模型和按键。
+  /// 默认触发器。平台只覆写外观，共用焦点、搜索模型和按键。
   Widget buildDefaultTrigger(BuildContext context) {
-    final icons = widget.icons;
+    final icons = Components.instance.icons;
     final style = widget.style ?? StyleContext(context).getStyle(Tokens.select);
     late final text = displayText;
     return buildTriggerBox(
@@ -620,8 +621,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
           if (canClear)
             Div(
               key: const ValueKey('select-clear'),
-              style: Style(width: 40, height: 40, alignment: .center),
-              semantics: Semantics(button: true, label: clearLabel, onTap: clear),
+              style: const .new(width: 40, height: 40, alignment: .center),
+              semantics: .new(button: true, label: clearLabel, onTap: clear),
               event: Button.wrapEvent(
                 event: Event(onTapDown: (e) => e.stopPropagation()),
                 onTap: (e) {
@@ -629,16 +630,14 @@ class SelectState<T extends Object> extends State<Select<T>> {
                   clear();
                 },
               ),
-              child: icons?.close ?? clearLabel,
+              child: icons.close,
             ),
-          if (icons != null || style == null && !widget.searchable)
+          if (style == null && !widget.searchable)
             ExcludeSemantics(
               child: Div(
                 // 复用内联三角标记，不依赖图标字体或网络加载。
-                style: icons == null ? _defaultArrowStyle : null,
-                child: _open
-                    ? icons?.collapse ?? Components.instance.icons.sortAscending
-                    : icons?.expand ?? Components.instance.icons.sortDescending,
+                style: _defaultArrowStyle,
+                child: _open ? icons.sortAscending : icons.sortDescending,
               ),
             ),
         ],
@@ -696,7 +695,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
             placement: widget.placement ?? PopupPlacement.bottomLeading(context),
             heightLimitBuilder: anchor?.measure,
             positionBuilder: anchor?.position,
-            matchMinWidth: widget.menuWidth == null,
+            matchMinWidth: widget.panelStyle?.width == null,
             // 键盘压缩视口后，优先缩小可滚动列表，不能覆盖搜索正文或把清空操作误点成选项。
             anchorPolicy: const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
             viewportPadding: anchor == null ? const .all(8) : .zero,
@@ -719,7 +718,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
                 expanded: _open,
                 onTap: enabled ? toggle : null,
               ),
-              child: widget.triggerBuilder?.call(context, this) ?? buildDefaultTrigger(context),
+              child: buildDefaultTrigger(context),
             ),
           ),
         ),

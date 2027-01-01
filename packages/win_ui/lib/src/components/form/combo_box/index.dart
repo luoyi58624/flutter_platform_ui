@@ -29,7 +29,7 @@ class WinSelectState<T extends Object> extends SelectState<T> {
   Object get emptyText => widget.emptyText ?? '没有匹配的项目';
 
   @override
-  double get menuMaxHeight => widget.menuMaxHeight ?? (widget.multiple ? 390 : 490);
+  double get menuMaxHeight => widget.multiple ? 390 : 490;
 
   // 只对齐直角装饰，不能让触发框和候选各自取整后带着文字错开。
   static const _fluentEdges = StyleOptions(snapDecoration: true, isAntiAlias: false);
@@ -49,19 +49,18 @@ class WinSelectState<T extends Object> extends SelectState<T> {
 
   @override
   double resolveOptionExtent(BuildContext context) {
-    final optionExtent = widget.optionExtent ?? 24;
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final skin = ControlSkin.of(context);
     // 标题采用经典 12 号字体，放大后的选择热区仍保留原来的 13 号行高预算。
     final size =
         scaler.scale(widget.optionStyle?.fontSize ?? (skin.fluent ? 14 : 13)) *
         (widget.optionStyle?.lineHeight ?? (skin.fluent ? 1.35 : 1.3));
-    return math.max(skin.fluent ? math.max(32.0, optionExtent) : optionExtent, size + (skin.fluent ? 10 : 7));
+    return math.max(skin.fluent ? 32.0 : 24.0, size + (skin.fluent ? 10 : 7));
   }
 
   @override
   Object? selectedMark(BuildContext context) =>
-      widget.icons?.check ?? (widget.multiple ? WinIcon(.check, size: 15, color: ControlSkin.of(context).ink) : null);
+      widget.multiple ? WinIcon(.check, size: 15, color: ControlSkin.of(context).ink) : null;
 
   @override
   Widget buildPanel(BuildContext context, Widget child) {
@@ -124,7 +123,6 @@ class WinSelectState<T extends Object> extends SelectState<T> {
     final width = space < 12 ? 0.0 : math.min(actionArrow || !skin.classic ? 24.0 : 16.0, space);
     if (width == 0) return (child: const SizedBox.shrink(), width: 0);
     Widget arrow() {
-      if (widget.icons case final icons?) return Div(child: isOpen ? icons.collapse : icons.expand);
       if (!skin.classic) return glyph(isOpen ? .up : .down, 12);
       // 原生箭头按小图标档位而非字号放大，175% 下也只约 11 个物理像素宽。
       final ratio = MediaQuery.devicePixelRatioOf(context);
@@ -162,13 +160,7 @@ class WinSelectState<T extends Object> extends SelectState<T> {
     if (!showClear) return (child: drop, width: width);
     return (
       width: width + 24,
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          action(clearLabel, widget.icons == null ? glyph(.close, 12) : Div(child: widget.icons!.close), clear),
-          drop,
-        ],
-      ),
+      child: Row(mainAxisSize: .min, children: [action(clearLabel, glyph(.close, 12), clear), drop]),
     );
   }
 

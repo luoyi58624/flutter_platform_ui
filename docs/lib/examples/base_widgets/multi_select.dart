@@ -57,8 +57,6 @@ class const CitySelect({
     searchable: true,
     clearable: true,
     placeholder: 'Add cities',
-    menuMaxHeight: 138,
-    optionExtent: 36,
     transition: const .slide(),
     options: [for (final city in options) .new(value: city)],
     style: .new(
@@ -67,8 +65,13 @@ class const CitySelect({
       color: const .new(0xff22475d),
       bgColor: const .new(0xffe5f4fb),
     ),
-    panelStyle: const .new(bgColor: .new(0xfff1f8fc), color: .new(0xff23455e)),
+    panelStyle: const .new(
+      maxHeight: 138,
+      bgColor: .new(0xfff1f8fc),
+      color: .new(0xff23455e),
+    ),
     optionStyle: const .new(
+      minHeight: 36,
       padding: .symmetric(horizontal: 10),
       onSelected: .new(bgColor: .new(0xffc4e6f8)),
     ),

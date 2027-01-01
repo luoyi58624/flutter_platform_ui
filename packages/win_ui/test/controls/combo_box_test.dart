@@ -118,7 +118,11 @@ void main() {
             crossAxisAlignment: .stretch,
             children: [
               if (top) const SizedBox(height: 12),
-              Select(options: entries, value: 742, menuWidth: top ? null : 190),
+              Select(
+                options: entries,
+                value: 742,
+                panelStyle: .new(width: top ? null : 190),
+              ),
               if (!top) const SizedBox(height: 12),
             ],
           ),
@@ -166,7 +170,7 @@ void main() {
         const Column(
           mainAxisAlignment: .end,
           crossAxisAlignment: .stretch,
-          children: [Select<int>(options: choices, value: 30, menuWidth: 240)],
+          children: [Select<int>(options: choices, value: 30, panelStyle: .new(width: 240))],
         ),
         width: 188,
         rtl: true,
@@ -304,7 +308,7 @@ void main() {
           options: List.generate(1000, (i) => SelectOption(value: i, label: 'Windows 设备 $i')),
           onChanged: changes.add,
           autofocus: true,
-          menuMaxHeight: 163,
+          panelStyle: const .new(maxHeight: 163),
         ),
         width: 145,
         scale: 1.8,

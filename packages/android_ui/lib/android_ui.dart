@@ -85,7 +85,6 @@ export 'package:core_widgets/base_widgets.dart'
         Select,
         SelectOption,
         SelectState,
-        SelectTriggerBuilder,
         SliderMark,
         SliderState,
         SliderValueLabelDisplay,

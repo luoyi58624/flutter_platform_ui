@@ -83,20 +83,8 @@ class _InputExampleState extends State<InputExample> {
             searchable: true,
             options: _cities,
             filter: (city, query) => city.text.startsWith(query),
-            triggerBuilder: (context, state) => Input(
-              key: state.searchInputKey,
-              modelValue: state.queryModel,
-              focusNode: state.triggerFocusNode,
-              placeholder: '搜索城市',
-              themeData: AndroidInputThemeData(prefixIcon: Icons.search),
-              onPressed: (_) => state.open(),
-              // 硬件回车经按键处理；软键盘只发送搜索动作，也应选择高亮城市。
-              inputConfiguration: const TextInputConfiguration(inputAction: .search),
-              onKeyEvent: state.handleKey,
-              onSubmitted: (_) => state.chooseActive(),
-              // 只更新搜索草稿，候选确认后由选择器回填业务值。
-              onChanged: state.setQuery,
-            ),
+            placeholder: '搜索城市',
+            style: const .new(vars: {Tokens.input: AndroidInputThemeData(prefixIcon: Icons.search)}),
           ),
           Divider(),
           Div(child: '报名编号 · 只读'),

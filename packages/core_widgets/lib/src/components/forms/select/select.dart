@@ -52,9 +52,6 @@ class const SelectOptionState<T extends Object>({
   /// 当前候选。
   required final SelectOption<T> option,
 
-  /// 过滤后的行号。
-  required final int index,
-
   /// 业务模型是否已包含该值。
   required final bool selected,
 
@@ -64,9 +61,6 @@ class const SelectOptionState<T extends Object>({
   /// 合并只读、禁用及数量限制后的交互状态。
   required final bool disabled,
 });
-
-/// 自定义触发器可复用状态提供的焦点、搜索模型与键盘入口，不另建选中值。
-typedef SelectTriggerBuilder<T extends Object> = Widget Function(BuildContext context, SelectState<T> state);
 
 /// 基础下拉选择。单/多选和表单分别复用 RadioGroup、CheckboxGroup。
 /// 搜索只改变候选，不隐式提交业务值；选择、清除、外部模型同步沿用基础值契约。
@@ -88,14 +82,9 @@ class Select<T extends Object> extends StatefulWidget {
     this.semanticLabel,
     this.emptyText,
     this.filter,
-    this.triggerBuilder,
     this.style,
-    this.icons,
     this.panelStyle,
     this.optionStyle,
-    this.optionExtent,
-    this.menuMaxHeight,
-    this.menuWidth,
     this.placement,
     this.transition,
     this.onQueryChanged,
@@ -106,10 +95,7 @@ class Select<T extends Object> extends StatefulWidget {
        onValuesChanged = null,
        min = null,
        max = null,
-       assert(value == null || modelValue == null),
-       assert(optionExtent == null || optionExtent > 0 && optionExtent < double.infinity),
-       assert(menuMaxHeight == null || menuMaxHeight > 0 && menuMaxHeight < double.infinity),
-       assert(menuWidth == null || menuWidth > 0 && menuWidth < double.infinity);
+       assert(value == null || modelValue == null);
 
   const Select.multi({
     super.key,
@@ -130,14 +116,9 @@ class Select<T extends Object> extends StatefulWidget {
     this.semanticLabel,
     this.emptyText,
     this.filter,
-    this.triggerBuilder,
     this.style,
-    this.icons,
     this.panelStyle,
     this.optionStyle,
-    this.optionExtent,
-    this.menuMaxHeight,
-    this.menuWidth,
     this.placement,
     this.transition,
     this.onQueryChanged,
@@ -147,9 +128,6 @@ class Select<T extends Object> extends StatefulWidget {
        modelValue = null,
        onChanged = null,
        assert(values == null || modelValues == null),
-       assert(optionExtent == null || optionExtent > 0 && optionExtent < double.infinity),
-       assert(menuMaxHeight == null || menuMaxHeight > 0 && menuMaxHeight < double.infinity),
-       assert(menuWidth == null || menuWidth > 0 && menuWidth < double.infinity),
        assert(min == null || min >= 0),
        assert(max == null || max >= 0),
        assert(min == null || max == null || min <= max);
@@ -179,7 +157,7 @@ class Select<T extends Object> extends StatefulWidget {
   /// 显示独立清除按钮，清除不会打开或切换弹层。
   final bool clearable;
 
-  /// 清除按钮的读屏名称，未配置平台图标时也作为按钮文字。
+  /// 清除按钮的读屏名称。
   final String? clearLabel;
 
   /// 禁用不能聚焦；只读可以聚焦但不可打开或改值。
@@ -201,23 +179,9 @@ class Select<T extends Object> extends StatefulWidget {
   /// 默认按候选 text 忽略大小写包含匹配。
   final bool Function(SelectOption<T> option, String query)? filter;
 
-  /// 自定义触发器，使用 [SelectState] 的同一套值、搜索和焦点管理。
-  final SelectTriggerBuilder<T>? triggerBuilder;
-
-  /// 各自替换触发器、面板和选项的默认外观；不影响弹层和虚拟列表的尺寸约束。
+  /// 触发器、面板和候选外观。panelStyle.width、maxHeight 包含外壳留白；
+  /// optionStyle.minHeight 同时控制虚拟列表、键盘定位和指针命中，字号放大时自动增高。
   final Style? style, panelStyle, optionStyle;
-
-  /// 未指定时选中和展开标记使用平台图标，清除使用 [clearLabel]。
-  final ({Object check, Object close, Object expand, Object collapse})? icons;
-
-  /// 固定选项行高的下限；默认在文字缩放时至少为 scale(24)+24。
-  final double? optionExtent;
-
-  /// 含品牌外壳与留白的面板高度上限；仍受安全视口与键盘避让限制。
-  final double? menuMaxHeight;
-
-  /// 默认与触发器等宽，显式宽度仍被安全视口钳制。
-  final double? menuWidth;
 
   /// 面板相对触发器的位置，默认沿阅读起始侧向下展开。
   final PopupPlacement? placement;

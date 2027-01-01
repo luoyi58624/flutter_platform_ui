@@ -27,6 +27,9 @@ class _SelectAnchor {
 
 /// 弹层保留自己的重建入口，查询或值更新不依赖触发器重建。
 extension _SelectPanel<T extends Object> on SelectState<T> {
+  // 原位锚点与实际列表使用同一上限，避免键盘挤压后首帧跳动。
+  double get _heightLimit => Style.resolveLength(widget.panelStyle?.maxHeight, double.infinity) ?? menuMaxHeight;
+
   /// 仅使用业务选中值。悬停和键盘改变的是高亮，不能拖动整个面板。
   _SelectAnchor? _selectionAnchor(BuildContext context, T? value) {
     if (!_open || value == null || widget.multiple || widget.searchable || widget.placement != null) return null;
@@ -40,7 +43,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
       _options.length,
       _extent(context),
       insets.resolve(direction),
-      menuMaxHeight,
+      _heightLimit,
       direction == .rtl,
     );
   }
@@ -55,7 +58,10 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
       return LayoutBuilder(
         builder: (context, constraints) {
           final minimum = _anchor == null ? math.max(120.0, constraints.minWidth) : constraints.minWidth;
-          final width = (widget.menuWidth ?? minimum).clamp(constraints.minWidth, constraints.maxWidth);
+          final width = (Style.resolveLength(widget.panelStyle?.width, constraints.maxWidth) ?? minimum).clamp(
+            constraints.minWidth,
+            constraints.maxWidth,
+          );
           final content = options.isEmpty
               ? Div(
                   style: const Style(alignment: .center),
@@ -87,7 +93,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                 );
           return Div(
             // 先约束整张面板，再让品牌外壳扣除内边距；内部滚动视口获得真实的剩余高度。
-            style: .new(minWidth: width, maxWidth: width, maxHeight: menuMaxHeight),
+            style: .new(minWidth: width, maxWidth: width, maxHeight: _heightLimit),
             child: ExcludeFocus(
               child: buildPanel(
                 context,
@@ -109,7 +115,6 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
     final option = options[index];
     final state = SelectOptionState<T>(
       option: option,
-      index: index,
       selected: _isSelected(option.value),
       active: index == _active,
       disabled: isOptionDisabled(option),

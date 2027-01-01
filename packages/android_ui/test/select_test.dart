@@ -350,8 +350,7 @@ void main() {
           width: 320,
           child: Select<int>(
             key: key,
-            menuWidth: 180,
-            menuMaxHeight: 160,
+            panelStyle: const .new(width: 180, maxHeight: 160),
             options: [for (var i = 0; i < 200; i++) SelectOption(value: i, label: 'Item $i')],
           ),
         ),
