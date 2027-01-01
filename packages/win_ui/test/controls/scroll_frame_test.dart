@@ -316,6 +316,32 @@ void main() {
     expect(value('少量'), findsOne);
   });
 
+  testWidgets('轨道复用时按钮使用最新步长，换绑后旧读屏命令不再滚动', (t) async {
+    final first = GlobalKey<core.ScrollState>();
+    final second = GlobalKey<core.ScrollState>();
+    Widget frame(GlobalKey<core.ScrollState> key, double distance) => stage(
+      WinScrollFrame(
+        verticalStep: distance,
+        child: core.Scroll(key: key, children: const [SizedBox(height: 760)]),
+      ),
+    );
+    await t.pumpWidget(frame(first, 24));
+    await t.pumpAndSettle();
+    final command = t.widget<core.Div>(step('下')).semantics!.properties.onTap!;
+    await t.pumpWidget(frame(first, 36));
+    await t.pumpAndSettle();
+    command();
+    expect(first.currentState!.offset, 36);
+    await t.pumpWidget(frame(second, 48));
+    await t.pumpAndSettle();
+    command();
+    expect(second.currentState!.offset, 0);
+    await tap(t, '下');
+    expect(second.currentState!.offset, 48);
+    await t.pumpWidget(const SizedBox.shrink());
+    command();
+  });
+
   testWidgets('滚动框不创建多余的滚动位置，长按连发、换向、轨道直接定位与取消', (t) async {
     final controller = GlobalKey<core.ScrollState>();
     Widget frame(bool reverse, {int count = 60}) => stage(

@@ -78,14 +78,24 @@ class _Link(final Axis axis, final _FrameState _frame) {
 
   /// 客户区刷新不改变滚动位置时，保留两端按钮和拖动区域的整棵子树。
   /// 滚动、对比度、缩放和轨道尺寸分别由通知、继承依赖和布局约束更新。
-  Widget rail(double step) {
-    final previous = _rail;
-    final key = ValueKey((state, direction, mainAxis));
-    if (previous != null && previous.step == step && previous.key == key) return previous;
-    return _rail = .new(key: key, link: this, step: step);
+  Widget get rail => _rail ??= .new(this, key: ValueKey((state, direction, mainAxis)));
+
+  bool get active => visible && state?.mounted == true && state!.axisDirectionOf(axis) != null;
+  bool get reserved => active || _frame.widget.fixedTracks.contains(axis);
+
+  /// 步长跟随框体的最新配置，换向及越界裁剪沿用正在显示的滚动位置。
+  void step(bool first) {
+    if (!active) return;
+    final owner = state!;
+    final forward = first == axisDirectionIsReversed(owner.axisDirectionOf(axis)!);
+    final config = _frame.widget;
+    if (axis == .vertical) {
+      owner.scrollBy(y: forward ? config.verticalStep : -config.verticalStep);
+    } else {
+      owner.scrollBy(x: forward ? config.horizontalStep : -config.horizontalStep);
+    }
   }
 
-  bool get attached => state?.mounted == true && state!.axisDirectionOf(axis) != null;
   double get overflow {
     final metrics = state?.dimensionsOf(axis);
     if (metrics == null || metrics.viewport <= 0) return 0;
@@ -152,18 +162,13 @@ class _FrameState extends State<WinScrollFrame> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final v = widget.fixedTracks.contains(Axis.vertical) || _y.visible && _y.attached;
-    final h = widget.fixedTracks.contains(Axis.horizontal) || _x.visible && _x.attached;
+    final v = _y.reserved, h = _x.reserved;
     final ratio = MediaQuery.devicePixelRatioOf(context);
     _bar = WinScrollFrame._scaled(ratio);
     final track = _Track.track(skin);
     Widget region(Widget child) => MetaData(metaData: widget, behavior: .opaque, child: child);
-    Widget rail(_Link link, Axis axis, double step) {
-      if (link.visible && link.attached) {
-        return region(link.rail(step));
-      }
-      return region(CustomPaint(painter: _Track(skin, ratio, axis, disabled: true)));
-    }
+    Widget rail(_Link link) =>
+        region(link.active ? link.rail : CustomPaint(painter: _Track(skin, ratio, link.axis, disabled: true)));
 
     return core.Stack(
       fit: .passthrough,
@@ -176,22 +181,8 @@ class _FrameState extends State<WinScrollFrame> {
             child: NotificationListener<ScrollMetricsNotification>(onNotification: _route, child: widget.child),
           ),
         ),
-        if (v)
-          core.Positioned(
-            top: widget.top,
-            bottom: h ? _bar : 0,
-            right: 0,
-            width: _bar,
-            child: rail(_y, .vertical, widget.verticalStep),
-          ),
-        if (h)
-          core.Positioned(
-            left: widget.left,
-            right: v ? _bar : 0,
-            bottom: 0,
-            height: _bar,
-            child: rail(_x, .horizontal, widget.horizontalStep),
-          ),
+        if (v) core.Positioned(top: widget.top, bottom: h ? _bar : 0, right: 0, width: _bar, child: rail(_y)),
+        if (h) core.Positioned(left: widget.left, right: v ? _bar : 0, bottom: 0, height: _bar, child: rail(_x)),
         if (v && h)
           core.Positioned(
             bottom: 0,
@@ -205,11 +196,11 @@ class _FrameState extends State<WinScrollFrame> {
   }
 }
 
-class const _Rail({super.key, required final _Link link, required final double step}) extends StatelessWidget {
+class const _Rail(final _Link link, {super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 客户区可在本帧先于轨道卸载。等框体重新计算占位，不再读取旧宿主。
-    if (!link.attached) return const SizedBox.shrink();
+    if (!link.active) return const SizedBox.shrink();
     final skin = ControlSkin.of(context);
     final dark = skin.dark;
     final ratio = MediaQuery.devicePixelRatioOf(context);
@@ -247,7 +238,7 @@ class const _Rail({super.key, required final _Link link, required final double s
                   right: !vertical && first ? null : 0,
                   width: vertical ? null : extent,
                   height: vertical ? extent : null,
-                  child: _StepButton(axis: axis, first: first, step: step, link: link),
+                  child: _StepButton(link, first),
                 ),
             ],
           ),
@@ -271,12 +262,7 @@ class const _Rail({super.key, required final _Link link, required final double s
   }
 }
 
-class const _StepButton({
-  required final Axis axis,
-  required final bool first,
-  required final double step,
-  required final _Link link,
-}) extends StatefulWidget {
+class const _StepButton(final _Link link, final bool first) extends StatefulWidget {
   @override
   State<_StepButton> createState() => _StepState();
 }
@@ -297,21 +283,7 @@ class _StepState extends State<_StepButton> {
   }
 
   void _step() {
-    if (!widget.link.attached) return;
-    final state = widget.link.state!;
-    final axis = widget.axis;
-    final metrics = state.dimensionsOf(axis);
-    final direction = state.axisDirectionOf(axis);
-    if (metrics == null || direction == null) return;
-    final forward = widget.first == axisDirectionIsReversed(direction);
-    final pixels = axis == .vertical ? state.offset2D.dy : state.offset2D.dx;
-    final target = (pixels + (forward ? widget.step : -widget.step)).clamp(metrics.min, metrics.max);
-    if (target == pixels) return;
-    if (axis == .vertical) {
-      state.scrollTo(y: target);
-    } else {
-      state.scrollTo(x: target);
-    }
+    if (mounted) widget.link.step(widget.first);
   }
 
   void _press(PointerDownEvent e) {
@@ -343,7 +315,8 @@ class _StepState extends State<_StepButton> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final vertical = widget.axis == .vertical;
+    final axis = widget.link.axis;
+    final vertical = axis == .vertical;
     final label = vertical ? (widget.first ? '向上滚动' : '向下滚动') : (widget.first ? '向左滚动' : '向右滚动');
     final ratio = MediaQuery.devicePixelRatioOf(context);
     return core.Div(
@@ -355,10 +328,9 @@ class _StepState extends State<_StepButton> {
         onPointerDown: (e) => _press(e.pointerEvent as PointerDownEvent),
         onPointerUp: (e) => _stop(e.pointerEvent),
         onPointerCancel: _stop,
-        onPointerSignal: (e) =>
-            widget.link.state?.handlePointerSignal(widget.axis, e.pointerEvent as PointerSignalEvent, e),
+        onPointerSignal: (e) => widget.link.state?.handlePointerSignal(axis, e.pointerEvent as PointerSignalEvent, e),
       ),
-      child: CustomPaint(painter: _Arrow(skin, ratio, widget.axis, widget.first, _phase)),
+      child: CustomPaint(painter: _Arrow(skin, ratio, axis, widget.first, _phase)),
     );
   }
 }
