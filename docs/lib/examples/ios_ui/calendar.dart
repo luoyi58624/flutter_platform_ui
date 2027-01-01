@@ -48,11 +48,19 @@ class _Dates extends HookWidget {
           modelValue: day,
           minimumDate: DateTime(2023),
           maximumDate: DateTime(2030, 12, 31),
-          weekStart: 1,
-          weekdayLabels: const ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-          previousLabel: 'Previous month',
-          nextLabel: 'Next month',
-          monthLabelBuilder: (date) => '${months[date.month - 1]} ${date.year}',
+          style: .new(
+            vars: {
+              Tokens.picker: IosPickerThemeData(
+                weekStart: 1,
+                weekdayLabels: const ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+                previousLabel: 'Previous month',
+                nextLabel: 'Next month',
+                monthLabelBuilder: (date) =>
+                    '${months[date.month - 1]} ${date.year}',
+              ),
+            },
+          ),
+
           selectableDayPredicate: (date) => date.weekday <= 5,
         ),
         Div(

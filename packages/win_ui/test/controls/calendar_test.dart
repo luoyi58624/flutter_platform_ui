@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
@@ -40,12 +41,15 @@ void main() {
         StatefulBuilder(
           builder: (context, set) {
             update = set;
-            return WinCalendar(
-              value: selected,
-              today: DateTime(2024, 2, 2),
-              autofocus: true,
-              onChanged: (date) => set(() => selected = date),
-              hasEvent: (d) => marked.contains(d.day),
+            return Div(
+              style: .new(vars: {Tokens.picker: WinPickerThemeData(today: DateTime(2024, 2, 2))}),
+              child: WinCalendar(
+                value: selected,
+
+                autofocus: true,
+                onChanged: (date) => set(() => selected = date),
+                hasEvent: (d) => marked.contains(d.day),
+              ),
             );
           },
         ),

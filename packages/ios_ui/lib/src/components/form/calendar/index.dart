@@ -1,15 +1,17 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Calendar, DatePicker, FormModelValueMixin, TokenExt;
+import 'package:core_widgets/base_widgets.dart'
+    show Button, Calendar, DatePicker, FormModelValueMixin, TokenExt, PickerThemeData, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
 import '../../skin/index.dart';
+import '../picker/index.dart' show IosPickerThemeData;
 
 /// 可横滑翻月、切换年份网格和用键盘选日的内嵌月历。浏览月份不会修改已选日期。
-/// 日期范围包含两端。星期标签始终从周日开始提供，按 weekStart 自动旋转。
+/// 日期范围包含两端。星期与翻月文案由 [IosPickerThemeData] 提供。
 class IosCalendar({
   super.key,
   super.value,
@@ -17,15 +19,6 @@ class IosCalendar({
   super.onChanged,
   DateTime? minimumDate,
   DateTime? maximumDate,
-
-  /// 每周首日，0 表示周日，1 表示周一。
-  final int weekStart = 0,
-  final List<String> weekdayLabels = const ['日', '一', '二', '三', '四', '五', '六'],
-
-  /// 翻月的读屏标签和月份标题。
-  final String previousLabel = '上个月',
-  final String nextLabel = '下个月',
-  final String Function(DateTime month)? monthLabelBuilder,
 
   /// 返回 false 的日期不能通过指针、键盘或读屏服务提交。
   final bool Function(DateTime date)? selectableDayPredicate,
@@ -36,8 +29,6 @@ class IosCalendar({
     : minimumDate = DatePicker.day(minimumDate ?? DateTime(1)),
       maximumDate = DatePicker.day(maximumDate ?? DateTime(9999, 12, 31)) {
     if (this.minimumDate.isAfter(this.maximumDate)) throw ArgumentError('日期上下界不能倒置。');
-    RangeError.checkValueInInterval(weekStart, 0, 6, 'weekStart');
-    if (weekdayLabels.length != 7) throw ArgumentError.value(weekdayLabels, 'weekdayLabels');
   }
 
   /// 可选日期范围，按本地日历日期比较。
@@ -52,29 +43,17 @@ class _CalendarState extends State<IosCalendar>
   @override
   DateTime get defaultValue => .now();
 
-  int _revision = 0;
-  bool _selecting = false;
-
-  /// 用户在网格内选日时保留焦点；外部切换日期时把浏览光标同步到新的月份。
-  @override
-  void didChangeValue(DateTime previous) {
-    if (!_selecting) _revision++;
-    super.didChangeValue(previous);
-  }
-
   void _select(DateTime day) {
-    if (widget.disabled || widget.selectableDayPredicate?.call(day) == false) return;
-    _selecting = true;
-    try {
-      setValue(day);
-    } finally {
-      _selecting = false;
-    }
+    if (!widget.disabled && widget.selectableDayPredicate?.call(day) != false) setValue(day);
   }
 
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
+    final vars = Div.of(context);
+    final theme = const IosPickerThemeData()
+        .merge(vars.getVar<PickerThemeData>(Tokens.picker))
+        .merge(widget.style?.vars?[Tokens.picker] as PickerThemeData?);
     final date = DatePicker(min: widget.minimumDate, max: widget.maximumDate).resolve(value);
     final row = math.max(41.0, MediaQuery.textScalerOf(context).scale(17) * 1.6);
     return Div(
@@ -82,7 +61,7 @@ class _CalendarState extends State<IosCalendar>
         height: 86 + 6 * row,
         padding: const .symmetric(horizontal: 6, vertical: 4),
         borderRadius: .circular(skin.calendarRadius),
-        bgColor: Div.of(context).bgColor,
+        bgColor: vars.bgColor,
         opacity: widget.disabled ? .45 : 1,
       ).merge(widget.style),
       child: ExcludeFocus(
@@ -90,13 +69,12 @@ class _CalendarState extends State<IosCalendar>
         child: IgnorePointer(
           ignoring: widget.disabled,
           child: _MonthGrid(
-            key: ValueKey((widget.minimumDate, widget.maximumDate, _revision)),
             options: widget,
             first: widget.minimumDate,
             last: widget.maximumDate,
             selected: date,
             onSelect: _select,
-            weekStart: widget.weekStart,
+            theme: theme,
             yearHeight: row,
           ),
         ),
@@ -108,18 +86,18 @@ class _CalendarState extends State<IosCalendar>
 /// Calendar 提供翻页、键盘光标、年份虚拟网格和范围判断；只在此处定义 iOS 布局和色彩。
 class _MonthGrid extends Calendar {
   _MonthGrid({
-    super.key,
     required this.options,
+    required this.theme,
     required super.first,
     required super.last,
     required super.selected,
     required super.onSelect,
-    required super.weekStart,
     required super.yearHeight,
-  }) : today = DatePicker.day(DateTime.now());
+  }) : super(weekStart: theme.weekStart ?? 0);
 
   final IosCalendar options;
-  final DateTime today;
+  final IosPickerThemeData theme;
+  final today = DatePicker.day(DateTime.now());
 
   @override
   Widget buildHeader(
@@ -130,17 +108,59 @@ class _MonthGrid extends Calendar {
     required VoidCallback? previous,
     required VoidCallback? next,
   }) {
-    final title = options.monthLabelBuilder?.call(cursor) ?? '${cursor.year}年${cursor.month}月';
+    final title = theme.monthLabelBuilder?.call(cursor) ?? '${cursor.year}年${cursor.month}月';
     final vars = Div.of(context);
+    final weekdays = theme.weekdayLabels ?? const ['日', '一', '二', '三', '四', '五', '六'];
     Widget arrow(bool forward, VoidCallback? action) => Button(
-      semanticLabel: forward ? options.nextLabel : options.previousLabel,
-      disabled: action == null,
+      semanticLabel: forward ? theme.nextLabel ?? '下个月' : theme.previousLabel ?? '上个月',
+      disabled: options.disabled || action == null,
       onTap: (_) => action?.call(),
       style: .new(width: 42, height: 42, padding: .zero, iconSize: 18, iconColor: vars.primary),
       child: Icon.svg(
         '<svg viewBox="0 0 20 20"><path d="${forward ? 'M7 3l7 7-7 7' : 'M13 3l-7 7 7 7'}" '
         'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
         matchTextDirection: true,
+      ),
+    );
+    final heading = Button(
+      variant: .text,
+      disabled: options.disabled,
+      semanticLabel: title,
+      onTap: (_) => toggleYears(),
+      style: .new(
+        padding: const .symmetric(horizontal: 6),
+        height: 44,
+        alignment: AlignmentDirectional.centerStart,
+        color: vars.textColor,
+        fontSize: 17,
+        fontWeight: .w600,
+        onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2)),
+      ),
+      child: Row(
+        spacing: 6,
+        children: [
+          Flexible(
+            child: Div(
+              style: const .new(maxLines: 1, textOverflow: .ellipsis),
+              child: title,
+            ),
+          ),
+          Div(
+            style: .new(
+              iconColor: vars.primary,
+              iconSize: 14,
+              transform: .rotate(years ? (Directionality.of(context) == .rtl ? -math.pi / 2 : math.pi / 2) : 0),
+              transition: MediaQuery.disableAnimationsOf(context)
+                  ? null
+                  : const [.field(.transform, .new(milliseconds: 180), Curves.easeOut)],
+            ),
+            child: const Icon.svg(
+              '<svg viewBox="0 0 16 16"><path d="m5 2 6 6-6 6" fill="none" '
+              'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+              matchTextDirection: true,
+            ),
+          ),
+        ],
       ),
     );
     return Column(
@@ -151,72 +171,27 @@ class _MonthGrid extends Calendar {
           child: Row(
             spacing: 6,
             children: [
-              Expanded(
-                child: Div(
-                  event: .new(
-                    config: const .new(keyboardActivation: .button),
-                    onTap: (_) => toggleYears(),
-                  ),
-                  semantics: .new(label: title, button: true, onTap: toggleYears),
-                  style: .new(
-                    padding: const .symmetric(horizontal: 6),
-                    height: 44,
-                    alignment: AlignmentDirectional.centerStart,
-                    fontSize: 17,
-                    fontWeight: .w600,
-                    cursor: SystemMouseCursors.click,
-                    onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2)),
-                  ),
-                  child: Row(
-                    spacing: 6,
-                    children: [
-                      Flexible(
-                        child: Div(
-                          style: const .new(maxLines: 1, textOverflow: .ellipsis),
-                          child: title,
-                        ),
-                      ),
-                      Div(
-                        style: .new(
-                          iconColor: vars.primary,
-                          iconSize: 14,
-                          transform: .rotate(
-                            years ? (Directionality.of(context) == .rtl ? -math.pi / 2 : math.pi / 2) : 0,
-                          ),
-                          transition: MediaQuery.disableAnimationsOf(context)
-                              ? null
-                              : const [.field(.transform, .new(milliseconds: 180), Curves.easeOut)],
-                        ),
-                        child: const Icon.svg(
-                          '<svg viewBox="0 0 16 16"><path d="m5 2 6 6-6 6" fill="none" '
-                          'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-                          matchTextDirection: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Expanded(child: heading),
               if (!years) ...[arrow(false, previous), arrow(true, next)],
             ],
           ),
         ),
         if (!years)
-          SizedBox(
-            height: 27,
+          Div(
+            style: .new(
+              height: 27,
+              fontSize: 12,
+              fontWeight: .w600,
+              color: vars.textColor.withValues(alpha: .58),
+              maxLines: 1,
+            ),
             child: Row(
               children: [
                 for (var i = 0; i < 7; i++)
                   Expanded(
                     child: Div(
-                      style: .new(
-                        alignment: .center,
-                        fontSize: 12,
-                        fontWeight: .w600,
-                        color: vars.textColor.withValues(alpha: .58),
-                        maxLines: 1,
-                      ),
-                      child: options.weekdayLabels[(weekStart + i) % 7],
+                      style: const .new(alignment: .center),
+                      child: weekdays[(weekStart + i) % 7],
                     ),
                   ),
               ],
@@ -241,13 +216,11 @@ class _MonthGrid extends Calendar {
           semantics: .new(
             container: true,
             exclude: true,
-            properties: .new(
-              button: true,
-              label: year ? label : date.toIso8601String().split('T').first,
-              enabled: enabled && !options.disabled,
-              selected: chosen,
-              onTap: enabled && !options.disabled ? activate : null,
-            ),
+            button: true,
+            label: year ? label : date.toIso8601String().split('T').first,
+            enabled: enabled && !options.disabled,
+            selected: chosen,
+            onTap: enabled && !options.disabled ? activate : null,
           ),
           style: .new(
             width: year ? 76 : 37,

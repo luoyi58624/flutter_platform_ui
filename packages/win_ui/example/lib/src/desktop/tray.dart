@@ -255,19 +255,30 @@ class _TrayState extends State<TrayPanel> {
         _line(),
         Padding(
           padding: const EdgeInsets.fromLTRB(13, 8, 13, 12),
-          child: WinCalendar(
-            value: date,
-            today: now,
-            rowHeight: 37,
-            accent: prefs.accent,
-            foreground: ink,
-            firstWeekday: prefs.firstDayMonday ? DateTime.monday : DateTime.sunday,
-            hasEvent: session.calendar.has,
-            onChanged: (v) => setState(() {
-              _date = v;
-              _creating = false;
-              _draft = '';
-            }),
+          child: Div(
+            style: .new(
+              vars: {
+                Tokens.picker: WinPickerThemeData(
+                  today: now,
+                  firstWeekday: prefs.firstDayMonday ? DateTime.monday : DateTime.sunday,
+                  itemStyle: .new(
+                    height: 37,
+                    color: ink,
+                    onSelected: .new(bgColor: prefs.accent),
+                  ),
+                ),
+              },
+            ),
+            child: WinCalendar(
+              value: date,
+
+              hasEvent: session.calendar.has,
+              onChanged: (v) => setState(() {
+                _date = v;
+                _creating = false;
+                _draft = '';
+              }),
+            ),
           ),
         ),
         _line(),

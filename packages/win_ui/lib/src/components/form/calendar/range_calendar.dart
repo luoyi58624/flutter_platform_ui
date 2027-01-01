@@ -4,9 +4,7 @@ part of 'index.dart';
 /// [anchor] 是固定端，[extent] 是活动端；[start] 与 [end] 始终按时间排列，含两端。
 @immutable
 class WinDateRange {
-  WinDateRange(DateTime anchor, DateTime extent)
-    : anchor = DateTime(anchor.year, anchor.month, anchor.day),
-      extent = DateTime(extent.year, extent.month, extent.day);
+  WinDateRange(DateTime anchor, DateTime extent) : anchor = DatePicker.day(anchor), extent = DatePicker.day(extent);
 
   final DateTime anchor, extent;
   DateTime get start => anchor.isBefore(extent) ? anchor : extent;
@@ -31,17 +29,12 @@ class WinRangeCalendar extends WinCalendar {
     required this.selection,
     required this.onRangeChanged,
     this.maxDays,
-    super.today,
     super.min,
     super.max,
     super.autofocus,
     super.focusNode,
     super.onMonthChanged,
     super.hasEvent,
-    super.firstWeekday,
-    super.rowHeight,
-    super.foreground,
-    super.accent,
   }) : assert(maxDays == null || maxDays > 0),
        super(value: selection.extent, onChanged: (day) => onRangeChanged(.new(day, day)));
 
@@ -72,16 +65,21 @@ class _IntervalState extends _CalendarState {
     super.didUpdateWidget(oldWidget);
     final before = oldWidget as WinRangeCalendar;
     if (before.selection != _field.selection ||
-        before.firstWeekday != widget.firstWeekday ||
         before.min != widget.min ||
         before.max != widget.max ||
-        before.maxDays != _field.maxDays ||
-        before.rowHeight != widget.rowHeight) {
-      _reset();
+        before.maxDays != _field.maxDays) {
+      _resetDrag();
     }
   }
 
-  void _reset() {
+  @override
+  void dispose() {
+    _resetDrag();
+    super.dispose();
+  }
+
+  @override
+  void _resetDrag() {
     _unlock?.call();
     _unlock = null;
     _pointer = null;
@@ -99,7 +97,7 @@ class _IntervalState extends _CalendarState {
   }
 
   void _commit(WinDateRange next) {
-    _reset();
+    _resetDrag();
     focus.requestFocus();
     _show(next.extent);
     if (next != _field.selection) _field.onRangeChanged(next);
@@ -118,19 +116,19 @@ class _IntervalState extends _CalendarState {
   @override
   KeyEventResult _keys(FocusNode node, KeyEvent event) {
     if (_pointer == null) return super._keys(node, event);
-    if (event.logicalKey == .escape && event is KeyDownEvent) setState(_reset);
+    if (event.logicalKey == .escape && event is KeyDownEvent) setState(_resetDrag);
     return .handled;
   }
 
   /// 以日期网格为唯一的指针坐标系，反向和 RTL 不依赖单元重建顺序。
   @override
-  Widget _grid(Widget days) => LayoutBuilder(
+  Widget _grid(Widget days, double height) => LayoutBuilder(
     builder: (context, box) {
       final width = box.maxWidth;
-      final rtl = Directionality.of(context) == TextDirection.rtl;
+      final rtl = Directionality.of(context) == .rtl;
       DateTime? hit(Offset local) {
-        if (local.dx < 0 || local.dx >= width || local.dy < 0 || local.dy >= widget.rowHeight * 6) return null;
-        final row = (local.dy / widget.rowHeight).floor();
+        if (local.dx < 0 || local.dx >= width || local.dy < 0 || local.dy >= height * 6) return null;
+        final row = (local.dy / height).floor();
         final col = (local.dx * 7 / width).floor().clamp(0, 6);
         return _days[row * 7 + (rtl ? 6 - col : col)].date;
       }
@@ -160,12 +158,12 @@ class _IntervalState extends _CalendarState {
       void end(PointerEventDetails e) {
         if (e.pointer != _pointer) return;
         if (_draft == null) {
-          _reset();
+          _resetDrag();
           return;
         }
         final hitDay = hit(e.localPosition);
         if (hitDay == null) {
-          setState(_reset);
+          setState(_resetDrag);
           return;
         }
         _commit(_range(_anchor!, hitDay));
@@ -178,7 +176,7 @@ class _IntervalState extends _CalendarState {
           onPointerMove: move,
           onPointerUp: end,
           onPointerCancel: (e) {
-            if (e.pointer == _pointer && mounted) setState(_reset);
+            if (e.pointer == _pointer && mounted) setState(_resetDrag);
           },
         ),
         child: days,

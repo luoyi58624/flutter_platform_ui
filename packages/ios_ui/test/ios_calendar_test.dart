@@ -33,7 +33,7 @@ void main() {
       host(
         IosCalendar(
           modelValue: date,
-          weekStart: 1,
+          style: .new(vars: {Tokens.picker: IosPickerThemeData(weekStart: 1)}),
           minimumDate: .new(2024, 2, 1),
           maximumDate: .new(2024, 4, 5),
           selectableDayPredicate: (day) => day.day != 27,

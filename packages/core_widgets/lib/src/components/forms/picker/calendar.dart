@@ -4,7 +4,7 @@ import 'package:core_widgets/widgets.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyRepeatEvent;
 
 /// 确认式日期选择器的月历。浏览游标不修改草稿；只有激活日期时才通知 [onSelect]。
-/// 日期均为本地零点，切换日期范围时应更换 key。子类只负责标题和格子的外观。
+/// 日期均为本地零点。子类只负责标题和格子的外观。
 abstract class const Calendar({
   super.key,
   required final DateTime first,
@@ -105,17 +105,32 @@ class _CalendarState extends State<Calendar> {
     _setCursor(_inMonth(month.year, month.month));
   }
 
-  void _toggleYears() {
-    setState(() {
-      if (_years == null) {
-        _years = .new();
-      } else {
-        _years = null;
-        _pages.dispose();
-        _pages = .new(initialPage: _page(_cursor), keepPage: false);
-      }
-    });
+  /// 只有日期从外部改变时才定位，用户自己选日后不打断网格的键盘焦点。
+  @override
+  void didUpdateWidget(Calendar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.first != oldWidget.first ||
+        widget.last != oldWidget.last ||
+        widget.selected != oldWidget.selected && widget.selected != _cursor) {
+      _cursor = widget.selected;
+      _showMonth();
+    }
+  }
+
+  void _showMonth() {
+    _years = null;
+    _pages.dispose();
+    _pages = .new(initialPage: _page(_cursor), keepPage: false);
     _reveal();
+  }
+
+  void _toggleYears() {
+    if (_years == null) {
+      setState(() => _years = .new());
+      _reveal();
+    } else {
+      setState(_showMonth);
+    }
   }
 
   void _activate(DateTime day) {
@@ -214,6 +229,7 @@ class _CalendarState extends State<Calendar> {
             },
             child: years == null
                 ? PageView.builder(
+                    key: ObjectKey(_pages),
                     controller: _pages,
                     onPageChanged: _pageChanged,
                     itemCount: _lastPage + 1,

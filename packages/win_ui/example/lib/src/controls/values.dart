@@ -103,13 +103,16 @@ class _Dates extends State<DateSample> {
   @override
   Widget build(BuildContext context) => DemoPair(
     DemoGroup('月历', [
-      WinCalendar(
-        today: _today,
-        value: _date,
-        firstWeekday: _first,
-        rowHeight: 34,
-        hasEvent: (v) => v.weekday == DateTime.friday,
-        onChanged: (v) => setState(() => _date = v),
+      Div(
+        style: .new(
+          vars: {Tokens.picker: WinPickerThemeData(today: _today, firstWeekday: _first, itemStyle: .new(height: 34))},
+        ),
+        child: WinCalendar(
+          value: _date,
+
+          hasEvent: (v) => v.weekday == DateTime.friday,
+          onChanged: (v) => setState(() => _date = v),
+        ),
       ),
       Checkbox.toggle(label: '一周从星期日开始', value: _sunday, onChanged: (v) => setState(() => _sunday = v)),
     ]),

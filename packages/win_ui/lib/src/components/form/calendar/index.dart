@@ -1,41 +1,46 @@
-import 'package:core_widgets/base_widgets.dart' show Components;
-import 'package:core_widgets/cores.dart' show Div, PointerEventDetails, Positioned, Stack, Text;
+import 'package:core_widgets/base_widgets.dart' show Components, DatePicker, PickerThemeData, Tokens;
+import 'package:core_widgets/cores.dart' show Div, PointerEventDetails, Positioned, Stack, Text, StyleContext;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../app/index.dart';
 import '../../basic/command/index.dart';
+import '../../layout/uniform_grid/index.dart';
+import '../date_time_picker/index.dart' show WinPickerThemeData;
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
 
 part 'range_calendar.dart';
 
 /// Windows 月历。视图月份与选中日期独立，翻页不会误提交日期。
-/// [firstWeekday] 使用 [DateTime.monday] 至 [DateTime.sunday]。[min] 和 [max] 包含端点，
+/// [min] 和 [max] 包含端点，[WinPickerThemeData] 决定每周首日、今天和日期格的外观，
 /// 按日历日期比较。点击页标题可从日进入月份、年份选择；整张日期网格只占一个 Tab 落点。
 class const WinCalendar({
   super.key,
   required final DateTime value,
   required final ValueChanged<DateTime> onChanged,
-  final DateTime? today,
   final DateTime? min,
   final DateTime? max,
   final bool autofocus = false,
   final FocusNode? focusNode,
   final ValueChanged<DateTime>? onMonthChanged,
   final bool Function(DateTime date)? hasEvent,
-  final int firstWeekday = DateTime.monday,
-  final double rowHeight = 38,
-  final Color? foreground,
-  final Color? accent,
 }) extends StatefulWidget {
-  this : assert(firstWeekday >= 1 && firstWeekday <= 7), assert(rowHeight >= 24);
   @override
   State<WinCalendar> createState() => _CalendarState();
 }
 
-enum _Level { day, month, year }
+enum _Level {
+  day(1),
+  month(12),
+  year(120);
+
+  const _Level(this.months);
+  final int months;
+  _Level get down => this == year ? month : day;
+  _Level get up => values[(index + 1) % values.length];
+}
 
 /// 只缓存当前月的 42 个格。日期、语义名称按日历页分配，焦点和标记按实际变化更新。
 class _DayCell(final DateTime date, final WinLabels labels) {
@@ -52,19 +57,17 @@ class _CalendarState extends State<WinCalendar> {
   Record? _pageKey;
   late List<_DayCell> _days;
   WinDateRange? get _selection => null;
-  Widget _grid(Widget days) => days;
+  Widget _grid(Widget days, double height) => days;
+  void _resetDrag() {}
   DateTime get _month => DateTime(_cursor.year, _cursor.month);
   int get _decade => _cursor.year - _cursor.year % 10;
   static int _id(DateTime d) => (d.year * 13 + d.month) * 32 + d.day;
-  static DateTime _day(DateTime v) => DateTime(v.year, v.month, v.day);
-  static bool _same(DateTime a, DateTime b) => _id(a) == _id(b);
-
   DateTime _limit(DateTime date) {
     final first = widget.min, last = widget.max;
     assert(first == null || last == null || _id(first) <= _id(last));
-    if (first != null && _id(date) < _id(first)) return _day(first);
-    if (last != null && _id(date) > _id(last)) return _day(last);
-    return _day(date);
+    if (first != null && _id(date) < _id(first)) return DatePicker.day(first);
+    if (last != null && _id(date) > _id(last)) return DatePicker.day(last);
+    return DatePicker.day(date);
   }
 
   /// 切换月份时先收回目标月末，不能让 1 月 31 日翻过整个 2 月。
@@ -76,7 +79,7 @@ class _CalendarState extends State<WinCalendar> {
   @override
   void didUpdateWidget(WinCalendar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_same(widget.value, oldWidget.value)) {
+    if (_id(widget.value) != _id(oldWidget.value)) {
       _cursor = _limit(widget.value);
       _level = .day;
     } else if (widget.min != oldWidget.min || widget.max != oldWidget.max) {
@@ -99,18 +102,7 @@ class _CalendarState extends State<WinCalendar> {
     if (old != _month) widget.onMonthChanged?.call(_month);
   }
 
-  DateTime _page(int step) => _limit(
-    _at(
-      _cursor.year,
-      _cursor.month +
-          step *
-              switch (_level) {
-                .day => 1,
-                .month => 12,
-                .year => 120,
-              },
-    ),
-  );
+  DateTime _page(int step) => _limit(_at(_cursor.year, _cursor.month + step * _level.months));
 
   bool _canMove(int step) {
     final next = _page(step);
@@ -123,67 +115,47 @@ class _CalendarState extends State<WinCalendar> {
 
   void _choose(DateTime target) {
     focus.requestFocus();
-    switch (_level) {
-      case .day:
-        _show(target);
-        widget.onChanged(_cursor);
-      case .month:
-        _show(target, level: .day);
-      case .year:
-        _show(target, level: .month);
-    }
+    final wasDay = _level == .day;
+    _show(target, level: _level.down);
+    if (wasDay) widget.onChanged(_cursor);
   }
 
+  /// 方向键在日视图立即提交，在年月视图只移动光标。Shift 翻页只扩展范围选择。
   KeyEventResult _keys(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return .ignored;
     final key = event.logicalKey;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final sign = Directionality.of(context) == .rtl ? -1 : 1;
     final columns = _level == .day ? 7 : 4;
     final step = switch (key) {
-      LogicalKeyboardKey.arrowLeft => rtl ? 1 : -1,
-      LogicalKeyboardKey.arrowRight => rtl ? -1 : 1,
-      LogicalKeyboardKey.arrowUp => -columns,
-      LogicalKeyboardKey.arrowDown => columns,
-      _ => null,
+      .arrowLeft => -sign,
+      .arrowRight => sign,
+      .arrowUp => -columns,
+      .arrowDown => columns,
+      _ => 0,
     };
-    if (step != null) {
+    final year = _cursor.year, month = _cursor.month;
+    final day = _level == .day;
+    if (step != 0 || key == .home || key == .end) {
+      final edge = step == 0;
+      final start = key == .home;
       final next = _limit(switch (_level) {
-        .day => DateTime(_cursor.year, _cursor.month, _cursor.day + step),
-        .month => _at(_cursor.year, _cursor.month + step),
-        .year => _at(_cursor.year + step, _cursor.month),
+        .day => edge ? (start ? _month : .new(year, month + 1, 0)) : .new(year, month, _cursor.day + step),
+        .month => _at(year, edge ? (start ? 1 : 12) : month + step),
+        .year => _at(edge ? _decade + (start ? 0 : 9) : year + step, month),
       });
-      if (next != _cursor) {
-        if (_level == .day) {
-          _choose(next);
-        } else {
-          _show(next);
-        }
+      if (edge || next != _cursor) {
+        day ? _choose(next) : _show(next);
       }
-    } else if (key == LogicalKeyboardKey.pageUp || key == LogicalKeyboardKey.pageDown) {
-      final delta = key == LogicalKeyboardKey.pageUp ? -1 : 1;
+    } else if (key == .pageUp || key == .pageDown) {
+      final delta = key == .pageUp ? -1 : 1;
       if (_canMove(delta)) {
-        if (_level == .day && _selection != null && HardwareKeyboard.instance.isShiftPressed) {
-          _choose(_page(delta));
-        } else {
-          _show(_page(delta));
-        }
+        final extend = day && _selection != null && HardwareKeyboard.instance.isShiftPressed;
+        extend ? _choose(_page(delta)) : _show(_page(delta));
       }
-    } else if (key == LogicalKeyboardKey.home || key == LogicalKeyboardKey.end) {
-      final start = key == LogicalKeyboardKey.home;
-      final next = switch (_level) {
-        .day => start ? _month : DateTime(_cursor.year, _cursor.month + 1, 0),
-        .month => _at(_cursor.year, start ? 1 : 12),
-        .year => _at(_decade + (start ? 0 : 9), _cursor.month),
-      };
-      if (_level == .day) {
-        _choose(_limit(next));
-      } else {
-        _show(next);
-      }
-    } else if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
+    } else if (key == .enter || key == .space || key == .numpadEnter) {
       if (event is KeyDownEvent) _choose(_cursor);
-    } else if (key == LogicalKeyboardKey.escape && _level != .day) {
-      _show(_cursor, level: _level == .year ? .month : .day);
+    } else if (key == .escape && !day) {
+      _show(_cursor, level: _level.down);
     } else {
       return .ignored;
     }
@@ -193,17 +165,25 @@ class _CalendarState extends State<WinCalendar> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final ink = widget.foreground ?? skin.ink;
-    final tint = widget.accent ?? skin.accent;
-    final today = widget.today ?? DateTime.now();
+    final theme = StyleContext(context).getVar<PickerThemeData>(Tokens.picker);
+    final local = theme is WinPickerThemeData ? theme : null;
+    final item = theme?.itemStyle;
+    final ink = item?.color ?? skin.ink;
+    final tint = item?.onSelected?.bgColor ?? skin.accent;
+    final today = local?.today ?? DateTime.now();
     final month = _month;
-    final start = (month.weekday - widget.firstWeekday) % 7;
-    final height = widget.rowHeight;
+    final firstWeekday = local?.firstWeekday ?? DateTime.monday;
+    final start = (month.weekday - firstWeekday) % 7;
+    final height = switch (item?.height) {
+      num h when h.isFinite && h >= 24 => h.toDouble(),
+      _ => 38.0,
+    };
     final fill = ink.withValues(alpha: .13);
     final labels = (Components.instance as WinComponents).labels;
     final english = labels == .english;
     final page = (month, start, height, ink, tint, labels);
     if (page != _pageKey && _level == .day) {
+      _resetDrag();
       _pageKey = page;
       _days = List.generate(42, (i) => _DayCell(.new(month.year, month.month, i - start + 1), labels), growable: false);
     }
@@ -235,72 +215,62 @@ class _CalendarState extends State<WinCalendar> {
       cell.state = state;
       final compact = height < 34;
       final solid = endpoint || (now && range == null);
-      final channel = range != null && selected
-          ? (endpoint ? tint : middle)
-          : solid
+      final inRange = range != null && selected;
+      final channel = solid
           ? tint
+          : inRange
+          ? middle
           : const Color(0x00000000);
       final face = solid
           ? Color(tint.computeLuminance() > .38 ? 0xff111111 : 0xffffffff)
-          : range != null && selected
+          : inRange
           ? (skin.contrast ? skin.paper : ink)
           : current
           ? ink
           : ink.withValues(alpha: .43);
       final label = cell.label;
-      return cell.tile = Expanded(
-        child: Padding(
-          padding: range == null ? const .all(1.5) : .zero,
-          child: WinCommandButton(
-            key: ValueKey(label),
-            semanticLabel: label,
-            selected: selected,
-            style: .new(
-              height: range == null ? height - 3 : height,
-              options: range == null ? null : const .new(pixelSnap: true, isAntiAlias: false, physicalPixels: true),
-              width: '100%',
-              padding: .zero,
-              bgColor: channel,
-              onHover: .new(bgColor: solid || range != null && selected ? channel : fill),
-            ),
-            onPressed: enabled ? () => _choose(date) : null,
-            child: SizedBox.expand(
-              child: Div(
-                style: .new(
-                  border: range != null && now
-                      ? .all(borderColor: solid ? face : tint, borderWidth: 2)
-                      : selected && range == null
-                      ? .all(borderColor: now ? face : tint, borderWidth: 2)
-                      : focused
-                      ? .all(borderColor: ink)
-                      : null,
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(bottom: marked ? (compact ? 5 : 3) : 0),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text('${date.day}', style: .new(color: face, fontSize: 14)),
-                      ),
-                    ),
-                    if (marked)
-                      Positioned(
-                        bottom: compact ? 2.5 : 4,
-                        child: Div(
-                          style: .new(
-                            width: compact ? 3 : 4,
-                            height: compact ? 3 : 4,
-                            bgColor: solid || range != null && selected ? face : tint,
-                            borderRadius: .circular(999),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+      final ring = range == null ? selected : now;
+      final size = compact ? 3.0 : 4.0;
+      return cell.tile = Padding(
+        padding: range == null ? const .all(1.5) : .zero,
+        child: WinCommandButton(
+          key: ValueKey(label),
+          semanticLabel: label,
+          selected: selected,
+          onPressed: enabled ? () => _choose(date) : null,
+          style: .new(
+            options: range == null ? null : const .new(pixelSnap: true, isAntiAlias: false, physicalPixels: true),
+            padding: .zero,
+            color: face,
+            fontSize: 14,
+            border: ring
+                ? .all(borderColor: solid ? face : tint, borderWidth: 2)
+                : focused
+                ? .all(borderColor: ink)
+                : null,
+            bgColor: channel,
+            onHover: .new(bgColor: solid || inRange ? channel : fill),
+          ),
+          child: Stack(
+            alignment: .center,
+            children: [
+              Padding(
+                padding: .only(bottom: marked ? (compact ? 5 : 3) : 0),
+                child: FittedBox(fit: .scaleDown, child: Text('${date.day}')),
               ),
-            ),
+              if (marked)
+                Positioned(
+                  bottom: compact ? 2.5 : 4,
+                  child: Div(
+                    style: .new(
+                      width: size,
+                      height: size,
+                      bgColor: solid || inRange ? face : tint,
+                      borderRadius: .circular(size),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       );
@@ -315,22 +285,19 @@ class _CalendarState extends State<WinCalendar> {
       final current = yearly ? year == _cursor.year : m == _cursor.month;
       final color = yearly && (i == 0 || i == 11) ? ink.withValues(alpha: .5) : ink;
       final text = yearly ? '$year' : labels.month(m);
-      return Expanded(
+      return Padding(
+        padding: const .symmetric(vertical: 5.5),
         child: WinCommandButton(
           key: ValueKey(text),
           selected: current,
           style: .new(
-            height: height * 2,
-            width: '100%',
+            color: color,
             padding: .zero,
             bgColor: current ? tint.withValues(alpha: .36) : const .new(0x00000000),
             onHover: .new(bgColor: fill),
           ),
           onPressed: enabled ? () => _choose(target) : null,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(text, style: .new(color: color)),
-          ),
+          child: FittedBox(fit: .scaleDown, child: Text(text)),
         ),
       );
     }
@@ -340,32 +307,64 @@ class _CalendarState extends State<WinCalendar> {
       .month => english ? '${month.year}' : '${month.year} 年',
       .year => '$_decade - ${_decade + 9}',
     };
+    void move(DateTime date, [_Level? level]) {
+      focus.requestFocus();
+      _show(date, level: level);
+    }
+
+    final grid = _level == .day
+        ? Column(
+            mainAxisSize: .min,
+            children: [
+              SizedBox(
+                height: 33,
+                child: WinUniformGrid(
+                  columns: 7,
+                  children: [
+                    for (var j = 0; j < 7; j++)
+                      Center(
+                        child: FittedBox(
+                          fit: .scaleDown,
+                          child: Text(
+                            labels.weekdays[(firstWeekday + j - 1) % 7],
+                            style: .new(color: ink, fontSize: 13),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              _grid(
+                SizedBox(
+                  height: height * 6,
+                  child: WinUniformGrid(columns: 7, children: List.generate(42, day)),
+                ),
+                height,
+              ),
+            ],
+          )
+        : SizedBox(
+            height: height * 6 + 33,
+            child: WinUniformGrid(columns: 4, children: List.generate(12, period)),
+          );
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         Row(
           children: [
             Expanded(
               child: Div(
-                style: .new(alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context))),
+                style: .new(alignment: AlignmentDirectional.centerStart),
                 child: WinCommandButton(
                   key: const ValueKey('calendar-period'),
-                  style: .new(height: 38, onHover: .new(bgColor: fill)),
-                  onPressed: () {
-                    focus.requestFocus();
-                    _show(
-                      _cursor,
-                      level: switch (_level) {
-                        .day => .month,
-                        .month => .year,
-                        .year => .day,
-                      },
-                    );
-                  },
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(title, style: .new(color: ink, fontSize: 14)),
+                  style: .new(
+                    height: 38,
+                    color: ink,
+                    fontSize: 14,
+                    onHover: .new(bgColor: fill),
                   ),
+                  onPressed: () => move(_cursor, _level.up),
+                  child: FittedBox(fit: .scaleDown, child: Text(title)),
                 ),
               ),
             ),
@@ -373,12 +372,7 @@ class _CalendarState extends State<WinCalendar> {
               WinCommandButton(
                 tooltip: step < 0 ? (english ? 'Previous' : '上一页') : (english ? 'Next' : '下一页'),
                 style: .new(width: 40, height: 38, onHover: .new(bgColor: fill)),
-                onPressed: _canMove(step)
-                    ? () {
-                        focus.requestFocus();
-                        _show(_page(step));
-                      }
-                    : null,
+                onPressed: _canMove(step) ? () => move(_page(step)) : null,
                 child: WinIcon(step < 0 ? .up : .down, color: ink),
               ),
           ],
@@ -398,50 +392,7 @@ class _CalendarState extends State<WinCalendar> {
               label: title,
               value: _level == .day ? labels.date(_cursor) : null,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_level != .day)
-                  for (var r = 0; r < 3; r++)
-                    SizedBox(
-                      height: height * 2 + 11,
-                      child: Row(children: [for (var c = 0; c < 4; c++) period(r * 4 + c)]),
-                    )
-                else ...[
-                  SizedBox(
-                    height: 33,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < 7; i++)
-                          Expanded(
-                            child: Center(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  labels.weekdays[(widget.firstWeekday + i - 1) % 7],
-                                  style: .new(color: ink, fontSize: 13),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  _grid(
-                    Column(
-                      mainAxisSize: .min,
-                      children: [
-                        for (var r = 0; r < 6; r++)
-                          SizedBox(
-                            height: height,
-                            child: Row(children: [for (var c = 0; c < 7; c++) day(r * 7 + c)]),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            child: grid,
           ),
         ),
       ],

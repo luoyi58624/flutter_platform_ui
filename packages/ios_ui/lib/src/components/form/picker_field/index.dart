@@ -86,7 +86,7 @@ class IosDatePickerState extends DatePickerState with IosPickerSheet<DateTime> {
       return IosCalendar(
         minimumDate: first,
         maximumDate: last,
-        weekStart: themeData.weekStart ?? 0,
+        style: .new(vars: {Tokens.picker: themeData}),
         value: session.value,
         onChanged: session.select,
       );

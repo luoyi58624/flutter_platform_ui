@@ -652,11 +652,14 @@ void main() {
         SizedBox(
           width: 332,
           child: StatefulBuilder(
-            builder: (context, setState) => WinCalendar(
-              value: date,
-              today: date,
-              onMonthChanged: (v) => visible = v,
-              onChanged: (v) => setState(() => date = v),
+            builder: (context, setState) => core.Div(
+              style: .new(vars: {Tokens.picker: WinPickerThemeData(today: date)}),
+              child: WinCalendar(
+                value: date,
+
+                onMonthChanged: (v) => visible = v,
+                onChanged: (v) => setState(() => date = v),
+              ),
             ),
           ),
         ),

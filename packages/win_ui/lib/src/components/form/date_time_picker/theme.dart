@@ -1,6 +1,7 @@
 part of 'index.dart';
 
-/// Windows 月历字段的本地配置，不影响外部日期的上下界。
+/// Windows 月历及日期选择面板配置，不影响外部日期的上下界。
+/// 月历使用 itemStyle 的高度（至少 24）、文字色、选中背景作为行高、前景与强调色。
 class const WinPickerThemeData({
   super.labelStyle,
   super.itemStyle,

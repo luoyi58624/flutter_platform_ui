@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,18 +21,23 @@ void main() {
         RepaintBoundary(
           key: region,
           child: StatefulBuilder(
-            builder: (context, set) => WinRangeCalendar(
-              selection: range,
-              today: .new(2024, 2, 2),
-              min: .new(2024, 1, 28),
-              max: .new(2024, 3, 10),
-              maxDays: limit,
-              autofocus: true,
-              rowHeight: 32,
-              onRangeChanged: (v) => set(() {
-                updates.add(v);
-                range = v;
-              }),
+            builder: (context, set) => Div(
+              style: .new(
+                vars: {Tokens.picker: WinPickerThemeData(today: .new(2024, 2, 2), itemStyle: .new(height: 32))},
+              ),
+              child: WinRangeCalendar(
+                selection: range,
+
+                min: .new(2024, 1, 28),
+                max: .new(2024, 3, 10),
+                maxDays: limit,
+                autofocus: true,
+
+                onRangeChanged: (v) => set(() {
+                  updates.add(v);
+                  range = v;
+                }),
+              ),
             ),
           ),
         ),

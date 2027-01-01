@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/cores.dart' show Text, Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -27,11 +27,18 @@ class const WinRangeExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
-        WinRangeCalendar(
-          selection: range.value,
-          maxDays: 7,
-          rowHeight: 30,
-          onRangeChanged: (v) => range.value = v,
+        Div(
+          style: .new(
+            vars: {
+              Tokens.picker: WinPickerThemeData(itemStyle: .new(height: 30)),
+            },
+          ),
+          child: WinRangeCalendar(
+            selection: range.value,
+            maxDays: 7,
+
+            onRangeChanged: (v) => range.value = v,
+          ),
         ),
         Text('Days: ${range.value.days} / 7'),
       ],

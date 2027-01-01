@@ -37,16 +37,18 @@ class WinDatePickerState extends base.DatePickerState with _WindowsPicker<DateTi
   @override
   Widget buildPanel(BuildContext context, base.PickerSession<DateTime> session) {
     final range = widget.bounds(session.initial);
-    final theme = _theme;
-    return WinCalendar(
-      autofocus: true,
-      min: range.first,
-      max: range.last,
-      today: theme.today,
-      value: session.value,
-      onChanged: session.select,
-      firstWeekday: theme.firstWeekday ?? DateTime.monday,
-      rowHeight: MediaQuery.sizeOf(context).height < 485 ? 30 : 38,
+    final height = MediaQuery.sizeOf(context).height < 485 ? 30 : 38;
+    final theme = WinPickerThemeData(itemStyle: .new(height: height)).merge(_theme);
+    return Div(
+      style: .new(vars: {Tokens.picker: theme}),
+      child: WinCalendar(
+        autofocus: true,
+        min: range.first,
+        max: range.last,
+
+        value: session.value,
+        onChanged: session.select,
+      ),
     );
   }
 }

@@ -23,12 +23,11 @@ class _Interval extends State<IntervalSample> {
     spacing: 12,
     children: [
       DemoPair(
-        WinRangeCalendar(
-          selection: _range,
-          today: _today,
-          rowHeight: 34,
-          maxDays: 31,
-          onRangeChanged: (v) => setState(() => _range = v),
+        Div(
+          style: .new(
+            vars: {Tokens.picker: WinPickerThemeData(today: _today, itemStyle: .new(height: 34))},
+          ),
+          child: WinRangeCalendar(selection: _range, maxDays: 31, onRangeChanged: (v) => setState(() => _range = v)),
         ),
         Column(
           crossAxisAlignment: .stretch,

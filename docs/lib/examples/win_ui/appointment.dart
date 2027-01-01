@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -24,10 +25,13 @@ class WinAppointmentExample extends HookWidget {
       spacing: 12,
       children: [
         // #region usage
-        WinCalendar(
-          value: day.value,
-          rowHeight: 30,
-          onChanged: (v) => day.value = v,
+        Div(
+          style: .new(
+            vars: {
+              Tokens.picker: WinPickerThemeData(itemStyle: .new(height: 30)),
+            },
+          ),
+          child: WinCalendar(value: day.value, onChanged: (v) => day.value = v),
         ),
         // #endregion usage
         Wrap(

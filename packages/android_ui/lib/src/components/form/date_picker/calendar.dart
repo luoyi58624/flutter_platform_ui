@@ -38,56 +38,53 @@ class _Calendar extends Calendar {
         : labels!.formatMonthYear(cursor);
     final secondary = ink.withValues(alpha: .65);
     final toggleEvent = Button.wrapEvent(onTap: (_) => toggleYears());
-    final toolbar = SizedBox(
-      height: 56,
-      child: Padding(
-        padding: const .symmetric(horizontal: 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: Div(
-                event: toggleEvent,
-                semantics: Button.wrapSemantics(onTap: toggleEvent?.onTap),
-                style: .new(
-                  widthFactor: 1,
-                  height: 48,
-                  alignment: .centerStart,
-                  padding: const .symmetric(horizontal: 16),
-                  cursor: SystemMouseCursors.click,
-                  borderRadius: .circular(4),
-                  onFocusVisible: .new(bgColor: ink.withValues(alpha: .10)),
-                ),
-                child: Row(
-                  mainAxisSize: .min,
-                  children: [
-                    Flexible(
-                      child: FittedBox(
-                        fit: .scaleDown,
-                        child: Text(
-                          month,
-                          semantics: .new(expanded: years),
-                          style: const .new(fontSize: 14, fontWeight: .w500, maxLines: 1),
-                        ),
+    final toolbar = Div(
+      style: .new(height: 56, padding: monthPadding),
+      child: Row(
+        children: [
+          Expanded(
+            child: Div(
+              event: toggleEvent,
+              semantics: Button.wrapSemantics(onTap: toggleEvent?.onTap),
+              style: .new(
+                widthFactor: 1,
+                height: 48,
+                alignment: .centerStart,
+                padding: const .symmetric(horizontal: 16),
+                cursor: SystemMouseCursors.click,
+                borderRadius: .circular(4),
+                onFocusVisible: .new(bgColor: ink.withValues(alpha: .10)),
+              ),
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: .scaleDown,
+                      child: Text(
+                        month,
+                        semantics: .new(expanded: years),
+                        style: const .new(fontSize: 14, fontWeight: .w500, maxLines: 1),
                       ),
                     ),
-                    Icon(years ? material.Icons.arrow_drop_up : material.Icons.arrow_drop_down, color: secondary),
-                  ],
-                ),
-              ).withRipple(color: ink, opacity: .12),
-            ),
-            if (!years)
-              for (final prev in [true, false])
-                IconButton(
-                  style: .new(iconColor: secondary),
-                  tooltip: prev
-                      ? labels?.previousMonthTooltip ?? 'Previous month'
-                      : labels?.nextMonthTooltip ?? 'Next month',
-                  icon: prev ? material.Icons.chevron_left : material.Icons.chevron_right,
-                  disabled: (prev ? previous : next) == null,
-                  onTap: (_) => (prev ? previous : next)?.call(),
-                ),
-          ],
-        ),
+                  ),
+                  Icon(years ? material.Icons.arrow_drop_up : material.Icons.arrow_drop_down, color: secondary),
+                ],
+              ),
+            ).withRipple(color: ink, opacity: .12),
+          ),
+          if (!years)
+            for (final prev in [true, false])
+              IconButton(
+                style: .new(iconColor: secondary),
+                tooltip: prev
+                    ? labels?.previousMonthTooltip ?? 'Previous month'
+                    : labels?.nextMonthTooltip ?? 'Next month',
+                icon: prev ? material.Icons.chevron_left : material.Icons.chevron_right,
+                disabled: (prev ? previous : next) == null,
+                onTap: (_) => (prev ? previous : next)?.call(),
+              ),
+        ],
       ),
     );
     return Column(mainAxisSize: .min, children: [toolbar, if (!years) _weekdays()]);
@@ -95,23 +92,16 @@ class _Calendar extends Calendar {
 
   Widget _weekdays() {
     final names = labels?.narrowWeekdays ?? const ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-    return SizedBox(
-      height: 32,
-      child: Padding(
-        padding: const .symmetric(horizontal: 8),
-        child: Row(
-          children: [
-            for (var i = 0; i < 7; i++)
-              Expanded(
-                child: Center(
-                  child: Text(
-                    names[(i + weekStart) % 7],
-                    style: .new(fontSize: 12, fontWeight: .w500, color: ink.withValues(alpha: .65)),
-                  ),
-                ),
-              ),
-          ],
-        ),
+    return Div(
+      style: .new(
+        height: 32,
+        padding: monthPadding,
+        fontSize: 12,
+        fontWeight: .w500,
+        color: ink.withValues(alpha: .65),
+      ),
+      child: Row(
+        children: [for (var i = 0; i < 7; i++) Expanded(child: Center(child: Text(names[(i + weekStart) % 7])))],
       ),
     );
   }
@@ -152,6 +142,7 @@ class _Calendar extends Calendar {
       event: activate == null ? null : .new(onTap: (_) => activate()),
       semantics: .new(
         container: true,
+        exclude: true,
         properties: .new(
           focused: enabled ? focused : null,
           label: label,
@@ -161,11 +152,9 @@ class _Calendar extends Calendar {
           onTap: activate,
         ),
       ),
-      child: ExcludeSemantics(
-        child: Text(
-          text,
-          style: .new(fontSize: year ? 16 : 14, color: color, maxLines: 1),
-        ),
+      child: Text(
+        text,
+        style: .new(fontSize: year ? 16 : 14, color: color, maxLines: 1),
       ),
     ).withRipple(color: chosen ? shade : color, hoverOpacity: .08, opacity: .12);
   }

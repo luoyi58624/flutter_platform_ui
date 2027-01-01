@@ -205,13 +205,18 @@ class _Schedule extends State<CalendarApp> {
                 ),
               ),
               const SizedBox(height: 14),
-              WinCalendar(
-                value: chosen,
-                today: today,
-                firstWeekday: first,
-                rowHeight: 28,
-                hasEvent: (date) => _events(date).isNotEmpty,
-                onChanged: (v) => _select(v),
+              Div(
+                style: .new(
+                  vars: {
+                    Tokens.picker: WinPickerThemeData(today: today, firstWeekday: first, itemStyle: .new(height: 28)),
+                  },
+                ),
+                child: WinCalendar(
+                  value: chosen,
+
+                  hasEvent: (date) => _events(date).isNotEmpty,
+                  onChanged: (v) => _select(v),
+                ),
               ),
               const SizedBox(height: 12),
               Div(
