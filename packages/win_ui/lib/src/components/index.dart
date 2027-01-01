@@ -7,7 +7,7 @@ export 'form/calendar/index.dart' show WinCalendar, WinRangeCalendar, WinDateRan
 export 'form/color_palette/index.dart' show WinColorPalette;
 export 'form/color_picker/index.dart' show WinColorPicker;
 export 'form/color_spectrum/index.dart' show WinColorSpectrum, WinSpectrumShape;
-export 'basic/command/index.dart' show WinCommandButton, WinCommandLink, WinTooltip;
+export 'basic/command/index.dart' show WinCommandButton, WinCommandLink;
 export 'navigation/command_bar/index.dart' show WinBarCommand, WinCommandBar;
 export 'navigation/command_line/index.dart' show WinCommandLine;
 export 'form/date_time_picker/index.dart' show WinPickerThemeData;

@@ -259,7 +259,7 @@ class _SampleState extends State<_SampleWindow> {
             ),
           ),
           WinStatusBar(
-            message: WinTooltip(message: sample.classes.join('\n'), child: DemoLine(sample.classes.join('   ·   '))),
+            message: Tooltip(message: sample.classes.join('\n'), child: DemoLine(sample.classes.join('   ·   '))),
             parts: [.new(96, DemoLine(_modern ? '设置样式' : '经典样式'))],
           ),
         ],

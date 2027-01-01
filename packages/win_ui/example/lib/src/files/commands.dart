@@ -323,7 +323,7 @@ class _NameState extends State<FileNameEditor> {
       error: _problem != null,
       suffix: _problem == null
           ? null
-          : WinTooltip(
+          : Tooltip(
               message: _problem!,
               child: const WinIcon(.info, color: Color(0xffc22b1c)),
             ),

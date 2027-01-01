@@ -1,5 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' as base show Button, Tooltip;
-import 'package:core_widgets/cores.dart' show Div, PopupPlacement, Text;
+import 'package:core_widgets/base_widgets.dart' as base show Button, Tooltip, TooltipState, TooltipThemeData;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/style.dart' as core show Border, Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -9,24 +9,18 @@ import '../symbol/index.dart';
 part 'win7.dart';
 part 'win10.dart';
 
-/// 方角、细边框的 Windows 悬停提示，使用基础浮层的避让、延时及键盘关闭行为。
-class const WinTooltip({
-  super.key,
-  required final String message,
-  required final Widget child,
-  final PopupPlacement placement = .top,
-}) extends StatelessWidget {
+/// 保留系统提示与目标之间的短距离和细边框。
+class WinTooltipState extends base.TooltipState {
   @override
-  Widget build(BuildContext context) {
+  double get spacing => widget.spacing ?? 5;
+
+  @override
+  base.TooltipThemeData get themeData {
     final skin = ControlSkin.of(context);
-    return base.Tooltip(
-      message: message,
-      placement: placement,
-      spacing: 5,
-      arrow: false,
+    return base.TooltipThemeData(
       style: skin.aero ? skin._win7Tip : skin._win10Tip,
-      child: child,
-    );
+      arrow: false,
+    ).merge(super.themeData);
   }
 }
 
@@ -97,7 +91,7 @@ class const WinCommandButton({
       style: appearance,
       child: child,
     );
-    if (tooltip != null) button = WinTooltip(message: tooltip!, child: button);
+    if (tooltip != null) button = base.Tooltip(message: tooltip!, child: button);
     return button;
   }
 }

@@ -31,6 +31,7 @@ import '../forms/slider/slider.dart' show SliderState;
 import '../forms/switch/default.dart' show DefaultSwitchState;
 import '../forms/switch/switch.dart' show SwitchState;
 import '../navigation/layout/index.dart' show BottomTabBarState, AppBarState;
+import '../overlays/tooltip/tooltip.dart' show TooltipState;
 import '../navigation/tabs/tabs.dart' show TabsState;
 import 'theme.dart' show ThemeType, Tokens;
 
@@ -158,6 +159,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 提示的触发和布局共用，面板外观由平台决定。
+  TooltipState createTooltipState() => .new();
 
   /// 顶栏共用路由、安全区和正文滚动响应。
   AppBarState createAppBarState() => .new();

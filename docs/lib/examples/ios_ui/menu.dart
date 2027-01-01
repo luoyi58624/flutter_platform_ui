@@ -73,7 +73,7 @@ class _Library extends HookWidget {
             ),
         ],
       ),
-      child: IosTooltip(
+      child: Tooltip(
         message: 'Choose visible albums',
         child: Button(
           onTap: (_) => popup.currentState?.toggle(),

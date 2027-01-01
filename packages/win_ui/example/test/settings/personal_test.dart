@@ -80,7 +80,7 @@ void main() {
     await d.save('settings-colors-dark');
     final palette = d.key('windows-colors');
     await d.reveal(palette);
-    final swatch = find.descendant(of: palette, matching: find.byType(WinTooltip)).at(19);
+    final swatch = find.descendant(of: palette, matching: find.byType(Tooltip)).at(19);
     await d.click(swatch);
     expect(p.accent, WinColorPalette.accents[19]);
     await d.save('settings-palette');

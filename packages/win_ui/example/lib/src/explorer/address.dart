@@ -130,7 +130,7 @@ class _AddressState extends State<_Address> {
           prefix: ShellIcon.entry(model.folder),
           suffix: _invalid == null
               ? null
-              : WinTooltip(
+              : Tooltip(
                   message: _invalid!,
                   child: const WinIcon(.info, color: Color(0xffbc2319)),
                 ),

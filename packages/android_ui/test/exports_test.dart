@@ -51,7 +51,6 @@ void main() {
         'Notice',
         'PickerField',
         'PopupMenu',
-        'Tooltip',
       };
       expect(names.where(implementations.contains), isEmpty);
     }

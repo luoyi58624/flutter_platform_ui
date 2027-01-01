@@ -152,7 +152,7 @@ extension _ResourceCharts on _ResourcesState {
           const SizedBox(height: 2),
           SizedBox(
             height: _size.height,
-            child: WinTooltip(
+            child: Tooltip(
               message: '${trace.title}: $latest',
               child: WinHistoryChart(
                 darkGrid: true,
@@ -293,7 +293,7 @@ extension _ResourceCharts on _ResourcesState {
                   if (mb > 0)
                     Expanded(
                       flex: mb,
-                      child: WinTooltip(
+                      child: Tooltip(
                         message: '$name: $mb MB',
                         child: Div(
                           style: .new(bgColor: color),

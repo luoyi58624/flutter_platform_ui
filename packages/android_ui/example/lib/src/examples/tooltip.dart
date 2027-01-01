@@ -1,7 +1,7 @@
 import '../widgets/demo_imports.dart';
 import '../widgets/my_card.dart';
 
-/// 普通图标直接给 tooltip；需要长说明、箭头或指定方向时再组合 AndroidTooltip。
+/// 普通图标直接给 tooltip；需要长说明、箭头或指定方向时再组合 Tooltip。
 class TooltipExample extends StatefulWidget {
   const TooltipExample({super.key});
 
@@ -69,7 +69,7 @@ class _TooltipExampleState extends State<TooltipExample> {
           alignment: .start,
           children: [
             MergeSemantics(
-              child: AndroidTooltip(
+              child: Tooltip(
                 arrow: true,
                 placement: Directionality.of(context) == .rtl ? .left : .right,
                 message: _shared ? '关闭共享后已有链接将失效' : '开启共享后团队成员可通过链接查看',
@@ -99,7 +99,7 @@ class _TooltipExampleState extends State<TooltipExample> {
         const Divider(),
         Wrap(
           children: [
-            AndroidTooltip(
+            Tooltip(
               popupKey: _details,
               arrow: true,
               style: const Style(direction: TextDirection.ltr, bgColor: Color(0xff616161)),

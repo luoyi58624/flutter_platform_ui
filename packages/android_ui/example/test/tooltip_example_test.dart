@@ -4,7 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, Div, AndroidDialog, AndroidTooltip;
+import 'package:android_ui/android_ui.dart' show Scroll, Div, AndroidDialog, Tooltip;
 
 import 'support/evidence.dart';
 
@@ -24,7 +24,7 @@ void main() {
     final action = find.byKey(const Key('link-permissions'));
     await Scroll.reveal(tester.element(action));
     await tester.pumpAndSettle();
-    final preview = tester.widget<AndroidTooltip>(find.ancestor(of: action, matching: find.byType(AndroidTooltip)));
+    final preview = tester.widget<Tooltip>(find.ancestor(of: action, matching: find.byType(Tooltip)));
     final text = label(preview.message as String);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);

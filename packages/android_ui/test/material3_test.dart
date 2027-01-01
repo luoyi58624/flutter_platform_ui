@@ -214,8 +214,8 @@ void main() {
   });
 
   testWidgets('M3 工具提示用反色表面，只改主题底色时不继承同色文字', (tester) async {
-    const tip = AndroidTooltip(message: '预览', child: SizedBox.square(dimension: 48));
-    Style panel() => tester.widget<base.Tooltip>(find.byType(base.Tooltip)).style!;
+    const tip = Tooltip(message: '预览', child: SizedBox.square(dimension: 48));
+    Style panel() => tester.state<base.TooltipState>(find.byType(base.Tooltip)).themeData.style!;
     for (final dark in [false, true]) {
       final brightness = dark ? Brightness.dark : Brightness.light;
       await tester.pumpWidget(scene(tip, brightness: brightness));

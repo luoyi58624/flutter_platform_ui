@@ -25,7 +25,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(t.state(find.byWidget(icon)), isA<WinIconButtonState>());
-      expect(find.byType(WinTooltip), findsOneWidget);
+      expect(find.byType(Tooltip), findsOneWidget);
       expect(t.getSize(target), Size.square(fluent ? 32 : 24));
       final style = t.widget<Div>(target).style!;
       expect(style.iconSize, 16);

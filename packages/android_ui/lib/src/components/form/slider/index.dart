@@ -1,9 +1,8 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show SliderState;
+import 'package:core_widgets/base_widgets.dart' show SliderState, Tooltip;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useEffect, useMemoized;
 
 import '../../../commons/shadow.dart';
-import '../../feedback/tooltip/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
@@ -75,7 +74,7 @@ class const _SliderThumb({required final SliderState state, required final int i
     final m3 = context.useM3;
     final arrow = config?.arrow ?? !m3;
     final pressed = state.isThumbPressed(index);
-    return AndroidTooltip(
+    return Tooltip(
       arrow: arrow,
       popupKey: key,
       triggers: {},

@@ -51,6 +51,8 @@ export 'package:core_widgets/base_widgets.dart'
         Scaffold,
         AppBar,
         AppBarThemeData,
+        Tooltip,
+        TooltipThemeData,
         Button,
         ButtonThemeData,
         ButtonGroup,

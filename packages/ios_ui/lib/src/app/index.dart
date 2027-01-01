@@ -3,6 +3,7 @@ import 'package:core_widgets/base_widgets.dart'
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import '../menus/popover/index.dart' show IosTooltipState;
 import '../components/basic/accessories/index.dart' show IosBadgeState, IosDividerState;
 import '../components/basic/button/index.dart' show IosButtonState;
 import '../components/basic/button_group/index.dart' show IosButtonGroupState;
@@ -66,6 +67,9 @@ class IosComponents extends Components {
 
   @override
   IosInputState createInputState() => .new();
+
+  @override
+  IosTooltipState createTooltipState() => .new();
 
   @override
   IosAppBarState createAppBarState() => .new();

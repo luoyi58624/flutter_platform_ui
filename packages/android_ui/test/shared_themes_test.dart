@@ -114,7 +114,7 @@ void main() {
     for (final index in [0, 1]) {
       final thumb = find.byKey(ValueKey('slider-thumb-$index'));
       expect(tester.getSize(thumb), const Size.square(20));
-      expect(find.descendant(of: thumb, matching: find.byType(AndroidTooltip)), findsOneWidget);
+      expect(find.descendant(of: thumb, matching: find.byType(Tooltip)), findsOneWidget);
     }
     final drag = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('slider-thumb-0'))));
     await drag.moveTo(tester.getCenter(slider));

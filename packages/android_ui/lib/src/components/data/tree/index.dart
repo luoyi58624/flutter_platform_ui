@@ -3,7 +3,6 @@ import 'package:core_widgets/base_widgets.dart' show Tooltip, TreeState;
 
 import '../../../commons/contrast.dart';
 import '../../../commons/ripple/index.dart';
-import '../../feedback/tooltip/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
@@ -17,13 +16,13 @@ class AndroidTreeState extends TreeState {
 
   // 树行本身负责朗读与触发。气泡盖住相邻行时，移动和点击仍交给真实文件。
   static Widget _labelTooltip(GlobalKey<PopupState> key, String label, Widget child) => Builder(
-    builder: (context) => AndroidTooltip(
+    builder: (context) => Tooltip(
       popupKey: key,
       triggers: const {},
       transition: Tooltip.previewTransition,
       // 锚点是单行文字；默认行上下各 12，再留 4 的提示间距。
       spacing: 16,
-      // 密集列表上用实色隔开下层文件名。已设置的提示主题仍由 AndroidTooltip 解析。
+      // 密集列表上用实色隔开下层文件名。已设置的提示主题仍由 Tooltip 解析。
       style: Div.of(context).getVar<TooltipThemeData>(Tokens.tooltip)?.style == null
           ? const .new(bgColor: .new(0xff616161), maxWidth: 336)
           : null,

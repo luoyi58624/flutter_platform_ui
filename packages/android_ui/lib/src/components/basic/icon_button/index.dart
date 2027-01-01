@@ -4,7 +4,6 @@ import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator
 
 import '../../../commons/contrast.dart';
 import '../../../commons/ripple/index.dart';
-import '../../feedback/tooltip/index.dart' show AndroidTooltip;
 
 part 'm2.dart';
 part 'm3.dart';
@@ -96,7 +95,4 @@ class AndroidIconButtonState extends IconButtonState {
             ),
     );
   }
-
-  @override
-  Widget buildTooltip(String message, Widget child) => AndroidTooltip(message: message, child: child);
 }

@@ -143,7 +143,7 @@ class const ControlSample(
         'WinUniformGrid',
         'WinStatusBar',
         'WinStatusPart',
-        'WinTooltip',
+        'Tooltip',
       ],
       BarSample(),
       size: .new(567, 438),

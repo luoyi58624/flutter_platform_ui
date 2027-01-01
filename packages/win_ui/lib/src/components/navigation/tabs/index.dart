@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' as base show TabItem, TabItemState, Tabs, TabsState;
+import 'package:core_widgets/base_widgets.dart' as base show TabItem, TabItemState, Tabs, TabsState, Tooltip;
 import 'package:core_widgets/cores.dart' show Div, MenuItem, Positioned, Scroll, ScrollState, Stack, Text;
 import 'package:core_widgets/style.dart' as core show BorderSide, Style;
 import 'package:flutter/gestures.dart' show PointerScrollEvent, kMiddleMouseButton;

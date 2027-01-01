@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show PopupBubble, Tooltip;
+import 'package:core_widgets/base_widgets.dart' show PopupBubble, Tooltip, TooltipState;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' as flutter show Align, SingleChildScrollView, Transform;
@@ -12,7 +12,7 @@ void main() {
   testWidgets('悬停延迟显示 M2 无箭头提示，移走关闭，读屏名称保留', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidTooltip(
+        Tooltip(
           message: '分享文件',
           child: IconButton(icon: Icons.share, onTap: (_) {}),
         ),
@@ -43,7 +43,7 @@ void main() {
       final button = FocusNode();
       addTearDown(button.dispose);
       await tester.pumpWidget(AndroidTestHost.build(SizedBox(key: origin)));
-      final content = AndroidTooltip(
+      final content = Tooltip(
         message: '显示详情',
         popupKey: tip,
         child: Button(focusNode: button, onTap: (_) {}, child: '详情'),
@@ -88,7 +88,7 @@ void main() {
       builder: (_) => AndroidDialog(
         child: AndroidPopupMenu(
           popupKey: menu,
-          builder: (_) => AndroidTooltip(popupKey: tip, message: '保留原件', child: anchor),
+          builder: (_) => Tooltip(popupKey: tip, message: '保留原件', child: anchor),
           child: Button(child: '导出'),
         ),
       ),
@@ -134,7 +134,7 @@ void main() {
         Row(
           mainAxisSize: .min,
           children: [
-            AndroidTooltip(popupKey: tip, message: '恢复副本', triggers: const {.longPress}, child: anchor),
+            Tooltip(popupKey: tip, message: '恢复副本', triggers: const {.longPress}, child: anchor),
             AndroidPopupMenu(
               popupKey: menu,
               builder: (_) => const SizedBox.square(dimension: 100),
@@ -174,7 +174,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidTooltip(
+        Tooltip(
           popupKey: key,
           message: '复制链接',
           child: Button(child: '复制', onTap: (_) => taps++),
@@ -215,7 +215,7 @@ void main() {
         AndroidTestHost.build(
           flutter.Align(
             alignment: AlignmentDirectional.centerStart,
-            child: AndroidTooltip(
+            child: Tooltip(
               popupKey: key,
               placement: rtl ? .rightEnd : .leftStart,
               arrow: true,
@@ -251,7 +251,7 @@ void main() {
       AndroidTestHost.build(
         flutter.Align(
           alignment: .topCenter,
-          child: AndroidTooltip(
+          child: Tooltip(
             popupKey: key,
             message: '复制当前文件链接',
             placement: .right,
@@ -281,7 +281,7 @@ void main() {
     for (final color in [null, const Color(0x80616161)]) {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          AndroidTooltip(
+          Tooltip(
             message: '共享',
             style: .new(bgColor: color),
             child: const SizedBox.square(dimension: 48),
@@ -289,7 +289,10 @@ void main() {
           brightness: .dark,
         ),
       );
-      expect(tester.widget<Tooltip>(find.byType(Tooltip)).style!.bgColor, color ?? const Color(0xff616161));
+      expect(
+        tester.state<TooltipState>(find.byType(Tooltip)).themeData.style!.bgColor,
+        color ?? const Color(0xff616161),
+      );
     }
   });
 
@@ -300,7 +303,7 @@ void main() {
         AndroidTestHost.build(
           Div(
             style: .new(bgColor: base, vars: {Tokens.currentBgColor: base}),
-            child: const AndroidTooltip(
+            child: const Tooltip(
               message: '权限设置',
               style: .new(bgColor: bg),
               child: SizedBox.square(dimension: 48),
@@ -308,7 +311,7 @@ void main() {
           ),
         ),
       );
-      final ink = tester.widget<Tooltip>(find.byType(Tooltip)).style!.color!;
+      final ink = tester.state<TooltipState>(find.byType(Tooltip)).themeData.style!.color!;
       final a = ink.computeLuminance() + .05;
       final b = Color.alphaBlend(bg, base).computeLuminance() + .05;
       expect(a > b ? a / b : b / a, greaterThanOrEqualTo(4.5), reason: '底色 $base 前景 $ink');
@@ -320,7 +323,7 @@ void main() {
     final x = ScrollController();
     final y = GlobalKey<ScrollState>();
     addTearDown(x.dispose);
-    final target = AndroidTooltip(
+    final target = Tooltip(
       popupKey: key,
       message: '分享链接',
       arrow: true,
@@ -397,7 +400,7 @@ void main() {
             style: const .new(
               vars: {Tokens.tooltip: TooltipThemeData(style: .new(bgColor: .new(0xffffffff)))},
             ),
-            child: AndroidTooltip(
+            child: Tooltip(
               message: '打开',
               style: custom ? const Style(color: .new(0xff174188)) : null,
               child: const SizedBox.square(dimension: 48),
@@ -406,7 +409,7 @@ void main() {
           brightness: .dark,
         ),
       );
-      final surface = tester.widget<Tooltip>(find.byType(Tooltip)).style!;
+      final surface = tester.state<TooltipState>(find.byType(Tooltip)).themeData.style!;
       expect(surface.bgColor, const Color(0xffffffff));
       expect(surface.color, Color(custom ? 0xff174188 : 0xff000000));
       expect(surface.iconColor, surface.color);
@@ -420,7 +423,7 @@ void main() {
       AndroidTestHost.build(
         Div(
           style: .new(vars: {Tokens.tooltip: TooltipThemeData(arrow: true)}),
-          child: AndroidTooltip(
+          child: Tooltip(
             message: '下载副本',
             popupKey: key,
             child: IconButton(icon: Icons.download, onTap: (_) => taps++),

@@ -139,7 +139,7 @@ void main() {
       host(
         const IosPopupSurface(
           isSurfacePainted: false,
-          child: IosTooltip(
+          child: Tooltip(
             message: 'Sort by date',
             child: Div(child: 'Target'),
           ),

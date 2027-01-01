@@ -136,7 +136,7 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
         themeData: WinInputThemeData(
           prefix: const ShellIcon('computer', size: 16),
           error: _invalid,
-          suffix: _invalid ? const WinTooltip(message: '请输入本地绝对路径，例如 D:\\', child: WinIcon(.info)) : null,
+          suffix: _invalid ? const Tooltip(message: '请输入本地绝对路径，例如 D:\\', child: WinIcon(.info)) : null,
         ),
         onChanged: (_) {
           if (_invalid) setState(() => _invalid = false);

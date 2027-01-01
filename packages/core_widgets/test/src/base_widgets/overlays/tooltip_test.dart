@@ -17,11 +17,18 @@ void main() {
   testWidgets('桌面悬停 500 毫秒显示无箭头提示，目标聚焦时按 Escape 收起', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    final button = Button(style: const .new(), focusNode: focus, onTap: (_) {}, child: target);
+    final button = Button(
+      style: const .new(padding: .zero),
+      focusNode: focus,
+      onTap: (_) {},
+      child: target,
+    );
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: Tooltip(message: '复制', child: button),
+      App(
+        child: ElTestApp(
+          home: Center(
+            child: Tooltip(message: '复制', child: button),
+          ),
         ),
       ),
     );

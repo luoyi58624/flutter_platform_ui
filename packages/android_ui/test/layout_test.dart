@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show AppBar, BottomTabBar, Scaffold, Tooltip;
+import 'package:core_widgets/base_widgets.dart' show AppBar, BottomTabBar, Scaffold, Tooltip, TooltipState;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemUiOverlayStyle;
 import 'package:flutter_test/flutter_test.dart';
@@ -232,9 +232,8 @@ void main() {
         ),
       ),
     );
-    expect(tester.widget<AndroidTooltip>(find.byType(AndroidTooltip)).message, '搜索');
-    final tooltip = tester.widget<Tooltip>(find.byType(Tooltip));
-    expect(tooltip.message, '搜索');
+    expect(tester.widget<Tooltip>(find.byType(Tooltip)).message, '搜索');
+    final tooltip = tester.state<TooltipState>(find.byType(Tooltip)).themeData;
     expect(tooltip.arrow, isFalse);
     expect(tooltip.style?.borderRadius, BorderRadius.circular(4));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);

@@ -24,7 +24,7 @@
 | [`IosBanner`、`IosToast`](../../docs/docs/ios_ui/feedback.md) | 带命令的应用内通知和轻提示 |
 | [`IosDialogRoute`、`IosModalPopupRoute`、`IosDialogAction`](../../docs/docs/ios_ui/popup_route.md) | 类型化模态结果、自定义操作、键盘与安全区避让 |
 | [`IosMenuButton`、`IosMenuAnchor`、`IosMenuItem`](../../docs/docs/ios_ui/menu.md) | 锚定命令、分组、快捷键和多级菜单 |
-| [`IosPopover`、`IosPopupSurface`、`IosTooltip`](../../docs/docs/ios_ui/menu.md) | 气泡面板、弹出材质与长按提示 |
+| [`IosPopover`、`IosPopupSurface`、`Tooltip`](../../docs/docs/ios_ui/menu.md) | 气泡面板、弹出材质与长按提示 |
 | [`IosToolbar`、`IosToolbarItem`](../../docs/docs/ios_ui/toolbar.md) | 分组滑选、窄屏自动收纳 |
 | [`IosSwipeActions`、`IosExpansionTile`](../../docs/docs/ios_ui/swipe_actions.md) | 双向滑动、滑选、全滑执行和折叠列表 |
 | [`IosListTileChevron`、`Badge`、`Divider`](../../docs/docs/ios_ui/swipe_actions.md) | 列表箭头、徽章和分隔线 |

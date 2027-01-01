@@ -28,7 +28,7 @@ class WinButtonsExample extends HookWidget {
           value: copies.value,
           onChanged: (next) => copies.value = next,
         ),
-        WinTooltip(
+        Tooltip(
           message: 'Demo only',
           child: Button(
             type: .primary,

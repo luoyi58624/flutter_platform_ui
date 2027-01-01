@@ -35,7 +35,7 @@ export 'src/components/forms/switch/switch.dart' show Switch, SwitchState, Switc
 export 'src/components/data/table/index.dart';
 export 'src/components/navigation/tabs/tabs.dart' show Tabs, TabsState, TabItem, TabItemState, TabIndicator;
 export 'src/components/basic/tag/index.dart';
-export 'src/components/overlays/tooltip/tooltip.dart' show Tooltip, TooltipThemeData;
+export 'src/components/overlays/tooltip/tooltip.dart' show Tooltip, TooltipState, TooltipThemeData;
 export 'src/components/data/tree/index.dart';
 
 export 'src/components/foundation/models/label.dart' show LabelModel;

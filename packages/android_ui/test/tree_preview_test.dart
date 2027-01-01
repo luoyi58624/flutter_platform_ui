@@ -9,7 +9,7 @@ import 'support/host.dart';
 void main() {
   Finder row(int id) => find.byKey(ValueKey<Object>(id));
   String name(int id) => 'photo_journal_album_backups_${id.toString().padLeft(3, '0')}.dart';
-  final hint = find.byType(AndroidTooltip);
+  final hint = find.byType(Tooltip);
   final files = [for (var i = 0; i < 5000; i++) TreeItem(value: i, label: i == 0 ? 'src' : name(i))];
 
   TreeController model(WidgetTester tester) {
@@ -30,7 +30,7 @@ void main() {
   }
 
   void preview(WidgetTester tester, int id) {
-    final tip = tester.widget<AndroidTooltip>(hint);
+    final tip = tester.widget<Tooltip>(hint);
     expect(tip.message, name(id));
     expect(tip.popupKey!.currentState!.isOpen, isTrue);
     expect(tester.getSemantics(row(id)).getSemanticsData().label, name(id));
@@ -236,7 +236,7 @@ void main() {
     await pause(tester);
     expect(data.focusNode!.hasPrimaryFocus, isTrue);
     expect(row(4999).hitTestable(), findsOneWidget);
-    expect(tester.widget<AndroidTooltip>(hint).message, name(4999));
+    expect(tester.widget<Tooltip>(hint).message, name(4999));
     expect(find.semantics.byLabel(nameOverride), findsOne);
     expect(find.semantics.byLabel(name(4999)), findsNothing);
     await tester.tap(row(4998));
@@ -270,7 +270,7 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.home);
     await pause(tester);
-    expect(tester.widget<AndroidTooltip>(hint).popupKey!.currentState!.isOpen, isTrue);
+    expect(tester.widget<Tooltip>(hint).popupKey!.currentState!.isOpen, isTrue);
     expect(find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == surface), findsOneWidget);
     width.value = 520;
     await pause(tester);

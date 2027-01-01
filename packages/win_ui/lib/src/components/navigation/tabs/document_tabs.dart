@@ -73,7 +73,7 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
     final item = tab.item;
     final label = _label(item, tab.index);
     final movable = !item.disabled && _document.onReorder != null;
-    Widget button = WinTooltip(message: label, child: row);
+    Widget button = base.Tooltip(message: label, child: row);
     if (movable) button = _drag(item.value, label, button);
     if (closing && !item.disabled) {
       button = Div(

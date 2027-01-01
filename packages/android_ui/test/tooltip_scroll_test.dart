@@ -33,7 +33,7 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            AndroidTooltip(
+            Tooltip(
               message: text,
               popupKey: tip,
               triggers: const {},
@@ -86,7 +86,7 @@ void main() {
             Column(
               children: [
                 const SizedBox(height: 160),
-                AndroidTooltip(
+                Tooltip(
                   message: text,
                   popupKey: tip,
                   arrow: true,
@@ -128,7 +128,7 @@ void main() {
       AndroidTestHost.build(
         Div(
           style: const .new(alignment: .centerLeft),
-          child: AndroidTooltip(
+          child: Tooltip(
             message: text,
             arrow: true,
             popupKey: tip,
@@ -168,7 +168,7 @@ void main() {
     const summary = '📁 仅自己可见\n团队共享\n链接权限';
     await t.pumpWidget(
       AndroidTestHost.build(
-        AndroidTooltip(message: summary, popupKey: tip, transition: null, child: const SizedBox.square(dimension: 48)),
+        Tooltip(message: summary, popupKey: tip, transition: null, child: const SizedBox.square(dimension: 48)),
       ),
     );
     tip.currentState!.open();

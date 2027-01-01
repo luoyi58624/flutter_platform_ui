@@ -81,10 +81,6 @@ class IconButtonState extends State<IconButton> {
     );
   }
 
-  /// 包装平台提示，提示和按钮的点击动作由同一个语义节点提供。
-  @protected
-  Widget buildTooltip(String message, Widget child) => Tooltip(message: message, child: child);
-
   @override
   Widget build(BuildContext context) {
     final theme = StyleContext(context).getVar<IconButtonThemeData>(Tokens.iconButton);
@@ -94,6 +90,8 @@ class IconButtonState extends State<IconButton> {
     final button = buildButton();
     final message = widget.tooltip;
     if (message == null || message.isEmpty) return button;
-    return MergeSemantics(child: buildTooltip(message, button));
+    return MergeSemantics(
+      child: Tooltip(message: message, child: button),
+    );
   }
 }

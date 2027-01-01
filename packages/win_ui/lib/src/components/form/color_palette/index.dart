@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/base_widgets.dart' show Tooltip;
 import 'package:core_widgets/cores.dart' as core show Div, Semantics;
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/style.dart' as skin show Border, Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../basic/command/index.dart';
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
 
@@ -179,7 +179,7 @@ class _PaletteState extends State<WinColorPalette> {
     return SizedBox.square(
       key: index == _index ? _anchor : null,
       dimension: size,
-      child: WinTooltip(
+      child: Tooltip(
         message: label,
         child: core.Div(
           style: skin.Style(

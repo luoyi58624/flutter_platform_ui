@@ -4,7 +4,6 @@ import 'package:core_widgets/extensions.dart' show StyleTapExt;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../../menus/popover/index.dart' show IosTooltip;
 import '../../skin/glass.dart';
 import '../../skin/index.dart';
 
@@ -47,7 +46,4 @@ class IosIconButtonState extends IconButtonState with GlassSurface {
         : circle.withTapScale(scale: 1.04, duration: const .new(milliseconds: 175), curve: Curves.easeOutBack);
     return feedback.merge(base);
   }
-
-  @override
-  Widget buildTooltip(String message, Widget child) => IosTooltip(message: message, child: child);
 }

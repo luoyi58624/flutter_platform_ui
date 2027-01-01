@@ -322,7 +322,7 @@ class _PerformanceState extends State<_Performance> {
             children: [
               Expanded(
                 flex: math.max(1, (1000 * ratio).round()),
-                child: WinTooltip(
+                child: Tooltip(
                   message: '使用中: ${_gb(data.memory)}',
                   child: Div(
                     style: .new(bgColor: used),
@@ -340,10 +340,7 @@ class _PerformanceState extends State<_Performance> {
               ),
               Expanded(
                 flex: math.max(1, (1000 * standby).round()),
-                child: WinTooltip(
-                  message: '备用: ${_gb(standby * TaskMonitor.installed)}',
-                  child: const SizedBox.expand(),
-                ),
+                child: Tooltip(message: '备用: ${_gb(standby * TaskMonitor.installed)}', child: const SizedBox.expand()),
               ),
               Div(
                 style: .new(bgColor: shade),
@@ -351,10 +348,7 @@ class _PerformanceState extends State<_Performance> {
               ),
               Expanded(
                 flex: math.max(1, (1000 * (1 - ratio - standby)).round()),
-                child: WinTooltip(
-                  message: '可用: ${_gb(TaskMonitor.usable - data.memory)}',
-                  child: const SizedBox.expand(),
-                ),
+                child: Tooltip(message: '可用: ${_gb(TaskMonitor.usable - data.memory)}', child: const SizedBox.expand()),
               ),
             ],
           ),

@@ -48,7 +48,7 @@ class AndroidFeedbackExample extends HookWidget {
       spacing: 12,
       crossAxisAlignment: .center,
       children: [
-        AndroidTooltip(
+        Tooltip(
           message: 'Save changes',
           child: Button(
             variant: .outline,

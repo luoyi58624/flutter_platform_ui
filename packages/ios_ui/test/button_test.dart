@@ -52,7 +52,7 @@ void main() {
     await tester.pumpWidget(host(icon));
     final state = tester.state<IosIconButtonState>(find.byWidget(icon));
     Style style() => tester.widget<Div>(target).style!;
-    expect(find.byType(IosTooltip), findsOneWidget);
+    expect(find.byType(Tooltip), findsOneWidget);
     expect(tester.getSize(target), const Size.square(44));
     expect(style().iconSize, 22);
     expect(style().onTap!.opacity, .4);

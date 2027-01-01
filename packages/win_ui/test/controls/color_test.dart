@@ -37,7 +37,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final swatches = find.byType(WinTooltip);
+      final swatches = find.byType(Tooltip);
       expect(swatches, findsNWidgets(48));
       expect(t.getSize(swatches.first), const Size(48, 48));
       expect(t.getCenter(swatches.at(3)).dy - t.getCenter(swatches.first).dy, 50);
@@ -72,15 +72,15 @@ void main() {
     );
     await t.pumpWidget(page());
     await t.pumpAndSettle();
-    final last = find.byType(WinTooltip).last;
-    final untouched = t.widget<WinTooltip>(last);
+    final last = find.byType(Tooltip).last;
+    final untouched = t.widget<Tooltip>(last);
     calls = 0;
     await press(t, .arrowRight);
     expect(calls, inInclusiveRange(1, 2));
-    expect(t.widget<WinTooltip>(last), same(untouched));
+    expect(t.widget<Tooltip>(last), same(untouched));
     prefix = '强调色';
     await t.pumpWidget(page());
-    expect(t.widget<WinTooltip>(last).message, startsWith('强调色 '));
+    expect(t.widget<Tooltip>(last).message, startsWith('强调色 '));
   });
 
   testWidgets('自定义颜色保留未完成十六进制草稿，RGB、光谱、方向键与外部值同步且不重复通知', (t) async {

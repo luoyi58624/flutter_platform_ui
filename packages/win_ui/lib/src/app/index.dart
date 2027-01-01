@@ -6,6 +6,7 @@ import 'package:core_widgets/style.dart';
 
 import '../components/basic/button/index.dart' show WinButtonState;
 import '../components/basic/button_group/index.dart' show WinButtonGroupState;
+import '../components/basic/command/index.dart' show WinTooltipState;
 import '../components/basic/group_box/index.dart' show WinGroupBoxState;
 import '../components/basic/icon_button/index.dart' show WinIconButtonState;
 import '../components/data/details/index.dart' show WinTableState;
@@ -123,6 +124,9 @@ class WinComponents extends Components {
 
   @override
   WinInputState createInputState() => .new();
+
+  @override
+  WinTooltipState createTooltipState() => .new();
 
   @override
   WinTabsState<T> createTabsState<T>() => .new();

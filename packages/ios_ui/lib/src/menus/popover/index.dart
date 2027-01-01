@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show PopupBubble, PopupMenu, TokenExt, Tooltip;
+import 'package:core_widgets/base_widgets.dart' show PopupBubble, PopupMenu, TokenExt, TooltipState, TooltipThemeData;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -147,43 +147,15 @@ class IosPopover extends StatelessWidget {
   }
 }
 
-/// 短提示。默认长按或悬停显示，字符串同时提供读屏提示。
-class IosTooltip extends StatelessWidget {
-  /// [triggers] 设为空时，仅通过 [popupKey] 控制。
-  const IosTooltip({
-    super.key,
-    required this.message,
-    required this.child,
-    this.popupKey,
-    this.placement = .top,
-    this.triggers = const {.hover, .longPress},
-    this.style,
-  });
-
-  /// 无交互的文字说明和目标组件。
-  final String message;
-  final Widget child;
-
-  /// 手动开关、触发方式及首选位置。
-  final GlobalKey<PopupState>? popupKey;
-  final Set<PopupTrigger> triggers;
-  final PopupPlacement placement;
-
-  /// 局部提示样式。
-  final Style? style;
-
+/// 保留当前材质与高对比度反馈，不重复处理长按、悬停和读屏。
+class IosTooltipState extends TooltipState {
   @override
-  Widget build(BuildContext context) {
+  TooltipThemeData get themeData {
     final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final high = MediaQuery.highContrastOf(context);
-    return Tooltip(
-      message: message,
-      popupKey: popupKey,
-      placement: placement,
-      triggers: triggers,
+    return TooltipThemeData(
       arrow: skin._popup.tooltipArrow,
-      transition: MediaQuery.disableAnimationsOf(context) ? null : Tooltip.fadeTransition,
       style: Style(
         padding: const .symmetric(horizontal: 13, vertical: 8),
         maxWidth: 268,
@@ -195,8 +167,7 @@ class IosTooltip extends StatelessWidget {
         color: vars.bgColor,
         backdropFilter: high ? null : skin._popup.tooltipFilter,
         boxShadow: high ? null : skin._popup.reflections,
-      ).merge(style),
-      child: child,
-    );
+      ),
+    ).merge(super.themeData);
   }
 }

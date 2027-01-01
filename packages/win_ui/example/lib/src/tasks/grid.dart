@@ -204,7 +204,7 @@ class _GridState extends State<_TaskGrid> {
     } else if (!line.heading) {
       final suspended = field == .status && value == '已挂起' && totals;
       child = suspended
-          ? const WinTooltip(message: '此进程处于挂起状态，以提高系统性能。', child: _Leaf())
+          ? const Tooltip(message: '此进程处于挂起状态，以提高系统性能。', child: _Leaf())
           : Text(
               value,
               style: .new(

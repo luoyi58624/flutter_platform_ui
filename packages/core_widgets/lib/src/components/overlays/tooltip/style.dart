@@ -7,7 +7,7 @@ const Style _desktopStyle = .new(
   color: .new(0xffffffff),
 );
 
-extension _TooltipStyle on Tooltip {
+extension _TooltipStyle on TooltipState {
   /// 移动端为长按提示留出阅读空间，并根据当前明暗模式反转底色与前景色。
   Style _mobileStyle(BuildContext context) {
     final dark = ThemeModeProvider.isDark(context);

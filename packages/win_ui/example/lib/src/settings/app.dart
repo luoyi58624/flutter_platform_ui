@@ -334,7 +334,7 @@ class _SettingsAppState extends State<SettingsApp> {
           child: narrow
               ? MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 1.5,
-                  child: WinTooltip(message: page.title, child: title),
+                  child: Tooltip(message: page.title, child: title),
                 )
               : title,
         );

@@ -3,4 +3,4 @@ library;
 
 export 'context_menu/index.dart' show IosContextMenu, IosContextMenuAction;
 export 'menu/index.dart' show IosMenuAnchor, IosMenuButton, IosMenuItem;
-export 'popover/index.dart' show IosPopover, IosPopupSurface, IosTooltip;
+export 'popover/index.dart' show IosPopover, IosPopupSurface;

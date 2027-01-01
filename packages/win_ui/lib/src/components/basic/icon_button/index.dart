@@ -4,7 +4,6 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../../skin/index.dart';
-import '../command/index.dart' show WinTooltip;
 
 /// Windows 工具栏图标按钮。热区随当前桌面控件密度变化，焦点框画在热区内。
 class WinIconButtonState extends IconButtonState {
@@ -28,7 +27,4 @@ class WinIconButtonState extends IconButtonState {
       ),
     );
   }
-
-  @override
-  Widget buildTooltip(String message, Widget child) => WinTooltip(message: message, child: child);
 }
