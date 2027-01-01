@@ -279,7 +279,7 @@ class WinComponents extends Components {
     height: win7 ? 32 : 24,
     trackHeight: win7 ? 4 : 2,
     thumbSize: win7 ? const .square(24) : null,
-    settleDuration: const .new(milliseconds: 80),
+    settleDuration: win7 ? const .new(milliseconds: 80) : .zero,
   );
 
   SwitchThemeData get _switch => .new(

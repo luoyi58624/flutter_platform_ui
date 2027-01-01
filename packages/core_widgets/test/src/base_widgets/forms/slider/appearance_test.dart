@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart' show Stack;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,16 +11,24 @@ void main() {
     final key = GlobalKey<SliderState<double>>();
     const marker = ValueKey('thumb');
     const fill = ValueKey('fill');
-    Widget page(bool show) => ElTestApp(
-      home: Center(
-        child: SizedBox(
-          width: 220,
-          child: Slider<double>(
-            key: key,
-            value: 25,
-            builder: (_, _) => .new(
-              fill: show ? const SizedBox(key: fill) : null,
-              thumbBuilder: (_, _) => const SizedBox(key: marker),
+    Widget page(bool show) => App(
+      child: ElTestApp(
+        home: Center(
+          child: SizedBox(
+            width: 220,
+            child: Slider<double>(
+              key: key,
+              value: 25,
+              style: .new(
+                vars: {
+                  Tokens.slider: SliderThemeData(
+                    builder: (_, _) => .new(
+                      fill: show ? const SizedBox(key: fill) : null,
+                      thumbBuilder: (_, _) => const SizedBox(key: marker),
+                    ),
+                  ),
+                },
+              ),
             ),
           ),
         ),
@@ -45,21 +52,23 @@ void main() {
     final key = GlobalKey<SliderState<double>>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    Widget page(bool vertical) => ElTestApp(
-      home: Directionality(
-        textDirection: vertical ? .ltr : .rtl,
-        child: Center(
-          child: SizedBox(
-            width: vertical ? 48 : 240,
-            height: vertical ? 240 : null,
-            child: Slider<double>(
-              key: key,
-              focusNode: vertical ? null : focus,
-              orientation: vertical ? .vertical : .horizontal,
-              value: vertical ? 0 : 3,
-              max: vertical ? 100 : 8,
-              step: vertical ? null : 1,
-              builder: (context, _) => SliderStyle(),
+    Widget page(bool vertical) => App(
+      child: ElTestApp(
+        home: Directionality(
+          textDirection: vertical ? .ltr : .rtl,
+          child: Center(
+            child: SizedBox(
+              width: vertical ? 48 : 240,
+              height: vertical ? 240 : null,
+              child: Slider<double>(
+                key: key,
+                focusNode: vertical ? null : focus,
+                orientation: vertical ? .vertical : .horizontal,
+                value: vertical ? 0 : 3,
+                max: vertical ? 100 : 8,
+                step: vertical ? null : 1,
+                style: .new(vars: {Tokens.slider: SliderThemeData(builder: (context, _) => .new())}),
+              ),
             ),
           ),
         ),
@@ -80,16 +89,20 @@ void main() {
     addTearDown(model.dispose);
     final key = GlobalKey<SliderState<double>>();
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: SizedBox(
-            width: 220,
-            child: Slider<double>(
-              key: key,
-              modelValue: model,
-              valueLabelDisplay: .on,
-              valueLabelFormat: (value, _) => '${value.toInt()}元',
-              builder: (_, _) => SliderStyle(settleCurve: Curves.linear),
+      App(
+        child: ElTestApp(
+          home: Center(
+            child: SizedBox(
+              width: 220,
+              child: Slider<double>(
+                key: key,
+                modelValue: model,
+                valueLabelDisplay: .on,
+                valueLabelFormat: (value, _) => '${value.toInt()}元',
+                style: .new(
+                  vars: {Tokens.slider: SliderThemeData(settleCurve: Curves.linear, builder: (_, _) => .new())},
+                ),
+              ),
             ),
           ),
         ),

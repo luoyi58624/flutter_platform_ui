@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data' show Float64List;
 import 'dart:ui' show FrameTiming;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Slider;
+import 'package:core_widgets/base_widgets.dart' show Button, Slider, SliderThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/painting.dart' show LinearGradient;
@@ -281,19 +281,25 @@ class _ParticleBenchmarkState extends State<ParticleBenchmark> {
           step: 1,
           valueLabelDisplay: .off,
           valueLabelFormat: (value, _) => _copy('${value.round()} particles', '${value.round()} 个粒子'),
-          builder: (_, state) => .new(
-            trackHeight: 6,
-            style: const .new(cursor: SystemMouseCursors.click),
-            rail: _track(_line),
-            fill: _track(_accent),
-            thumbBuilder: (_, index) => Div(
-              style: .new(
-                bgColor: const .new(0xffffffff),
-                border: const .all(borderColor: _accent, borderWidth: 4),
-                borderRadius: .circular(10),
-                outline: state.isThumbFocused(index) ? const .new(outlineColor: _accent, outlineWidth: 2) : null,
+          style: .new(
+            vars: {
+              Tokens.slider: SliderThemeData(
+                trackHeight: 6,
+                builder: (_, state) => .new(
+                  style: const .new(cursor: SystemMouseCursors.click),
+                  rail: _track(_line),
+                  fill: _track(_accent),
+                  thumbBuilder: (_, index) => Div(
+                    style: .new(
+                      bgColor: const .new(0xffffffff),
+                      border: const .all(borderColor: _accent, borderWidth: 4),
+                      borderRadius: .circular(10),
+                      outline: state.isThumbFocused(index) ? const .new(outlineColor: _accent, outlineWidth: 2) : null,
+                    ),
+                  ),
+                ),
               ),
-            ),
+            },
           ),
           onChanged: _setCount,
         ),

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Slider, SliderState;
+import 'package:core_widgets/base_widgets.dart' show Button, Slider, SliderState, SliderThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div, Icon, Positioned, Stack;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -267,7 +267,9 @@ class _PelicanBikePageState extends State<PelicanBikePage> with SingleTickerProv
         step: .1,
         valueLabelDisplay: .off,
         valueLabelFormat: (speed, _) => '${speed.toStringAsFixed(1)} 倍速',
-        builder: _sliderStyle,
+        style: .new(
+          vars: {Tokens.slider: SliderThemeData(trackHeight: 6, thumbSize: .square(20), builder: _sliderStyle)},
+        ),
         onChanged: (speed) => setState(() => _speed = speed),
       ),
       Row(
@@ -286,8 +288,6 @@ class _PelicanBikePageState extends State<PelicanBikePage> with SingleTickerProv
       style: .new(bgColor: c, borderRadius: .circular(4)),
     );
     return .new(
-      trackHeight: 6,
-      thumbSize: 20,
       style: .new(cursor: SystemMouseCursors.click),
       rail: bar(palette.line),
       fill: bar(palette.accent),

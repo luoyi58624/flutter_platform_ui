@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show Slider;
+import 'package:core_widgets/base_widgets.dart'
+    show Slider, SliderThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
@@ -59,25 +60,34 @@ class const IntervalSlider({
     disableSwap: true,
     commitOnEnd: true,
     onChanged: onChanged,
-    builder: (_, _) => .new(
-      trackHeight: 8,
-      thumbSize: 22,
-      rail: const Div(style: .new(bgColor: .new(0xffdee7f3))),
-      fill: const Div(style: .new(bgColor: .new(0xff1e9585))),
-      markBuilder: (_, _, active) => Div(
-        style: .new(
-          width: 3,
-          height: 3,
-          bgColor: .new(active ? 0xffffffff : 0xff7a8799),
+    style: .new(
+      vars: {
+        Tokens.slider: SliderThemeData(
+          trackHeight: 8,
+          builder: (_, _) => .new(
+            thumbSize: 22,
+            rail: const Div(style: .new(bgColor: .new(0xffdee7f3))),
+            fill: const Div(style: .new(bgColor: .new(0xff1e9585))),
+            markBuilder: (_, _, active) => Div(
+              style: .new(
+                width: 3,
+                height: 3,
+                bgColor: .new(active ? 0xffffffff : 0xff7a8799),
+              ),
+            ),
+            thumbBuilder: (_, _) => Div(
+              style: .new(
+                bgColor: const .new(0xffffffff),
+                borderRadius: .circular(11),
+                border: const .all(
+                  borderWidth: 3,
+                  borderColor: .new(0xff087565),
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      thumbBuilder: (_, _) => Div(
-        style: .new(
-          bgColor: const .new(0xffffffff),
-          borderRadius: .circular(11),
-          border: const .all(borderWidth: 3, borderColor: .new(0xff087565)),
-        ),
-      ),
+      },
     ),
   );
 }

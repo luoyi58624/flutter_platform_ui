@@ -288,7 +288,7 @@ class SliderState<D> extends State<Slider<D>>
 
   int? _hitTest(double x) {
     final i = _nearest(x);
-    return (x - _center(i)).abs() <= _skin.thumbSize / 2 ? i : null;
+    return (x - _center(i)).abs() <= _thumbSize / 2 ? i : null;
   }
 
   void _hover(GestureDetails event) {
@@ -303,7 +303,7 @@ class SliderState<D> extends State<Slider<D>>
     _pointer = down.pointer;
     final x = _coordinate(event);
     _activeIndex = _nearest(x);
-    _hitThumb = (x - _center(_activeIndex)).abs() <= _skin.thumbSize / 2;
+    _hitThumb = (x - _center(_activeIndex)).abs() <= _thumbSize / 2;
     if (_hitThumb || !widget.relativeDrag) event.lockMouseDrag();
     if (down.kind == .touch) {
       // 第二指可以落在滑块外，但不能跨窗口取消正在进行的预览。
@@ -397,7 +397,7 @@ class SliderState<D> extends State<Slider<D>>
   bool get _reversed => _vertical || _rtl;
   double _axisPoint(Offset point) => _vertical ? point.dy : point.dx;
   double _physical(double x) => _reversed ? _width - x : x;
-  double get _inset => math.min(_width, math.max(_skin.thumbSize, _skin.trackHeight)) / 2;
+  double get _inset => math.min(_width, math.max(_thumbSize, theme.trackHeight!)) / 2;
   double get _extent => _width - _inset * 2;
   double _center(int index) => _physical(_position(index == 0 ? _display.dx : _display.dy));
 
@@ -413,7 +413,6 @@ class SliderState<D> extends State<Slider<D>>
 
   void _startMotion() {
     _from = _display;
-    _motion.duration = _skin.settleDuration;
     _motion.forward(from: 0);
   }
 
@@ -425,7 +424,7 @@ class SliderState<D> extends State<Slider<D>>
 
     final main = _vertical ? constraints.maxHeight : constraints.maxWidth;
     final length = main.isFinite ? main : 144.0;
-    final thickness = math.max(_skin.minHeight, math.max(_skin.trackHeight, _skin.thumbSize));
+    final thickness = math.max(theme.height!, math.max(theme.trackHeight!, _thumbSize));
     final size = constraints.constrain(_vertical ? .new(thickness, length) : .new(length, thickness));
     _width = _vertical ? size.height : size.width;
     final cross = _vertical ? size.width : size.height;
@@ -433,7 +432,7 @@ class SliderState<D> extends State<Slider<D>>
     double position(int index) => index == _activeIndex ? _raw ?? points[index] : points[index];
     final target = Offset(position(0), position(points.length - 1));
     // 绝对触摸拖动只在起拖时过渡一次。鼠标与相对拖动始终跟手，松开再吸附。
-    if (_target == null || _skin.settleDuration == .zero || _raw != null && (_drag != .touch || widget.relativeDrag)) {
+    if (_target == null || _motion.duration == .zero || _raw != null && (_drag != .touch || widget.relativeDrag)) {
       if (!_motion.isCompleted) _motion.value = 1;
     } else if (_raw == null && target != _target) {
       _startMotion();
@@ -442,7 +441,7 @@ class SliderState<D> extends State<Slider<D>>
     return AnimatedBuilder(
       animation: _motion,
       builder: (context, _) {
-        final frame = Offset.lerp(_from, target, _skin.settleCurve.transform(_motion.value))!;
+        final frame = Offset.lerp(_from, target, (theme.settleCurve ?? Curves.easeOut).transform(_motion.value))!;
         _display = frame.dx <= frame.dy ? frame : .new(frame.dy, frame.dx);
         final low = widget.isRange ? _display.dx : widget.min;
         final high = _display.dy;
@@ -484,7 +483,7 @@ class SliderState<D> extends State<Slider<D>>
         Positioned(left: _position(a) - _inset, width: _position(b) - _position(a), top: 0, bottom: 0, child: child);
     final buffer = widget.buffer;
     final rail = SizedBox(
-      height: _skin.trackHeight,
+      height: theme.trackHeight!,
       width: _extent,
       child: Stack(
         alignment: .topLeft,
@@ -520,7 +519,7 @@ class SliderState<D> extends State<Slider<D>>
 
   Widget _positionThumb(BuildContext context, int index, double cross) {
     final center = _center(index);
-    final size = _skin.thumbSize;
+    final size = _thumbSize;
     Widget child = _skin.thumbBuilder?.call(context, index) ?? const SizedBox.expand();
     if (widget.isRange) {
       child = Div(
@@ -627,16 +626,15 @@ class SliderState<D> extends State<Slider<D>>
   }
 
   late SliderStyle _skin;
+  double get _thumbSize => _skin.thumbSize ?? theme.thumbSize?.shortestSide ?? 20;
 
   /// 祖先预设和实例配置合并后的滑块主题。
   SliderThemeData get theme => _theme;
   late SliderThemeData _theme;
 
-  /// 单值和区间共用平台轨道。自定义 builder 可调用此方法复用平台的端点和尺寸。
+  /// 单值和区间共用平台轨道。自定义 builder 可调用此方法复用平台的端点，尺寸与动效由主题统一决定。
   @mustCallSuper
   SliderStyle buildDefaultStyle() {
-    assert(theme.settleDuration?.isNegative != true);
-    const base = SliderStyle();
     final accent = theme.color ?? StyleContext(context).textStyle.color ?? const Color(0xff808080);
     return .new(
       buffer: widget.buffer == null ? null : Div(style: .new(bgColor: accent.withValues(alpha: .32))),
@@ -662,11 +660,6 @@ class SliderState<D> extends State<Slider<D>>
         ),
       ),
       style: theme.style,
-      minHeight: theme.height ?? base.minHeight,
-      trackHeight: theme.trackHeight ?? base.trackHeight,
-      thumbSize: theme.thumbSize?.shortestSide ?? base.thumbSize,
-      settleDuration: theme.settleDuration ?? base.settleDuration,
-      settleCurve: theme.settleCurve ?? base.settleCurve,
     );
   }
 
@@ -675,7 +668,12 @@ class SliderState<D> extends State<Slider<D>>
     final shared = StyleContext(context).getVar<SliderThemeData>(Tokens.slider);
     final local = widget.style?.vars?[Tokens.slider] as SliderThemeData?;
     _theme = shared?.merge(local) ?? local ?? const .new();
-    _skin = (widget.builder ?? theme.builder)?.call(context, this) ?? buildDefaultStyle();
+    assert(theme.trackHeight != null && theme.height != null, '请在 Tokens.slider 中配置 height 和 trackHeight。');
+    assert(theme.settleDuration?.isNegative != true);
+    _motion.duration = MediaQuery.maybeDisableAnimationsOf(context) == true
+        ? .zero
+        : theme.settleDuration ?? const .new(milliseconds: 120);
+    _skin = theme.builder?.call(context, this) ?? buildDefaultStyle();
     final style = _skin.style?.merge(widget.style) ?? widget.style ?? const Style();
     final single = !widget.isRange;
     final slider = Div(

@@ -1037,7 +1037,9 @@ class _FormsPanel extends StatelessWidget {
               max: 100,
               step: 1,
               valueLabelDisplay: SliderValueLabelDisplay.off,
-              builder: _sliderSkin,
+              style: .new(
+                vars: {Tokens.slider: SliderThemeData(trackHeight: 6, thumbSize: .square(20), builder: _sliderSkin)},
+              ),
             ),
             const Div(
               style: Style(fontSize: 12, color: _Palette.muted, lineHeight: 1.65),
@@ -1170,9 +1172,7 @@ class _FormsPanel extends StatelessWidget {
   }
 
   /// 滑块的轨道、填充和圆钮都交给页面声明，Slider 只负责定位和拖动。
-  static SliderStyle _sliderSkin(BuildContext context, SliderState state) => SliderStyle(
-    trackHeight: 6,
-    thumbSize: 20,
+  static SliderStyle _sliderSkin(BuildContext context, SliderState state) => .new(
     style: const Style(cursor: SystemMouseCursors.click, onDisabled: Style(opacity: .4)),
     rail: const Div(
       style: Style(bgColor: Color(0xfff3e6de), borderRadius: BorderRadius.all(Radius.circular(3))),

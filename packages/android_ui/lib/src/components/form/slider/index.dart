@@ -22,7 +22,7 @@ class AndroidSliderState<D> extends SliderState<D> {
         : m3
         ? vars.secondaryContainer
         : active.withValues(alpha: .24);
-    final radius = BorderRadius.circular(base.trackHeight / 2);
+    final radius = BorderRadius.circular(theme.trackHeight! / 2);
     Div track(Color color) => .new(
       style: .new(borderRadius: radius, bgColor: color),
     );
@@ -31,11 +31,7 @@ class AndroidSliderState<D> extends SliderState<D> {
         cursor: disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
         onDisabled: m3 ? null : const .new(opacity: .5),
       ).merge(base.style),
-      thumbSize: m3 ? theme.thumbSize?.longestSide ?? base.thumbSize : base.thumbSize,
-      minHeight: base.minHeight,
-      trackHeight: base.trackHeight,
-      settleDuration: base.settleDuration,
-      settleCurve: base.settleCurve,
+      thumbSize: m3 ? theme.thumbSize?.longestSide : null,
       rail: track(inactive),
       fill: track(active),
       buffer: track(active.withValues(alpha: m3 ? .54 : .25)),

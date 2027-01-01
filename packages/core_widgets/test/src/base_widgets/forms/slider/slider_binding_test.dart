@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Slider, SliderState;
+import 'package:core_widgets/base_widgets.dart' show Slider, SliderState, App;
 import 'package:core_widgets/cores.dart' show EventEngin;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show FocusUtil;
@@ -14,9 +14,11 @@ void main() {
   const outside = Offset(30, 30);
 
   Future<void> mount(WidgetTester tester, Widget slider) => tester.pumpWidget(
-    EventEngin.root(
-      child: ElTestApp(
-        home: Center(child: SizedBox(width: 220, child: slider)),
+    App(
+      child: EventEngin.root(
+        child: ElTestApp(
+          home: Center(child: SizedBox(width: 220, child: slider)),
+        ),
       ),
     ),
   );

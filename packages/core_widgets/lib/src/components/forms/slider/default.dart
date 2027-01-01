@@ -11,9 +11,10 @@ class DefaultSliderState<D> extends SliderState<D> {
   @override
   SliderStyle buildDefaultStyle() {
     final base = super.buildDefaultStyle();
+    assert(theme.thumbSize != null, '请在 Tokens.slider 中配置 thumbSize。');
     final view = StyleContext(context);
     final Color accent = theme.color ?? view.getVar<Color>(ThemeType.primary) ?? const .new(0xff409eff);
-    final radius = BorderRadius.circular(base.trackHeight / 2);
+    final radius = BorderRadius.circular(theme.trackHeight! / 2);
     Div track(Color color) => .new(
       style: .new(bgColor: color, borderRadius: radius),
     );
@@ -22,11 +23,6 @@ class DefaultSliderState<D> extends SliderState<D> {
         cursor: SystemMouseCursors.click,
         onDisabled: .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
       ).merge(base.style),
-      minHeight: base.minHeight,
-      trackHeight: base.trackHeight,
-      thumbSize: base.thumbSize,
-      settleDuration: base.settleDuration,
-      settleCurve: base.settleCurve,
       markBuilder: base.markBuilder,
       valueLabelBuilder: base.valueLabelBuilder,
       rail: track(accent.withValues(alpha: .15)),
@@ -35,7 +31,7 @@ class DefaultSliderState<D> extends SliderState<D> {
       thumbBuilder: (_, index) => Div(
         style: .new(
           bgColor: const .new(0xffffffff),
-          borderRadius: .circular(base.thumbSize / 2),
+          borderRadius: .circular(theme.thumbSize!.shortestSide / 2),
           border: .all(borderWidth: 2, borderColor: accent),
           outline: isThumbFocused(index)
               ? .new(outlineWidth: 2, outlineOffset: 2, outlineColor: accent)

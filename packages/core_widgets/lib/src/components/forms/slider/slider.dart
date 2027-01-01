@@ -27,7 +27,7 @@ class const SliderMark({required final double value, final Object? label});
 
 /// 单值用 `Slider<double>`，区间用 `Slider<List<double>>.range`。
 ///
-/// 默认绘制轨道、填充和圆形端点。[builder] 可完整替换外观，
+/// 默认绘制轨道、填充和端点。[SliderThemeData.builder] 可完整替换外观，
 /// 返回空的 [SliderStyle] 时只保留布局、焦点、读屏和手势。
 class Slider<D> extends ModelValue<D> {
   /// 单值模型为 double；省略值时从 min 开始。
@@ -42,7 +42,6 @@ class Slider<D> extends ModelValue<D> {
     this.buffer,
     this.disabled = false,
     this.focusNode,
-    this.builder,
     this.style,
     this.onChangeStart,
     this.onChangeEnd,
@@ -72,7 +71,6 @@ class Slider<D> extends ModelValue<D> {
     this.buffer,
     this.disabled = false,
     this.focusNode,
-    this.builder,
     this.style,
     this.onChangeStart,
     this.onChangeEnd,
@@ -92,9 +90,6 @@ class Slider<D> extends ModelValue<D> {
 
   /// 交互区的样式。使用 [Style.vars] 中的 [Tokens.slider] 覆盖轨道和端点预设。
   final Style? style;
-
-  /// 构建轨道、滑块和数值浮层。
-  final SliderBuilder? builder;
 
   /// 有限值区间；两端相等时禁止交互。
   final double min, max;

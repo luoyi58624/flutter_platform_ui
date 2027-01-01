@@ -16,7 +16,7 @@ class WinSliderState<D> extends SliderState<D> {
   Widget build(BuildContext context) {
     final child = super.build(context);
     final skin = ControlSkin.of(context);
-    if (!skin.classic || widget.builder != null || theme.builder != null) return child;
+    if (!skin.classic || theme.builder != null) return child;
     // 凹槽比端点行程多出半个游标，必须相对整块控件绘制。
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     return CustomPaint(painter: _TrackBar(dpr, widget.orientation == .vertical, skin.dark), child: child);
@@ -29,17 +29,12 @@ class WinSliderState<D> extends SliderState<D> {
     final skin = ControlSkin.of(context);
     final vertical = widget.orientation == .vertical;
     final dpr = skin.classic ? MediaQuery.maybeDevicePixelRatioOf(context) ?? 1 : 1.0;
-    final motion = !skin.classic && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     final accent = skin.contrast ? skin.ink : theme.color ?? (skin.classic ? skin.hotEdge : skin.accent);
     final rail = skin.contrast ? skin.muted : Color(skin.dark ? 0xff888888 : 0xff9a9a9a);
     return .new(
-      trackHeight: base.trackHeight,
       markBuilder: base.markBuilder,
       buffer: base.buffer,
       thumbSize: theme.thumbSize?.shortestSide ?? (skin.classic ? (dpr < 1.5 ? 27 : 39) / dpr : 24),
-      minHeight: base.minHeight,
-      settleDuration: motion ? base.settleDuration : .zero,
-      settleCurve: base.settleCurve,
       style: Style(
         cursor: SystemMouseCursors.basic,
         opacity: disabled && !skin.classic && !skin.contrast ? .45 : 1,

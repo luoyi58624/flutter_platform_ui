@@ -2,7 +2,7 @@
 
 ## 默认轨道 · 拖动取值
 
-拖动圆形滑块，观察填充进度和数值同步变化。用 `style.vars` 的 `Tokens.slider` 覆盖局部的 `SliderThemeData`。用 `builder` 可以替换整套外观；如果由外层负责绘制，返回空的 `SliderStyle` 即可。
+拖动圆形滑块，观察填充进度和数值同步变化。用 `style.vars` 的 `Tokens.slider` 覆盖局部的 `SliderThemeData`。用 `SliderThemeData.builder` 可以替换整套外观；如果由外层负责绘制，返回空的 `SliderStyle` 即可。
 
 <flutter-preview name="baseSlider" expanded>
 

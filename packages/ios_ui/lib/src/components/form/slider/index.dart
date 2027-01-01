@@ -14,7 +14,6 @@ class IosSliderState<D> extends SliderState<D> {
     final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final thumb = theme.thumbSize!;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final min = widget.min;
     final max = widget.max;
     final preview = previewValues;
@@ -24,13 +23,9 @@ class IosSliderState<D> extends SliderState<D> {
         onDisabled: .new(opacity: .42),
       ).merge(base.style),
       thumbSize: thumb.width,
-      trackHeight: base.trackHeight,
       buffer: base.buffer,
       markBuilder: base.markBuilder,
       valueLabelBuilder: base.valueLabelBuilder,
-      minHeight: base.minHeight,
-      settleDuration: reduce ? .zero : base.settleDuration,
-      settleCurve: base.settleCurve,
       rail: Div(
         style: .new(borderRadius: .circular(999), bgColor: .new(vars.isDark ? 0xff39393d : 0xffe5e5ea)),
       ),

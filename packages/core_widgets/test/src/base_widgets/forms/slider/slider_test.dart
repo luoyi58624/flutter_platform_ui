@@ -2,7 +2,6 @@ import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -26,11 +25,13 @@ void main() {
 
   Future<void> show(WidgetTester tester, Widget slider, {TextDirection direction = .ltr, bool vertical = false}) =>
       tester.pumpWidget(
-        ElTestApp(
-          home: Center(
-            child: Directionality(
-              textDirection: direction,
-              child: SizedBox(width: vertical ? 44 : 220, height: vertical ? 220 : null, child: slider),
+        App(
+          child: ElTestApp(
+            home: Center(
+              child: Directionality(
+                textDirection: direction,
+                child: SizedBox(width: vertical ? 44 : 220, height: vertical ? 220 : null, child: slider),
+              ),
             ),
           ),
         ),
@@ -58,7 +59,13 @@ void main() {
     );
     expect(tester.getSize(fill).width, 100);
     expect(tester.getRect(fill).centerRight, tester.getCenter(thumb));
-    await show(tester, Slider<double>(value: 25, builder: (_, _) => const .new()));
+    await show(
+      tester,
+      Slider<double>(
+        value: 25,
+        style: .new(vars: {Tokens.slider: SliderThemeData(builder: (_, _) => const .new())}),
+      ),
+    );
     expect(fill, findsNothing);
     expect(thumb, findsNothing);
     expect(first, findsOneWidget);
@@ -146,7 +153,13 @@ void main() {
         commitOnEnd: true,
         onChanged: changes.add,
         onChangeEnd: ends.add,
-        builder: (_, state) => SliderStyle(valueLabelBuilder: (_, _, text) => Text(text, key: ValueKey(text))),
+        style: .new(
+          vars: {
+            Tokens.slider: SliderThemeData(
+              builder: (_, state) => .new(valueLabelBuilder: (_, _, text) => Text(text, key: ValueKey(text))),
+            ),
+          },
+        ),
       ),
     );
     final start = tester.getCenter(first);
@@ -194,17 +207,25 @@ void main() {
     const fill = ValueKey('fill');
     for (final vertical in [false, true]) {
       await tester.pumpWidget(
-        ElTestApp(
-          home: Center(
-            child: Directionality(
-              textDirection: .rtl,
-              child: SizedBox(
-                width: vertical ? 80 : 220,
-                height: vertical ? 220 : 80,
-                child: Slider<List<double>>.range(
-                  value: const [20, 80],
-                  orientation: vertical ? .vertical : .horizontal,
-                  builder: (_, _) => const SliderStyle(fill: SizedBox(key: fill)),
+        App(
+          child: ElTestApp(
+            home: Center(
+              child: Directionality(
+                textDirection: .rtl,
+                child: SizedBox(
+                  width: vertical ? 80 : 220,
+                  height: vertical ? 220 : 80,
+                  child: Slider<List<double>>.range(
+                    value: const [20, 80],
+                    orientation: vertical ? .vertical : .horizontal,
+                    style: .new(
+                      vars: {
+                        Tokens.slider: SliderThemeData(
+                          builder: (_, _) => const .new(fill: SizedBox(key: fill)),
+                        ),
+                      },
+                    ),
+                  ),
                 ),
               ),
             ),

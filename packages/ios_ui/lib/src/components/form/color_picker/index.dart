@@ -169,21 +169,23 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
           max: max,
           step: 1,
           disabled: widget.disabled,
-          style: const .new(vars: {Tokens.slider: SliderThemeData(trackHeight: 14)}),
-          // 只替换渐变色带，沿用当前平台的端点和拖动反馈。
-          builder: (context, state) {
-            final base = state.buildDefaultStyle();
-            return .new(
-              style: base.style,
-              minHeight: base.minHeight,
-              thumbSize: base.thumbSize,
-              trackHeight: base.trackHeight,
-              settleDuration: base.settleDuration,
-              settleCurve: base.settleCurve,
-              thumbBuilder: base.thumbBuilder,
-              rail: CustomPaint(painter: _ChannelRamp(ramp, Directionality.of(context) == .rtl)),
-            );
-          },
+          style: .new(
+            vars: {
+              Tokens.slider: SliderThemeData(
+                trackHeight: 14,
+                // 仅替换渐变色带，端点和拖动反馈沿用当前平台。
+                builder: (context, state) {
+                  final base = state.buildDefaultStyle();
+                  return .new(
+                    style: base.style,
+                    thumbSize: base.thumbSize,
+                    thumbBuilder: base.thumbBuilder,
+                    rail: CustomPaint(painter: _ChannelRamp(ramp, Directionality.of(context) == .rtl)),
+                  );
+                },
+              ),
+            },
+          ),
           valueLabelFormat: (v, _) => '$label ${v.round()}',
           onChanged: change,
         ),

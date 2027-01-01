@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show Slider;
+import 'package:core_widgets/base_widgets.dart'
+    show Slider, SliderThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
@@ -59,12 +60,19 @@ class const ChannelFader({
           value: level,
           step: 5,
           onChanged: onChanged,
-          builder: (_, _) => .new(
-            trackHeight: 18,
-            rail: const Div(style: .new(bgColor: .new(0xffece7fb))),
-            fill: const Div(style: .new(bgColor: .new(0xff7864d9))),
-            thumbBuilder: (_, _) =>
-                const Div(style: .new(height: 8, bgColor: .new(0xff302c63))),
+          style: .new(
+            vars: {
+              Tokens.slider: SliderThemeData(
+                trackHeight: 18,
+                builder: (_, _) => .new(
+                  rail: const Div(style: .new(bgColor: .new(0xffece7fb))),
+                  fill: const Div(style: .new(bgColor: .new(0xff7864d9))),
+                  thumbBuilder: (_, _) => const Div(
+                    style: .new(height: 8, bgColor: .new(0xff302c63)),
+                  ),
+                ),
+              ),
+            },
           ),
         ),
       ),
