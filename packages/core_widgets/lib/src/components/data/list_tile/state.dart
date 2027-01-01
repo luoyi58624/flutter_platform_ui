@@ -34,11 +34,11 @@ class ListTileState extends State<ListTile> {
     Widget Function(Div)? itemBuilder,
   }) {
     final group = ListGroup.maybeOf(context);
-    final width = widget.leadingWidth ?? group?.leadingWidth;
+    final width = group?.leadingWidth;
     leading ??= widget.leading;
     subtitle ??= widget.subtitle;
     final row = Row(
-      spacing: widget.spacing ?? group?.spacing ?? spacing,
+      spacing: group?.spacing ?? spacing,
       children: [
         if (width != null)
           SizedBox(

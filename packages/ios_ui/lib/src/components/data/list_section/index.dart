@@ -163,23 +163,17 @@ class IosListTileState extends ListTileState {
   }
 }
 
-/// 列表末端的导航指示。默认按文字方向指向下一页，不单独响应点击。
+/// 列表末端的导航指示。尺寸跟随所在行，按文字方向指向下一页，不单独响应点击。
 class const IosListTileChevron({
   super.key,
-
-  /// 正方形边长。
-  final double size = 20,
 
   /// 省略时使用随对比度变化的次要图标色。
   final Color? color,
 }) extends StatelessWidget {
-  this : assert(size >= 0);
-
   @override
   Widget build(BuildContext context) => Icon.svg(
     '<svg viewBox="0 0 20 20"><path d="m7 4 6 6-6 6" stroke="currentColor" '
     'stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>',
-    size: size,
     color: color ?? Div.of(context).textColor.withValues(alpha: MediaQuery.highContrastOf(context) ? .7 : .4),
     matchTextDirection: true,
   );

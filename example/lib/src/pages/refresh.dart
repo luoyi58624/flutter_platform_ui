@@ -124,31 +124,35 @@ class _RefreshPageState extends State<RefreshPage> {
             style: Style(fontSize: 17, fontWeight: .w600, padding: EdgeInsets.all(8)),
             child: '组件速览',
           ),
-          for (final (index, (name, note)) in _notes.indexed)
-            ListTile(
-              spacing: 14,
-              style: const Style(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10)),
-              leading: Div(
-                style: const Style(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  borderRadius: .all(Radius.circular(10)),
-                  bgColor: Color(0xffedf3ff),
-                  color: Color(0xff2861dd),
-                  fontWeight: .w600,
+          ListGroup(
+            spacing: 14,
+            itemStyle: const .new(padding: .symmetric(horizontal: 8, vertical: 10)),
+            children: [
+              for (final (index, (name, note)) in _notes.indexed)
+                ListTile(
+                  leading: Div(
+                    style: const .new(
+                      width: 36,
+                      height: 36,
+                      alignment: .center,
+                      borderRadius: .all(.circular(10)),
+                      bgColor: .new(0xffedf3ff),
+                      color: .new(0xff2861dd),
+                      fontWeight: .w600,
+                    ),
+                    child: (index + 1).toString().padLeft(2, '0'),
+                  ),
+                  title: Div(
+                    style: const .new(fontWeight: .w600),
+                    child: name,
+                  ),
+                  subtitle: Div(
+                    style: const .new(fontSize: 13, lineHeight: 1.6, color: .new(0xff63718a)),
+                    child: note,
+                  ),
                 ),
-                child: (index + 1).toString().padLeft(2, '0'),
-              ),
-              title: Div(
-                style: const Style(fontWeight: .w600),
-                child: name,
-              ),
-              subtitle: Div(
-                style: const Style(fontSize: 13, lineHeight: 1.6, color: Color(0xff63718a)),
-                child: note,
-              ),
-            ),
+            ],
+          ),
         ],
       ),
     );

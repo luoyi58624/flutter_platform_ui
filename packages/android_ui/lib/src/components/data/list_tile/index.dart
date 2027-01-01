@@ -66,7 +66,7 @@ class AndroidListTileState extends ListTileState {
       style: surface,
       spacing: 16,
       itemBuilder: interactive ? AndroidRowInk.ripple : null,
-      leading: leading == null || (widget.leadingWidth ?? ListGroup.maybeOf(context)?.leadingWidth) != null
+      leading: leading == null || ListGroup.maybeOf(context)?.leadingWidth != null
           ? leading
           : Div(style: slot, child: leading),
       subtitle: subtitle == null
