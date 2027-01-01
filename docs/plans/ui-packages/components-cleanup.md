@@ -83,3 +83,4 @@
 - 菜单：Menu 不再传 desktop、accessKey、backIcon，由已有 MenuState 覆写决定交互和返回标记，Windows 顶层助记键仍可经 WinMenuBarThemeData 配置。去掉 PopupMenu.menuBuilder 和 PopupMenuItemsBuilder，外壳用 popupBuilder，数据走 menus / getMenus；Android 更多菜单直接提供 style。ContextMenu 去掉 popupBuilder，triggers 省略即右键/长按。MenuBar 移除 viewportPadding 和 transition；各菜单入口不再透传 hoverIntent，显式控制延迟仍可直接使用 Menu。
 - 跨平台读屏：月历、iOS 滚轮/色板/翻页、Windows 导航不再把整个 Div 从语义树排除。只隐藏会重复播报的后代；色板键盘与读屏共用下一色值及边界判断。表单错误退场仍排除过期内容。
 - 树的 RenderTreeRow 挂载和复用时直接读取当前 TreeRow，不再复制和传递两套配置。保留按页测宽、分支平移和离屏宽度缓存；展开与收起由行暴露给读屏，去掉已经被 ExcludeSemantics 隐藏的箭头语义。
+- 选择器：删除 Select 和 Select.multi 的 transition，默认动效直接由各端 SelectState 决定。默认端和 Windows 也按字段读取 Tokens.select 与实例 style。面板随当前候选重建，移除手动版本号和帧尾通知。已被过滤掉的旧行不能提交，结束搜索模式不再残留过滤。

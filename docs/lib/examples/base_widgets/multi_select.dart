@@ -57,7 +57,6 @@ class const CitySelect({
     searchable: true,
     clearable: true,
     placeholder: 'Add cities',
-    transition: const .slide(),
     options: [for (final city in options) .new(value: city)],
     style: .new(
       padding: const .all(10),

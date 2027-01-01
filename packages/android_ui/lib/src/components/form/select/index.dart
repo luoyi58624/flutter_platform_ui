@@ -17,7 +17,7 @@ class AndroidSelectState<T extends Object> extends SelectState<T> {
   String get clearLabel => widget.clearLabel ?? '清除选择';
 
   @override
-  PopupTransition get transition => super.transition ?? const _SelectTransition();
+  PopupTransition get transition => const _SelectTransition();
 
   @override
   Widget buildDefaultTrigger(BuildContext context) {

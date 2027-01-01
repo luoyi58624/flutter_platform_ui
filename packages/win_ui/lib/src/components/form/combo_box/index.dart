@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, SelectOptionState, SelectState, Input;
+import 'package:core_widgets/base_widgets.dart' show Button, SelectOptionState, SelectState, Input, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -192,7 +192,7 @@ class WinSelectState<T extends Object> extends SelectState<T> {
   Widget buildDefaultTrigger(BuildContext context) {
     final skin = ControlSkin.of(context);
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
-    final style = widget.style;
+    final style = StyleContext(context).getStyle(Tokens.select, widget.style);
     final size = scaler.scale(style?.fontSize ?? skin.controlFontSize);
     final height = math.max(skin.controlHeight, size * 1.35 + (skin.fluent ? 10 : 6));
     final cache = _surfaces[(widget.searchable ? 2 : 0) + (isOpen ? 1 : 0)];
@@ -221,7 +221,7 @@ class WinSelectState<T extends Object> extends SelectState<T> {
     final label = displayText;
 
     // 只在调用者指定了图形尺寸时为收起的单选框保留前导位置。
-    final selectedLeadingWidth = widget.style?.iconSize;
+    final selectedLeadingWidth = style?.iconSize;
     final leading = widget.multiple || selectedLeadingWidth == null ? null : selectedOption?.leading;
     return buildTriggerBox(
       style: appearance,

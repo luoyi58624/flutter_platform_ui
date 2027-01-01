@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
@@ -86,7 +85,6 @@ class Select<T extends Object> extends StatefulWidget {
     this.panelStyle,
     this.optionStyle,
     this.placement,
-    this.transition,
     this.onQueryChanged,
     this.onOpenChanged,
   }) : multiple = false,
@@ -120,7 +118,6 @@ class Select<T extends Object> extends StatefulWidget {
     this.panelStyle,
     this.optionStyle,
     this.placement,
-    this.transition,
     this.onQueryChanged,
     this.onOpenChanged,
   }) : multiple = true,
@@ -185,9 +182,6 @@ class Select<T extends Object> extends StatefulWidget {
 
   /// 面板相对触发器的位置，默认沿阅读起始侧向下展开。
   final PopupPlacement? placement;
-
-  /// 面板进退场动画，不影响选中值。
-  final PopupTransition? transition;
 
   /// 用户修改搜索内容时通知；候选或模型刷新导致的回填不会触发。
   final ValueChanged<String>? onQueryChanged;

@@ -35,13 +35,15 @@ class _DenseSelect extends Select<int> {
     super.modelValue,
     super.onChanged,
     super.panelStyle,
-    super.transition,
   });
   @override
   SelectState<int> createState() => _DenseSelectState();
 }
 
 class _DenseSelectState extends SelectState<int> {
+  @override
+  PopupTransition get transition => const .slide(distance: 0);
+
   @override
   EdgeInsetsGeometry? selectedItemInsets(BuildContext context) => widget.panelStyle?.padding;
 
@@ -139,7 +141,6 @@ void main() {
           modelValue: model,
           options: [for (var i = 0; i < 400; i++) .new(value: i, disabled: i == 320)],
           panelStyle: const .new(padding: .only(top: 3, bottom: 7)),
-          transition: const .slide(distance: 0),
         ),
       ),
     );
@@ -418,6 +419,33 @@ void main() {
     await t.pumpWidget(page());
     expect(state.visibleOptions, options);
     expect(state.values, ['a']);
+  });
+
+  testWidgets('检索换代后旧候选不能提交，关闭搜索模式时不留下隐藏过滤', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    final changes = <String?>[];
+    Widget page(bool search) =>
+        host(Select<String>(key: key, options: options, searchable: search, onChanged: changes.add));
+    await tester.pumpWidget(page(true));
+    final state = key.currentState!..open();
+    await tester.pumpAndSettle();
+    final previous = tester.widget<Div>(option('a')).semantics!.properties.onTap!;
+    state.setQuery('Gam');
+    previous();
+    expect(changes, isEmpty);
+    expect(state.isOpen, isTrue);
+    await tester.pumpAndSettle();
+    expect(state.activeOption, same(options.last));
+
+    await tester.pumpWidget(page(false));
+    await tester.pumpAndSettle();
+    expect(state.query, isEmpty);
+    expect(state.visibleOptions, options);
+    state.open();
+    await tester.pumpAndSettle();
+    await tester.tap(option('a'));
+    await tester.pumpAndSettle();
+    expect(changes, ['a']);
   });
 
   testWidgets('多选保留不可变快照，原列表重新传入和同帧连续改选都立即更新摘要', (t) async {

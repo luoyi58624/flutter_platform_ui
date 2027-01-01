@@ -5,7 +5,6 @@ part of 'select.dart';
 class SelectState<T extends Object> extends State<Select<T>> {
   final _popup = GlobalKey<PopupState>();
   final _ownFocus = FocusNode(debugLabel: 'Select');
-  final _revision = ValueNotifier(0);
   var _scroll = GlobalKey<ScrollState>();
   _SelectAnchor? _anchor;
   bool _alignSelection = false;
@@ -25,7 +24,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   List<SelectOption<T>> _visible = const [];
   String _query = '', _typeahead = '';
   Timer? _typing;
-  bool _open = false, _space = false, _syncingText = false, _panelQueued = false;
+  bool _open = false, _space = false, _syncingText = false;
   int _active = -1;
   String? _error;
 
@@ -63,13 +62,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   List<SelectOption<T>> get selectedOptions => _options.where((o) => _isSelected(o.value)).toList(growable: false);
 
   /// 按业务值顺序显示选中项；尚未加载的候选临时使用业务值。
-  String get displayText {
-    String label(T v) => _optionFor(v)?.text ?? '$v';
-    final multi = _multi;
-    if (multi != null) return multi.modelValue.map(label).join(', ');
-    final item = _single?.modelValue;
-    return item == null ? '' : label(item);
-  }
+  String get displayText => _selection.map((v) => _optionFor(v)?.text ?? '$v').join(', ');
 
   /// 品牌触发器的静态摘要。不替代编辑器原文或读屏值。占位符在编辑器外测量时传入其实际文字样式。
   @protected
@@ -157,12 +150,13 @@ class SelectState<T extends Object> extends State<Select<T>> {
       _attachedFocus = triggerFocusNode..addListener(_focusChanged);
     }
     final previous = _active;
+    final endSearch = oldWidget.searchable && !widget.searchable && _query.isNotEmpty;
+    if (endSearch) _query = '';
     final changed = !identical(oldWidget.options, widget.options);
     if (changed) _indexOptions();
     // 查询变化时已同步过滤。自定义条件可能捕获可变状态，不能仅凭回调身份复用。
-    if (changed || oldWidget.filter != null || widget.filter != null) _filter();
+    if (changed || endSearch || oldWidget.filter != null || widget.filter != null) _filter();
     if (!enabled) close();
-    _queuePanel();
     // 等长异步换序可能没有尺寸变化。仅跟随确实换了下标的高亮，普通重建保留滚动位置。
     if (_open && _active != previous) _reveal();
   }
@@ -202,6 +196,9 @@ class SelectState<T extends Object> extends State<Select<T>> {
     return i == null || isOptionDisabled(_options[i]) ? -1 : i;
   }
 
+  int _edge(bool last) =>
+      last ? _visible.lastIndexWhere((o) => !isOptionDisabled(o)) : _visible.indexWhere((o) => !isOptionDisabled(o));
+
   void _resetActive({bool last = false}) {
     _active = -1;
     if (!enabled) return;
@@ -215,11 +212,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
         if (i >= 0 && (_active < 0 || i < _active)) _active = i;
       }
     }
-    if (_active < 0) {
-      _active = last
-          ? _visible.lastIndexWhere((o) => !isOptionDisabled(o))
-          : _visible.indexWhere((o) => !isOptionDisabled(o));
-    }
+    if (_active < 0) _active = _edge(last);
   }
 
   /// Input 的外部模型同步也会回调 onChanged；防止选项回写文字被误当作查询并重开面板。
@@ -233,33 +226,25 @@ class SelectState<T extends Object> extends State<Select<T>> {
     }
   }
 
-  /// 值分组可能在自己的 Builder 中同步外部模型，浮层刷新延到帧末，避免祖先构建期更新。
-  void _queuePanel() {
-    if (_panelQueued) return;
-    _panelQueued = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _panelQueued = false;
-      if (mounted) _revision.value++;
-    });
-  }
-
-  /// Popup 缓存一次打开的内容；独立通知浮层，不依赖触发器重建间接刷新搜索结果。
   void _refresh() {
-    if (!mounted) return;
-    setState(() {});
-    _revision.value++;
+    if (mounted) setState(() {});
   }
 
   /// 打开时保留输入焦点；空候选仍可显示空态。禁用/只读时无操作。
   void open() => _show('');
 
+  /// 提交检索草稿和重置都走同一份候选快照。
+  void _search(String text, {bool reset = false}) {
+    _query = text;
+    if (widget.searchable) _setText(text);
+    _filter(reset: reset);
+  }
+
   /// 展示标签不属于编辑草稿。由输入触发打开时保留刚提交的整段文本，不能先写空串打断输入法。
   void _show(String query) {
     if (!mounted || !enabled || _open) return;
     triggerFocusNode.requestFocus();
-    _query = query;
-    if (widget.searchable) _setText(query);
-    _filter(reset: true);
+    _search(query, reset: true);
     _popup.currentState?.open();
   }
 
@@ -300,9 +285,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     if (!_open) {
       _show(text);
     } else {
-      _query = text;
-      _setText(text);
-      _filter();
+      _search(text);
       _refresh();
       _reveal();
     }
@@ -323,18 +306,14 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 选择候选时重新检查当前快照，失效、禁用或退场中的旧行不能执行。
   void choose(T next) {
-    if (!mounted || !_open) return;
-    final current = _optionFor(next);
-    if (current == null || isOptionDisabled(current)) return;
+    if (!mounted || !_open || _enabledIndex(next) < 0) return;
     _cancelPreedit();
     if (widget.multiple) {
       // T 本身也可能是 Iterable，不能把单个业务值当作整组赋值。
       _multi?.toggleElement(next);
       // 连续多选完成一次检索后恢复完整候选，保留编辑根、输入法和刚选中的定位。
       if (widget.searchable && _query.isNotEmpty && searchInputKey.currentState?.isComposing != true) {
-        _query = '';
-        _setText('');
-        _filter();
+        _search('');
         _reveal();
       }
     } else {
@@ -360,9 +339,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     } else {
       _single?.modelValue = null;
     }
-    _query = '';
-    _setText('');
-    _filter();
+    _search('');
     triggerFocusNode.requestFocus();
     _refresh();
   }
@@ -452,7 +429,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     if (!enabled || !triggerFocusNode.hasFocus || searchInputKey.currentState?.isComposing == true) return .ignored;
     final key = event.logicalKey;
     if (event is KeyUpEvent) {
-      if (key == LogicalKeyboardKey.space && _space) {
+      if (key == .space && _space) {
         _space = false;
         _open ? chooseActive() : open();
         return .handled;
@@ -467,7 +444,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
       }
       return .ignored;
     }
-    if (key == LogicalKeyboardKey.tab) {
+    if (key == .tab) {
       close();
       return .ignored;
     }
@@ -475,52 +452,40 @@ class SelectState<T extends Object> extends State<Select<T>> {
     if (keyboard.isControlPressed || keyboard.isAltPressed || keyboard.isMetaPressed || keyboard.isShiftPressed) {
       return .ignored;
     }
-    if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.arrowUp) {
-      final step = key == LogicalKeyboardKey.arrowDown ? 1 : -1;
-      if (!_open) {
-        open();
-        _resetActive(last: step < 0);
-      } else {
-        for (var n = 1; n <= _visible.length; n++) {
-          final i = (_active + step * n) % _visible.length;
-          if (!isOptionDisabled(_visible[i])) {
+    switch (key) {
+      case .enter || .numpadEnter:
+        if (event is KeyDownEvent) _open ? chooseActive() : open();
+        return .handled;
+      case .space when !widget.searchable:
+        if (event is KeyDownEvent) _space = true;
+        return .handled;
+      case .home || .end when _open:
+        _active = _edge(key == .end);
+      case .arrowDown || .arrowUp:
+        if (!_open) {
+          open();
+          _resetActive(last: key == .arrowUp);
+        } else {
+          final step = key == .arrowDown ? 1 : -1;
+          for (var n = 1; n <= _visible.length; n++) {
+            final i = (_active + step * n) % _visible.length;
+            if (isOptionDisabled(_visible[i])) continue;
             _active = i;
             break;
           }
         }
-      }
-      _refresh();
-      _reveal();
-      return .handled;
+      default:
+        if (widget.searchable || event is! KeyDownEvent || event.character?.isNotEmpty != true) return .ignored;
+        if (!_open) open();
+        _typeahead += event.character!.toLowerCase();
+        _typing?.cancel();
+        _typing = Timer(const .new(milliseconds: 800), () => _typeahead = '');
+        final match = _visible.indexWhere((o) => !isOptionDisabled(o) && o.text.toLowerCase().startsWith(_typeahead));
+        if (match >= 0) _active = match;
     }
-    if (_open && (key == LogicalKeyboardKey.home || key == LogicalKeyboardKey.end)) {
-      _active = key == LogicalKeyboardKey.home
-          ? _visible.indexWhere((o) => !isOptionDisabled(o))
-          : _visible.lastIndexWhere((o) => !isOptionDisabled(o));
-      _refresh();
-      _reveal();
-      return .handled;
-    }
-    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
-      if (event is KeyDownEvent) _open ? chooseActive() : open();
-      return .handled;
-    }
-    if (!widget.searchable && key == LogicalKeyboardKey.space) {
-      if (event is KeyDownEvent) _space = true;
-      return .handled;
-    }
-    if (!widget.searchable && event is KeyDownEvent && event.character?.isNotEmpty == true) {
-      if (!_open) open();
-      _typeahead += event.character!.toLowerCase();
-      _typing?.cancel();
-      _typing = Timer(const Duration(milliseconds: 800), () => _typeahead = '');
-      final match = _visible.indexWhere((o) => !isOptionDisabled(o) && o.text.toLowerCase().startsWith(_typeahead));
-      if (match >= 0) _active = match;
-      _refresh();
-      _reveal();
-      return .handled;
-    }
-    return .ignored;
+    _refresh();
+    _reveal();
+    return .handled;
   }
 
   /// 未显式配置的读屏文案、菜单尺寸和动效由当前设计提供。
@@ -534,7 +499,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   double get menuMaxHeight => 320;
 
   @protected
-  PopupTransition? get transition => widget.transition;
+  PopupTransition? get transition => null;
 
   /// 面板外壳不参与命令或焦点管理。
   @protected
@@ -588,7 +553,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   /// 默认触发器。平台只覆写外观，共用焦点、搜索模型和按键。
   Widget buildDefaultTrigger(BuildContext context) {
     final icons = Components.instance.icons;
-    final style = widget.style ?? StyleContext(context).getStyle(Tokens.select);
+    final style = StyleContext(context).getStyle(Tokens.select, widget.style);
     late final text = displayText;
     return buildTriggerBox(
       style: style ?? _defaultTriggerStyle,
@@ -624,7 +589,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
               style: const .new(width: 40, height: 40, alignment: .center),
               semantics: .new(button: true, label: clearLabel, onTap: clear),
               event: Button.wrapEvent(
-                event: Event(onTapDown: (e) => e.stopPropagation()),
+                event: .new(onTapDown: (e) => e.stopPropagation()),
                 onTap: (e) {
                   e.stopPropagation();
                   clear();
@@ -669,10 +634,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
       }
     }
     final changed = !listEquals(next, _lastValues);
-    if (changed) {
-      _lastValues = List<T>.unmodifiable(next);
-      _queuePanel();
-    }
+    if (changed) _lastValues = List.unmodifiable(next);
     // 分组在 didUpdateWidget 之后才收到新的 min/max。复用候选时也要按最新限制复核高亮。
     final active = activeOption;
     if ((changed && !_open) || active == null || isOptionDisabled(active)) {
@@ -681,44 +643,47 @@ class SelectState<T extends Object> extends State<Select<T>> {
       if (_open && _active != previous) _reveal();
     }
     final anchor = _anchor = _selectionAnchor(context, next.firstOrNull);
-    return KeepFocusScope(
-      child: Builder(
-        // 编辑器把选区手柄和工具栏放在 Overlay 中。触发器和浮层都沿用同一保持焦点区域，
-        // 否则拖动手柄会被当作外部点击，提前关闭并用已选标签覆盖查询。
-        builder: (context) => TapRegion(
-          groupId: KeepFocusScope.groupOf(context),
-          onTapOutside: (_) => close(),
-          child: Popup(
-            key: _popup,
-            triggers: const {},
-            preventBack: true,
-            placement: widget.placement ?? PopupPlacement.bottomLeading(context),
-            heightLimitBuilder: anchor?.measure,
-            positionBuilder: anchor?.position,
-            matchMinWidth: widget.panelStyle?.width == null,
-            // 键盘压缩视口后，优先缩小可滚动列表，不能覆盖搜索正文或把清空操作误点成选项。
-            anchorPolicy: const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
-            viewportPadding: anchor == null ? const .all(8) : .zero,
-            dismissOn: const {},
-            transition: transition,
-            onOpening: (_) => enabled,
-            onOpenChanged: _opened,
-            popupBuilder: (context, child) => TapRegion(groupId: KeepFocusScope.groupOf(context), child: child),
-            builder: _panel,
-            child: Div(
-              semantics: Semantics(
-                container: true,
-                explicitChildNodes: true,
-                // 当前 Flutter 的 comboBox 角色缺少框架校验实现；沿用标准下拉按钮的
-                // expanded/value/label 标记，搜索正文仍保留原生 textField 语义。
-                button: !widget.searchable,
-                label: widget.semanticLabel ?? widget.placeholder,
-                value: widget.searchable ? null : displayText,
-                enabled: !widget.disabled,
-                expanded: _open,
-                onTap: enabled ? toggle : null,
+    return _Options(
+      builder: _panel,
+      child: KeepFocusScope(
+        child: Builder(
+          // 编辑器把选区手柄和工具栏放在 Overlay 中。触发器和浮层都沿用同一保持焦点区域，
+          // 否则拖动手柄会被当作外部点击，提前关闭并用已选标签覆盖查询。
+          builder: (context) => TapRegion(
+            groupId: KeepFocusScope.groupOf(context),
+            onTapOutside: (_) => close(),
+            child: Popup(
+              key: _popup,
+              triggers: const {},
+              preventBack: true,
+              placement: widget.placement ?? PopupPlacement.bottomLeading(context),
+              heightLimitBuilder: anchor?.measure,
+              positionBuilder: anchor?.position,
+              matchMinWidth: widget.panelStyle?.width == null,
+              // 键盘压缩视口后，优先缩小可滚动列表，不能覆盖搜索正文或把清空操作误点成选项。
+              anchorPolicy: const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
+              viewportPadding: anchor == null ? const .all(8) : .zero,
+              dismissOn: const {},
+              transition: transition,
+              onOpening: (_) => enabled,
+              onOpenChanged: _opened,
+              popupBuilder: (context, child) => TapRegion(groupId: KeepFocusScope.groupOf(context), child: child),
+              builder: _Options.build,
+              child: Div(
+                semantics: .new(
+                  container: true,
+                  explicitChildNodes: true,
+                  // 当前 Flutter 的 comboBox 角色缺少框架校验实现；沿用标准下拉按钮的
+                  // expanded/value/label 标记，搜索正文仍保留原生 textField 语义。
+                  button: !widget.searchable,
+                  label: widget.semanticLabel ?? widget.placeholder,
+                  value: widget.searchable ? null : displayText,
+                  enabled: !widget.disabled,
+                  expanded: _open,
+                  onTap: enabled ? toggle : null,
+                ),
+                child: buildDefaultTrigger(context),
               ),
-              child: buildDefaultTrigger(context),
             ),
           ),
         ),
@@ -747,7 +712,6 @@ class SelectState<T extends Object> extends State<Select<T>> {
     _scroll.currentState?.dimensions.removeListener(_dimensionsChanged);
     _attachedFocus.removeListener(_focusChanged);
     _ownFocus.dispose();
-    _revision.dispose();
     queryModel.dispose();
     super.dispose();
   }
