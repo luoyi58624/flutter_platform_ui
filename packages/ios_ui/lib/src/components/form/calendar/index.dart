@@ -204,7 +204,8 @@ class _MonthGrid extends Calendar {
   @override
   Widget buildCell(DateTime date, {required bool year, required bool focused, required VoidCallback? activate}) {
     final chosen = year ? date.year == selected.year : date == selected;
-    final enabled = activate != null && (year || options.selectableDayPredicate?.call(date) != false);
+    final available = activate != null && (year || options.selectableDayPredicate?.call(date) != false);
+    final enabled = available && !options.disabled;
     final label = year ? '${date.year}' : '${date.day}';
     return Builder(
       builder: (context) {
@@ -212,14 +213,14 @@ class _MonthGrid extends Calendar {
         return Div(
           event: enabled ? .new(onTap: (_) => activate()) : null,
           selected: chosen,
-          disabled: !enabled,
+          disabled: !available,
           semantics: .new(
             container: true,
             button: true,
             label: year ? label : date.toIso8601String().split('T').first,
-            enabled: enabled && !options.disabled,
+            enabled: enabled,
             selected: chosen,
-            onTap: enabled && !options.disabled ? activate : null,
+            onTap: enabled ? activate : null,
           ),
           style: .new(
             width: year ? 76 : 37,

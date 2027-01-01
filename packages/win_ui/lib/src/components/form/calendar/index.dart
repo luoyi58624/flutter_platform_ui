@@ -172,6 +172,12 @@ class _CalendarState extends State<WinCalendar> {
     final tint = item?.onSelected?.bgColor ?? skin.accent;
     final today = local?.today ?? DateTime.now();
     final month = _month;
+    final level = _level;
+    // 42 个日期格会缓存回调；不能用旧月份或旧层级的操作确认当前日期。
+    void choose(DateTime target) {
+      if (mounted && level == _level && month == _month && target == _limit(target)) _choose(target);
+    }
+
     final firstWeekday = local?.firstWeekday ?? DateTime.monday;
     final start = (month.weekday - firstWeekday) % 7;
     final height = switch (item?.height) {
@@ -237,7 +243,7 @@ class _CalendarState extends State<WinCalendar> {
           key: ValueKey(label),
           semanticLabel: label,
           selected: selected,
-          onPressed: enabled ? () => _choose(date) : null,
+          onPressed: enabled ? () => choose(date) : null,
           style: .new(
             options: range == null ? null : const .new(pixelSnap: true, isAntiAlias: false, physicalPixels: true),
             padding: .zero,
@@ -296,7 +302,7 @@ class _CalendarState extends State<WinCalendar> {
             bgColor: current ? tint.withValues(alpha: .36) : const .new(0x00000000),
             onHover: .new(bgColor: fill),
           ),
-          onPressed: enabled ? () => _choose(target) : null,
+          onPressed: enabled ? () => choose(target) : null,
           child: FittedBox(fit: .scaleDown, child: Text(text)),
         ),
       );

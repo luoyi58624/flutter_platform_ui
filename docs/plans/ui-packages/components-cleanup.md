@@ -112,3 +112,4 @@
 - IosPageRoute 直接使用路由的两条动画，移除仅转发进度的 IosPageTransition、IosFullscreenDialogTransition 和未消费的 allowSnapshotting 构造参数。普通与全屏的切换仍由 fullscreenDialog 决定，同键 IosPage 被替换时标题、保活、全屏和侧滑都跟随新的页面。
 - Windows 单条提示使用已有的 WinMessageBox.show（默认只有确定），移除 WinDialog.alert。确认和输入仍走各自的返回类型。复用 Dialog.show 捕获的主题和路由的关闭规则，退场期间不再把重复的确认、取消或关闭操作交给下层路由。
 - IosStepper 的两侧操作复用 Button.wrapEvent 和现有语义字段。长按只从上一次确认写入的值继续；替换模型、外部回填或表单 reset 后，定时器和松手事件都不能覆盖新值。
+- Calendar 和 WinCalendar 的旧年份激活只属于原网格；换层、翻月或重新限定日期后不得把旧回调当成确认。iOS 禁用时命中与读屏复用同一条件。

@@ -70,6 +70,10 @@ void main() {
     expect(c.keys.where((k) => !identical(c[k], b[k])), [const ValueKey('2024年2月13日')]);
     await t.sendKeyEvent(.pageDown);
     await t.pumpAndSettle();
+    final selectedBefore = selected;
+    c[const ValueKey('2024年2月13日')]!.onPressed!();
+    await t.pumpAndSettle();
+    expect(selected, selectedBefore);
     await t.tap(day(18, month: 3));
     await t.pumpAndSettle();
     expect(selected, DateTime(2024, 3, 18));

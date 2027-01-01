@@ -64,7 +64,11 @@ void main() {
     addTearDown(date.dispose);
     await tester.pumpWidget(host(IosCalendar(modelValue: date)));
     await tap(tester, '2024年2月');
+    final selectYear = tester.widget<Div>(label('2025').last).semantics!.properties.onTap!;
     await tap(tester, '2025');
+    // 年份格退出后，重复的读屏激活不能被当成某一天的确认。
+    selectYear();
+    await tester.pumpAndSettle();
     expect(label('2025年2月'), findsOneWidget);
     expect(date.value, DateTime(2024, 2, 29));
     // 相邻月可被分页视口预构建，只检查当前真正可操作的日期。

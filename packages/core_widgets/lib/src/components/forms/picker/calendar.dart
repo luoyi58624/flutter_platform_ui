@@ -279,6 +279,13 @@ class _CalendarState extends State<Calendar> {
   }
 
   Widget _cell(DateTime date, {bool year = false}) {
+    // 保留格子所属的月页或年份网格。旧年份的二次激活不能穿透为日期提交。
+    final view = _years ?? _pages;
+    void activate() {
+      if (!mounted || !identical(_years ?? _pages, view)) return;
+      if (year || _page(date) == _page(_cursor)) _activate(year ? _inMonth(date.year, _cursor.month) : date);
+    }
+
     final active = year ? date.year == _cursor.year : date == _cursor;
     final enabled = year ? date.year >= widget.first.year && date.year <= widget.last.year : date == _bound(date);
     return Center(
@@ -287,7 +294,7 @@ class _CalendarState extends State<Calendar> {
         date,
         year: year,
         focused: active && _grid.hasPrimaryFocus,
-        activate: enabled ? () => _activate(year ? _inMonth(date.year, _cursor.month) : date) : null,
+        activate: enabled ? activate : null,
       ),
     );
   }

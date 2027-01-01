@@ -76,7 +76,10 @@ void main() {
     await click(t, find.byType(DatePicker));
     await click(t, day('calendar-period'));
     await click(t, day('calendar-period'));
+    final pickYear = t.widget<WinCommandButton>(day('2024')).onPressed!;
     await click(t, day('2024'));
+    pickYear();
+    await t.pumpAndSettle();
     await click(t, day('2 月'));
     expect(day('2024年2月29日'), findsOne);
     expect(value.value, isNull);
