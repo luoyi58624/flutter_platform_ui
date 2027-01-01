@@ -58,3 +58,4 @@
 - MenuBar 复用公共弹层、键盘与业务键索引，移除 MenuBarItemState 和三份相同的面板工厂。itemStyle、menuStyle 通过现有 Tokens.menuBarItem、Tokens.menu 设置；Windows 的 compact、globalShortcuts、accessKey 迁入 WinMenuBarThemeData。
 - 条形与圆环统一为 Progress 和 Progress.circle，去掉 AndroidProgress、IosProgressView、WinProgressBar 和 WinProgressRing。旧的 0–1 比例使用 max: 1；尺寸、是否描边沿用 style，额外名称由父级 Div.semantics 给出。默认百分比按同一份完成量归一化。删除无业务调用的 fillEndOffset、fillBorder 和 shape 构造参数，刷新箭头移回刷新控件，不再透传 foregroundPainter。
 - 移动选区栏只保留 FloatingToolbar(items, isAbove, style, actionStyle)，删除 AndroidFloatingToolbar 和 IosTextSelectionToolbar。更多按钮、溢出的菜单样式和滑选或锚定行为由同一个平台 State 给出；选区命令与系统文本处理仍由原宿主决定。
+- NoticeController.bottom 共用底栏、键盘、安全区避让和高度登记。去掉 AndroidMessage 的额外面板 Widget 和 AndroidToast 空的版本文件；没有动作的穿透通知不参加焦点遍历。iOS 提示与横幅分别由自身类型分组，自定义分组仍使用 Notice.show。

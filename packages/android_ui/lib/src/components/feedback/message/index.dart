@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, OverlayTransition, Scaffold;
+import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, OverlayTransition;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/contrast.dart';
@@ -34,7 +34,7 @@ class const AndroidMessage({
     BuildContext context,
     Object message, {
     ThemeType? type,
-    Duration duration = const Duration(seconds: 3),
+    Duration duration = const .new(seconds: 3),
     Style? style,
     bool showClose = false,
     String closeLabel = '关闭消息',
@@ -44,9 +44,10 @@ class const AndroidMessage({
     group: AndroidMessage,
     duration: duration,
     rootOverlay: rootOverlay,
-    builder: (context, notice) => _MessageOverlay(
-      notice: notice,
-      child: AndroidMessage(
+    builder: (context, notice) => _overlay(
+      context,
+      notice,
+      AndroidMessage(
         message: message,
         type: type,
         style: style,
@@ -67,7 +68,7 @@ class const AndroidMessage({
     final local = vars.getStyle(Tokens.message, style)!.resolveEnvironment(context);
     final (bg, ink) = context.useM3 ? _m3Colors(vars, local) : _m2Colors(vars, local);
     final background = Color.alphaBlend(bg, vars.currentBgColor);
-    final closeEvent = !showClose ? null : Button.wrapEvent(onTap: (_) => onClose?.call());
+    final closeEvent = onClose == null ? null : Button.wrapEvent(onTap: (_) => onClose!());
     return Div(
       semantics: .new(container: true, properties: .new(liveRegion: true)),
       style: Style(
@@ -119,41 +120,29 @@ class const AndroidMessage({
       ),
     );
   }
-}
 
-/// 底栏、键盘和安全区均从屏幕底边起算，只扣最大值，避免重复上移。
-class const _MessageOverlay({required final NoticeController notice, required final Widget child})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
+  /// 屏幕底角按 45° 内缩；键盘升起后底角不再紧邻消息。
+  static Widget _overlay(BuildContext context, NoticeController notice, Widget child) {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final padding = MediaQuery.paddingOf(context).bottom;
     final corners = MediaQuery.displayCornerRadiiOf(context);
     var inset = 8.0;
     if (keyboard == 0 && corners != null) {
       final radius = math.max(corners.bottomLeft.x, corners.bottomRight.x);
       inset = math.max(inset, (radius * (1 - math.sqrt1_2)).ceilToDouble());
     }
-    return ValueListenableBuilder<double>(
-      valueListenable: Scaffold.footerHeightOf(notice.overlay),
-      builder: (context, footer, child) => Padding(
-        padding: .only(bottom: math.max(footer, math.max(keyboard, padding))),
-        child: child,
-      ),
-      child: notice.bottom(
-        inset: inset,
-        child: Div(
-          style: const .new(clipBehavior: .hardEdge),
-          child: Padding(
-            padding: .all(inset),
-            child: OverlayTransition(
-              duration: .new(milliseconds: 250),
-              builder: (context, animation) => SlideTransition(
-                position: animation.drive(
-                  Tween(begin: Offset(0, 1.5), end: Offset.zero).chain(CurveTween(curve: Curves.fastOutSlowIn)),
-                ),
-                child: SafeArea(top: false, bottom: false, child: Center(heightFactor: 1, child: child)),
+    return notice.bottom(
+      inset: inset,
+      child: Div(
+        style: const .new(clipBehavior: .hardEdge),
+        child: Padding(
+          padding: .all(inset),
+          child: OverlayTransition(
+            duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 250),
+            builder: (context, animation) => SlideTransition(
+              position: animation.drive(
+                Tween<Offset>(begin: const .new(0, 1.5), end: .zero).chain(CurveTween(curve: Curves.fastOutSlowIn)),
               ),
+              child: Center(heightFactor: 1, child: child),
             ),
           ),
         ),

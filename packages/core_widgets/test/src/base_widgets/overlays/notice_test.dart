@@ -1,6 +1,5 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -12,19 +11,23 @@ import '../../../support/el_test_app.dart';
 void main() {
   const home = SizedBox.expand(key: ValueKey('home'));
 
-  Future<BuildContext> mount(WidgetTester tester, {VoidCallback? onTap, FocusNode? focusNode}) async {
-    await tester.pumpWidget(
-      ElTestApp(
-        home: Directionality(
-          textDirection: .rtl,
-          child: Div(
-            style: Style(vars: {#answer: 42}),
-            event: Event(onTap: (_) => onTap?.call()),
-            child: Focus(focusNode: focusNode, autofocus: true, child: home),
-          ),
+  Future<BuildContext> mount(
+    WidgetTester tester, {
+    VoidCallback? onTap,
+    FocusNode? focusNode,
+    bool bare = false,
+  }) async {
+    final host = ElTestApp(
+      home: Directionality(
+        textDirection: .rtl,
+        child: Div(
+          style: const .new(vars: {#answer: 42}),
+          event: .new(onTap: (_) => onTap?.call()),
+          child: Focus(focusNode: focusNode, autofocus: true, child: home),
         ),
       ),
     );
+    await tester.pumpWidget(bare ? host : App(child: host));
     return tester.element(find.byWidget(home));
   }
 
@@ -144,7 +147,7 @@ void main() {
     var taps = 0;
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    final context = await mount(tester, onTap: () => taps++, focusNode: focus);
+    final context = await mount(tester, onTap: () => taps++, focusNode: focus, bare: true);
     for (final pass in [false, true]) {
       final notice = Notice.show(context, duration: Duration.zero, ignorePointer: pass, builder: panel);
       await tester.pumpAndSettle();

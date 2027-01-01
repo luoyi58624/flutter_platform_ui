@@ -3,9 +3,6 @@ import 'dart:math' as math;
 import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, OverlayTransition, Scaffold;
 
-part 'm2.dart';
-part 'm3.dart';
-
 /// 不包含交互动作的 Material 胶囊轻提示。
 class const AndroidToast({super.key, required final Object message, final Style? style}) extends StatelessWidget {
   /// 默认展示 2 秒并原位淡入淡出，完全穿透指针且不抢焦点。
@@ -15,7 +12,7 @@ class const AndroidToast({super.key, required final Object message, final Style?
   static NoticeController show(
     BuildContext context,
     Object message, {
-    Duration duration = const Duration(seconds: 2),
+    Duration duration = const .new(seconds: 2),
     Style? style,
     AlignmentGeometry? alignment,
     bool rootOverlay = true,
@@ -33,15 +30,14 @@ class const AndroidToast({super.key, required final Object message, final Style?
           (alignment ?? Div.of(context).getVar<AlignmentGeometry>(Tokens.toastAlignment) ?? Alignment.bottomCenter)
               .resolve(Directionality.of(context));
       final safeBottom = math.max(padding.bottom, keyboard.bottom);
+      final fade = media.disableAnimations ? Duration.zero : const Duration(milliseconds: 150);
       final content = Div(
         style: .new(alignment: placement),
-        child: ExcludeFocus(
-          child: OverlayTransition(
-            duration: const .new(milliseconds: 150),
-            builder: (context, animation) => FadeTransition(
-              opacity: animation,
-              child: AndroidToast(message: message, style: style),
-            ),
+        child: OverlayTransition(
+          duration: fade,
+          builder: (context, animation) => FadeTransition(
+            opacity: animation,
+            child: AndroidToast(message: message, style: style),
           ),
         ),
       );
@@ -63,7 +59,7 @@ class const AndroidToast({super.key, required final Object message, final Style?
           padding: safe.copyWith(bottom: math.max(footer.value, safeBottom)),
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: messages.value),
-            duration: const .new(milliseconds: 150),
+            duration: fade,
             curve: Curves.easeOut,
             builder: (_, offset, child) => Padding(
               padding: .only(bottom: offset),
@@ -85,8 +81,7 @@ class const AndroidToast({super.key, required final Object message, final Style?
   Widget build(BuildContext context) {
     final vars = Div.of(context);
     final surface = vars.getStyle(Tokens.toast, style)!.resolveEnvironment(context);
-    final bg = surface.bgColor!;
-    final background = Color.alphaBlend(bg, vars.currentBgColor);
+    final background = Color.alphaBlend(surface.bgColor!, vars.currentBgColor);
     return Div(
       semantics: .new(container: true, properties: .new(liveRegion: true)),
       style: surface.copyWith(

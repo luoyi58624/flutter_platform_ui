@@ -5,6 +5,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 
+import '../navigation/scaffold.dart' show Scaffold;
 import 'overlay_transition.dart' show OverlayTransitions;
 
 /// 非模态通知内容，可用 OverlayTransition 声明进退场，不需要管理 OverlayEntry。
@@ -29,7 +30,7 @@ abstract final class Notice {
   static NoticeController show(
     BuildContext context, {
     required NoticeBuilder builder,
-    Duration duration = const Duration(seconds: 3),
+    Duration duration = const .new(seconds: 3),
     Object group = Notice,
     bool replacePrevious = true,
     bool rootOverlay = true,
@@ -58,7 +59,7 @@ abstract final class Notice {
         ignoring: ignorePointer || notice.isClosing,
         child: RepaintBoundary(
           child: ExcludeFocus(
-            excluding: notice.isClosing,
+            excluding: ignorePointer || notice.isClosing,
             child: ExcludeSemantics(excluding: notice.isClosing, child: content),
           ),
         ),
@@ -104,9 +105,20 @@ final class NoticeController {
 
   double _height = 0;
 
-  /// 将面板靠底居中并登记占用高度。[inset] 是不需要其他通知避让的空白。
-  Widget bottom({required Widget child, double inset = 0}) =>
-      CustomSingleChildLayout(delegate: _BottomNotice(this, inset), child: child);
+  /// 靠底居中并登记占用高度。[inset] 为面板自带、不需要其他通知避让的空白。
+  /// 底栏已含安全区，与键盘同从屏幕底端起算，只取三者最大值，不计入通知高度。
+  Widget bottom({required Widget child, double inset = 0}) => ValueListenableBuilder(
+    valueListenable: Scaffold.footerHeightOf(overlay),
+    builder: (context, footer, child) {
+      final safe = MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero;
+      final keyboard = MediaQuery.maybeViewInsetsOf(context)?.bottom ?? 0;
+      return Padding(
+        padding: .only(left: safe.left, right: safe.right, bottom: math.max(footer, math.max(safe.bottom, keyboard))),
+        child: child,
+      );
+    },
+    child: CustomSingleChildLayout(delegate: _BottomNotice(this, inset), child: child),
+  );
 
   // 同一浮层的多条通知可能一起换行或退场，每帧只汇总一次最终高度。
   void _report(double height) {
@@ -114,11 +126,11 @@ final class NoticeController {
     _height = height;
     if (Notice._heightScheduled[overlay] == true) return;
     Notice._heightScheduled[overlay] = true;
-    Notice.bottomHeightOf(overlay);
+    final heights = Notice._heights[overlay] ??= ValueNotifier(0);
     final pool = _pool!;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Notice._heightScheduled[overlay] = null;
-      Notice._heights[overlay]?.value = pool.fold<double>(0, (h, n) => math.max(h, n._height));
+      heights.value = pool.fold<double>(0, (h, n) => math.max(h, n._height));
     });
   }
 

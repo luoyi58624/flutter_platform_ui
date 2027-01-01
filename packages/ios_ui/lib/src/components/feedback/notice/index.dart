@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart'
-    show Button, Notice, NoticeController, OverlayTransition, Scaffold, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show Button, Notice, NoticeController, OverlayTransition, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -65,7 +64,6 @@ class const IosBanner({
     VoidCallback? onAction,
     String dismissLabel = '关闭',
     Duration duration = const .new(seconds: 4),
-    Object group = IosBanner,
     bool rootOverlay = true,
     Style? style,
   }) {
@@ -73,7 +71,7 @@ class const IosBanner({
     final pinned = onAction != null && MediaQuery.accessibleNavigationOf(context);
     return Notice.show(
       context,
-      group: group,
+      group: IosBanner,
       duration: pinned ? .zero : duration,
       rootOverlay: rootOverlay,
       builder: (context, notice) => SafeArea(
@@ -277,42 +275,29 @@ class const IosToast({
     required String message,
     Widget? icon,
     Duration duration = const .new(seconds: 2),
-    Object group = IosToast,
     bool rootOverlay = true,
   }) => Notice.show(
     context,
-    group: group,
+    group: IosToast,
     duration: duration,
     rootOverlay: rootOverlay,
     ignorePointer: true,
-    builder: (context, notice) {
-      final safe = MediaQuery.paddingOf(context);
-      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-      final reduce = MediaQuery.disableAnimationsOf(context);
-      return ValueListenableBuilder<double>(
-        valueListenable: Scaffold.footerHeightOf(notice.overlay),
-        builder: (_, footer, child) => Padding(
-          padding: .only(left: safe.left, right: safe.right, bottom: math.max(footer, math.max(safe.bottom, keyboard))),
-          child: child,
-        ),
-        child: notice.bottom(
-          inset: 12,
-          child: Padding(
-            padding: const .all(12),
-            child: OverlayTransition(
-              duration: reduce ? .zero : const .new(milliseconds: 200),
-              builder: (_, animation) => FadeTransition(
-                opacity: animation,
-                child: ScaleTransition(
-                  scale: animation.drive(Tween<double>(begin: .94, end: 1)),
-                  child: IosToast(message: message, icon: icon),
-                ),
-              ),
+    builder: (context, notice) => notice.bottom(
+      inset: 12,
+      child: Padding(
+        padding: const .all(12),
+        child: OverlayTransition(
+          duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 200),
+          builder: (_, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: animation.drive(Tween<double>(begin: .94, end: 1)),
+              child: IosToast(message: message, icon: icon),
             ),
           ),
         ),
-      );
-    },
+      ),
+    ),
   );
 
   @override
