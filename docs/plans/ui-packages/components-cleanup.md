@@ -97,3 +97,4 @@
 - 输入附件：AndroidInputThemeData 的 prefix 和 suffix 直接接受 IconData、文字和混排，删除重复的 prefixIcon、suffixIcon。Android 和 iOS 连续编辑、选区移动复用当前附件行；iOS 与 Windows 清除操作在读屏回调实际执行时重新核对是否可写，避免切换只读或禁用之后旧动作仍清空模型。
 - Watermark：去掉颜色、字号、字重、字体四个重复参数，统一通过已有 style 指定水印文字；正文需要外框样式时由外面的 Div 设置。移除水印外围多余的 Div，点击仍然交给正文，等值内容不重新绘制。
 - Tag、Tag.toggle：独立标签传 onClose 即提供删除操作，删除重复的 closable 开关。TagGroup.closable 仍以列表值决定可见项并统一管理数量限制。关闭与主体激活时复查当前挂载和门禁，旧读屏操作不能再次触发。
+- IosSliverScrollView：把滚动内容统一放到 slivers，不再提供同时也能写在列表里的 refreshControl、navigationBar 参数。按下拉刷新、吸顶标题、正文的顺序传入现有组件，滚动条仍使用视口实际绑定的控制器。

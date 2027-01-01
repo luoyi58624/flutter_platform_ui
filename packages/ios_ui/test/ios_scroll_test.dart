@@ -60,8 +60,10 @@ void main() {
           child: IosSliverScrollView(
             controller: controller,
             showScrollbar: false,
-            navigationBar: const .new(largeTitle: 'Cities', middle: 'Places'),
-            slivers: const [SliverToBoxAdapter(child: SizedBox(height: 1800))],
+            slivers: const [
+              IosSliverNavigationBar(largeTitle: 'Cities', middle: 'Places'),
+              SliverToBoxAdapter(child: SizedBox(height: 1800)),
+            ],
           ),
         ),
       ),
@@ -127,13 +129,15 @@ void main() {
             child: IosSliverScrollView(
               primary: usePrimary,
               controller: usePrimary ? null : external,
-              refreshControl: .new(
-                onRefresh: () async {
-                  calls++;
-                },
-              ),
-              navigationBar: const .new(largeTitle: 'Inbox'),
-              slivers: const [SliverToBoxAdapter(child: SizedBox(height: 80))],
+              slivers: [
+                IosSliverRefreshControl(
+                  onRefresh: () async {
+                    calls++;
+                  },
+                ),
+                const IosSliverNavigationBar(largeTitle: 'Inbox'),
+                const SliverToBoxAdapter(child: SizedBox(height: 80)),
+              ],
             ),
           ),
         ),
@@ -157,15 +161,15 @@ void main() {
     await tester.pumpWidget(
       app(
         IosSliverScrollView(
-          refreshControl: .new(
-            refreshTriggerPullDistance: 75,
-            onRefresh: () {
-              calls++;
-              return pending.future;
-            },
-          ),
-          slivers: const [
-            SliverToBoxAdapter(
+          slivers: [
+            IosSliverRefreshControl(
+              refreshTriggerPullDistance: 75,
+              onRefresh: () {
+                calls++;
+                return pending.future;
+              },
+            ),
+            const SliverToBoxAdapter(
               child: SizedBox(height: 1400, child: Div(child: 'Body')),
             ),
           ],

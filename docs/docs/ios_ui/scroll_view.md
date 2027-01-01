@@ -19,7 +19,7 @@
 ## 选择滚动实现
 
 - **Scroll**：`IosScrollView` 使用 core_widgets 的 Scroll，能直接和 [Sheet](./sheet) 连续交接位移，也可以混用普通子项和虚拟列表。提供 `largeTitle` 才会显示顶部导航，不用再叠一层顶栏。默认安装可长按拖动的 iOS 滚动条，`showScrollbar: false` 可隐藏。
-- **Sliver**：`IosSliverScrollView` 使用 Flutter 的竖直滚动视口。把 `IosSliverRefreshControl` 交给 `refreshControl`，把 `IosSliverNavigationBar` 交给 `navigationBar`。视口会依次放置刷新控件、导航栏和 `slivers` 中的正文，短列表也支持回弹刷新。普通组件先用 `SliverToBoxAdapter` 包裹。
+- **Sliver**：`IosSliverScrollView` 使用 Flutter 的竖直滚动视口。在 `slivers` 里依次放 `IosSliverRefreshControl`、`IosSliverNavigationBar` 和正文，短列表也支持回弹刷新。普通组件先用 `SliverToBoxAdapter` 包裹。
 - 两种实现的触发点不同。Scroll 在超过阈值后**松手**刷新，Sliver 在实际越界距离达到阈值时开始刷新。请求完成前不会重复触发。Sliver 下拉阶段使用 `IosActivityIndicator.partiallyRevealed` 逐段点亮刻度。
 
 在 Scroll 实现中，传 `GlobalKey<ScrollState>` 给 `scrollKey` 后，可用 `key.currentState?.showRefresh()` 主动刷新或 `key.currentState?.scrollToStart()` 返回顶部。

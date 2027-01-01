@@ -89,26 +89,16 @@ class const IosScrollView({
 
 /// 正向的竖直 Sliver 视口，支持短列表回弹、下拉刷新和可拖动的 iOS 滚动条。
 ///
-/// 刷新控件始终位于吸顶栏之前，二者与正文共享同一个滚动位置。普通盒子请放入
-/// [SliverToBoxAdapter]；如需与 Sheet 接力或混排 core_widgets 虚拟列表，请用 [IosScrollView]。
-///
-/// 可传入外部 [controller]，或按 [primary] 规则继承宿主的滚动控制器。
+/// 需要下拉刷新和吸顶标题时，把 [IosSliverRefreshControl] 和 [IosSliverNavigationBar]
+/// 依次放在 slivers 开头。普通盒子使用 [SliverToBoxAdapter]；混排虚拟列表用 [IosScrollView]。
 class const IosSliverScrollView({
   super.key,
-
-  /// 正文 Sliver，不要重复传入顶部刷新控件或导航栏。
   required final List<Widget> slivers,
-
-  /// 在内容不足一屏时也能通过下拉启动。
-  final IosSliverRefreshControl? refreshControl,
-
-  /// 可选的折叠大标题和吸顶栏。
-  final IosSliverNavigationBar? navigationBar,
-
-  /// 默认在滚动时短暂显示。使用自定义外层滚动条时请关闭。
-  final bool showScrollbar = true,
   super.controller,
   super.primary,
+
+  /// 使用自定义外层滚动条时关闭内置滚动条。
+  bool showScrollbar = true,
 }) extends ScrollView {
   this
     : super(
@@ -117,7 +107,7 @@ class const IosSliverScrollView({
       );
 
   @override
-  List<Widget> buildSlivers(BuildContext context) => [?refreshControl, ?navigationBar, ...slivers];
+  List<Widget> buildSlivers(BuildContext context) => slivers;
 }
 
 /// 从 Scrollable 取得实际生效的控制器，避免主控制器、私有回退控制器和滑块各自定位。

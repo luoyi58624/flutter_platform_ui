@@ -57,16 +57,18 @@ class _Inbox extends HookWidget {
             children: [messages],
           )
         : IosSliverScrollView(
-            refreshControl: .new(
-              onRefresh: refresh,
-              semanticLabel: 'Refreshing',
-            ),
-            navigationBar: .new(
-              largeTitle: 'Inbox',
-              trailing: add,
-              ignoreStatusBar: true,
-            ),
-            slivers: [SliverToBoxAdapter(child: messages)],
+            slivers: [
+              IosSliverRefreshControl(
+                onRefresh: refresh,
+                semanticLabel: 'Refreshing',
+              ),
+              IosSliverNavigationBar(
+                largeTitle: 'Inbox',
+                trailing: add,
+                ignoreStatusBar: true,
+              ),
+              SliverToBoxAdapter(child: messages),
+            ],
           );
     // #endregion usage
 
