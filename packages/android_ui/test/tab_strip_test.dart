@@ -29,7 +29,7 @@ void main() {
                         onChanged: (_) {},
                         children: [for (final tab in tabs.take(3)) .new(label: tab.label, icon: null)],
                       )
-                    : AndroidTabs<int>(tabs: tabs.take(3).toList(), value: 1),
+                    : Tabs<int>(tabs: tabs.take(3).toList(), value: 1),
               ),
             ),
             components: AndroidComponents(version: version),
@@ -92,7 +92,7 @@ void main() {
     Widget scene(String name) => AndroidTestHost.build(
       SizedBox(
         width: 320,
-        child: AndroidTabs<int>(
+        child: Tabs<int>(
           value: 3,
           tabs: [
             .new(value: 0, label: name),
@@ -100,7 +100,7 @@ void main() {
           ],
           equalWidth: false,
           centerActive: true,
-          showArrows: true,
+          style: .new(vars: {Tokens.tabs: AndroidTabsThemeData(showArrows: true)}),
         ),
       ),
     );
@@ -116,12 +116,15 @@ void main() {
     testWidgets('${direction.name} 关闭居中与箭头，点到贴边项后能直接点下一项，再一路点回去', (tester) async {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          SizedBox(width: 270, child: AndroidTabs<int>(tabs: tabs, maxTabWidth: 90)),
+          SizedBox(
+            width: 270,
+            child: Tabs<int>(tabs: tabs, tabStyle: const .new(maxWidth: 90)),
+          ),
           direction: direction,
         ),
       );
       await tester.pumpAndSettle();
-      final viewport = tester.getRect(find.byType(AndroidTabs<int>));
+      final viewport = tester.getRect(find.byType(Tabs<int>));
       Rect visible(int i) => viewport.intersect(tester.getRect(row(i)));
       expect(visible(3).isEmpty, isTrue);
       for (final i in [2, 3, 4, 5, 6, 4, 3, 2, 1, 0]) {
@@ -138,11 +141,11 @@ void main() {
       Widget scene(AlignmentDirectional alignment, {bool show = true}) => AndroidTestHost.build(
         SizedBox(
           width: 420,
-          child: AndroidTabs<int>(
+          child: Tabs<int>(
             tabs: tabs.take(2).toList(),
             alignment: alignment,
             equalWidth: false,
-            showIndicator: show,
+            style: .new(vars: {Tokens.tabs: AndroidTabsThemeData(showIndicator: show)}),
             indicator: (_, rect) => painted = rect,
           ),
         ),
@@ -150,7 +153,7 @@ void main() {
       );
       await tester.pumpWidget(scene(.center));
       await tester.pumpAndSettle();
-      final strip = tester.getRect(find.byType(AndroidTabs<int>));
+      final strip = tester.getRect(find.byType(Tabs<int>));
       expect(tester.getRect(row(0)).expandToInclude(tester.getRect(row(1))).center, strip.center);
       expect(painted?.size, tester.getSize(row(0)));
       painted = null;
@@ -172,11 +175,11 @@ void main() {
       Widget scene(double width) => AndroidTestHost.build(
         SizedBox(
           width: width,
-          child: AndroidTabs<int>(
+          child: Tabs<int>(
             tabs: tabs,
             equalWidth: false,
             centerActive: true,
-            showArrows: true,
+            style: .new(vars: {Tokens.tabs: AndroidTabsThemeData(showArrows: true)}),
             onChanged: changes.add,
           ),
         ),
@@ -189,7 +192,7 @@ void main() {
       expect(tester.widget<IconButton>(arrows.first).disabled, isTrue);
       await tester.tap(row(1));
       await tester.pumpAndSettle();
-      final center = tester.getCenter(find.byType(AndroidTabs<int>));
+      final center = tester.getCenter(find.byType(Tabs<int>));
       expect(tester.getCenter(row(1)).dx, closeTo(center.dx, .1));
       for (var i = 0; i < 4 && !tester.widget<IconButton>(arrows.last).disabled; i++) {
         await tester.tap(arrows.last);

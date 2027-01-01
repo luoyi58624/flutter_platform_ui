@@ -71,7 +71,7 @@ extension _TabMotion<T> on TabsState<T> {
     if (rect == null) return;
     // 短标题至少露出半个最小项，长标题按自身宽度留 40%。空间不足时优先保住当前项。
     final center = widget.centerActive && active;
-    final peek = math.max(widget.minTabWidth / 2, rect.width * .4);
+    final peek = math.max(minTabWidth / 2, rect.width * .4);
     final halfGap = (scroll.viewportDimension - rect.width) / 2;
     final room = center ? 0.0 : math.max(0.0, halfGap - peek);
     final dx = rect.left - rect.left.clamp(halfGap - room, halfGap + room);

@@ -68,7 +68,7 @@ class const _TabRow({required final LocalBrowser model}) extends StatelessWidget
           builder: (context, _) => WinDocumentTabs<BrowserTab>(
             value: model.current,
             onAdd: model.add,
-            onChanged: model.select,
+            onChanged: (next) => model.select(next!),
             onClose: model.close,
             onReorder: model.reorder,
             tabs: [

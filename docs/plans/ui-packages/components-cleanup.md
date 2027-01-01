@@ -41,3 +41,4 @@
 - Table 取代 AndroidTable 和 WinDetailsView。移除 icons 及 checkboxBuilder、expandButtonBuilder、sortHeaderBuilder；应用图标和平台 State 负责标记、热区和反馈。每张表仍可指定读屏文案和未排序标记。显式 TableStyle 保留整套外观，调整平台预设使用 Tokens.table 的 AndroidTableThemeData 或 WinTableThemeData。
 - 表格单独保留一个排序状态 `sortState`，方向、排序列分别取其 ascending、columnKey。没有内置渲染方的 TableTagOption / tagOptions 已删，业务状态列直接在 slotBuilder 里匹配原始值；排序和列缓存兼容原有格式。
 - 序号列 index 只接收起始整数，定制内容使用既有的 slotBuilder。移除纯转存的 sortField，远程字段可用列 key 或由请求层映射；普通列宽下限、对齐及调宽属性直接读列声明，不再重复提供控制器查询。
+- 普通页签统一为 Tabs；tabBuilder、stripBuilder、tabStyleBuilder 改由平台在 TabsState 中实现。minTabWidth、maxTabWidth、minTabHeight 由 tabStyle 的同名尺寸（去掉 Tab）表达。Tokens.tabs 对应单项外观，容器样式用 style。AndroidTabsThemeData 控制溢出箭头和指示条，IosTabsThemeData 控制越界滑选。WinDocumentTabs 继续负责加页、关闭和拖放，直接使用同一套 TabsState。

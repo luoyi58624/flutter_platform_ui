@@ -23,10 +23,13 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
+import '../commons/color.dart';
+import '../commons/shadow.dart';
 import '../components/basic/button/index.dart' show AndroidButtonState;
 import '../components/basic/button_group/index.dart' show AndroidButtonGroupState;
 import '../components/basic/card/index.dart' show AndroidCardState;
 import '../components/basic/divider/index.dart' show AndroidDividerState;
+import '../components/basic/icon/index.dart';
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState, AndroidIconButtonThemeData;
 import '../components/data/list_tile/index.dart' show AndroidListTileState;
 import '../components/data/table/index.dart' show AndroidTableState;
@@ -36,17 +39,15 @@ import '../components/desktop/group_box/index.dart' show AndroidGroupBoxState;
 import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
 import '../components/form/date_picker/index.dart' show AndroidDatePickerState;
 import '../components/form/form_item/index.dart' show AndroidFormItemState;
-import '../components/form/radio/index.dart' show AndroidRadioState;
 import '../components/form/input/index.dart' show AndroidInputState, AndroidInputThemeData;
 import '../components/form/input_number/index.dart' show AndroidInputNumberState;
+import '../components/form/radio/index.dart' show AndroidRadioState;
 import '../components/form/select/index.dart' show AndroidSelectState;
 import '../components/form/slider/index.dart' show AndroidSliderState;
 import '../components/form/switch/index.dart' show AndroidSwitchState;
-import '../commons/color.dart';
-import '../commons/shadow.dart';
 import '../components/form/time_picker/index.dart' show AndroidTimePickerState;
 import '../components/mobile/picker/index.dart' show AndroidPickerState;
-import '../components/basic/icon/index.dart';
+import '../components/navigation/tabs/index.dart' show AndroidTabsState;
 import '../selection/menus.dart';
 
 part 'm2.dart';
@@ -116,6 +117,9 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidTabsState<T> createTabsState<T>() => .new();
 
   @override
   AndroidTableState createTableState() => .new();

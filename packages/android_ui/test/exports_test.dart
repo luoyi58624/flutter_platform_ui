@@ -19,7 +19,7 @@ void main() {
     const tab = TabItem(value: 1, label: '首页');
     const item = Option(value: 1, label: '首页');
     const option = SelectOption(value: 1, label: '首页');
-    expect(const AndroidTabs<int>(tabs: [tab]).tabs.single.value, 1);
+    expect(const Tabs<int>(tabs: [tab]).tabs.single.value, 1);
     expect(const ButtonGroup<int>(children: [item]).children.single.value, 1);
     expect(const Select<int>(options: [option]).options.single.value, 1);
     expect([RadioGroup, CheckboxGroup, TagGroup, ListGroup], hasLength(4));
@@ -53,7 +53,6 @@ void main() {
         'Notice',
         'PickerField',
         'PopupMenu',
-        'Tabs',
         'Tooltip',
       };
       expect(names.where(implementations.contains), isEmpty);

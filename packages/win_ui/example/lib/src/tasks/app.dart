@@ -318,9 +318,9 @@ class _TaskState extends State<TasksApp> {
                 children: [
                   if (bar) ...[
                     if (!short || box.maxHeight >= 148 + scaler.scale(51)) _commands(active),
-                    WinTabs<TaskPage>(
+                    Tabs<TaskPage>(
                       value: page,
-                      onChanged: _show,
+                      onChanged: (next) => _show(next!),
                       tabs: [
                         for (final tab in TaskPage.values)
                           TabItem(

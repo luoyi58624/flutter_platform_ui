@@ -46,7 +46,7 @@ void main() {
 | 工作区 | `WinWindowHost`、`WinWindowManager` 管理应用内窗口。`WinWindowThumbnail` 从现有图层生成预览，避免二次构建客户区。 |
 | 桌面外壳 | `WinTaskbar`、`WinTaskButton`、`WinFlyoutSurface`、`WinQuickAction` 与 `WinTileGrid`。 |
 | 文件与数据 | `Tree`、`Table`、`WinDetailsHeader`、`WinBreadcrumb`、`WinSplitView`、`WinSelectionItem`、`WinHistoryChart`。 |
-| 窗口命令 | `WinDialog` 和 `WinPropertySheet` 提供确认、输入和多页属性窗口；`WinTabs` 与 `WinDocumentTabs` 区分属性页和文档页。 |
+| 窗口命令 | `WinDialog` 和 `WinPropertySheet` 提供确认、输入和多页属性窗口；`Tabs` 与 `WinDocumentTabs` 区分属性页和文档页。 |
 | 常用对话框 | `WinMessageBox`、`WinTaskDialog`、`WinWizard`、`WinFindReplaceDialog`、`WinFontDialog`、`WinFileDialog`、`WinPageSetupDialog`、`WinPrintDialog`。 |
 
 完整用法见[桌面示例](example/README.md)。Windows 示例默认启用本机文件和进程操作，纯演示请加 `--demo`。本机通道和模拟桌面都不是组件库的公开 API。

@@ -18,6 +18,7 @@ import '../components/form/input/index.dart' show WinInputState, WinInputThemeDa
 import '../components/form/number_box/index.dart' show WinInputNumberState;
 import '../components/form/slider/index.dart' show WinSliderState;
 import '../components/form/toggle/index.dart' show WinSwitchState, WinCheckboxState, WinRadioState;
+import '../components/navigation/tabs/index.dart' show WinTabsState;
 import '../menus/menu/index.dart' show WinSelectionStyle;
 
 part 'win7.dart';
@@ -122,6 +123,9 @@ class WinComponents extends Components {
 
   @override
   WinInputState createInputState() => .new();
+
+  @override
+  WinTabsState<T> createTabsState<T>() => .new();
 
   @override
   WinTableState createTableState() => .new();
@@ -276,6 +280,7 @@ class WinComponents extends Components {
       ),
       Tokens.button: _button,
       Tokens.iconButton: _iconButton,
+      Tokens.tabs: const Style(minWidth: 30, maxWidth: 288),
       Tokens.input: const WinInputThemeData(),
       Tokens.picker: const WinPickerThemeData(),
       Tokens.radio: _radio,

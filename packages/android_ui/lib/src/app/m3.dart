@@ -78,6 +78,7 @@ final _m3Style = Style(
     ),
 
     // 导航与容器
+    Tokens.tabs: const Style(minWidth: 90, maxWidth: 264, minHeight: 48),
     Tokens.appBar: const AppBarThemeData(
       style: .new(height: 64, fontSize: 22, lineHeight: 28 / 22, fontWeight: .w400),
       centerTitle: false,

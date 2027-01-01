@@ -76,6 +76,7 @@ export 'package:core_widgets/base_widgets.dart'
         TreeThemeData,
         Table,
         TableThemeData,
+        Tabs,
         Button,
         ButtonThemeData,
         ButtonGroup,

@@ -10,7 +10,7 @@ import 'support/gallery_find.dart';
 
 void main() {
   Evidence.enableShadows();
-  final strip = find.byType(AndroidTabs<String>);
+  final strip = find.byType(Tabs<String>);
   final body = find.byType(PageView);
   Finder tab(String name) => find.byWidgetPredicate((w) => w is Div && w.child == name);
 
@@ -21,7 +21,7 @@ void main() {
       const .new(480, 900),
     );
     await tester.pumpAndSettle();
-    AndroidTabs<String> station() => tester.widget(strip);
+    Tabs<String> station() => tester.widget(strip);
     final controller = tester.widget<PageView>(body).controller!;
     expect(station().controller, same(controller));
     expect(controller.page, 2);
@@ -64,7 +64,7 @@ void main() {
     await tester.tap(find.byKey(const .new('version')));
     await tester.pumpAndSettle();
     expect(station().centerActive, isFalse);
-    expect(station().showArrows, isFalse);
+    expect((station().style!.vars![Tokens.tabs] as AndroidTabsThemeData).showArrows, isFalse);
     expect(station().controller, same(controller));
     expect(controller.page, 4);
     expect(tester.widget<Div>(tab('海边')).selected, isTrue);

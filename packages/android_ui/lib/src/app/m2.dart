@@ -74,6 +74,7 @@ final _m2Style = Style(
     ),
 
     // 导航与容器
+    Tokens.tabs: const Style(minWidth: 90, maxWidth: 264, minHeight: 48),
     Tokens.appBar: const AppBarThemeData(centerTitle: false, statusBarShadow: true, elevation: 4),
     Tokens.groupBox: const GroupBoxThemeData(
       titleStyle: .new(

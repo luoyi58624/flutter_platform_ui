@@ -221,9 +221,9 @@ class _TasksState extends HostWindowState<HostTasks> {
             crossAxisAlignment: .stretch,
             children: [
               if (box.maxHeight > 165) _commands(),
-              WinTabs<_Tab>(
+              Tabs<_Tab>(
                 value: _tab,
-                onChanged: _changeTab,
+                onChanged: (next) => _changeTab(next!),
                 tabs: [
                   for (final page in _Tab.values)
                     .new(

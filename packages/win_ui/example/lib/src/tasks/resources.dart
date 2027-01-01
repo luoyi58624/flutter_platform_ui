@@ -344,9 +344,9 @@ class _ResourcesState extends State<ResourcesApp> {
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(5, 3, 5, 0),
-                  child: WinTabs<MonitorPage>(
+                  child: Tabs<MonitorPage>(
                     value: page,
-                    onChanged: _changePage,
+                    onChanged: (next) => _changePage(next!),
                     tabs: [
                       for (final p in MonitorPage.values)
                         TabItem(

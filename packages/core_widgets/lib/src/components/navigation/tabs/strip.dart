@@ -8,14 +8,14 @@ extension _TabsStrip<T> on TabsState<T> {
     child: LayoutBuilder(
       builder: (context, constraints) {
         if (widget.tabs.isEmpty) return const SizedBox.shrink();
+        _available = constraints.maxWidth;
+        assert(minTabWidth > 0 && minTabWidth.isFinite && _maxTabWidth >= minTabWidth);
         final wide =
-            widget.equalWidth &&
-            constraints.hasBoundedWidth &&
-            constraints.maxWidth >= widget.tabs.length * widget.minTabWidth;
-        final indicator = active == null ? null : widget.buildIndicator(context, active);
+            equalWidth && constraints.hasBoundedWidth && constraints.maxWidth >= widget.tabs.length * minTabWidth;
+        final indicator = active == null ? null : buildIndicator(context, active);
         final animated = indicator != null || widget.controller != null;
         final group = SizedBox(
-          width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
+          width: wide ? math.min(constraints.maxWidth, widget.tabs.length * _maxTabWidth) : null,
           child: ButtonGroup<T?>.single(
             mandatory: true,
             inheritTheme: false,
@@ -42,7 +42,7 @@ extension _TabsStrip<T> on TabsState<T> {
                 _range = range;
                 _reveal(active?.value);
               }
-              return widget.buildViewport(context, child!);
+              return buildViewport(context, child!);
             },
           ),
           children: [
@@ -68,13 +68,13 @@ extension _TabsStrip<T> on TabsState<T> {
   );
 
   Style _tabStyle(BuildContext context, TabItemState<T> tab) {
-    final style = tab.item.style ?? widget.tabStyle ?? widget.tabStyleBuilder?.call(context, tab) ?? _defaultTabStyle;
-    return style.copyWith(
-      minWidth: style.minWidth ?? widget.minTabWidth,
-      maxWidth: style.maxWidth ?? widget.maxTabWidth,
-      minHeight: style.minHeight ?? widget.minTabHeight,
-      alignment: style.alignment ?? Alignment.center,
-      userSelect: style.userSelect ?? UserSelect.none,
+    final item = tab.item.style ?? widget.tabStyle ?? _style.merge(buildTabStyle(context, tab));
+    return item.copyWith(
+      minWidth: tab.item.style?.minWidth ?? minTabWidth,
+      maxWidth: tab.item.style?.maxWidth ?? _maxTabWidth,
+      minHeight: item.minHeight ?? _style.minHeight,
+      alignment: item.alignment ?? Alignment.center,
+      userSelect: item.userSelect ?? UserSelect.none,
     );
   }
 
@@ -101,12 +101,12 @@ extension _TabsStrip<T> on TabsState<T> {
       },
     );
     Widget build(BuildContext context, [double? progress]) {
-      final tab = TabItemState<T>(
+      final TabItemState<T> tab = (
         item: item,
         index: index,
         selected: row.selected,
         disabled: row.disabled,
-        progress: progress,
+        progress: progress ?? (row.selected ? 1 : 0),
       );
       final button = Div(
         key: row.key,
@@ -119,10 +119,10 @@ extension _TabsStrip<T> on TabsState<T> {
         event: event,
         child: row.child,
       );
-      return widget.tabBuilder?.call(context, tab, button) ?? button;
+      return buildTab(context, tab, button);
     }
 
-    if (!animated || row.disabled || (widget.tabStyleBuilder == null && widget.tabBuilder == null)) {
+    if (!animated || row.disabled) {
       return KeyedSubtree(key: key, child: build(context));
     }
     // 只更新滑块途经的相邻标题，其余标题沿用同一份子树。

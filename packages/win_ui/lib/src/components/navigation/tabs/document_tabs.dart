@@ -2,29 +2,31 @@ part of 'index.dart';
 
 /// 文档式页签栏：按可用宽度均分，标题溢出后滚动，支持中键关闭和同栏拖动排序。
 ///
-/// 与 [WinTabs] 使用相同的 [base.TabItem]、键盘导航和正文保活规则。
+/// 与 [base.Tabs] 使用相同的 [base.TabItem]、键盘导航和正文保活规则。
 /// 列表、选中项和关闭确认由调用者控制；不提供回调时隐藏对应按钮或禁用重排。
 class const WinDocumentTabs<T extends Object>({
   super.key,
-  required final List<base.TabItem<T>> tabs,
-  final T? value,
-  final ValueChanged<T>? onChanged,
+  required super.tabs,
+  super.value,
+  super.onChanged,
   final VoidCallback? onAdd,
   final ValueChanged<T>? onClose,
 
   /// 第二个参数是移动后的最终索引。仅接受本栏内的来源，不跨窗口传送内容。
   final void Function(T value, int index)? onReorder,
-  final bool keepAlive = true,
-  final bool autofocus = false,
+  super.keepAlive,
+  super.autofocus,
   final String addLabel = '新建标签页',
-}) extends StatefulWidget {
+}) extends base.Tabs<T> {
   @override
-  State<WinDocumentTabs<T>> createState() => _DocumentTabs<T>();
+  base.TabsState<T> createState() => _DocumentTabs<T>();
 }
 
 typedef _TabMove<T extends Object> = ({_DocumentTabs<T> owner, T value});
 
-class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
+class _DocumentTabs<T extends Object> extends base.TabsState<T> {
+  WinDocumentTabs<T> get _document => widget as WinDocumentTabs<T>;
+
   static const _maximum = 235.0;
   static const _addWidth = 38.0;
   late ControlSkin skin;
@@ -34,114 +36,117 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
   Color get face => Color(skin.dark ? 0xff202020 : 0xffdee1e6);
 
   @override
-  Widget build(BuildContext context) {
+  core.Style buildDefaultStyle() {
     skin = ControlSkin.of(context);
     height = math.max(34.0, MediaQuery.textScalerOf(context).scale(13) * 1.3 + 10);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final closing = widget.onClose != null;
-    final tabs = base.Tabs<T>(
-      tabs: widget.tabs,
-      value: widget.value,
-      onChanged: (v) {
-        if (v != null) widget.onChanged?.call(v);
-      },
-      keepAlive: widget.keepAlive,
-      autofocus: widget.autofocus,
-      minTabWidth: 112,
-      maxTabWidth: _maximum,
-      minTabHeight: height,
-      stripBuilder: _strip,
-      tabStyleBuilder: (context, tab) => core.Style(
-        height: height,
-        alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
-        padding: EdgeInsets.only(left: rtl && closing ? 30 : 11, right: !rtl && closing ? 30 : 11),
-        bgColor: tab.selected ? skin.paper : face,
-        color: skin.ink,
-        fontSize: 13,
-        lineHeight: 1.28,
-        maxLines: 1,
-        textOverflow: .ellipsis,
-        cursor: SystemMouseCursors.basic,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-        border: tab.selected && skin.contrast ? core.Border.all(borderColor: skin.ink) : null,
-        onHover: tab.selected ? null : core.Style(bgColor: Color(skin.dark ? 0xff383838 : 0xffeef1f5)),
-        onDisabled: const core.Style(opacity: .44),
-        onFocusVisible: core.Style(outline: skin.focus.outline?.copyWith(outlineOffset: -3)),
-      ),
-      tabBuilder: (context, tab, row) {
-        final item = tab.item;
-        final label = _label(item, tab.index);
-        final movable = !item.disabled && widget.onReorder != null;
-        Widget button = WinTooltip(message: label, child: row);
-        if (movable) button = _drag(item.value, label, button);
-        if (closing && !item.disabled) {
-          button = Div(
-            event: .new(
-              onPointerDown: (e) {
-                if (e.buttons == kMiddleMouseButton) widget.onClose?.call(item.value);
-              },
-            ),
-            child: Stack(
-              fit: StackFit.passthrough,
-              children: [
-                button,
-                PositionedDirectional(
-                  end: 4,
-                  top: (height - 22) / 2,
-                  child: WinCommandButton(
-                    width: 22,
-                    height: 22,
-                    tooltip: '关闭标签页',
-                    semanticLabel: '关闭 $label',
-                    onPressed: () => widget.onClose?.call(item.value),
-                    child: WinIcon(.close, size: 11, color: skin.ink),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
-        // tabBar 只能直接包含 tab；把右侧关闭按钮合并为同一页签的辅助动作，
-        // 复用基础控件的激活回调，读屏不会把按钮当成第二个标签。
-        return Div(
-          semantics: .new(
-            container: true,
-            properties: .new(
-              role: .tab,
-              enabled: !item.disabled,
-              selected: tab.selected,
-              label: label,
-              focused: item.disabled ? null : row.focusNode?.hasFocus,
-              onTap: item.disabled ? null : row.semantics?.properties.onTap,
-              customSemanticsActions: closing && !item.disabled
-                  ? {const CustomSemanticsAction(label: '关闭标签页'): () => widget.onClose?.call(item.value)}
-                  : null,
-            ),
-          ),
-          child: ExcludeSemantics(child: button),
-        );
-      },
+    final rtl = Directionality.of(context) == .rtl;
+    final closing = _document.onClose != null;
+    return .new(
+      minWidth: 112,
+      maxWidth: _maximum,
+      minHeight: height,
+      height: height,
+      alignment: rtl ? .centerRight : .centerLeft,
+      padding: .only(left: rtl && closing ? 30 : 11, right: !rtl && closing ? 30 : 11),
+      color: skin.ink,
+      fontSize: 13,
+      lineHeight: 1.28,
+      maxLines: 1,
+      textOverflow: .ellipsis,
+      cursor: SystemMouseCursors.basic,
+      borderRadius: const .vertical(top: .circular(6)),
+      onDisabled: const .new(opacity: .44),
+      onFocusVisible: .new(outline: skin.focus.outline?.copyWith(outlineOffset: -3)),
     );
+  }
+
+  @override
+  core.Style buildTabStyle(BuildContext context, base.TabItemState<T> tab) => .new(
+    bgColor: tab.selected ? skin.paper : face,
+    border: tab.selected && skin.contrast ? .all(borderColor: skin.ink) : null,
+    onHover: tab.selected ? null : .new(bgColor: .new(skin.dark ? 0xff383838 : 0xffeef1f5)),
+  );
+
+  @override
+  Widget buildTab(BuildContext context, base.TabItemState<T> tab, Div row) {
+    final closing = _document.onClose != null;
+    final item = tab.item;
+    final label = _label(item, tab.index);
+    final movable = !item.disabled && _document.onReorder != null;
+    Widget button = WinTooltip(message: label, child: row);
+    if (movable) button = _drag(item.value, label, button);
+    if (closing && !item.disabled) {
+      button = Div(
+        event: .new(
+          onPointerDown: (e) {
+            if (e.buttons == kMiddleMouseButton) _document.onClose?.call(item.value);
+          },
+        ),
+        child: Stack(
+          fit: .passthrough,
+          children: [
+            button,
+            PositionedDirectional(
+              end: 4,
+              top: (height - 22) / 2,
+              child: WinCommandButton(
+                width: 22,
+                height: 22,
+                tooltip: '关闭标签页',
+                semanticLabel: '关闭 $label',
+                onPressed: () => _document.onClose?.call(item.value),
+                child: WinIcon(.close, size: 11, color: skin.ink),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    // tabBar 只能直接包含 tab；把右侧关闭按钮合并为同一页签的辅助动作，
+    // 复用基础控件的激活回调，读屏不会把按钮当成第二个标签。
+    return Div(
+      semantics: .new(
+        container: true,
+        properties: .new(
+          role: .tab,
+          enabled: !item.disabled,
+          selected: tab.selected,
+          label: label,
+          focused: item.disabled ? null : row.focusNode?.hasFocus,
+          onTap: item.disabled ? null : row.semantics?.properties.onTap,
+          customSemanticsActions: closing && !item.disabled
+              ? {const CustomSemanticsAction(label: '关闭标签页'): () => _document.onClose?.call(item.value)}
+              : null,
+        ),
+      ),
+      child: ExcludeSemantics(child: button),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = super.build(context);
     // 仅显示栏时保留可拖动的标题空白，有正文则与窗口同宽。
     if (widget.tabs.any((t) => t.child != null)) return tabs;
     return Div(
-      style: .new(maxWidth: widget.tabs.length * _maximum + (widget.onAdd == null ? 0 : _addWidth)),
+      style: .new(maxWidth: widget.tabs.length * _maximum + (_document.onAdd == null ? 0 : _addWidth)),
       child: tabs,
     );
   }
 
-  Widget _strip(BuildContext context, Widget strip) => Div(
+  @override
+  Widget buildStrip(BuildContext context, Widget strip) => Div(
     style: .new(bgColor: face),
     child: LayoutBuilder(
       builder: (context, box) {
-        final add = widget.onAdd == null || box.maxWidth < 100 && widget.tabs.isNotEmpty
+        final add = _document.onAdd == null || box.maxWidth < 100 && widget.tabs.isNotEmpty
             ? 0.0
             : math.min(_addWidth, box.maxWidth);
         final width = math.min(box.maxWidth - add, widget.tabs.length * _maximum);
         final compact = widget.tabs.isNotEmpty && width < (widget.tabs.length > 1 ? 158 : 112);
         return Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: .min,
+          crossAxisAlignment: .end,
           children: [
             SizedBox(
               width: width,
@@ -154,8 +159,8 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
               WinCommandButton(
                 width: add,
                 height: height,
-                tooltip: widget.addLabel,
-                onPressed: widget.onAdd,
+                tooltip: _document.addLabel,
+                onPressed: _document.onAdd,
                 child: WinIcon(.add, size: 15, color: skin.ink),
               ),
           ],
@@ -167,9 +172,8 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
   /// 标题栏只剩一小段空间时不把半个页签挤在两个滚动按钮之间。
   /// 摘要菜单仍写回同一个 TabsState，切换宽度不会重建正文或丢失未受控选择。
   Widget _picker(BuildContext context, double width, bool includeAdd) {
-    final owner = context.findAncestorStateOfType<base.TabsState<T>>()!;
     final items = widget.tabs;
-    final index = items.indexWhere((item) => item.value == owner.effectiveValue);
+    final index = items.indexWhere((item) => item.value == effectiveValue);
     final current = index < 0 ? null : items[index];
     final title = current == null ? '标签页' : _label(current, index);
     return WinMenuButton(
@@ -178,7 +182,7 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
       chevron: width >= 65,
       tooltip: '选择标签页',
       semanticLabel: title,
-      style: core.Style(bgColor: skin.paper, padding: width >= 65 ? const EdgeInsets.symmetric(horizontal: 6) : null),
+      style: core.Style(bgColor: skin.paper, padding: width >= 65 ? const .symmetric(horizontal: 6) : null),
       items: [
         for (final (i, item) in items.indexed)
           MenuItem(
@@ -186,12 +190,16 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
             selected: index == i,
             disabled: item.disabled,
             onPressed: () {
-              if (owner.mounted) owner.setValue(item.value);
+              if (mounted) setValue(item.value);
             },
           ),
-        if (includeAdd && widget.onAdd != null) MenuItem(title: widget.addLabel, onPressed: widget.onAdd),
-        if (current != null && widget.onClose != null)
-          MenuItem(title: '关闭当前标签页', disabled: current.disabled, onPressed: () => widget.onClose?.call(current.value)),
+        if (includeAdd && _document.onAdd != null) MenuItem(title: _document.addLabel, onPressed: _document.onAdd),
+        if (current != null && _document.onClose != null)
+          MenuItem(
+            title: '关闭当前标签页',
+            disabled: current.disabled,
+            onPressed: () => _document.onClose?.call(current.value),
+          ),
       ],
       child: width < 65
           ? const WinIcon(.list)
@@ -208,7 +216,7 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
     onAcceptWithDetails: (event) {
       final index = widget.tabs.indexWhere((item) => item.value == value);
       if (index < 0 || !widget.tabs.any((item) => item.value == event.data.value && !item.disabled)) return;
-      widget.onReorder?.call(event.data.value, index);
+      _document.onReorder?.call(event.data.value, index);
     },
     builder: (context, moves, _) => Div(
       style: .new(
@@ -227,7 +235,7 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
             padding: const .symmetric(horizontal: 10),
             bgColor: skin.paper,
             border: .all(borderColor: skin.accent),
-            boxShadow: const [core.BoxShadow(color: .new(0x30000000), blurRadius: 8)],
+            boxShadow: const [.new(color: .new(0x30000000), blurRadius: 8)],
           ),
           child: Text(
             label,

@@ -34,11 +34,13 @@ class const TabPages({super.key}) extends HookWidget {
     return Column(
       mainAxisSize: .min,
       children: [
-        AndroidTabs<String>(
+        Tabs<String>(
           controller: pages,
           equalWidth: false,
           centerActive: true,
-          showArrows: true,
+          style: .new(
+            vars: {Tokens.tabs: AndroidTabsThemeData(showArrows: true)},
+          ),
           tabs: [for (final name in stations) .new(value: name, label: name)],
         ),
         SizedBox(

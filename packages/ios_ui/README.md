@@ -18,7 +18,7 @@
 | [`IosColorWell`、`IosColorPicker`](../../docs/docs/ios_ui/color_picker.md) | 确认式色井、内嵌色板、光谱和通道编辑 |
 | [`IosPageView`、`IosPageControl`、`PageDriver`](../../docs/docs/ios_ui/pages.md) | 按需构建、页码进度和拖动圆点翻页 |
 | [`Slider.range`](../../docs/docs/ios_ui/range_slider.md) | 双端点、交换与延迟提交 |
-| [`IosTabs`、`TabItem`](../../docs/docs/ios_ui/tabs.md) | 页内滑选、标题滚动与正文保活 |
+| [`Tabs`、`TabItem`](../../docs/docs/ios_ui/tabs.md) | 页内滑选、标题滚动与正文保活 |
 | [`IosProgressView`](../../docs/docs/ios_ui/progress.md) | 已知与未知进度、缓冲、环形读数 |
 | [`IosLabel`、`IosContentUnavailableView`](../../docs/docs/ios_ui/feedback.md) | 图文标签、可恢复的空状态和无搜索结果 |
 | [`IosBanner`、`IosToast`](../../docs/docs/ios_ui/feedback.md) | 带命令的应用内通知和轻提示 |

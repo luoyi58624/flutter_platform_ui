@@ -143,7 +143,7 @@ class Tokens {
   /// 条形和环形进度的样式（Style）。
   static const progress = #progress;
 
-  /// 页签容器样式（Style）。
+  /// 单个页签的尺寸与外观（Style），容器由 Tabs.style 指定。
   static const tabs = #tabs;
 
   /// 顶栏样式和标题布局（AppBarThemeData）。

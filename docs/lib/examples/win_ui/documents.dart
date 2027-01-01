@@ -45,7 +45,7 @@ class WinDocumentsExample extends HookWidget {
         Expanded(
           child: WinDocumentTabs<int>(
             value: current.value,
-            onChanged: (id) => current.value = id,
+            onChanged: (id) => current.value = id!,
             onAdd: add,
             onClose: ids.value.length > 1 ? close : null,
             tabs: [

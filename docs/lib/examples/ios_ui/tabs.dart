@@ -34,8 +34,10 @@ class _Trips extends HookWidget {
         mainAxisSize: .min,
         spacing: 20,
         children: [
-          IosTabs<int>(
-            followFinger: follow.value,
+          Tabs<int>(
+            style: .new(
+              vars: {Tokens.tabs: IosTabsThemeData(followFinger: follow.value)},
+            ),
             contentStyle: const .new(padding: .only(top: 16)),
             tabs: const [
               .new(value: 1, label: 'Today', child: _Trip('Kyoto')),

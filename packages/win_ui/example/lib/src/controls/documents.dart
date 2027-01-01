@@ -42,7 +42,7 @@ class _Documents extends State<DocumentSample> {
     children: [
       WinDocumentTabs<_Page>(
         value: _active,
-        onChanged: (v) => setState(() => _active = v),
+        onChanged: (v) => setState(() => _active = v!),
         onAdd: _add,
         onClose: _close,
         onReorder: (page, index) => setState(() {
@@ -67,9 +67,9 @@ class _Documents extends State<DocumentSample> {
             ),
         ],
       ),
-      WinTabs<int>(
+      Tabs<int>(
         value: _panel,
-        onChanged: (v) => setState(() => _panel = v),
+        onChanged: (v) => setState(() => _panel = v!),
         tabs: [
           .new(
             value: 0,

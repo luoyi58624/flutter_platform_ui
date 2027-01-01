@@ -52,11 +52,11 @@ class _TabsExampleState extends State<TabsExample> {
             crossAxisAlignment: .stretch,
             spacing: 12,
             children: [
-              AndroidTabs<String>(
+              Tabs<String>(
                 controller: _pages,
                 equalWidth: false,
                 centerActive: _center,
-                showArrows: _arrows,
+                style: .new(vars: {Tokens.tabs: AndroidTabsThemeData(showArrows: _arrows)}),
                 tabs: [for (final station in _stations) .new(value: station.$1, label: station.$1)],
               ),
               SizedBox(
@@ -130,7 +130,7 @@ class _TabsExampleState extends State<TabsExample> {
 
   Widget _draft() => MyCard(
     title: '活动公告',
-    child: AndroidTabs<int>(
+    child: Tabs<int>(
       contentStyle: const .new(padding: .only(top: 16)),
       // 预览也会保活。每次切入才取当前正文，不让隐藏的预览随每个按键重建。
       onChanged: (tab) {

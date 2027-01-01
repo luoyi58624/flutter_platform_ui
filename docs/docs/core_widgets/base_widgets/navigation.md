@@ -22,7 +22,7 @@
 
 单独使用标题栏时，省略 `TabItem.child`，让 `Tabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共享一个 `PageDriver`。标题与页面按下标对应，`value` 和 `onChanged` 仍使用业务值。
 
-拖动时，标题滚动和 `indicator` 的位置跟随小数页码。在 `tabStyleBuilder` 中用 `tab.progress` 在普通色和选中色之间插值。拖到两页正中间时，两项的进度都是 0.5；`tab.selected` 仍表示实际选择，停稳后才报告新值。参见[可拖动的 Android 示例](../../android_ui/navigation#tab-pages)。
+拖动时，标题滚动和 `indicator` 的位置跟随小数页码。平台的 `TabsState.buildTabStyle` 用 `tab.progress` 在普通色和选中色之间插值。拖到两页正中间时，两项的进度都是 0.5；`tab.selected` 仍表示实际选择，停稳后才报告新值。参见[可拖动的 Android 示例](../../android_ui/navigation#tab-pages)。
 
 ## 自定义页面 · 顶栏与底部导航 {#scaffold}
 

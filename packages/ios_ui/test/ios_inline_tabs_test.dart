@@ -31,7 +31,7 @@ void main() {
       addTearDown(model.dispose);
       await tester.pumpWidget(
         host(
-          IosTabs<int>(
+          Tabs<int>(
             modelValue: model,
             onChanged: calls.add,
             tabs: [
@@ -99,9 +99,9 @@ void main() {
     final calls = <int?>[];
     await tester.pumpWidget(
       host(
-        IosTabs<int>(
+        Tabs<int>(
           autofocus: true,
-          followFinger: false,
+          style: .new(vars: {Tokens.tabs: IosTabsThemeData(followFinger: false)}),
           onChanged: calls.add,
           tabs: const [
             .new(value: 0, label: 'A'),
@@ -136,10 +136,10 @@ void main() {
     addTearDown(model.dispose);
     final calls = <int?>[];
     Widget tabs(double width, {int length = 5}) => host(
-      IosTabs<int>(
+      Tabs<int>(
         modelValue: model,
         onChanged: calls.add,
-        minTabWidth: 74,
+        tabStyle: const .new(minWidth: 74),
         tabs: [
           for (var i = 0; i < length; i++)
             .new(

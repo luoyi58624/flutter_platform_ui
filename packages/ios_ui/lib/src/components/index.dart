@@ -36,5 +36,5 @@ export 'navigation/page_control/index.dart' show IosPageControl, IosPageControlB
 export 'navigation/split_view/index.dart' show IosNavigationSplitView, IosSidebar, IosSidebarItem;
 export 'navigation/tab_bar/index.dart' show IosTabBar;
 export 'navigation/tab_scaffold/index.dart' show IosTabController, IosTabScaffold, IosTabView;
-export 'navigation/tabs/index.dart' show IosTabs;
+export 'navigation/tabs/index.dart' show IosTabsThemeData;
 export 'navigation/toolbar/index.dart' show IosToolbar, IosToolbarItem;

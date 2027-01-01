@@ -66,7 +66,7 @@ void main() {
     final calls = <int?>[];
     await tester.pumpWidget(
       host(
-        IosTabs<int>(
+        Tabs<int>(
           value: 1,
           onChanged: calls.add,
           tabs: const [

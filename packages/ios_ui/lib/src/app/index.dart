@@ -12,10 +12,11 @@ import '../components/form/choice/index.dart' show IosCheckboxState, IosRadioSta
 import '../components/form/form/index.dart' show IosFormItemState, IosFormState;
 import '../components/form/picker/index.dart' show IosPickerState, IosPickerThemeData, IosTimePickerState;
 import '../components/form/picker_field/index.dart' show IosDatePickerState;
-import '../components/form/text_field/index.dart' show IosInputState, IosInputThemeData;
 import '../components/form/slider/index.dart' show IosSliderState;
 import '../components/form/switch/index.dart' show IosSwitchState;
+import '../components/form/text_field/index.dart' show IosInputState, IosInputThemeData;
 import '../components/form/text_selection/index.dart';
+import '../components/navigation/tabs/index.dart' show IosTabsState;
 import 'theme.dart' show IosColors;
 
 export 'app.dart' show IosApp, IosScrollBehavior;
@@ -63,6 +64,9 @@ class IosComponents extends Components {
 
   @override
   IosInputState createInputState() => .new();
+
+  @override
+  IosTabsState<T> createTabsState<T>() => .new();
 
   @override
   IosListTileState createListTileState() => .new();
@@ -154,6 +158,7 @@ class IosComponents extends Components {
           padding: const .symmetric(horizontal: 16, vertical: 8),
         ),
         Tokens.iconButton: const IconButtonThemeData(size: 44, iconSize: 22, rounded: 22),
+        Tokens.tabs: const Style(minWidth: 68),
         Tokens.input: const IosInputThemeData(),
         Tokens.picker: const IosPickerThemeData(),
         Tokens.radio: const RadioThemeData(

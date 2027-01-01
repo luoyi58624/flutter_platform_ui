@@ -42,9 +42,9 @@
 
 从 `package:core_widgets/widgets.dart` 导入 `PageDriver` 和 `PageView`。把同一个实例传给两边的 `controller`，标题与页面按顺序一一对应。此时正文由 `PageView` 布局，给它明确的高度，省略 `TabItem.child`。无需在两个回调里互相改下标。
 
-- **标题宽度**：默认能放下时等分，不够时横向滚动。`equalWidth: false` 按内容排布，`minTabWidth`、`maxTabWidth` 限制单项宽度。还有余量时可用 `alignment: .center` 或 `.centerEnd`。
-- **滚动**：选中靠边的标题时，标题栏会自动滚动，尽量露出相邻项。`centerActive: true` 改为尽量居中，两端不留空白。`showArrows: true` 只在内容溢出且放得下按钮时显示箭头。
-- **指示条**：M2 是与当前页签等宽的 2 像素线，M3 是 3 像素圆角短线。`animationDuration` 控制点击切换的时长，拖动直接使用页面进度。用 `indicator` 自定义绘制，或用 `showIndicator: false` 隐藏。
+- **标题宽度**：默认能放下时等分，不够时横向滚动。`equalWidth: false` 按内容排布，`tabStyle.minWidth`、`tabStyle.maxWidth` 限制单项宽度。还有余量时可用 `alignment: .center` 或 `.centerEnd`。
+- **滚动**：选中靠边的标题时，标题栏会自动滚动，尽量露出相邻项。`centerActive: true` 改为尽量居中，两端不留空白。在 `Tokens.tabs` 中设置 `AndroidTabsThemeData(showArrows: true)`， 只在内容溢出且放得下按钮时显示箭头。
+- **指示条**：M2 是与当前页签等宽的 2 像素线，M3 是 3 像素圆角短线。`animationDuration` 控制点击切换的时长，拖动直接使用页面进度。用 `indicator` 自定义绘制，或用 `AndroidTabsThemeData(showIndicator: false)` 隐藏。
 - **选中值**：`initialPage` 从 0 起算，显式 `value` 或 `modelValue` 优先。点击直接选中目标；拖动停稳后才通过页签的 `onChanged` 报告业务值。控制器由创建方释放。
 
 画廊的「数据展示 → 标签页」可以开关居中与箭头，切换 M2 / M3 时会保留当前频道。

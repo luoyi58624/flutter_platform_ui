@@ -19,7 +19,7 @@ void main() {
   ];
 
   testWidgets('48 高、14/500/1.25 字样，激活后更新旧版进度内容', (tester) async {
-    await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 360, child: AndroidTabs<int>(tabs: tabs))));
+    await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 360, child: Tabs<int>(tabs: tabs))));
     expect(tester.getSize(row('A')), Size(120, 48));
     final style = tester.widget<Div>(row('A')).style!;
     final vars = Div.of(tester.element(row('A')));
@@ -48,7 +48,7 @@ void main() {
             child: Column(
               mainAxisSize: .min,
               children: [
-                AndroidTabs<int>(
+                Tabs<int>(
                   controller: pages,
                   onChanged: changes.add,
                   tabs: const [
@@ -125,7 +125,7 @@ void main() {
             key: frame,
             child: SizedBox(
               width: 360,
-              child: AndroidTabs<int>(
+              child: Tabs<int>(
                 modelValue: active,
                 tabs: const [
                   .new(value: 1, label: 'A'),
@@ -184,7 +184,7 @@ void main() {
   }
 
   testWidgets('触摸按下和松开时只有波纹，不在最短按压时长结束时闪动整块底色', (tester) async {
-    await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 360, child: AndroidTabs<int>(tabs: tabs))));
+    await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 360, child: Tabs<int>(tabs: tabs))));
     final target = row('B');
     final waves = find.descendant(
       of: find.ancestor(of: target, matching: find.byType(Stack)).first,
@@ -211,7 +211,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 360,
-          child: AndroidTabs<int>(
+          child: Tabs<int>(
             tabs: tabs,
             tabStyle: const .new(onTap: .new(bgColor: custom)),
           ),
@@ -225,11 +225,11 @@ void main() {
     for (final dark in [false, true]) {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          SizedBox(width: 360, child: AndroidTabs<int>(tabs: tabs)),
+          SizedBox(width: 360, child: Tabs<int>(tabs: tabs)),
           brightness: dark ? .dark : .light,
         ),
       );
-      final vars = Div.of(tester.element(find.byType(AndroidTabs<int>)));
+      final vars = Div.of(tester.element(find.byType(Tabs<int>)));
       final inactive = tester.widget<Div>(row('B')).style!;
       expect(inactive.color, vars.currentColor.withValues(alpha: .60));
       expect(inactive.fontSize, 14);
@@ -245,7 +245,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 360,
-          child: AndroidTabs<int>(tabs: tabs, tabStyle: const .new(fontSize: 16)),
+          child: Tabs<int>(tabs: tabs, tabStyle: const .new(fontSize: 16)),
         ),
       ),
     );
@@ -262,15 +262,13 @@ void main() {
   });
 
   testWidgets('宽屏每项不超 264，窄屏不低于 90，RTL 键盘可揭示并激活末项', (tester) async {
-    await tester.pumpWidget(
-      AndroidTestHost.build(SizedBox(width: 700, child: AndroidTabs<int>(tabs: tabs.take(2).toList()))),
-    );
+    await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 700, child: Tabs<int>(tabs: tabs.take(2).toList()))));
     expect(tester.getSize(row('A')).width, 264);
     await tester.pumpWidget(
       AndroidTestHost.build(
         SizedBox(
           width: 240,
-          child: AndroidTabs<int>(
+          child: Tabs<int>(
             autofocus: true,
             tabs: [
               for (var i = 0; i < 7; i++)
@@ -304,7 +302,7 @@ void main() {
           data: MediaQueryData(textScaler: TextScaler.linear(2)),
           child: SizedBox(
             width: 240,
-            child: AndroidTabs<int>(
+            child: Tabs<int>(
               tabs: [
                 TabItem(
                   value: 1,

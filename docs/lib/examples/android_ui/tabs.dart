@@ -24,7 +24,7 @@ class AndroidTabsExample extends HookWidget {
     // #region usage
     final text = useState('See you Saturday!');
 
-    return AndroidTabs<int>(
+    return Tabs<int>(
       contentStyle: const .new(padding: .all(12)),
       tabs: [
         .new(

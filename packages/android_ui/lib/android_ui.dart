@@ -29,6 +29,7 @@ export 'package:core_widgets/base_widgets.dart'
         TagGroup,
         Tree,
         Table,
+        Tabs,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -194,7 +195,7 @@ export 'src/components/form/input/index.dart' show AndroidInputThemeData;
 export 'src/components/layout/app_bar/index.dart' show AndroidAppBar;
 export 'src/components/layout/bottom_tab_bar/index.dart' show AndroidBottomTabBar;
 export 'src/components/mobile/floating_toolbar/index.dart' show AndroidFloatingToolbar;
-export 'src/components/navigation/tabs/index.dart' show AndroidTabs;
+export 'src/components/navigation/tabs/index.dart' show AndroidTabsThemeData;
 export 'src/components/overlays/context_menu/index.dart' show AndroidContextMenu;
 export 'src/components/overlays/menu_style.dart' show AndroidMenuStyle;
 export 'src/components/overlays/transitions.dart' show AndroidMenuTransitions;

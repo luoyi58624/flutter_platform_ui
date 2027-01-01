@@ -11,6 +11,32 @@ class _Pages extends PageDriver {
   bool get observed => hasListeners;
 }
 
+/// 只观察平台收到的连续进度，不改变标题的交互行为。
+class _ObservedTabs extends Tabs<String> {
+  const _ObservedTabs({
+    required super.tabs,
+    super.equalWidth,
+    super.centerActive,
+    super.controller,
+    super.onChanged,
+    super.indicator,
+    required this.progress,
+  });
+
+  final Map<int, double> progress;
+
+  @override
+  TabsState<String> createState() => _ObservedState();
+}
+
+class _ObservedState extends TabsState<String> {
+  @override
+  Widget buildTab(BuildContext context, TabItemState<String> tab, Div row) {
+    (widget as _ObservedTabs).progress[tab.index] = tab.progress;
+    return row;
+  }
+}
+
 void main() {
   Finder row(int id) =>
       find.byWidgetPredicate((w) => w is Div && w.child == 'T$id' && w.semantics?.properties.role == SemanticsRole.tab);
@@ -100,16 +126,13 @@ void main() {
         host(
           pages,
           direction: direction,
-          strip: Tabs<String>(
+          strip: _ObservedTabs(
             tabs: tabs,
             equalWidth: false,
             centerActive: true,
             controller: pages,
             onChanged: changes.add,
-            tabBuilder: (_, tab, row) {
-              progress[tab.index] = tab.progress;
-              return row;
-            },
+            progress: progress,
             indicator: (_, rect) => line = rect,
           ),
         ),

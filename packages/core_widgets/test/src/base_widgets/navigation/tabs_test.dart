@@ -8,6 +8,23 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/el_test_app.dart';
 
+class _DecoratedTabs extends Tabs<int> {
+  const _DecoratedTabs({required super.tabs, super.autofocus});
+
+  @override
+  TabsState<int> createState() => _DecoratedState();
+}
+
+class _DecoratedState extends TabsState<int> {
+  @override
+  Widget buildStrip(BuildContext context, Widget strip) => Row(
+    children: [
+      Expanded(child: strip),
+      const SizedBox(width: 76),
+    ],
+  );
+}
+
 void main() {
   Finder row(String label) =>
       find.byWidgetPredicate((w) => w is Div && w.child == label && w.semantics?.properties.role == SemanticsRole.tab);
@@ -162,7 +179,7 @@ void main() {
         ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(platform: .windows),
           child: const Tabs<int>(
-            maxTabWidth: 264,
+            tabStyle: .new(maxWidth: 264),
             tabs: [
               .new(value: 1, label: '草稿'),
               .new(value: 2, label: '预览'),
@@ -235,7 +252,7 @@ void main() {
     Widget scene(double width) => host(
       Tabs<int>(
         autofocus: true,
-        minTabWidth: 90,
+        tabStyle: const .new(minWidth: 90),
         tabs: [
           for (var i = 0; i < 6; i++)
             TabItem(
@@ -298,7 +315,7 @@ void main() {
     Widget stage(double width, int value) => host(
       Tabs<int>(
         value: value,
-        minTabWidth: 32,
+        tabStyle: const .new(minWidth: 32),
         equalWidth: false,
         tabs: const [
           TabItem(value: 1, label: 'A'),
@@ -357,14 +374,8 @@ void main() {
     final panel = GlobalKey();
     await tester.pumpWidget(
       host(
-        Tabs<int>(
+        _DecoratedTabs(
           autofocus: true,
-          stripBuilder: (_, strip) => Row(
-            children: [
-              Expanded(child: strip),
-              const SizedBox(width: 76),
-            ],
-          ),
           tabs: [
             for (int i = 0; i < 4; ++i)
               TabItem(

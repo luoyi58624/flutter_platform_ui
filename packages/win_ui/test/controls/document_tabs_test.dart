@@ -24,7 +24,7 @@ void main() {
           value: current,
           autofocus: true,
           tabs: [for (final id in order) TabItem(value: id, label: '文档$id', child: Text('正文$id'))],
-          onChanged: (id) => refresh(() => current = id),
+          onChanged: (id) => refresh(() => current = id!),
           onAdd: () => refresh(() {
             current = order.last + 1;
             order.add(current);

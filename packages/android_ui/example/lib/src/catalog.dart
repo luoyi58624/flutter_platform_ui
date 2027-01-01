@@ -124,7 +124,7 @@ class Exhibit {
       maxWidth: 600,
       extra: (id: 'list_settings', title: '行程详情', page: ListSettingsExample()),
     ),
-    Exhibit('数据展示', 'tabs', '标签页', 'AndroidTabs', Icons.tab, TabsExample()),
+    Exhibit('数据展示', 'tabs', '标签页', 'Tabs', Icons.tab, TabsExample()),
     Exhibit('数据展示', 'tag', '标签', 'Tag', Icons.label_outline, TagExample()),
     Exhibit('数据展示', 'table', '表格', 'Table', Icons.table_chart, TableExample()),
     Exhibit('数据展示', 'tree', '树形控件', 'Tree', Icons.account_tree, TreeExample()),

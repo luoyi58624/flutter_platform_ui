@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Components, TabItem;
+import 'package:core_widgets/base_widgets.dart' show Button, Components, TabItem, Tabs;
 import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
@@ -147,11 +147,11 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
               height: widget.height,
               child: LayoutBuilder(
                 builder: (context, box) {
-                  final extent = math.max(0.0, box.maxHeight - WinTabs.stripHeightOf(context) - 1);
-                  return WinTabs<T>(
+                  final extent = math.max(0.0, box.maxHeight - WinTabsState.stripHeightOf(context) - 1);
+                  return Tabs<T>(
                     value: _current,
                     onChanged: (value) => setState(() => selected = value),
-                    contentStyle: const Style(padding: EdgeInsets.zero),
+                    contentStyle: const .new(padding: .zero),
                     tabs: [
                       for (final page in widget.tabs)
                         TabItem(

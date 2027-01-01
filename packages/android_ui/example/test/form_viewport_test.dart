@@ -125,7 +125,7 @@ void main() {
                 '甲': [RequiredFormRule(message: '请补充甲组姓名')],
                 '乙': [RequiredFormRule(message: '请确认乙组姓名')],
               },
-              child: AndroidTabs<int>(
+              child: Tabs<int>(
                 modelValue: tabs,
                 tabs: [
                   TabItem(value: 0, label: '甲组', child: pane('甲', first)),

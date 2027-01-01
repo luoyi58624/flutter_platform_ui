@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' as base show TabItem, Tabs, TabsState;
+import 'package:core_widgets/base_widgets.dart' as base show TabItem, TabItemState, Tabs, TabsState;
 import 'package:core_widgets/cores.dart' show Div, MenuItem, Positioned, Scroll, ScrollState, Stack, Text;
-import 'package:core_widgets/style.dart' as core show Border, BorderSide, BoxShadow, Style;
+import 'package:core_widgets/style.dart' as core show BorderSide, Style;
 import 'package:flutter/gestures.dart' show PointerScrollEvent, kMiddleMouseButton;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -17,104 +17,94 @@ import '../../basic/symbol/index.dart';
 part 'document_tabs.dart';
 part 'scroll_strip.dart';
 
-/// 经典属性页的页签栏，按标题宽度排列。选中页与正文连成一体。
-///
-/// [tabs] 各项的 value 必须唯一。可传入正文由基础页签按需挂载；也可只提供标题，
-/// 让窗口在 [onChanged] 中切换下方的独立客户区。方向键只移动焦点，回车或空格激活。
-class const WinTabs<T extends Object>({
-  super.key,
-  required final List<base.TabItem<T>> tabs,
-  final T? value,
-  final ValueChanged<T>? onChanged,
-  final bool keepAlive = true,
-  final bool disabled = false,
-  final bool autofocus = false,
-  final core.Style? contentStyle,
-}) extends StatelessWidget {
-  /// 页签标题栏所占高度，供固定高度的属性页计算可滚动正文尺寸。
+/// 经典属性页的页签按内容排列，选中标题与正文连成一体。
+class WinTabsState<T> extends base.TabsState<T> {
+  /// 供属性表给正文预留精确高度。
   static double stripHeightOf(BuildContext context) =>
       (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(12) * 1.25 + 7;
 
+  late double _height;
+  late core.BorderSide _side;
+  late ControlSkin _skin;
+
   @override
-  Widget build(BuildContext context) {
-    final skin = ControlSkin.of(context);
-    final edge = Color(skin.dark ? 0xff555555 : 0xffacacac);
-    final side = core.BorderSide(borderColor: edge);
-    final face = Color(skin.dark ? 0xff383838 : 0xfff0f0f0);
-    final paper = skin.paper;
-    final h = stripHeightOf(context);
-    final body = tabs.any((item) => item.child != null);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final group = base.Tabs<T>(
-      value: value,
-      tabs: tabs,
-      keepAlive: keepAlive,
-      disabled: disabled,
-      autofocus: autofocus,
-      equalWidth: false,
-      minTabWidth: 30,
-      minTabHeight: h - 2,
-      maxTabWidth: 288,
-      stripBuilder: tabs.isEmpty ? null : (_, strip) => _OverflowStrip(strip: strip, height: h),
-      onChanged: (next) {
-        if (next != null) onChanged?.call(next);
-      },
-      contentStyle: body
-          ? core.Style(
-              options: skin.lines,
-              bgColor: paper,
-              padding: const EdgeInsets.all(10),
-              border: core.Border.only(borderLeft: side, borderRight: side, borderBottom: side),
-            ).merge(contentStyle)
-          : null,
-      tabStyleBuilder: (_, tab) {
-        final active = tab.selected;
-        final start = tab.index == 0 ? side : core.BorderSide.none;
-        return core.Style(
-          options: skin.lines,
-          // 按标题收宽，不能让每个页签都占满 maxTabWidth。
-          widthFactor: 1,
-          heightFactor: 1,
-          height: active ? h : h - 2,
-          padding: const EdgeInsets.symmetric(horizontal: 3.5),
-          color: skin.ink,
-          fontSize: 12,
-          lineHeight: 1.25,
-          maxLines: 1,
-          textOverflow: .ellipsis,
-          cursor: SystemMouseCursors.basic,
-          borderRadius: skin.edges.tab,
-          border: core.Border.only(
-            borderLeft: rtl ? side : start,
-            borderTop: side,
-            borderRight: rtl ? start : side,
-            borderBottom: active ? core.BorderSide(borderColor: paper) : side,
-          ),
-          bgColor: active ? paper : face,
-          onDisabled: core.Style(color: skin.muted),
-          onHover: active ? null : core.Style(bgColor: Color(skin.dark ? 0xff394857 : 0xffe5f3ff)),
-          onFocusVisible: core.Style(outline: skin.focus.outline?.copyWith(outlineOffset: -3)),
-        );
-      },
-      tabBuilder: (_, tab, row) => Padding(
-        padding: EdgeInsets.only(top: tab.selected ? 0 : 2),
-        child: row,
+  bool get equalWidth => widget.equalWidth ?? false;
+
+  @override
+  core.Style buildDefaultStyle() {
+    _skin = ControlSkin.of(context);
+    _side = .new(borderColor: .new(_skin.dark ? 0xff555555 : 0xffacacac));
+    _height = stripHeightOf(context);
+    return super.buildDefaultStyle().merge(
+      .new(
+        options: _skin.lines,
+        minHeight: _height - 2,
+        widthFactor: 1,
+        heightFactor: 1,
+        padding: const .symmetric(horizontal: 3.5),
+        color: _skin.ink,
+        fontSize: 12,
+        lineHeight: 1.25,
+        maxLines: 1,
+        textOverflow: .ellipsis,
+        cursor: SystemMouseCursors.basic,
+        borderRadius: _skin.edges.tab,
+        onDisabled: .new(color: _skin.muted),
+        onFocusVisible: .new(outline: _skin.focus.outline?.copyWith(outlineOffset: -3)),
       ),
     );
-    // 底线只铺在页签背后，已选页签的白色下沿必须能覆盖它。
-    return Stack(
-      fit: .passthrough,
-      children: [
-        Positioned.fill(
-          child: Div(
-            style: .new(
-              options: skin.lines,
-              border: .only(borderBottom: side),
-            ),
-          ),
-        ),
-        group,
-      ],
+  }
+
+  @override
+  core.Style? get contentStyle => widget.tabs.any((item) => item.child != null)
+      ? core.Style(
+          options: _skin.lines,
+          bgColor: _skin.paper,
+          padding: .all(10),
+          border: .only(borderLeft: _side, borderRight: _side, borderBottom: _side),
+        ).merge(widget.contentStyle)
+      : null;
+
+  @override
+  core.Style buildTabStyle(BuildContext context, base.TabItemState<T> tab) {
+    final active = tab.selected;
+    final start = tab.index == 0 ? _side : core.BorderSide.none;
+    final rtl = Directionality.of(context) == .rtl;
+    return .new(
+      height: active ? _height : _height - 2,
+      border: .only(
+        borderLeft: rtl ? _side : start,
+        borderTop: _side,
+        borderRight: rtl ? start : _side,
+        borderBottom: active ? .new(borderColor: _skin.paper) : _side,
+      ),
+      bgColor: active ? _skin.paper : .new(_skin.dark ? 0xff383838 : 0xfff0f0f0),
+      onHover: active ? null : .new(bgColor: .new(_skin.dark ? 0xff394857 : 0xffe5f3ff)),
     );
   }
+
+  @override
+  Widget buildTab(BuildContext context, base.TabItemState<T> tab, Div row) => Padding(
+    padding: .only(top: tab.selected ? 0 : 2),
+    child: row,
+  );
+
+  @override
+  Widget buildStrip(BuildContext context, Widget strip) => widget.tabs.isEmpty
+      ? strip
+      : Stack(
+          fit: .passthrough,
+          children: [
+            // 底线只铺在页签背后，不盖住已选页签的下沿。
+            Positioned.fill(
+              child: Div(
+                style: .new(
+                  options: _skin.lines,
+                  border: .only(borderBottom: _side),
+                ),
+              ),
+            ),
+            _OverflowStrip(strip: strip, height: _height),
+          ],
+        );
 }

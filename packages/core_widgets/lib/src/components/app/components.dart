@@ -23,13 +23,14 @@ import '../forms/input/index.dart' show InputNumberState, InputState;
 import '../forms/picker/date_picker.dart' show DatePickerState;
 import '../forms/picker/picker.dart' show PickerState;
 import '../forms/picker/time_picker.dart' show TimePickerState;
-import '../forms/radio/radio.dart' show RadioState, RadioThemeData;
 import '../forms/radio/default.dart' show DefaultRadioState;
+import '../forms/radio/radio.dart' show RadioState, RadioThemeData;
 import '../forms/select/select.dart' show SelectState;
-import '../forms/switch/switch.dart' show SwitchState;
-import '../forms/switch/default.dart' show DefaultSwitchState;
-import '../forms/slider/slider.dart' show SliderState;
 import '../forms/slider/default.dart' show DefaultSliderState;
+import '../forms/slider/slider.dart' show SliderState;
+import '../forms/switch/default.dart' show DefaultSwitchState;
+import '../forms/switch/switch.dart' show SwitchState;
+import '../navigation/tabs/tabs.dart' show TabsState;
 import 'theme.dart' show ThemeType, Tokens;
 
 /// App 应用的全局组件实现，由 [instance] 持有全局唯一当前 UI 设计，若要替换自己的设计，可以执行：
@@ -115,6 +116,15 @@ class Components {
         padding: .symmetric(vertical: 6, horizontal: 16),
       ),
       Tokens.iconButton: IconButtonThemeData(size: 36, iconSize: 20, rounded: 6),
+      Tokens.tabs: Style(
+        minWidth: 80,
+        minHeight: 40,
+        borderRadius: .all(.circular(6)),
+        onSelected: .new(color: .new(0xff2861dd), bgColor: .new(0xfff4f7fc)),
+        onHover: .new(bgColor: .new(0xfff4f7fc), color: .new(0xff2861dd)),
+        onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: -2, outlineColor: .new(0xff2861dd))),
+        onDisabled: .new(opacity: .4),
+      ),
       Tokens.radio: RadioThemeData(size: 16, style: .new(minWidth: 32, minHeight: 32), spacing: 8),
     },
     onDark: .new(
@@ -147,6 +157,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 页签共用模型、键盘与翻页，只替换标题和轨道。
+  TabsState<T> createTabsState<T>() => .new();
 
   /// 表格视口、选择和列操作共用；各端按平台绘制内置控件。
   TableState createTableState() => .new();

@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show TabItem, Tabs, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TabItemState, TabsState, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -9,116 +9,89 @@ import '../../skin/selection/index.dart';
 part 'ios18.dart';
 part 'ios26.dart';
 
-/// 页内标签与正文。复用 [Tabs] 的焦点、读屏、滚动定位及按需保活，不建立新的导航栈。
-///
-/// 所有标题能排下时可以按住滑选，只有松手才切换正文。宽度不够时把横向手势交还给
-/// 可滚动的标题栏，避免为了查看屏外标题而意外切页。
-class IosTabs<T extends Object> extends StatelessWidget {
-  /// 每个 [TabItem] 通过唯一业务值关联标题与内容。未指定选项时显示首个可用项。
-  const IosTabs({
-    super.key,
-    required this.tabs,
-    this.value,
-    this.modelValue,
-    this.onChanged,
-    this.followFinger = true,
-    this.keepAlive = true,
-    this.disabled = false,
-    this.autofocus = false,
-    this.minTabWidth = 68,
-    this.style,
-    this.contentStyle,
-  }) : assert(value == null || modelValue == null),
-       assert(minTabWidth > 0 && minTabWidth < double.infinity);
-
-  /// 标签定义。纯图标标题请提供 semanticLabel；省略 child 可只展示标题栏。
-  final List<TabItem<T>> tabs;
-
-  /// 初始业务值。配合外部状态传入最新值，与 [modelValue] 二选一。
-  final T? value;
-
-  /// 外部模型。不存在的业务值只使界面回退，不会被自动改写。
-  final ValueNotifier<T?>? modelValue;
-
-  /// 用户提交选择或外部修改 [modelValue] 后通知，滑动预览期间不触发。
-  final ValueChanged<T?>? onChanged;
-
-  /// 固定栏移出后仍跟随横坐标并允许松手切换。关闭后必须在有效项上松手。
-  final bool followFinger;
-
-  /// 按需创建各页；默认保留访问过的页，隐藏页暂停动画并退出焦点遍历。
-  final bool keepAlive;
-
-  /// 禁止用户切换，不影响外部更新。
-  final bool disabled;
-
-  /// 挂载时聚焦当前页签或首个可用项。
-  final bool autofocus;
-
-  /// 每个标题的最小宽度。文字放大时也会提前切换到滚动布局。
-  final double minTabWidth;
-
-  /// 包裹标题和正文的样式，以及单独的正文样式。
-  final Style? style, contentStyle;
+/// 固定标题栏的越界滑选只属于 iOS，使用 [Tokens.tabs] 配置。
+class const IosTabsThemeData({
+  /// 手指移出标题栏后继续跟随横坐标，松手才提交。
+  final bool followFinger = true,
+}) extends Style {
+  @override
+  Style merge(Style? other) => other is IosTabsThemeData ? other : super.merge(other);
 
   @override
-  Widget build(BuildContext context) {
+  bool operator ==(Object other) => other is IosTabsThemeData && followFinger == other.followFinger;
+
+  @override
+  int get hashCode => followFinger.hashCode;
+}
+
+/// 标题排得下才允许滑选，否则把横向手势交给滚动视口。
+class IosTabsState<T> extends TabsState<T> {
+  late ControlSkin _skin;
+  late StripSkin _appearance;
+  bool _fixed = false;
+  late double _scale;
+
+  @override
+  Style buildDefaultStyle() {
+    _skin = ControlSkin.of(context);
+    _scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, double.infinity);
+    _appearance = _skin.liquid ? _ios26 : _ios18;
+    final transition = _skin.selectionTransition(context);
     final vars = Div.of(context);
-    final skin = ControlSkin.of(context);
-    final appearance = skin.liquid ? _ios26 : _ios18;
-    final transition = skin.selectionTransition(context);
-    final pressed = appearance.pressed(animated: transition != null);
-    final minimum = minTabWidth * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, double.infinity);
-    final inset = appearance.inset;
     final color = vars.textColor;
-    final selected = Color(vars.isDark ? 0xff636366 : 0xffffffff);
+    return super.buildDefaultStyle().merge(
+      .new(
+        minHeight: _appearance.minHeight,
+        padding: const .symmetric(horizontal: 8, vertical: 6),
+        borderRadius: .circular(_appearance.itemRadius),
+        color: color,
+        iconColor: color,
+        iconSize: 17,
+        fontSize: 14,
+        maxLines: 1,
+        textOverflow: .ellipsis,
+        onTap: _appearance.pressed(animated: transition != null),
+        onDisabled: const .new(opacity: .36),
+        onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: -2)),
+        transition: transition,
+      ),
+    );
+  }
+
+  @override
+  double get minTabWidth => super.minTabWidth * _scale;
+
+  @override
+  Style buildTabStyle(BuildContext context, TabItemState<T> tab) => .new(
+    fontWeight: tab.selected ? .w600 : .w500,
+    bgColor: !_fixed && tab.selected ? Color(Div.of(context).isDark ? 0xff636366 : 0xffffffff) : null,
+    cursor: tab.disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+  );
+
+  @override
+  Widget buildTab(BuildContext context, TabItemState<T> tab, Div row) => _fixed ? GlassSelection.item(row) : row;
+
+  @override
+  Widget buildStrip(BuildContext context, Widget strip) {
+    if (widget.tabs.isEmpty) return const SizedBox.shrink();
+    final config = themeData;
     final rail = Style(
-      padding: .all(inset),
-      borderRadius: .circular(appearance.radius),
-      bgColor: .new(vars.isDark ? 0xff2c2c2e : 0xffefeff0),
+      padding: .all(_appearance.inset),
+      borderRadius: .circular(_appearance.radius),
+      bgColor: .new(Div.of(context).isDark ? 0xff2c2c2e : 0xffefeff0),
     );
     return Div(
-      style: style,
+      style: rail,
       child: LayoutBuilder(
-        builder: (_, constraints) {
-          final fixed = constraints.hasBoundedWidth && constraints.maxWidth - 2 * inset >= tabs.length * minimum;
-          return Tabs<T>(
-            tabs: tabs,
-            value: value,
-            modelValue: modelValue,
-            onChanged: onChanged,
-            disabled: disabled,
-            autofocus: autofocus,
-            keepAlive: keepAlive,
-            contentStyle: contentStyle,
-            minTabWidth: minimum,
-            minTabHeight: appearance.minHeight,
-            equalWidth: fixed,
-            tabStyleBuilder: (_, tab) => .new(
-              padding: const .symmetric(horizontal: 8, vertical: 6),
-              borderRadius: .circular(appearance.itemRadius),
-              color: color,
-              iconColor: color,
-              iconSize: 17,
-              fontSize: 14,
-              maxLines: 1,
-              textOverflow: .ellipsis,
-              fontWeight: tab.selected ? .w600 : .w500,
-              bgColor: !fixed && tab.selected ? selected : null,
-              cursor: tab.disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
-              onTap: pressed,
-              onDisabled: const .new(opacity: .36),
-              onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: -2)),
-              transition: transition,
-            ),
-            tabBuilder: fixed ? (_, _, row) => GlassSelection.item(row) : null,
-            stripBuilder: (_, strip) => tabs.isEmpty
-                ? const SizedBox.shrink()
-                : Div(
-                    style: rail,
-                    child: fixed ? GlassSelection(skin: skin, followFinger: followFinger, child: strip) : strip,
-                  ),
-          );
+        builder: (_, box) {
+          _fixed = equalWidth && box.hasBoundedWidth && box.maxWidth >= widget.tabs.length * minTabWidth;
+          return _fixed
+              ? GlassSelection(
+                  skin: _skin,
+                  followFinger: config is! IosTabsThemeData || config.followFinger,
+                  child: strip,
+                )
+              : strip;
         },
       ),
     );

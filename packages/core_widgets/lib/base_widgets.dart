@@ -33,8 +33,7 @@ export 'src/components/forms/slider/slider.dart'
     show Slider, SliderThemeData, SliderState, SliderMark, SliderValueLabelDisplay;
 export 'src/components/forms/switch/switch.dart' show Switch, SwitchState, SwitchThemeData, SwitchBuilder;
 export 'src/components/data/table/index.dart';
-export 'src/components/navigation/tabs/tabs.dart'
-    show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder, TabIndicator;
+export 'src/components/navigation/tabs/tabs.dart' show Tabs, TabsState, TabItem, TabItemState, TabIndicator;
 export 'src/components/basic/tag/index.dart';
 export 'src/components/overlays/tooltip/tooltip.dart' show Tooltip, TooltipThemeData;
 export 'src/components/data/tree/index.dart';

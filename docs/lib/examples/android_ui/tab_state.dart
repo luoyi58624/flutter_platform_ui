@@ -35,7 +35,7 @@ class const AndroidTabStateExample({super.key}) extends HookWidget {
         // #region usage
         SizedBox(
           height: 176,
-          child: AndroidTabs<int>(
+          child: Tabs<int>(
             keepAlive: keep.value,
             value: 0,
             tabs: const [

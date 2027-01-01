@@ -1,4 +1,4 @@
-# IosTabs 页内标签
+# Tabs 页内标签
 
 在 **Today** 中点 **Save**。按住 **Today** 往下拖出标题栏，保持按住并移到 **Next** 下方，在那里松手。正文这时才从 Kyoto 切到 Osaka。切回 **Today**，仍是 **Saved**。关掉 **Follow** 再试，移出后松手会保留原页。
 
@@ -24,4 +24,4 @@
 
 ## 滑动与横向滚动
 
-能容纳所有标题时，固定栏默认 `followFinger: true`，用和[底部标签栏](./navigation)相同的越界滑选。横向拖动不重建正文。文字放大或宽度不足以容纳所有 `minTabWidth` 时，标题栏允许横向滚动，不会在滚动结束时误选。方向键、Home 和 End 移动焦点，回车或空格确认。
+能容纳所有标题时，固定栏由 `Tokens.tabs` 中的 `IosTabsThemeData(followFinger: true)` 控制，用和[底部标签栏](./navigation)相同的越界滑选。横向拖动不重建正文。文字放大或宽度不足以容纳所有 `tabStyle.minWidth` 时，标题栏允许横向滚动，不会在滚动结束时误选。方向键、Home 和 End 移动焦点，回车或空格确认。

@@ -113,9 +113,9 @@ void main() {
   });
 
   testWidgets('经典页签宽度按标题变化、下沿对齐，窄屏按键揭示末项并提交一次', (t) async {
-    final changes = <int>[];
+    final changes = <int?>[];
     Widget view(double width, double scale) => stage(
-      WinTabs<int>(
+      Tabs<int>(
         autofocus: true,
         onChanged: changes.add,
         tabs: const [
@@ -152,9 +152,9 @@ void main() {
   });
 
   testWidgets('溢出时才保留滚动箭头，手动滚动不切页且刷新不会跳回，恢复宽度收起', (t) async {
-    final changes = <int>[];
+    final changes = <int?>[];
     Widget view(double width) => stage(
-      WinTabs<int>(
+      Tabs<int>(
         onChanged: changes.add,
         tabs: [for (int i = 0; i < 9; ++i) TabItem(value: i, label: 'Page $i')],
       ),
@@ -190,7 +190,7 @@ void main() {
     final one = GlobalKey(), two = GlobalKey();
     await t.pumpWidget(
       stage(
-        WinTabs<String>(
+        Tabs<String>(
           tabs: [
             TabItem(
               value: 'first',

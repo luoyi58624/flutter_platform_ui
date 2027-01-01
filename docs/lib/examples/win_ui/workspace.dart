@@ -24,13 +24,13 @@ class const WinWorkspaceExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 8,
         children: [
-          WinTabs<String>(
+          Tabs<String>(
             value: folder.value,
             tabs: const [
               .new(value: 'Drafts', label: 'Drafts'),
               .new(value: 'Sent', label: 'Sent'),
             ],
-            onChanged: (v) => folder.value = v,
+            onChanged: (v) => folder.value = v!,
           ),
           MonthStrip(
             value: month.value,

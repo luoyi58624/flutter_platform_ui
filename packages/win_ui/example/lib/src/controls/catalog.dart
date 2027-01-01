@@ -190,7 +190,7 @@ class const ControlSample(
       '编辑器和页签',
       .document,
       '多文档与撤销记录',
-      ['WinDocumentTabs', 'WinTextEditor', 'WinTabs'],
+      ['WinDocumentTabs', 'WinTextEditor', 'Tabs'],
       DocumentSample(),
       size: .new(605, 478),
     ),

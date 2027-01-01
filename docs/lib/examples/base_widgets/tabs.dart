@@ -22,7 +22,7 @@ class const BaseTabsExample({super.key}) extends StatelessWidget {
       height: 142,
       child: Tabs<int>(
         value: 1,
-        minTabWidth: 56,
+        tabStyle: .new(minWidth: 56),
         tabs: [
           .new(
             value: 1,

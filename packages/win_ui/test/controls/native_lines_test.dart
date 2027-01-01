@@ -48,7 +48,7 @@ void main() {
                         child: const SizedBox.shrink(),
                       ),
                     ),
-                    const WinTabs<int>(
+                    const Tabs<int>(
                       value: 0,
                       tabs: [
                         .new(value: 0, label: '首页'),
@@ -100,7 +100,7 @@ void main() {
       final split = bounds(WinSplitView);
       vertical(split.left + 143.3, split.center.dy, 0xe1e1e1);
       expect(bounds(WinSplitter).width, 5);
-      final tabs = bounds(WinTabs<int>);
+      final tabs = bounds(Tabs<int>);
       horizontal(tabs.left + 12, tabs.top, 0xacacac);
       horizontal(tabs.right - 5, tabs.bottom, 0xacacac, bottom: true);
       image.check(px(tabs.left + 12), px(tabs.bottom) - 1, 0xffffff);
