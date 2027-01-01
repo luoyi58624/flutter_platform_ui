@@ -51,7 +51,7 @@ class TableController({
       _rowHeights = _copyExtents(rowHeights, 'rowHeights'),
       _pinnedRowKeys = pinnedRowKeys.toSet() {
     if (_data.isNotEmpty) rowKeyOf(_data.first);
-    _rebuildColumnPlans();
+    _plansByColumn = _planColumns(_columns);
     _openCache();
   }
 
@@ -89,19 +89,7 @@ class TableController({
   /// 展示行与下标的对应关系每变化一次递增，视口据此丢弃实测行高。
   int _rowsRevision = 0;
 
-  int _batchDepth = 0;
-  bool _batchChanged = false;
   TableState? _view;
-
-  /// [update] 期间合并通知，结束时只通知一次。
-  @override
-  void notifyListeners() {
-    if (_batchDepth > 0) {
-      _batchChanged = true;
-      return;
-    }
-    super.notifyListeners();
-  }
 
   /// 列配置的持久化身份。为 null 或空白时不读写缓存。
   String? get id => _id;
@@ -130,11 +118,10 @@ class TableController({
   /// 替换完整数据，不隐式清除排序、选择与展开状态；List 只包裹不复制。
   ///
   /// 当前行不在新数据里时，改为指向它原先展示位置上的那一行。
-  set data(Iterable<TableRow> value) => _replaceRows(_freezeData(value), rowKey);
+  set data(Iterable<TableRow> value) => update(data: value);
 
   /// 新行键只校验新数据；修复当前行时，旧位置仍须用旧行键计算。
-  void _replaceRows(List<TableRow> next, String? path) {
-    if (path == rowKey && listEquals(_data, next)) return;
+  int? _replaceRows(List<TableRow> next, String? path) {
     final reader = path == rowKey
         ? _rowKey
         : path == null
@@ -142,18 +129,19 @@ class TableController({
         : _TablePathReader(path);
     if (next.isNotEmpty) reader?.keyOf(next.first);
     final currentKey = _currentRowKey;
-    final previousIndex = currentKey == null ? -1 : _displayIndexOf(currentKey);
+    final retained = currentKey == null || next.any((row) => (reader?.keyOf(row) ?? row['id'] ?? row) == currentKey);
+    final index = retained ? null : _displayIndexOf(currentKey);
     _rowKey = reader;
     _data = next;
     _invalidateRows();
-    var repaired = false;
-    if (currentKey != null && !next.any((row) => rowKeyOf(row) == currentKey)) {
-      final count = next.length;
-      _currentRowKey = count == 0 ? null : rowKeyOf(_displayRowAt(previousIndex.clamp(0, count - 1)));
-      repaired = true;
-    }
-    notifyListeners();
-    if (repaired) _view?._revealCurrentRowAfterFrame();
+    return index;
+  }
+
+  /// 当前位置失效时，等新列与本地排序都生效后再按原展示位置补位。
+  void _repairCurrent(int? index) {
+    if (index == null) return;
+    _currentRowKey = _data.isEmpty ? null : rowKeyOf(_displayRowAt(index.clamp(0, _data.length - 1)));
+    _view?._revealCurrentRowAfterFrame();
   }
 
   /// 展示顺序的缓存；数据、固定行、排序或列配置变化后重新计算。
@@ -225,12 +213,7 @@ class TableController({
   List<TableColumn> get columns => _columns;
 
   /// 替换完整列配置，冻结各层子列，避免外部列表变动影响表格。
-  set columns(Iterable<TableColumn> value) {
-    final next = _copyColumns(value, _cache);
-    if (listEquals(_columns, next)) return;
-    _columns = next;
-    _commitColumnConfiguration();
-  }
+  set columns(Iterable<TableColumn> value) => update(columns: value);
 
   /// 当前可见叶子列快照，多级表头会展开为参与数据区域布局的列。
   List<TableColumn> get visibleColumns => .unmodifiable(_plansByColumn.keys);
@@ -298,7 +281,11 @@ class TableController({
   String? get rowKey => _rowKey?.path;
 
   /// 替换行键字段路径，选择、当前行、展开、行高和滚动定位都会改用新身份。
-  set rowKey(String? value) => _replaceRows(_data, value);
+  set rowKey(String? value) {
+    if (value == rowKey) return;
+    _repairCurrent(_replaceRows(_data, value));
+    notifyListeners();
+  }
 
   /// 当前排序状态；null 表示未排序。
   TableSort? get sortState => _sort;
@@ -309,11 +296,7 @@ class TableController({
   bool get sortRequired => _sortRequired;
 
   /// 更新「必须排序」开关。
-  set sortRequired(bool value) {
-    if (_sortRequired == value) return;
-    _sortRequired = value;
-    notifyListeners();
-  }
+  set sortRequired(bool value) => update(sortRequired: value);
 
   /// 当前选中行 key 的不可变快照。
   Set<Object> get selectedRowKeys => UnmodifiableSetView(_selectedRowKeys);
@@ -371,24 +354,13 @@ class TableController({
   Map<Object, double> get columnWidths => UnmodifiableMapView<Object, double>(_columnWidths);
 
   /// 替换完整列宽状态。
-  set columnWidths(Map<Object, double> value) {
-    final next = _copyExtents(value, 'columnWidths');
-    if (mapEquals(_columnWidths, next)) return;
-    _columnWidths = next;
-    _persistCachedConfiguration();
-    notifyListeners();
-  }
+  set columnWidths(Map<Object, double> value) => update(columnWidths: value);
 
   /// 行高状态，key 通常来自 [rowKeyOf]。
   Map<Object, double> get rowHeights => UnmodifiableMapView<Object, double>(_rowHeights);
 
   /// 替换完整行高状态。
-  set rowHeights(Map<Object, double> value) {
-    final next = _copyExtents(value, 'rowHeights');
-    if (mapEquals(_rowHeights, next)) return;
-    _rowHeights = next;
-    notifyListeners();
-  }
+  set rowHeights(Map<Object, double> value) => update(rowHeights: value);
 
   /// 是否渲染表头，包括多级分组表头。
   bool get showHeader => _showHeader;
@@ -429,12 +401,7 @@ class TableController({
   bool get localSort => _localSort;
 
   /// 更新本地排序开关。
-  set localSort(bool value) {
-    if (_localSort == value) return;
-    _localSort = value;
-    _invalidateDisplay();
-    notifyListeners();
-  }
+  set localSort(bool value) => update(localSort: value);
 
   /// 一次性替换多项表格配置并只通知一次；参数传 null 表示保持现状。
   void update({
@@ -447,24 +414,37 @@ class TableController({
     bool? localSort,
     bool? sortRequired,
   }) {
-    _batchDepth++;
-    try {
-      if (data != null || rowKey != null) {
-        _replaceRows(data == null ? _data : _freezeData(data), rowKey ?? this.rowKey);
-      }
-      if (columns != null) this.columns = columns;
-      if (columnWidths != null) this.columnWidths = columnWidths;
-      if (rowHeights != null) this.rowHeights = rowHeights;
-      if (emptyBuilder != null) this.emptyBuilder = emptyBuilder;
-      if (localSort != null) this.localSort = localSort;
-      if (sortRequired != null) this.sortRequired = sortRequired;
-    } finally {
-      _batchDepth--;
-      if (_batchDepth == 0 && _batchChanged) {
-        _batchChanged = false;
-        notifyListeners();
-      }
+    // 先准备并校验输入。错误的列键和尺寸不能留下新行配旧列，更不能把中间状态写入缓存。
+    final widths = columnWidths == null ? _columnWidths : _copyExtents(columnWidths, 'columnWidths');
+    final heights = rowHeights == null ? _rowHeights : _copyExtents(rowHeights, 'rowHeights');
+    final next = columns == null ? _columns : _copyColumns(columns, _cache);
+    final plans = listEquals(next, _columns) ? null : _planColumns(next);
+    final rows = data == null ? _data : _freezeData(data);
+    final path = rowKey ?? this.rowKey;
+    final rowsChanged = path != this.rowKey || !listEquals(rows, _data);
+    final save = plans != null || !mapEquals(widths, _columnWidths);
+    final resort = localSort != null && localSort != _localSort;
+    if (!rowsChanged &&
+        !save &&
+        !resort &&
+        mapEquals(heights, _rowHeights) &&
+        (sortRequired == null || sortRequired == _sortRequired) &&
+        (emptyBuilder == null || identical(emptyBuilder, _emptyBuilder))) {
+      return;
     }
+    final repair = rowsChanged ? _replaceRows(rows, path) : null;
+    if (plans != null) _installColumns(next, plans);
+    if (resort) {
+      _localSort = localSort;
+      if (plans == null && !rowsChanged) _invalidateDisplay();
+    }
+    _columnWidths = widths;
+    _rowHeights = heights;
+    _sortRequired = sortRequired ?? _sortRequired;
+    _emptyBuilder = emptyBuilder ?? _emptyBuilder;
+    _repairCurrent(repair);
+    if (save) _persistCachedConfiguration();
+    notifyListeners();
   }
 
   /// 解析业务行的稳定身份。
@@ -680,12 +660,15 @@ class TableController({
     notifyListeners();
   }
 
-  void _commitColumnConfiguration() {
-    _rebuildColumnPlans();
+  /// 只接收校验通过的列树。换列时丢弃旧闭包和排序结果，缓存恢复也走同一路径。
+  void _installColumns(List<TableColumn> columns, Map<TableColumn, _TableColumnPlan> plans) {
+    _columns = columns;
+    _plansByColumn = plans;
+    _slots = null;
+    _selectionAggregates.clear();
+    _sortCache = null;
     _columnRevision++;
     _invalidateDisplay();
-    _persistCachedConfiguration();
-    notifyListeners();
   }
 
   /// 拖动、命令、持久化共用一份索引。冲突时顶层身份优先于声明键，最后才匹配嵌套路径。
@@ -748,8 +731,9 @@ class TableController({
 
     final next = apply(_columns);
     if (identical(next, _columns)) return false;
-    _columns = next;
-    _commitColumnConfiguration();
+    _installColumns(next, _planColumns(next));
+    _persistCachedConfiguration();
+    notifyListeners();
     return true;
   }
 
@@ -783,12 +767,7 @@ class TableController({
   bool _restore(_TableCachedState state) {
     final columns = _copyColumns(_columns, state);
     var changed = !listEquals(_columns, columns);
-    if (changed) {
-      _columns = columns;
-      _rebuildColumnPlans();
-      _columnRevision++;
-      _invalidateDisplay();
-    }
+    if (changed) _installColumns(columns, _planColumns(columns));
     final keys = <String, Object>{
       for (final (token, slot) in _cachedSlots)
         if (slot.column.children.isEmpty) token: slot.key,
@@ -846,11 +825,7 @@ class TableController({
   Future<bool> scrollTo(Object rowKey) async => _view?._scrollToRow(rowKey) ?? false;
 
   /// 把列配置展开成可见叶子列，并为每个叶子列确定唯一身份。
-  void _rebuildColumnPlans() {
-    _slots = null;
-    // 列可携带闭包，换列后不能保留旧选择条件和比较器。
-    _selectionAggregates.clear();
-    _sortCache = null;
+  Map<TableColumn, _TableColumnPlan> _planColumns(List<TableColumn> columns) {
     final plans = LinkedHashMap<TableColumn, _TableColumnPlan>.identity();
     final usedKeys = <Object>{};
     void visit(TableColumn column, int root, List<TableColumn> groups) {
@@ -871,10 +846,10 @@ class TableController({
       plans[column] = .new(column, index, key, root, groups);
     }
 
-    for (final (i, column) in _columns.indexed) {
+    for (final (i, column) in columns.indexed) {
       visit(column, i, const []);
     }
-    _plansByColumn = plans;
+    return plans;
   }
 
   void _replaceExpansion(Set<Object> next) {

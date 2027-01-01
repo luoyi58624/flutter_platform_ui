@@ -89,6 +89,76 @@ void main() {
     expect(() => table.columns.last.children.clear(), throwsUnsupportedError);
   });
 
+  test('批量更新先验证行列尺寸和重复列键，失败不产生半份数据或通知', () {
+    final table = TableController(
+      columns: const [.new(prop: 'before')],
+      data: const [
+        {'id': 1},
+      ],
+    );
+    addTearDown(table.dispose);
+    var changes = 0;
+    table.addListener(() => changes++);
+    const next = [
+      {'id': 2},
+    ];
+    const cols = [TableColumn(prop: 'after')];
+    expect(() => table.update(data: next, columns: cols, columnWidths: const {'after': 0}), throwsArgumentError);
+    expect(() => table.update(data: next, columns: cols, rowHeights: const {2: -1}), throwsArgumentError);
+    expect(
+      () => table.update(
+        data: next,
+        columns: const [
+          .new(key: 'same'),
+          .new(key: 'same'),
+        ],
+      ),
+      throwsArgumentError,
+    );
+    expect(table.data.single['id'], 1);
+    expect(table.columns.single.prop, 'before');
+    expect(table.visibleColumns.single.prop, 'before');
+    expect(changes, 0);
+    for (var i = 0; i < 2; i++) {
+      table.update(
+        data: next,
+        columns: cols,
+        columnWidths: const {'after': 96},
+        rowHeights: const {2: 50},
+        localSort: false,
+        sortRequired: true,
+      );
+    }
+    expect(table.data.single['id'], 2);
+    expect(table.visibleColumns.single.prop, 'after');
+    expect(table.columnWidths['after'], 96);
+    expect(table.rowHeights[2], 50);
+    expect(table.localSort, isFalse);
+    expect(table.sortRequired, isTrue);
+    expect(changes, 1);
+  });
+
+  test('同批切换本地排序和数据时，当前行按最终展示顺序补位', () {
+    final table =
+        TableController(
+            data: const [
+              {'id': 0},
+            ],
+            columns: const [.new(prop: 'id', sort: true)],
+          )
+          ..sort('id')
+          ..currentRowKey = 0;
+    addTearDown(table.dispose);
+    table.update(
+      data: const [
+        {'id': 4},
+        {'id': 3},
+      ],
+      localSort: false,
+    );
+    expect(table.currentRowKey, 4);
+  });
+
   test('行键和数据一起更换时先按旧键记住当前位置，按新键定位新行', () {
     final table = TableController(
       rowKey: 'old',
