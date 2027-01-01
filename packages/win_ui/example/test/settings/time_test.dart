@@ -65,7 +65,10 @@ void main() {
     await d.save('settings-region');
     expect(DeskLabels.text('2026-12-15'), findsWidgets);
     await d.click(d.key('tray-clock'));
-    expect(t.widget<WinCalendar>(find.byType(WinCalendar)).firstWeekday, DateTime.sunday);
+    final calendar = find.byType(WinCalendar);
+    final sunday = find.descendant(of: calendar, matching: DeskLabels.text('日'));
+    final monday = find.descendant(of: calendar, matching: DeskLabels.text('一'));
+    expect(t.getCenter(sunday).dx, lessThan(t.getCenter(monday).dx));
     expect(DeskLabels.text('下午 3:26:43'), findsWidgets);
     await d.press(.escape);
     await d.go(.language);
