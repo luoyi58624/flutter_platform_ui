@@ -142,7 +142,7 @@ void main() {
     }
   });
 
-  testWidgets('声明式页面替换同键正文，不丢失路由', (tester) async {
+  testWidgets('声明式页面替换同键正文和行为，不丢失路由', (tester) async {
     Widget app(String label) {
       Components.instance = const IosComponents(version: .ios18);
       return App(
@@ -151,6 +151,10 @@ void main() {
             pages: [
               IosPage<void>(
                 key: const ValueKey('ticket'),
+                title: label,
+                fullscreenDialog: label == 'B',
+                maintainState: label != 'B',
+                enablePopGesture: label != 'B',
                 child: Div(key: ValueKey(label), child: label),
               ),
             ],
@@ -161,10 +165,21 @@ void main() {
     }
 
     await tester.pumpWidget(app('A'));
-    final route = ModalRoute.of(tester.element(find.byKey(const ValueKey('A'))));
+    final route = ModalRoute.of(tester.element(find.byKey(const ValueKey('A')))) as IosPageRoute<void>;
+    expect(route.title, 'A');
+    expect(route.enablePopGesture, isTrue);
     await tester.pumpWidget(app('B'));
     await tester.pumpAndSettle();
     expect(ModalRoute.of(tester.element(find.byKey(const ValueKey('B')))), same(route));
+    expect(route.title, 'B');
+    expect(route.enablePopGesture, isFalse);
+    expect(route.fullscreenDialog, isTrue);
+    expect(route.maintainState, isFalse);
+    await tester.pumpWidget(app('C'));
+    await tester.pumpAndSettle();
+    expect(route.title, 'C');
+    expect(route.fullscreenDialog, isFalse);
+    expect(route.enablePopGesture, isTrue);
   });
 }
 

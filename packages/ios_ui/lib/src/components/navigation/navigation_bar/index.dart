@@ -46,12 +46,7 @@ class IosAppBarState extends AppBarState {
     final ios = IosTheme.of(context);
     final surface = ios.barBackgroundColor ?? Color(vars.isDark ? 0xff1c1c1e : 0xfff9f9fb);
     final route = ModalRoute.of(context);
-    final page = route?.settings;
-    final title = page is IosPage
-        ? page.title
-        : route is IosPageRoute
-        ? route.title
-        : null;
+    final title = route is IosPageRoute ? route.title : null;
     final under = Style(
       bgColor: contrast ? surface : surface.withValues(alpha: .86),
       backdropFilter: contrast ? null : GlassSurface.fallback,

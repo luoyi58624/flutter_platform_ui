@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:core_widgets/base_widgets.dart' show TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter/animation.dart' as flutter show Animation;
 
 /// 支持侧滑返回、后页视差和全屏模态过渡的页面路由。可直接交给 Navigator.push。
 ///
@@ -12,17 +11,32 @@ class IosPageRoute<T>({
   /// 页面正文，路由存活期间保留状态。
   required final WidgetBuilder builder,
 
-  /// 页面标题。未指定 middle 的导航栏会使用这个值。
-  final String? title,
-  @override final bool maintainState = true,
-
-  /// 是否响应阅读起始边缘的返回手势。仍尊重 PopScope 以及当前导航状态。
-  final bool enablePopGesture = true,
+  this._title,
+  this._maintainState = true,
+  this._enablePopGesture = true,
   super.settings,
   super.fullscreenDialog,
   super.requestFocus,
-  super.allowSnapshotting = false,
 }) extends PageRoute<T> {
+  this : super(allowSnapshotting: false);
+
+  final String? _title;
+  final bool _maintainState, _enablePopGesture;
+
+  // Navigator.pages 可以用同一个 key 换入新配置，正文与路由行为必须取自同一页。
+  IosPage<T>? get _page => settings is IosPage<T> ? settings as IosPage<T> : null;
+
+  /// 未提供标题的导航栏使用这个值。
+  String? get title => _page?.title ?? _title;
+
+  /// 是否响应阅读起始边缘的返回手势。仍尊重 PopScope 以及当前导航状态。
+  bool get enablePopGesture => _page?.enablePopGesture ?? _enablePopGesture;
+
+  @override
+  bool get maintainState => _page?.maintainState ?? _maintainState;
+  @override
+  bool get fullscreenDialog => _page?.fullscreenDialog ?? super.fullscreenDialog;
+
   @override
   Duration get transitionDuration => const .new(milliseconds: 390);
 
@@ -52,19 +66,28 @@ class IosPageRoute<T>({
 
   @override
   Widget buildTransitions(BuildContext context, animation, secondaryAnimation, Widget child) {
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
-    if (fullscreenDialog) {
-      return IosFullscreenDialogTransition(
-        primaryRouteAnimation: animation,
-        secondaryRouteAnimation: secondaryAnimation,
-        linearTransition: popGestureInProgress,
-        reduceMotion: reduce,
-        child: child,
-      );
-    }
+    // ModalRoute 已逐帧监听前后两页；这里只映射位移，不再为相同进度注册第二组监听。
+    final linear = popGestureInProgress;
+    final rtl = Directionality.of(context) == .rtl;
+    final vertical = fullscreenDialog;
+    double progress(double t) => linear ? t : Curves.easeOutCubic.transform(t);
+    final incoming = 1 - progress(animation.value);
+    final outgoing = progress(secondaryAnimation.value) * .3;
+    final body = !linear && MediaQuery.maybeDisableAnimationsOf(context) == true
+        ? FadeTransition(opacity: animation, child: child)
+        : FractionalTranslation(
+            translation: .new((rtl ? -1 : 1) * ((vertical ? 0 : incoming) - outgoing), vertical ? incoming : 0),
+            child: Div(
+              style: .new(
+                bgColor: Div.of(context).bgColor,
+                boxShadow: incoming == 0 ? null : const [.new(color: .new(0x30000000), blurRadius: 22)],
+              ),
+              child: child,
+            ),
+          );
+    if (vertical && !_dragging) return body;
     return LayoutBuilder(
       builder: (context, bounds) {
-        final rtl = Directionality.of(context) == .rtl;
         final safe = MediaQuery.paddingOf(context);
         final edge = math.max(24.0, rtl ? safe.right : safe.left);
         final width = bounds.maxWidth;
@@ -99,13 +122,7 @@ class IosPageRoute<T>({
             onHorizontalDragEnd: (event) => _end((event.primaryVelocity ?? 0) * (rtl ? -1 : 1), width),
             onHorizontalDragCancel: (_) => _end(0, width, cancel: true),
           ),
-          child: IosPageTransition(
-            primaryRouteAnimation: animation,
-            secondaryRouteAnimation: secondaryAnimation,
-            linearTransition: popGestureInProgress,
-            reduceMotion: reduce,
-            child: child,
-          ),
+          child: body,
         );
       },
     );
@@ -132,6 +149,8 @@ class IosPageRoute<T>({
     }
     final close =
         !cancel &&
+        enablePopGesture &&
+        !fullscreenDialog &&
         popDisposition == .pop &&
         !willHandlePopInternally &&
         (velocity.abs() > width ? velocity > 0 : transition.value < .5);
@@ -183,73 +202,6 @@ class const IosPage<T>({
   super.onPopInvoked,
 }) extends Page<T> {
   @override
-  Route<T> createRoute(BuildContext context) => IosPageRoute<T>(
-    settings: this,
-    title: title,
-    fullscreenDialog: fullscreenDialog,
-    maintainState: maintainState,
-    enablePopGesture: enablePopGesture,
-    builder: (context) => (ModalRoute.settingsOf(context) as IosPage<T>).child,
-  );
-}
-
-/// 新页从阅读结束侧滑入，旧页以较小位移退到后方。交互返回时可直接跟随手指。
-///
-/// 分别传入当前路由和下一层路由的动画。
-class const IosPageTransition({
-  super.key,
-
-  /// 入场和被下一页覆盖的进度。
-  required final flutter.Animation<double> primaryRouteAnimation,
-  required final flutter.Animation<double> secondaryRouteAnimation,
-
-  /// 被移动的页面。
-  required final Widget child,
-
-  /// 手势接管时使用线性映射，减少动态效果时改为淡入淡出。
-  final bool linearTransition = false,
-  final bool reduceMotion = false,
-}) extends StatelessWidget {
-  bool get _vertical => false;
-
-  @override
-  Widget build(BuildContext context) {
-    if (reduceMotion && !linearTransition) return FadeTransition(opacity: primaryRouteAnimation, child: child);
-    final sign = Directionality.of(context) == .rtl ? -1.0 : 1.0;
-    double progress(double t) => linearTransition ? t : Curves.easeOutCubic.transform(t);
-    return AnimatedBuilder(
-      animation: Listenable.merge([primaryRouteAnimation, secondaryRouteAnimation]),
-      child: child,
-      builder: (context, page) {
-        final incoming = 1 - progress(primaryRouteAnimation.value);
-        final outgoing = progress(secondaryRouteAnimation.value) * .3;
-        return FractionalTranslation(
-          translation: .new(sign * ((_vertical ? 0 : incoming) - outgoing), _vertical ? incoming : 0),
-          child: Div(
-            style: .new(
-              bgColor: Div.of(context).bgColor,
-              boxShadow: incoming == 0 ? null : const [.new(color: .new(0x30000000), blurRadius: 22)],
-            ),
-            child: page,
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// 从下方推入、不把后页横向推开的全屏表单过渡。
-class IosFullscreenDialogTransition extends IosPageTransition {
-  /// 配合 fullscreenDialog 路由使用；需要保留后页边缘时改用 IosSheet。
-  const IosFullscreenDialogTransition({
-    super.key,
-    required super.primaryRouteAnimation,
-    required super.secondaryRouteAnimation,
-    required super.child,
-    super.linearTransition,
-    super.reduceMotion,
-  });
-
-  @override
-  bool get _vertical => true;
+  Route<T> createRoute(BuildContext context) =>
+      IosPageRoute<T>(settings: this, builder: (context) => (ModalRoute.settingsOf(context) as IosPage<T>).child);
 }

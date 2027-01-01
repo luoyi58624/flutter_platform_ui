@@ -109,3 +109,4 @@
 - iOS：普通滚轮不再为没有单位的列额外嵌套 Row。默认选中带由滚轮自己渲染，替换它用 IosPickerThemeData.selectionOverlay；日期时间的 dateLabelBuilder 改用已有的 formatDate。IosColorWell 的 defaultColor 和 diameter 分别用 style.iconColor、style.iconSize。
 - IosAlertDialog.show 负责确认、取消、异步检查和破坏性操作。自定义 IosAlertDialog 只接受标题、内容和 actions，不再接收与自定义按钮互斥的确认参数。Android 确认与取消仍共用 DialogActions，按钮就地读取同一份加载状态。
 - iOS 的居中弹窗、轻量底部弹窗和 Sheet 由各自的 show 捕获发起位置的主题、方向与减少动画设置。直接 push 路由不再手工传入 themes、textDirection 和 reduceMotion。
+- IosPageRoute 直接使用路由的两条动画，移除仅转发进度的 IosPageTransition、IosFullscreenDialogTransition 和未消费的 allowSnapshotting 构造参数。普通与全屏的切换仍由 fullscreenDialog 决定，同键 IosPage 被替换时标题、保活、全屏和侧滑都跟随新的页面。

@@ -3,6 +3,6 @@ library;
 
 export 'action_sheet/index.dart' show IosActionSheet, IosActionSheetAction;
 export 'alert_dialog/index.dart' show IosAlertDialog, IosDialogAction;
-export 'page_route/index.dart' show IosFullscreenDialogTransition, IosPage, IosPageRoute, IosPageTransition;
+export 'page_route/index.dart' show IosPage, IosPageRoute;
 export 'popup_route/index.dart' show IosDialogRoute, IosModalPopupRoute;
 export 'sheet/index.dart' show IosSheet, IosSheetDetent, IosSheetRoute;
