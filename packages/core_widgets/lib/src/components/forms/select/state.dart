@@ -16,7 +16,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   final queryModel = ValueNotifier('');
   late FocusNode _attachedFocus;
   RadioGroupScope<T>? _single;
-  CheckboxGroupScope<T>? _multi;
+  CheckboxGroupState<T>? _multi;
   List<T>? _lastValues;
   late List<SelectOption<T>> _options;
   late Map<T, int> _indices;
@@ -619,7 +619,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   Widget _body(BuildContext context) {
-    _multi = widget.multiple ? CheckboxGroup.of(context) as CheckboxGroupScope<T> : null;
+    _multi = widget.multiple ? CheckboxGroup.of(context) as CheckboxGroupState<T> : null;
     _single = widget.multiple ? null : RadioGroup.of(context) as RadioGroupScope<T>;
     final item = FormItem.maybeOf(context);
     _error =

@@ -26,7 +26,7 @@ class const CheckboxGroup<T>({
 
   /// 查找最近分组，listen 控制是否订阅变化，组外返回 null。
   /// 选项传 [option] 仅订阅自己的选中、可用状态；不传时跟随整个分组。
-  static CheckboxGroupScope? maybeOf(BuildContext context, {bool listen = true, Object? option}) {
+  static CheckboxGroupState? maybeOf(BuildContext context, {bool listen = true, Object? option}) {
     final inherited = listen
         ? context.dependOnInheritedWidgetOfExactType<_CheckboxGroupInherited>(aspect: option)
         : context.getInheritedWidgetOfExactType<_CheckboxGroupInherited>();
@@ -34,7 +34,7 @@ class const CheckboxGroup<T>({
   }
 
   /// 读取最近分组。单个选项传 [option]，全选、计数等依赖整组时省略。
-  static CheckboxGroupScope of(BuildContext context, {bool listen = true, Object? option}) {
+  static CheckboxGroupState of(BuildContext context, {bool listen = true, Object? option}) {
     final scope = maybeOf(context, listen: listen, option: option);
     assert(scope != null, '当前 context 没有找到 CheckboxGroup');
     return scope!;
@@ -44,7 +44,7 @@ class const CheckboxGroup<T>({
   CheckboxGroupState<T> createState() => .new();
 }
 
-/// 多选分组的值和表单绑定，可通过 GlobalKey 直接读写。
+/// 多选项与表单共用同一份选择，通过 [CheckboxGroup.of] 或 GlobalKey 读写。
 class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
     with ModelValueMixin<CheckboxGroup<T>, List<T>>, FormModelValueMixin<CheckboxGroup<T>, List<T>> {
   /// 未传 value / modelValue 且不在表单内时，多选组从空集合开始。
@@ -74,29 +74,14 @@ class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
     super.didUpdateWidget(oldWidget);
   }
 
-  /// 与后代查到的作用域使用同一份模型。
-  late final scope = CheckboxGroupScope<T>._(this);
-
-  @override
-  Widget build(BuildContext context) => _CheckboxGroupInherited(scope: scope, child: widget.child);
-}
-
-/// 多选组的模型读写入口，沿用集合增删与数量限制标志。
-class CheckboxGroupScope<T> {
-  CheckboxGroupScope._(this._state);
-
-  final CheckboxGroupState<T> _state;
-
-  /// 当前分组配置。
-  CheckboxGroup<T> get widget => _state.widget;
-
   /// 当前选中值列表。
-  List<T> get modelValue => _state.value;
+  List<T> get modelValue => value;
 
   /// 传集合时直接替换选择；传单值时按 min / max 限制切换。
   set modelValue(Object? value) {
+    if (!mounted) return;
     if (value is Iterable) {
-      _state.setValue(.from(value));
+      setValue(.from(value));
     } else {
       toggleElement(value);
     }
@@ -106,7 +91,7 @@ class CheckboxGroupScope<T> {
   bool? toggleElement(Object? value) => _change(value, null);
 
   /// 判断业务值是否已选择。
-  bool hasElement(Object? value) => _state._members.contains(value);
+  bool hasElement(Object? value) => _members.contains(value);
 
   /// 已选项检查下限，未选项检查上限。
   bool isLimited(Object? value) => hasElement(value) ? disabledRemove : disabledAdd;
@@ -119,35 +104,40 @@ class CheckboxGroupScope<T> {
 
   /// 添加、移除和切换共用限制检查；一次请求只查询一次成员关系。
   bool? _change(Object? value, bool? requested) {
+    if (!mounted) return null;
     final current = modelValue;
     final selected = hasElement(value);
     final next = requested ?? !selected;
     if (next == selected) return selected;
     if (next ? disabledAdd : disabledRemove) return null;
-    _state.setValue(next ? [...current, value as T] : current.where((item) => item != value).toList());
+    setValue(next ? [...current, value as T] : current.where((item) => item != value).toList());
     return next;
   }
 
   /// 直接清空所有选择，不受交互下限约束。
   void clear() {
-    if (modelValue.isNotEmpty) _state.setValue(<T>[]);
+    if (mounted && value.isNotEmpty) setValue([]);
   }
 
   /// 已达到下限，交互选项应禁止继续取消。
-  bool get disabledRemove => widget.min != null && _state._members.length <= widget.min!;
+  bool get disabledRemove => widget.min != null && _members.length <= widget.min!;
 
   /// 已达到上限，交互选项应禁止继续添加。
-  bool get disabledAdd => widget.max != null && _state._members.length >= widget.max!;
+  bool get disabledAdd => widget.max != null && _members.length >= widget.max!;
+
+  @override
+  Widget build(BuildContext context) => _CheckboxGroupInherited(this, widget.child);
 }
 
 /// 选中集合与上下限是独立的失效条件。达到上限时只刷新未选项，下限则相反。
 class _CheckboxGroupInherited extends InheritedModel<Object> {
-  _CheckboxGroupInherited({required this.scope, required super.child})
-    : selected = scope._state._members,
+  _CheckboxGroupInherited(this.scope, Widget child)
+    : selected = scope._members,
       disabledAdd = scope.disabledAdd,
-      disabledRemove = scope.disabledRemove;
+      disabledRemove = scope.disabledRemove,
+      super(child: child);
 
-  final CheckboxGroupScope scope;
+  final CheckboxGroupState scope;
   final Set<Object?> selected;
   final bool disabledAdd;
   final bool disabledRemove;

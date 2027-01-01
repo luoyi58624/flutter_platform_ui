@@ -64,7 +64,6 @@ export 'package:core_widgets/base_widgets.dart'
         TooltipThemeData,
         TableThemeData,
         TreeThemeData,
-        CheckboxGroupScope,
         CheckboxGroupState,
         DatePickerState,
         DialogActionCallback,

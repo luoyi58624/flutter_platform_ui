@@ -145,6 +145,12 @@ void main() {
     model.value = ['A'];
     await tester.pump();
     expect(group.hasElement('A'), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(group.toggleElement('B'), isNull);
+    group.modelValue = ['C'];
+    group.clear();
+    expect(model.value, ['A']);
+    expect(changes.length, 4);
   });
 
   testWidgets('分组从表单读取动态列表，写入和重置同步更新子树', (tester) async {

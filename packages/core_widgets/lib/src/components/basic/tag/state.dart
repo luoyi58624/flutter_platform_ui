@@ -16,7 +16,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     if (widget.isToggle != oldWidget.isToggle) receiveValue(initialValue);
   }
 
-  CheckboxGroupScope? _group;
+  CheckboxGroupState? _group;
 
   /// 关闭模式由标签组统一决定，组外使用实例设置。
   bool get closable => (_group?.widget as TagGroup?)?.closable ?? (widget.onClose != null);

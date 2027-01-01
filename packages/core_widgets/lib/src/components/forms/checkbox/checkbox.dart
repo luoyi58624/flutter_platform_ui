@@ -6,7 +6,7 @@ import 'package:core_widgets/widgets.dart';
 
 import '../../app/index.dart' show Components, Tokens;
 import '../form/index.dart' show FormModelValueMixin;
-import 'checkbox_group.dart' show CheckboxGroup, CheckboxGroupScope;
+import 'checkbox_group.dart' show CheckboxGroup, CheckboxGroupState;
 
 part 'state.dart';
 

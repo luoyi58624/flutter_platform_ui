@@ -9,7 +9,7 @@ abstract class CheckboxState<T> extends State<Checkbox<T>>
   @override
   bool get defaultValue => false;
 
-  CheckboxGroupScope? _group;
+  CheckboxGroupState? _group;
 
   /// 表格的选择列没有可见标签。
   Object? get label => widget._table ? null : widget.label;
