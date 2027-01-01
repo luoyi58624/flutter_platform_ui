@@ -196,10 +196,10 @@ class _Bars extends State<BarSample> {
         WinCommandBar(
           commands: [
             for (final (i, entry) in _items.indexed)
-              .new(label: entry.$2, icon: WinIcon(entry.$1), selected: _on.contains(i), onPressed: () => _toggle(i)),
+              .new(tooltip: entry.$2, child: WinIcon(entry.$1), selected: _on.contains(i), onPressed: () => _toggle(i)),
             .new(
-              label: '撤销',
-              icon: const WinIcon(.undo),
+              tooltip: '撤销',
+              child: const WinIcon(.undo),
               onPressed: _history.isEmpty ? null : () => _toggle(_history.removeLast(), undo: true),
             ),
           ],

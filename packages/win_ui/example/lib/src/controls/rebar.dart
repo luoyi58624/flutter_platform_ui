@@ -39,16 +39,16 @@ class _Rebar extends State<RebarSample> {
         commands: [
           .new(
             key: const ValueKey('more-size'),
-            label: '增大字号',
-            icon: const WinIcon(.add),
+            tooltip: '增大字号',
+            child: const WinIcon(.add),
             onPressed: _size == 40 ? null : () => setState(() => _size += 2),
           ),
           .new(
-            label: '减小字号',
-            icon: const WinIcon(.remove),
+            tooltip: '减小字号',
+            child: const WinIcon(.remove),
             onPressed: _size == 12 ? null : () => setState(() => _size -= 2),
           ),
-          .new(label: '恢复默认字号', icon: const WinIcon(.undo), onPressed: () => setState(() => _size = 22)),
+          .new(tooltip: '恢复默认字号', child: const WinIcon(.undo), onPressed: () => setState(() => _size = 22)),
         ],
       ),
       _ => WinToggleSplitButton(

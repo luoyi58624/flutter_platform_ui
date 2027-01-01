@@ -123,3 +123,4 @@
 - SelectOptionState 与 PickerOptionState 一致，用只读记录表示单个选项的渲染状态。两类字段的触发器、选项样式和弹层构建只供 State 覆写，标为 protected；Android 的日期和时间 State 也直接读 widget，共用触发器和确认布局，不再把 State 自己传进静态方法。
 - IosToolbar 从 style.padding 读取内边距，不再另包 Padding；溢出分组与命令一一保存，滑选、读屏和键盘共用按钮激活逻辑。IosContentUnavailableView.search 只接收 query、actions、key，自定义内容走普通构造器；去掉空态的 padding 与 IosLabel.spacing。
 - Windows 快速操作把 toggled 合并到 WinCommandButton 的语义节点；大磁贴不再把题注读两遍，角标和实时内容保留。移除重复的展开、对齐与留白包装，由已有的命令按钮样式负责。
+- WinCommandBar.commands 直接放 WinCommandButton，移除 WinBarCommand 和每次重新构造按钮的中转。图标命令的 label、icon 分别改为 tooltip、child；收纳到菜单时沿用按钮的禁用、选中和回调，纯文字按钮也不重复显示。

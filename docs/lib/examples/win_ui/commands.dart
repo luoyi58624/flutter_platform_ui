@@ -45,8 +45,8 @@ class const WinCommandsExample({super.key}) extends HookWidget {
                 ('Copy', .copy),
               ])
                 .new(
-                  label: title,
-                  icon: WinIcon(symbol),
+                  tooltip: title,
+                  child: WinIcon(symbol),
                   onPressed: () => last.value = title,
                 ),
             ],

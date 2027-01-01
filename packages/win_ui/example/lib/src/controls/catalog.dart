@@ -332,7 +332,7 @@ class const ControlSample(
       '可拖动工具栏',
       .sliders,
       '分区排序与荧光笔',
-      ['WinRebar', 'WinRebarBand', 'WinToggleSplitButton', 'WinBarCommand'],
+      ['WinRebar', 'WinRebarBand', 'WinToggleSplitButton'],
       RebarSample(),
       size: .new(562, 399),
       modern: true,

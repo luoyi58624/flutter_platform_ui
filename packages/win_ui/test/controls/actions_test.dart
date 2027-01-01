@@ -209,8 +209,8 @@ void main() {
         commands: [
           for (var i = 0; i < 4; i++)
             .new(
-              label: '命令$i',
-              icon: const WinIcon(.copy),
+              tooltip: '命令$i',
+              child: const WinIcon(.copy),
               selected: i == 2,
               onPressed: i == 1 ? null : () => calls.add(i),
             ),
@@ -240,6 +240,18 @@ void main() {
     expect(calls, [2]);
   });
 
+  testWidgets('命令栏直接挂载已有按钮，文字命令收纳时不重复显示题注', (t) async {
+    final command = WinCommandButton(tooltip: '复制', child: '复制', onPressed: () {});
+    Widget frame(double width) => WinStage.build(WinCommandBar(commands: [command]), width: width);
+    await t.pumpWidget(frame(96));
+    expect(find.byWidget(command), findsOne);
+    await t.pumpWidget(frame(24));
+    final item = t.widget<WinMenuButton>(find.byType(WinMenuButton)).getItems!().single;
+    expect(item.title, '复制');
+    expect(item.leading, isNull);
+    expect(item.onPressed, same(command.onPressed));
+  });
+
   testWidgets('命令栏键盘跳过不可用项，Home、End 和 RTL 左右方向不越栏', (t) async {
     for (final rtl in [false, true]) {
       final calls = <int>[];
@@ -248,7 +260,7 @@ void main() {
           WinCommandBar(
             commands: [
               for (var i = 0; i < 3; i++)
-                .new(label: '操作$i', icon: const WinIcon(.add), onPressed: i == 1 ? null : () => calls.add(i)),
+                .new(tooltip: '操作$i', child: const WinIcon(.add), onPressed: i == 1 ? null : () => calls.add(i)),
             ],
           ),
           rtl: rtl,

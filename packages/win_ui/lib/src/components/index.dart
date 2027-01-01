@@ -9,7 +9,7 @@ export 'form/color_palette/index.dart' show WinColorPalette;
 export 'form/color_picker/index.dart' show WinColorPicker;
 export 'form/color_spectrum/index.dart' show WinColorSpectrum, WinSpectrumShape;
 export 'basic/command/index.dart' show WinCommandButton, WinCommandLink, WinNavigationTile;
-export 'navigation/command_bar/index.dart' show WinBarCommand, WinCommandBar;
+export 'navigation/command_bar/index.dart' show WinCommandBar;
 export 'navigation/command_line/index.dart' show WinCommandLine;
 export 'form/date_time_picker/index.dart' show WinPickerThemeData;
 export 'data/details/index.dart' show WinTableThemeData, WinDetailsHeader;

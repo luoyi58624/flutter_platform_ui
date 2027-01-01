@@ -8,28 +8,30 @@ import '../../basic/command/index.dart';
 import '../../basic/action_button/index.dart' show WinMenuButton;
 import '../../basic/symbol/index.dart';
 
-/// 工具栏中的单个动作。宽度不足时同一动作进入“更多”，不需要维护第二份菜单。
-class const WinBarCommand({
-  required final String label,
-  required final Widget icon,
-  required final VoidCallback? onPressed,
-  final bool selected = false,
-  final Key? key,
-}) {
-  MenuItem _toMenu() =>
-      .new(title: label, leading: icon, selected: selected, disabled: onPressed == null, onPressed: onPressed);
-}
-
 /// Windows 命令栏。窄窗按整项折叠，保留原始顺序、选中态和禁用态。
 /// 无界宽度下按内容收缩；方向键只在当前栏内移动，Tab 仍遵循窗口焦点顺序。
 class const WinCommandBar({
   super.key,
-  required final List<WinBarCommand> commands,
+
+  /// 按钮直接挂到命令栏；收纳时用 tooltip 或 semanticLabel 作为菜单名称。
+  required final List<WinCommandButton> commands,
   final List<MenuItem> secondary = const [],
   final double extent = 32,
   final String moreLabel = '更多命令',
 }) extends StatelessWidget {
   this : assert(extent > 0 && extent < double.infinity);
+
+  /// 没有单独说明的文字命令直接以其正文作为菜单项，不重复绘制前缀。
+  MenuItem _overflow(WinCommandButton button) {
+    final label = button.tooltip ?? button.semanticLabel;
+    return .new(
+      title: label ?? button.child,
+      leading: label == null || button.child is String ? null : button.child,
+      selected: button.selected,
+      disabled: button.onPressed == null,
+      onPressed: button.onPressed,
+    );
+  }
 
   /// 按实际可聚焦节点漫游，不为每项额外分配 FocusNode，也不把焦点移到隐藏项。
   KeyEventResult _move(FocusNode node, KeyEvent event) {
@@ -66,20 +68,17 @@ class const WinCommandBar({
             mainAxisSize: .min,
             children: [
               for (final command in commands.take(count))
-                WinCommandButton(
-                  key: command.key,
-                  style: .new(width: extent, height: extent),
-                  selected: command.selected,
-                  tooltip: command.label,
-                  onPressed: command.onPressed,
-                  child: command.icon,
+                SizedBox.square(
+                  key: command.key == null ? null : ValueKey(command.key),
+                  dimension: extent,
+                  child: command,
                 ),
               if (more)
                 WinMenuButton(
                   tooltip: moreLabel,
                   style: .new(width: math.min(bounds.maxWidth, extent), height: extent),
                   getItems: () => [
-                    for (final command in commands.skip(count)) command._toMenu(),
+                    for (final command in commands.skip(count)) _overflow(command),
                     if (count < commands.length && secondary.isNotEmpty) const .divider(),
                     ...secondary,
                   ],
