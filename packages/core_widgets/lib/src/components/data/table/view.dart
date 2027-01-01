@@ -528,7 +528,7 @@ class TableState extends State<Table> {
       columnKey: controller.columnKeyOf(column, -1),
       columnIndex: -1,
     );
-    final content = column.headerBuilder?.call(context, header) ?? column.title;
+    final content = column.title;
     final defaultCell = Div(style: cellStyle, child: content);
     final builder = controller.headerCellBuilder;
     return KeyedSubtree(
@@ -547,12 +547,10 @@ class TableState extends State<Table> {
     );
   }
 
-  /// 表头内容：列级 headerBuilder 优先，其次是内置列的默认表头，最后是 title。
+  /// 内置表头处理行号和全选，普通列直接使用标题。
   Object? _headerContent(_TableColumnPlan plan) {
     final controller = _controller;
     final column = plan.column;
-    final builder = column.headerBuilder;
-    if (builder != null) return builder(context, plan.headerOf(controller));
     if (plan.type == TableColumnType.index) return column.title ?? '#';
     if (plan.type != TableColumnType.checkbox) return column.title;
     final state = controller.selectionState(where: column.selectable);
@@ -716,7 +714,7 @@ class TableState extends State<Table> {
     );
   }
 
-  /// 单元格内容：slotBuilder 接管普通列与序号列，其次是内置列的控件，最后是 formatter 或原始值。
+  /// 单元格内容：slotBuilder 接管普通列与序号列，其次是内置列的控件，否则显示原始值。
   Object? _cellContent(TableCell cell, Style cellStyle) {
     final controller = _controller;
     final column = cell.column;
@@ -762,8 +760,7 @@ class TableState extends State<Table> {
           },
         );
     }
-    final formatter = column.formatter;
-    return formatter == null ? cell.value : formatter(cell.value, cell);
+    return cell.value;
   }
 
   Widget _summaryLine(TableStyle style, double height) {
@@ -923,7 +920,7 @@ class TableState extends State<Table> {
 
   void _setSort(Object columnKey, bool ascending) {
     _controller.sort(columnKey, ascending: ascending);
-    _event.onSort?.call(TableSort(columnKey: columnKey, ascending: ascending));
+    _event.onSort?.call((columnKey: columnKey, ascending: ascending));
   }
 
   /// 表头点击的三态循环：未排序 → 列初始方向 → 反向 → 清除。

@@ -10,7 +10,6 @@ void main() {
 
   TableController open(String id) => .new(
     id: id,
-    cacheEnabled: true,
     columns: const [.new(key: 'a', prop: 'a')],
   );
 
@@ -65,6 +64,39 @@ void main() {
       expect(kept.columnWidths['a'], 101);
       cleared.dispose();
       kept.dispose();
+    }, getCurrentDirectory: () => root);
+  });
+
+  test('已取消固定的列与同名列在恢复顺序后仍保留，换身份不覆盖另一张表', () async {
+    await IOOverrides.runZoned(() async {
+      TableController create(String? id) => .new(
+        id: id,
+        columns: const [
+          .new(key: 'start', prop: 'name', fixed: .left),
+          .new(prop: 'a'),
+          .new(prop: 'a', fixed: .right),
+        ],
+      );
+      final first = create('pins');
+      first.setColumnFixed('start', null);
+      first.setColumnWidth('start', 75);
+      await Future<void>.delayed(Duration.zero);
+      first.dispose();
+      final next = create(null);
+      next.id = 'pins';
+      await Future<void>.delayed(Duration.zero);
+      expect(next.columns, hasLength(3));
+      expect(next.columns.first.fixed, isNull);
+      expect(next.columns.last.fixed, TableColumnFixed.right);
+      expect(next.columnWidths['start'], 75);
+      next.id = 'other';
+      next.setColumnWidth('start', 115);
+      next.id = null;
+      next.dispose();
+      final restored = create('pins');
+      await Future<void>.delayed(Duration.zero);
+      expect(restored.columnWidths['start'], 75);
+      restored.dispose();
     }, getCurrentDirectory: () => root);
   });
 }

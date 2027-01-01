@@ -116,8 +116,9 @@ void main() {
     addTearDown(() => root.deleteSync(recursive: true));
     await IOOverrides.runZoned(() async {
       await show(tester, 'baseTableLayout');
-      expect(table(tester).cacheEnabled, isFalse);
+      expect(table(tester).id, isNull);
       await tap(tester, 'Cache');
+      expect(table(tester).id, 'docs.layout.parcels.v1');
       await tap(tester, 'Wider');
       await tap(tester, 'Taller');
       expect(table(tester).rowHeights[21], 52);
@@ -126,7 +127,7 @@ void main() {
       expect(table(tester).rowHeights, isEmpty);
       await tap(tester, 'Forget');
       expect(table(tester).columnWidths, isEmpty);
-      expect(table(tester).cacheEnabled, isFalse);
+      expect(table(tester).id, isNull);
     }, getCurrentDirectory: () => root);
   });
 

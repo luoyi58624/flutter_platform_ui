@@ -28,7 +28,7 @@ class const BasicTableExample({super.key}) extends HookWidget {
             prop: 'km',
             title: 'Distance',
             sort: true,
-            formatter: (value, _) => '$value km',
+            slotBuilder: (_, cell) => '${cell.value} km',
           ),
         ],
         data: const [

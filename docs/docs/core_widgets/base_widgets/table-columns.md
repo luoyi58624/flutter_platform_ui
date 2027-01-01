@@ -25,7 +25,7 @@
 这里有三层不同的定制位置：
 
 1. `TableColumn.children` 形成父子关系。父列只提供组标题，叶子列才读数据。`columnSpan` 是当前组跨过的可见列数，不要写死成子列总数。
-2. `headerBuilder` 只替换标题。只想加单位，用它就够了，排序和拖拽仍由表格处理。
+2. `title` 可以传文字或组件。只想加单位，直接写在标题里即可，排序和拖拽仍由表格处理。
 3. `headerCellBuilder` 会收到每一格的 `TableHeaderCellScope`。对普通列返回 `defaultCell`，对组头读 `isGroup`，对可排序列重新排列 `content` 和动作。完全替换默认格子也意味着要自己保留需要的语义、键盘和拖拽行为。只装饰已有表头时保留传入的 defaultCell。
 
 ## 业务标签、原始值和长文字 {#tags}
@@ -50,13 +50,13 @@
 
 | 目标 | 应选的扩展点 | 示例中的结果 |
 | --- | --- | --- |
-| 只改显示文本 | `formatter(value, cell)` | 93 显示成 93s，原值仍能参与数值排序 |
+| 只改显示文本 | `slotBuilder: (_, cell) => '${cell.value}s'` | 93 显示成 93s，原值仍能参与数值排序 |
 | 只改一格样式 | `cellStyleBuilder(cell)` | 超过 60 秒才加粗 |
 | 改整行 | `rowStyleBuilder(row)` | 根据 `row.row['state']` 标记失败的构建 |
 | 返回一个组件 | `slotBuilder(context, cell)` | 在应用里按原始值匹配状态，未识别的 0 回退到 Unknown |
 | 在序号上接续上一页 | `type: .index, index: 41` | 三行依次为 41、42、43，不改变行键 |
 
-状态码由应用解释。在槽内按 `cell.value` 匹配文本、语义说明和样式，不把业务映射塞进列配置。普通列交给 `slotBuilder` 后，不会再对其结果运行 `formatter`。
+状态码由应用解释。在槽内按 `cell.value` 匹配文本、语义说明和样式，不把业务映射塞进列配置。返回文字也走同一个 `slotBuilder`，不改变原始值。
 
 `showOverflow: true` 让该列正文单行省略。切换到允许换行时同时开 `autoRowHeight`，否则固定行高仍可能裁掉第二行。表头始终单行。
 

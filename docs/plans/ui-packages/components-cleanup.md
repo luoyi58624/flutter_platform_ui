@@ -74,3 +74,4 @@
 - Select 的面板宽度、最大高度、候选行高不再单列参数，改读 panelStyle.width、panelStyle.maxHeight、optionStyle.minHeight。删除 icons 和 triggerBuilder：由当前 Components 选图标，平台 State 的 buildDefaultTrigger 负责触发器。Android 搜索示例用已有输入主题配置前缀，键盘和组字仍交给选择器。
 - Windows 命令按钮和菜单按钮的尺寸只由 style 决定，命令语义复用 Button.wrapSemantics。WinMenuButton 与 WinDropDownButton、两种分割按钮共用同一弹层和键盘状态，不再另挂一套开合逻辑。去掉没有调用点的单独定位及按住连发计时参数，保留短按、长按、取消的时序。
 - Slider 的主题与 Switch 一样：局部尺寸、颜色和动效走 style.vars 中的 Tokens.slider，不再暴露另一个同义的 themeData 参数。iOS 18/26 和 Win7/10、局部 Fluent 各自给出预设；经典游标照旧按设备像素比计算。默认和 iOS 端点补上已有的数值提示，Windows 与 iOS 补齐缓冲段和刻度；定制 builder 返回空样式仍然只留下交互。
+- TableColumn.title 负责表头内容；格式化和自定义组件都从 slotBuilder 返回，不再同时提供 headerBuilder、formatter。TableSort 只保留列身份和方向两项记录。控制器用非空 id 显式启用列配置缓存，取消 cacheEnabled；切换 id 不删除存档。修复恢复列序时丢失同名列、手动取消固定后再次变回固定的问题。清空尺寸用空映射，批量更新保留数据、行列和排序等联动项。

@@ -13,7 +13,6 @@ typedef _ColumnIndex = ({List<_ColumnSlot> entries, Map<Object, _ColumnSlot> byK
 /// 表格数据、列配置与交互状态。一次替换多项数据使用 [update]，仅发出一次通知。
 class TableController({
   String? id,
-  this._cacheEnabled = false,
   Iterable<TableRow> data = const [],
   Iterable<TableColumn> columns = const [],
   String? rowKey,
@@ -39,7 +38,9 @@ class TableController({
   final bool columnReorderable = false,
   this._localSort = true,
   this._sortRequired = false,
-  this._focusNode,
+
+  /// 键盘漫游使用的根焦点，由调用方创建和释放。缺省不进入键盘遍历。
+  final FocusNode? focusNode,
 }) extends ChangeNotifier {
   this
     : _id = _normalizeTableId(id),
@@ -51,14 +52,11 @@ class TableController({
       _pinnedRowKeys = pinnedRowKeys.toSet() {
     if (_data.isNotEmpty) rowKeyOf(_data.first);
     _rebuildColumnPlans();
-    _restoreCachedConfiguration();
-    _scheduleCacheReadyRestore();
+    _openCache();
   }
 
   String? _id;
-  bool _cacheEnabled;
   int _cacheReadyGeneration = 0;
-  bool _usesStorage = false;
   List<TableRow> _data;
   List<TableColumn> _columns;
   _TablePathReader? _rowKey;
@@ -73,7 +71,6 @@ class TableController({
   final Set<Object> _pinnedRowKeys;
   bool _localSort;
   bool _sortRequired;
-  FocusNode? _focusNode;
 
   Map<Object, TableRow>? _rowsByKey;
   List<TableRow>? _selectedRowsCache;
@@ -108,44 +105,25 @@ class TableController({
     super.notifyListeners();
   }
 
-  /// 表格稳定身份；启用配置缓存后用它隔离不同表格的持久化状态。
+  /// 列配置的持久化身份。为 null 或空白时不读写缓存。
   String? get id => _id;
 
-  /// 动态替换表格身份；旧身份的缓存会先被清除，再尝试恢复新身份已有配置。
+  /// 挂接另一份配置。切换和停用不会抹掉之前的记录。
   set id(String? value) {
     final next = _normalizeTableId(value);
     if (_id == next) return;
-    final previous = _id;
-    if (previous != null) _TableCacheBackend.remove(_cacheStorageKey(previous));
+    _closeCache();
     _id = next;
-    _cacheReadyGeneration++;
-    final restored = _cacheEnabled && next != null && _restoreCachedConfiguration();
-    if (_cacheEnabled && next != null && !restored) _persistCachedConfiguration();
-    _scheduleCacheReadyRestore();
-    notifyListeners();
-  }
-
-  /// 是否按稳定的 [id] 持久化列显隐、排序、显示顺序与列宽。修改开关会清除当前身份的旧配置。
-  /// 最后一个使用者销毁后关闭存储，重新打开时异步恢复。存储不可用时只保留最近 64 张表的修改。
-  bool get cacheEnabled => _cacheEnabled;
-
-  /// 动态开启或关闭配置缓存；切换前先删除当前身份的旧快照。
-  set cacheEnabled(bool value) {
-    if (_cacheEnabled == value) return;
-    final currentId = _id;
-    if (currentId != null) _TableCacheBackend.remove(_cacheStorageKey(currentId));
-    _cacheEnabled = value;
-    _cacheReadyGeneration++;
-    if (value && currentId != null) _persistCachedConfiguration();
-    _scheduleCacheReadyRestore();
+    _openCache(saveIfEmpty: true);
     notifyListeners();
   }
 
   /// 清除当前 [id] 对应的持久化配置，不改变正在使用的表格状态。
   void clearCachedConfiguration() {
-    final currentId = _id;
-    if (currentId == null) return;
-    _TableCacheBackend.remove(_cacheStorageKey(currentId));
+    if (_storageKey case final key?) {
+      _cacheReadyGeneration++;
+      _TableCacheBackend.write(key, null);
+    }
   }
 
   /// 当前数据的不可变视图；传入的 List 只包裹不复制，调用方应把它视为只读快照。
@@ -250,7 +228,7 @@ class TableController({
 
   /// 替换完整列配置，冻结各层子列，避免外部列表变动影响表格。
   set columns(Iterable<TableColumn> value) {
-    final next = _prepareColumns(value);
+    final next = _copyColumns(value, _cache);
     if (listEquals(_columns, next)) return;
     _columns = next;
     _commitColumnConfiguration();
@@ -299,7 +277,7 @@ class TableController({
   bool setColumnVisible(Object columnKey, bool visible) {
     final slot = _columnIndex.byKey[columnKey];
     if (slot == null || slot.column.visible == visible) return false;
-    return _editColumn(slot, _copyColumn(slot.column, visible: visible));
+    return _editColumn(slot, _copyColumn(slot.column, fixed: slot.column.fixed, visible: visible));
   }
 
   /// 翻转单列或整组的可见性。
@@ -312,7 +290,7 @@ class TableController({
   bool setColumnFixed(Object columnKey, TableColumnFixed? fixed) {
     final slot = _columnIndex.byKey[columnKey];
     if (slot == null || slot.column.children.isNotEmpty || slot.column.fixed == fixed) return false;
-    return _editColumn(slot, _copyColumn(slot.column, fixed: fixed, replaceFixed: true));
+    return _editColumn(slot, _copyColumn(slot.column, fixed: fixed));
   }
 
   /// 行键字段路径；null 时优先读取 Map 的 id 字段，否则使用行对象本身。
@@ -457,16 +435,6 @@ class TableController({
     notifyListeners();
   }
 
-  /// 表格根焦点节点；null 表示只展示，不进入键盘遍历。声明后方向键、翻页键可移动当前行。
-  FocusNode? get focusNode => _focusNode;
-
-  /// 更新根焦点节点；节点由调用方创建与释放。
-  set focusNode(FocusNode? value) {
-    if (identical(_focusNode, value)) return;
-    _focusNode = value;
-    notifyListeners();
-  }
-
   /// 一次性替换多项表格配置并只通知一次；参数传 null 表示保持现状。
   void update({
     Iterable<TableRow>? data,
@@ -474,12 +442,9 @@ class TableController({
     String? rowKey,
     Map<Object, double>? columnWidths,
     Map<Object, double>? rowHeights,
-    bool? showHeader,
     TableEmptyBuilder? emptyBuilder,
-    Iterable<Object>? pinnedRowKeys,
     bool? localSort,
     bool? sortRequired,
-    FocusNode? focusNode,
   }) {
     _batchDepth++;
     try {
@@ -489,12 +454,9 @@ class TableController({
       if (columns != null) this.columns = columns;
       if (columnWidths != null) this.columnWidths = columnWidths;
       if (rowHeights != null) this.rowHeights = rowHeights;
-      if (showHeader != null) this.showHeader = showHeader;
       if (emptyBuilder != null) this.emptyBuilder = emptyBuilder;
-      if (pinnedRowKeys != null) this.pinnedRowKeys = pinnedRowKeys;
       if (localSort != null) this.localSort = localSort;
       if (sortRequired != null) this.sortRequired = sortRequired;
-      if (focusNode != null) this.focusNode = focusNode;
     } finally {
       _batchDepth--;
       if (_batchDepth == 0 && _batchChanged) {
@@ -573,7 +535,7 @@ class TableController({
 
   /// 按指定列身份排序，默认升序；这里只记录状态，不内置业务查询。
   /// [sortRequired] 为 true 时仍可用（它只挡清除，不挡设置）。
-  void sort(Object columnKey, {bool ascending = true}) => _setSort(.new(columnKey: columnKey, ascending: ascending));
+  void sort(Object columnKey, {bool ascending = true}) => _setSort((columnKey: columnKey, ascending: ascending));
 
   /// 清除排序。必须保持排序时忽略。
   void clearSort() => _setSort(null);
@@ -701,9 +663,6 @@ class TableController({
     notifyListeners();
   }
 
-  /// 清除全部列宽状态。
-  void clearColumnWidths() => columnWidths = const {};
-
   /// 设置单行高度，key 通常来自 [rowKeyOf]。
   void setRowHeight(Object rowKey, double height) {
     _validateExtent(height, 'height');
@@ -717,9 +676,6 @@ class TableController({
     if (_rowHeights.remove(rowKey) == null) return;
     notifyListeners();
   }
-
-  /// 清除全部行高状态。
-  void clearRowHeights() => rowHeights = const {};
 
   void _commitColumnConfiguration() {
     _rebuildColumnPlans();
@@ -784,7 +740,7 @@ class TableController({
         final children = apply(column.children);
         if (identical(children, column.children)) continue;
         if (identical(next, source)) next = source.toList();
-        next[i] = _copyColumn(column, children: children);
+        next[i] = _copyColumn(column, fixed: column.fixed, children: children);
       }
       return listEquals(next, source) ? source : List.unmodifiable(next);
     }
@@ -796,140 +752,92 @@ class TableController({
     return true;
   }
 
-  String _cacheStorageKey(String tableId) => '$_tableStoragePrefix$tableId';
+  String? get _storageKey => _id == null ? null : '$_tableStoragePrefix$_id';
+  _TableCachedState? get _cache => _TableCacheBackend.read(_storageKey);
 
-  void _scheduleCacheReadyRestore() {
-    final currentId = _id;
-    if (!_cacheEnabled || currentId == null) {
-      _releaseStorage();
-      return;
-    }
-    if (!_usesStorage) {
-      _TableCacheBackend.retain();
-      _usesStorage = true;
-    }
-    final generation = ++_cacheReadyGeneration;
+  // 同一进程中未落盘的改动立即可用；首次打开磁盘后再检查，不提前用默认值覆盖存档。
+  void _openCache({bool saveIfEmpty = false}) {
+    if (_id == null) return;
+    _TableCacheBackend.retain();
+    if (_cache case final snapshot?) _restore(snapshot);
+    final generation = _cacheReadyGeneration;
     unawaited(
       _TableCacheBackend.ensureStorage().then((_) {
-        if (_cacheReadyGeneration != generation || !_cacheEnabled || _id != currentId) return;
-        if (_restoreCachedConfiguration()) notifyListeners();
+        if (_cacheReadyGeneration != generation) return;
+        if (_cache case final snapshot?) {
+          if (_restore(snapshot)) notifyListeners();
+        } else if (saveIfEmpty) {
+          _persistCachedConfiguration();
+        }
       }),
     );
   }
 
-  void _releaseStorage() {
-    if (!_usesStorage) return;
-    _usesStorage = false;
-    _TableCacheBackend.release();
+  void _closeCache() {
+    _cacheReadyGeneration++;
+    if (_id != null) _TableCacheBackend.release();
   }
 
-  bool _restoreCachedConfiguration() {
-    final currentId = _id;
-    if (!_cacheEnabled || currentId == null) return false;
-    final state = _TableCachedState.tryParse(_TableCacheBackend.read(_cacheStorageKey(currentId)));
-    if (state == null) return false;
-    var changed = false;
-    final nextColumns = _applyCachedColumns(_columns, state);
-    if (!listEquals(_columns, nextColumns)) {
-      _columns = nextColumns;
+  /// 先恢复列身份，再按恢复后的叶子匹配列宽和排序。不存在的列自动忽略。
+  bool _restore(_TableCachedState state) {
+    final columns = _copyColumns(_columns, state);
+    var changed = !listEquals(_columns, columns);
+    if (changed) {
+      _columns = columns;
       _rebuildColumnPlans();
       _columnRevision++;
       _invalidateDisplay();
+    }
+    final keys = <String, Object>{
+      for (final (token, slot) in _cachedSlots)
+        if (slot.column.children.isEmpty) token: slot.key,
+    };
+    final widths = <Object, double>{
+      for (final MapEntry(:key, :value) in state.widths.entries)
+        if (value is num && value.isFinite && value > 0) ?keys[key]: value.toDouble(),
+    };
+    if (!mapEquals(_columnWidths, widths)) {
+      _columnWidths = widths;
       changed = true;
     }
-    final tokenToKey = <String, Object>{};
+    final key = keys[state.sortKey];
+    final ascending = state.sortAscending;
+    return _replaceSort(key != null && ascending is bool ? (columnKey: key, ascending: ascending) : null) || changed;
+  }
+
+  /// 存取使用同一条规则：先序遍历中只有首次出现的标识能写入或恢复。
+  Iterable<(String, _ColumnSlot)> get _cachedSlots sync* {
+    final seen = <String>{};
     for (final slot in _columnIndex.entries) {
       final token = _tableColumnToken(slot.column);
-      if (token != null && slot.column.children.isEmpty) tokenToKey[token] ??= slot.key;
+      if (token != null && seen.add(token)) yield (token, slot);
     }
-    final nextWidths = <Object, double>{};
-    for (final entry in state.widths.entries) {
-      final key = tokenToKey[entry.key];
-      if (key != null) nextWidths[key] = entry.value;
-    }
-    if (!mapEquals(_columnWidths, nextWidths)) {
-      _columnWidths = nextWidths;
-      changed = true;
-    }
-    final key = tokenToKey[state.sortKey];
-    final ascending = state.sortAscending;
-    return _replaceSort(key != null && ascending != null ? .new(columnKey: key, ascending: ascending) : null) ||
-        changed;
-  }
-
-  List<TableColumn> _prepareColumns(Iterable<TableColumn> columns) {
-    final copied = _copyColumns(columns);
-    final currentId = _id;
-    if (!_cacheEnabled || currentId == null) return copied;
-    final state = _TableCachedState.tryParse(_TableCacheBackend.read(_cacheStorageKey(currentId)));
-    return state == null ? copied : _applyCachedColumns(copied, state);
-  }
-
-  /// 把缓存负载应用到列树上：显隐与固定方向按列 token 逐列覆盖，顶层顺序按 token 重排。
-  ///
-  /// token 是缓存的列身份（[TableColumn.key] → prop → title），固定方向只按叶子列分带，
-  /// 所以分组列不参与；缓存里没有该列记录时保留声明值——旧负载没有 `fixed` 字段时
-  /// 就是这个分支，等价于「全部未固定」，不能当成缓存损坏。
-  List<TableColumn> _applyCachedColumns(List<TableColumn> columns, _TableCachedState state) {
-    TableColumn apply(TableColumn column) {
-      final children = <TableColumn>[for (final child in column.children) apply(child)];
-      final token = _tableColumnToken(column);
-      final cachedFixed = column.children.isEmpty && token != null ? state.fixed[token] : null;
-      return _copyColumn(
-        column,
-        visible: token == null ? column.visible : state.visibility[token] ?? column.visible,
-        fixed: cachedFixed,
-        replaceFixed: cachedFixed != null,
-        children: List<TableColumn>.unmodifiable(children),
-      );
-    }
-
-    final prepared = <TableColumn>[for (final column in columns) apply(column)];
-    final byToken = <String, TableColumn>{};
-    for (final column in prepared) {
-      final token = _tableColumnToken(column);
-      if (token != null) byToken.putIfAbsent(token, () => column);
-    }
-    final ordered = <TableColumn>[];
-    for (final token in state.order) {
-      final column = byToken.remove(token);
-      if (column != null) ordered.add(column);
-    }
-    for (final column in prepared) {
-      final token = _tableColumnToken(column);
-      if (token == null || byToken.remove(token) != null) ordered.add(column);
-    }
-    return List<TableColumn>.unmodifiable(ordered);
   }
 
   void _persistCachedConfiguration() {
-    final currentId = _id;
-    if (!_cacheEnabled || currentId == null) return;
+    final key = _storageKey;
+    if (key == null) return;
     final keyToToken = <Object, String>{};
-    final seen = <String>{};
     final visibility = <String, bool>{};
-    final fixed = <String, TableColumnFixed>{};
-    for (final entry in _columnIndex.entries) {
+    final fixed = <String, String?>{};
+    for (final (token, entry) in _cachedSlots) {
       final column = entry.column;
-      final token = _tableColumnToken(column);
-      if (token == null) continue;
       visibility[token] = column.visible;
       if (column.children.isNotEmpty) continue;
-      if (seen.add(token)) keyToToken[entry.key] = token;
-      if (column.fixed != null) fixed[token] = column.fixed!;
+      keyToToken[entry.key] = token;
+      // 缺键沿用声明值，显式 null 则代表用户取消了固定。
+      fixed[token] = column.fixed?.name;
     }
     final sortToken = keyToToken[_sort?.columnKey];
-    _TableCacheBackend.write(
-      _cacheStorageKey(currentId),
-      _TableCachedState(
-        order: _columns.map(_tableColumnToken).nonNulls.toSet().toList(),
-        visibility: visibility,
-        widths: {for (final entry in _columnWidths.entries) ?keyToToken[entry.key]: entry.value},
-        fixed: fixed,
-        sortKey: sortToken,
-        sortAscending: sortToken == null ? null : _sort?.ascending,
-      ).toMap(),
-    );
+    _TableCacheBackend.write(key, {
+      'schema': _tableCacheSchema,
+      'order': _columns.map(_tableColumnToken).nonNulls.toSet().toList(),
+      'visibility': visibility,
+      'widths': {for (final entry in _columnWidths.entries) ?keyToToken[entry.key]: entry.value},
+      'fixed': fixed,
+      'sortKey': sortToken,
+      'sortAscending': sortToken == null ? null : _sort?.ascending,
+    });
   }
 
   /// 把指定行滚到数据区域顶部；固定行始终可见。
@@ -1055,16 +963,44 @@ class TableController({
   @override
   void dispose() {
     assert(_view == null, 'TableController.dispose 前必须先从 Table 卸载。');
-    _cacheReadyGeneration++;
-    _releaseStorage();
+    _closeCache();
     super.dispose();
   }
 
-  // 同一 const 列可以声明多次；按位置复制，否则身份索引会把它们当成同一列。
-  static List<TableColumn> _copyColumns(Iterable<TableColumn> columns) => .unmodifiable([
-    for (final column in columns)
-      _copyColumn(column, children: column.children.isEmpty ? const [] : _copyColumns(column.children)),
-  ]);
+  /// 每个位置独立复制一次。即使声明了同一常量列多次，也不共享位置，恢复顺序时不会少列。
+  static List<TableColumn> _copyColumns(Iterable<TableColumn> source, [_TableCachedState? saved]) {
+    final seen = <String>{};
+    TableColumn copy(TableColumn column) {
+      final children = column.children;
+      final name = saved == null ? null : _tableColumnToken(column);
+      final token = name != null && seen.add(name) ? name : null;
+      final visibility = saved?.visibility[token];
+      final TableColumnFixed? fixed = switch (saved?.fixed[token]) {
+        'left' => .left,
+        'right' => .right,
+        null when token != null && saved!.fixed.containsKey(token) => null,
+        _ => column.fixed,
+      };
+      return _copyColumn(
+        column,
+        children: children.isEmpty ? const [] : List.unmodifiable(children.map(copy)),
+        visible: visibility is bool ? visibility : null,
+        fixed: children.isEmpty ? fixed : column.fixed,
+      );
+    }
+
+    final columns = source.map(copy).toList(growable: false);
+    if (saved == null || saved.order.isEmpty) return UnmodifiableListView(columns);
+    final first = <String, TableColumn>{};
+    for (final column in columns) {
+      if (_tableColumnToken(column) case final token?) first[token] ??= column;
+    }
+    final ordered = LinkedHashSet<TableColumn>.identity();
+    for (final token in saved.order) {
+      if (first[token] case final column?) ordered.add(column);
+    }
+    return .unmodifiable(ordered..addAll(columns));
+  }
 
   static String? _normalizeTableId(String? value) {
     final normalized = value?.trim();
@@ -1076,15 +1012,13 @@ class TableController({
 
   /// 复制列配置：覆盖显隐、子列与固定方向，其余字段原样保留。
   ///
-  /// [replaceFixed] 为 true 时用 [fixed] 覆盖固定方向（传 null 即取消固定），
-  /// 为 false 时保留列上原有的固定方向——恢复缓存时靠它区分「缓存里有值」与「缓存没提」。
+  /// 固定方向显式传入，null 表示不固定，不用另一个开关区分清除和继承。
   static TableColumn _copyColumn(
     TableColumn column, {
+    required TableColumnFixed? fixed,
     bool? visible,
-    TableColumnFixed? fixed,
-    bool replaceFixed = false,
     List<TableColumn>? children,
-  }) => TableColumn(
+  }) => .new(
     key: column.key,
     type: column.type,
     prop: column.prop,
@@ -1092,7 +1026,7 @@ class TableController({
     width: column.width,
     minWidth: column.minWidth,
     flex: column.flex,
-    fixed: replaceFixed ? fixed : column.fixed,
+    fixed: fixed,
     visible: visible ?? column.visible,
     sort: column.sort,
     initialSortAscending: column.initialSortAscending,
@@ -1102,13 +1036,11 @@ class TableController({
     headerAlign: column.headerAlign,
     cellStyleBuilder: column.cellStyleBuilder,
     headerStyle: column.headerStyle,
-    headerBuilder: column.headerBuilder,
     resizable: column.resizable,
     selectable: column.selectable,
     expandable: column.expandable,
     index: column.index,
     slotBuilder: column.slotBuilder,
-    formatter: column.formatter,
     sorter: column.sorter,
     children: children ?? column.children,
   );

@@ -40,10 +40,10 @@ class const _Session({
   @override
   Widget build(BuildContext context) {
     // #region usage
+    const cacheId = 'docs.layout.parcels.v1';
     final table = useMemoized(
       () => TableController(
-        id: 'docs.layout.parcels.v1',
-        cacheEnabled: cache,
+        id: cache ? cacheId : null,
         rowKey: 'id',
         rowResizable: true,
         columns: [
@@ -80,12 +80,11 @@ class const _Session({
           table.resetRowHeight(21);
         },
         'Clear sizes': () {
-          table.clearColumnWidths();
-          table.clearRowHeights();
+          table.update(columnWidths: const {}, rowHeights: const {});
         },
-        'Reopen': () => reopen(table.cacheEnabled),
-        if (!table.cacheEnabled)
-          'Cache': () => table.cacheEnabled = true
+        'Reopen': () => reopen(table.id != null),
+        if (table.id == null)
+          'Cache': () => table.id = cacheId
         else
           'Forget': () {
             table.clearCachedConfiguration();

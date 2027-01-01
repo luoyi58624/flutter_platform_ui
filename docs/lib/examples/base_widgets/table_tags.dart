@@ -47,7 +47,7 @@ class _Tags extends HookWidget {
             cellStyleBuilder: (cell) => (cell.value as int) > 60
                 ? const .new(color: .new(0xffad4c14), fontWeight: .w600)
                 : null,
-            formatter: (value, _) => '${value}s',
+            slotBuilder: (_, cell) => '${cell.value}s',
           ),
         ],
         rowStyleBuilder: (row) => row.row['state'] == 2

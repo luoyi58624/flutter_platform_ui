@@ -38,7 +38,7 @@ class _Headers extends HookWidget {
                 width: 182,
                 sort: true,
                 align: .right,
-                headerBuilder: (_, header) => 'High °C',
+                title: 'High °C',
                 headerStyle: const .new(color: .new(0xff125d92)),
               ),
             ],

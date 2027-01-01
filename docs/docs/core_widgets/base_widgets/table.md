@@ -29,7 +29,7 @@
 </flutter-preview>
 
 - `rowKey: 'id'` 指定业务键字段，每行的值都要唯一且非空。不要用排序后的行号作为键。
-- `prop: 'route.name'` 从嵌套的 Map 取值。距离列保留数字，`formatter` 只给显示值加上单位，所以本地排序比较的是 3 和 12。
+- `prop: 'route.name'` 从嵌套的 Map 取值。距离列保留数字，`slotBuilder` 只给显示值加上单位，所以本地排序比较的是 3 和 12。
 - 组件重建时保留同一个控制器。示例用 `useMemoized` 创建，离开页面时用 `useEffect` 释放。只更新数据时，给 `table.data` 赋一份新集合即可。
 
 ## 勾选、排序与单元格样式 {#cells}
@@ -50,7 +50,7 @@
 
 </flutter-preview>
 
-需要自定义组件时用 `slotBuilder`。这里用 `SizeCell` 区分大于 100 KB 的文件。只改颜色或字重也可以用 `cellStyleBuilder`；只改文字用 `formatter`。同一普通列同时提供 `slotBuilder` 和 `formatter` 时，表格直接使用前者的返回值。
+需要自定义组件时用 `slotBuilder`。这里用 `SizeCell` 区分大于 100 KB 的文件。只改颜色或字重也可以用 `cellStyleBuilder`。内容可以是纯文本或组件，`cell.value` 仍然保留原始业务值。
 
 `TableStyle` 控制斑马纹、表头外观、行高和拖动调宽。普通列用 `width` 固定宽度，或用 `flex` 分配剩余空间并用 `minWidth` 设下限。复选框、展开箭头等内置列由表格定宽。
 

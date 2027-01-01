@@ -5,17 +5,10 @@ import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'table.dart' show TableController;
 
 /// 表格行数据统一使用 Map，动态表头和运行时加列都按字段名读取。
-
 typedef TableRow = Map<String, Object?>;
 
 /// 判断业务行是否允许参与某个列类型行为，例如 selection 或 expand。
 typedef TableRowPredicate = bool Function(TableRow row);
-
-/// 格式化单元格展示值，返回值会交给上层渲染策略处理。
-typedef TableCellFormatter = Object? Function(Object? value, TableCell cell);
-
-/// 自定义表头渲染，适合列类型或上层组件库替换默认表头内容。
-typedef TableHeaderBuilder = Object? Function(BuildContext context, TableHeaderCell header);
 
 /// 自定义完整表头单元格；可直接复用默认单元格，也可接管分组内容与排序交互。
 typedef TableHeaderCellBuilder = Widget Function(BuildContext context, TableHeaderCellScope header);
@@ -87,24 +80,10 @@ enum TableSelectionState {
   all,
 }
 
-/// 排序状态对象，事件层用它避免散落的列键和方向参数。
-@immutable
-class const TableSort({
-  /// 排序列身份，通常来自 [TableColumn.key] 或 [TableColumn.prop]。
-  required final Object columnKey,
+/// 当前排序的列身份和方向，事件与控制器使用同一种值。
+typedef TableSort = ({Object columnKey, bool ascending});
 
-  /// true 表示升序，false 表示降序。
-  required final bool ascending,
-}) {
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is TableSort && other.columnKey == columnKey && other.ascending == ascending;
-
-  @override
-  int get hashCode => Object.hash(columnKey, ascending);
-}
-
-/// 表格列配置对象；扩展靠 [type]、[slotBuilder]、[formatter] 与 [children] 完成。
+/// 表格列配置对象；扩展靠 [type]、[slotBuilder] 与 [children] 完成。
 ///
 /// 创建列配置；不提供命名构造，避免把业务列类型锁死在底层包里。
 @immutable
@@ -112,13 +91,13 @@ final class const TableColumn({
   /// 列稳定身份；不传时 controller 会按字段、标题与位置推导。
   final Object? key,
 
-  /// 内置列类型；null 表示普通数据列，按 prop / slotBuilder / formatter 渲染。
+  /// 内置列类型；null 表示普通数据列，按 prop / slotBuilder 渲染。
   final TableColumnType? type,
 
   /// 单元格取值字段，默认 Map 行会按它读取值。
   final String? prop,
 
-  /// 表头内容。
+  /// 表头内容，支持普通文字和自定义组件。
   final Object? title,
 
   /// 普通列的固定宽度，仅 type 为 null 时生效；内置列由组件统一定宽。
@@ -161,9 +140,6 @@ final class const TableColumn({
   /// 当前列表头单元格叠加到表格默认表头单元格样式之上的样式。
   final Style? headerStyle,
 
-  /// 当前列表头内容构建器；优先于列类型的 headerBuilder 与 title。
-  final TableHeaderBuilder? headerBuilder,
-
   /// 普通列是否允许拖拽调宽，null 时跟随表格默认策略；内置列始终不可调宽。
   final bool? resizable,
 
@@ -178,9 +154,6 @@ final class const TableColumn({
 
   /// 单元格渲染函数；普通列用它接管单元格，expand 列用它构建展开详情，箭头仍由内置类型渲染。
   final TableCellBuilder? slotBuilder,
-
-  /// 单元格格式化函数，通常在默认数据列渲染前执行。
-  final TableCellFormatter? formatter,
 
   /// 当前列的本地行比较器，本地排序优先使用它。
   final Comparator<TableRow>? sorter,
@@ -214,13 +187,11 @@ final class const TableColumn({
           other.headerAlign == headerAlign &&
           identical(other.cellStyleBuilder, cellStyleBuilder) &&
           other.headerStyle == headerStyle &&
-          identical(other.headerBuilder, headerBuilder) &&
           other.resizable == resizable &&
           identical(other.selectable, selectable) &&
           identical(other.expandable, expandable) &&
           other.index == index &&
           identical(other.slotBuilder, slotBuilder) &&
-          identical(other.formatter, formatter) &&
           identical(other.sorter, sorter) &&
           listEquals(other.children, children);
 

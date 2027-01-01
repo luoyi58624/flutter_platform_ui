@@ -54,13 +54,31 @@ abstract final class _TableCacheBackend {
     }
   }
 
-  static Object? read(String key) {
-    if (_pending.containsKey(key)) return _pending[key];
+  /// 同步快照优先于磁盘。先检查结构，具体列的值在恢复时逐项验证。
+  static _TableCachedState? read(String? key) {
+    if (key == null) return null;
     try {
-      return _storage?.getItem<Object?>(key);
+      final raw = _pending.containsKey(key) ? _pending[key] : _storage?.getItem<Object?>(key);
+      if (raw case {
+        'schema': _tableCacheSchema,
+        'order': List order,
+        'visibility': Map visibility,
+        'widths': Map widths,
+      }) {
+        final fixed = raw['fixed'];
+        return (
+          order: order.whereType<String>(),
+          visibility: visibility,
+          widths: widths,
+          fixed: fixed is Map ? fixed : const {},
+          sortKey: raw['sortKey'],
+          sortAscending: raw['sortAscending'],
+        );
+      }
     } catch (_) {
-      return null;
+      // 读取失败时仍按当前列定义显示。
     }
+    return null;
   }
 
   static void _apply(ElStorage storage, String key, Object? value) {
@@ -86,63 +104,17 @@ abstract final class _TableCacheBackend {
     _pending[key] = value;
     unawaited(ensureStorage());
   }
-
-  static void remove(String key) => write(key, null);
 }
 
-@immutable
-class const _TableCachedState({
-  required final List<String> order,
-  required final Map<String, bool> visibility,
-  required final Map<String, double> widths,
-
-  /// 已固定列的固定方向快照：列 token → `left` / `right`；未固定的列不出现。
-  final Map<String, TableColumnFixed> fixed = const {},
-  final String? sortKey,
-  final bool? sortAscending,
-}) {
-  Map<String, Object?> toMap() => <String, Object?>{
-    'schema': _tableCacheSchema,
-    'order': order,
-    'visibility': visibility,
-    'widths': widths,
-    'fixed': <String, String>{for (final entry in fixed.entries) entry.key: entry.value.name},
-    'sortKey': sortKey,
-    'sortAscending': sortAscending,
-  };
-
-  static _TableCachedState? tryParse(Object? raw) {
-    if (raw is! Map || raw['schema'] != _tableCacheSchema) return null;
-    final orderRaw = raw['order'];
-    final visibilityRaw = raw['visibility'];
-    final widthsRaw = raw['widths'];
-    if (orderRaw is! List || visibilityRaw is! Map || widthsRaw is! Map) return null;
-    // 未提供 fixed 的旧负载仍可恢复，其余字段逐项过滤无效值。
-    final fixed = raw['fixed'];
-    final directions = TableColumnFixed.values.asNameMap();
-    final sortKey = raw['sortKey'];
-    final sortAscending = raw['sortAscending'];
-    return _TableCachedState(
-      order: orderRaw.whereType<String>().toSet().toList(),
-      visibility: {
-        for (final entry in visibilityRaw.entries)
-          if (entry case MapEntry(key: String key, value: bool value)) key: value,
-      },
-      widths: {
-        for (final entry in widthsRaw.entries)
-          if (entry case MapEntry(key: String key, value: num value) when value.isFinite && value > 0)
-            key: value.toDouble(),
-      },
-      fixed: {
-        if (fixed is Map)
-          for (final entry in fixed.entries)
-            if (entry.key is String && directions[entry.value] != null) entry.key as String: directions[entry.value]!,
-      },
-      sortKey: sortKey is String ? sortKey : null,
-      sortAscending: sortAscending is bool ? sortAscending : null,
-    );
-  }
-}
+/// 存储格式与业务行隔离，未持久化固定方向的旧数据仍可打开。
+typedef _TableCachedState = ({
+  Iterable<String> order,
+  Map<Object?, Object?> visibility,
+  Map<Object?, Object?> widths,
+  Map<Object?, Object?> fixed,
+  Object? sortKey,
+  Object? sortAscending,
+});
 
 String? _tableColumnToken(TableColumn column) {
   final key = column.key;

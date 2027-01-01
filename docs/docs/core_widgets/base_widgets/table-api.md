@@ -29,16 +29,15 @@
 | `columnWidths`、`rowHeights` | 键到逻辑像素的覆盖映射，默认空，可整体替换。尺寸应为有限正数 |
 | `pinnedRowKeys`、`focusNode` | 默认无固定行、无外部焦点节点。固定区保持传入数据次序；提供焦点节点后可用方向键、首尾键、翻页键选当前行 |
 | `localSort`、`sortRequired` | 默认 true、false。分别决定本地重排和是否允许清除，详见[排序](#sort) |
-| `id`、`cacheEnabled` | 默认 null、false。去掉首尾空白，空 ID 视为未设置。仅两项都有效才持久化。[缓存的保存范围与清除](./table-state#layout) |
+| `id` | 默认 null，不持久化。提供非空 ID 启用；空白 ID 视为未设置。[缓存的保存范围与清除](./table-state#layout) |
 
-合计、行样式、表头三个构建器和两项拖拽开关只在创建控制器时配置；回调仍可读取最新的行列数据。其余参数可以在运行中赋值。`update(...)` 能批量替换除 `id`、`cacheEnabled` 外的可写属性，只通知一次。传 null 表示不修改；清掉可空设置要直接赋值。行键和数据同时改变时用这一方法，避免用新键检查旧行。
+焦点节点、合计、行样式、表头三个构建器和两项拖拽开关只在创建控制器时配置。可通过 `update(...)` 一起更新数据、行键、列、行高、列宽、空状态、本地排序和必选排序，只通知一次。传 null 表示不修改；清掉可空设置要直接赋值。行键和数据同时改变时用这一方法，避免用新键检查旧行。
 
 ```dart
 table.update(
   rowKey: 'order.id',
   data: nextOrders,
-  pinnedRowKeys: const [],
-  showHeader: true,
+  columnWidths: const {},
 );
 table.emptyBuilder = null;
 ```
@@ -56,9 +55,9 @@ table.emptyBuilder = null;
 | `fixed`、`visible`、`resizable` | `TableColumnFixed.left` 或 `.right`，null 不固定；默认可见。普通列调宽开关默认跟随皮肤，内置列不可调宽 |
 | `align`、`headerAlign` | 正文对齐；表头未声明时沿用正文策略。内置列默认居中 |
 | `children` | 默认空，非空形成多级表头。只有可见叶子读数据，详见[分组示例](./table-columns#headers) |
-| `headerStyle`、`headerBuilder` | 该列表头附加样式与内容。自定义标题优先于内置表头与 `title`；接管复选框表头时要自行保留全选 |
+| `headerStyle` | 该列表头附加样式，标题可传文字或组件；接管复选框表头时要自行保留全选 |
 | `showOverflow`、`cellStyleBuilder` | true 让正文单行省略；动态样式按格叠加。需要长文字增高时配合 `autoRowHeight` |
-| `slotBuilder`、`formatter` | 自定义单元格优先于文本格式化；展开列的插槽是详情区，保留箭头。格式化不修改原值 |
+| `slotBuilder` | 返回格式化文本或自定义组件；展开列的插槽是详情区，保留箭头。格式化不修改原值 |
 | `selectable`、`expandable` | `TableRowPredicate`，只限制对应行内控件，不替程序命令做鉴权 |
 | `sort`、`initialSortAscending` | 默认 false、true。开启表头排序及指定首次点击方向；初始方向不会主动执行一次排序 |
 | `sorter` | `Comparator<TableRow>` 比较整行，优先于默认原值比较。远程字段可直接用列键 |
@@ -73,8 +72,8 @@ table.emptyBuilder = null;
 | `moveColumnTo(key, index)`、`setColumnOrder(keys)` | 移至目标下标或按给定身份排序，其余追加。同组子列可用 `父键/子键`。返回是否有变化 |
 | `setColumnVisible(key, visible)`、`toggleColumnVisible(key)` | 设置或翻转列、整组的可见性。隐藏不等于删除定义 |
 | `setColumnFixed(key, direction)` | 只改叶子列，传 null 取消固定。对组头或无效身份返回 false。[列管理](./table-state#columns) |
-| `setColumnWidth(key, width)`、`resetColumnWidth(key)`、`clearColumnWidths()` | 写入覆盖、清掉单个、清掉全部。布局只读取普通列的宽度覆盖 |
-| `setRowHeight(key, height)`、`resetRowHeight(key)`、`clearRowHeights()` | 同样按行键改高，不受排序位置影响 |
+| `setColumnWidth(key, width)`、`resetColumnWidth(key)`、`columnWidths = {}` | 写入覆盖、清掉单个、清掉全部。布局只读取普通列的宽度覆盖 |
+| `setRowHeight(key, height)`、`resetRowHeight(key)`、`rowHeights = {}` | 同样按行键改高，不受排序位置影响 |
 | `clearCachedConfiguration()` | 删除当前表格 ID 的持久配置，不重置正在用的布局 |
 
 ## 排序和行状态 {#sort}
@@ -100,9 +99,9 @@ table.emptyBuilder = null;
 | 回调类型 | 参数与返回值 |
 | --- | --- |
 | `TableRowPredicate` | `(TableRow) → bool`，供可选、可展开和批量条件使用 |
-| `TableHeaderBuilder` | `(context, TableHeaderCell) → Object?`，只替换标题。上下文有 `controller`、`column`、`columnKey`、`columnIndex`；组头下标为 -1 |
+| `TableHeaderCell` | 表头的列身份。上下文有 `controller`、`column`、`columnKey`、`columnIndex`；组头下标为 -1 |
 | `TableHeaderCellBuilder` | `(context, TableHeaderCellScope) → Widget`。读 `header`、`content`、`defaultCell`、`isGroup`、`columnSpan`；`sortable`、`sorted`、`ascending` 与 `toggleSort`、`sort`、`clearSort` 描述可用操作，不能执行的回调为 null |
-| `TableCellBuilder`、`TableCellFormatter`、`TableCellStyleBuilder` | 分别为 `(context, cell) → Object?`、`(value, cell) → Object?`、`(cell) → Style?`。`TableCell` 包含控制器、列和行、对应的键和下标、原值 `value` |
+| `TableCellBuilder`、`TableCellStyleBuilder` | 分别为 `(context, cell) → Object?`、`(cell) → Style?`。`TableCell` 包含控制器、列和行、对应的键和下标、原值 `value` |
 | `TableRowStyleBuilder` | `(TableRowContext) → Style?`。行上下文有 `controller`、`row`、`rowKey`、`rowIndex`，展示下标从 0 开始，不是排序前的位置 |
 | `TableSummaryCellBuilder` | `(context, TableSummaryCell) → Object?`。有 `controller`、`column`、`columnKey`、`columnIndex` 和原数据 `data`，不是已勾选或仅可见的行 |
 | `TableEmptyBuilder` | `(context, controller) → Object?`。可读控制器区分状态，返回文字或自定义 Widget |

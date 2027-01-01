@@ -29,7 +29,7 @@ final controller = TableController(
     TableColumn(prop: 'name', title: '姓名', width: 140, fixed: TableColumnFixed.left),
     TableColumn(
       prop: 'score', title: '得分', sort: true,
-      formatter: (value, cell) => '$value 分',
+      slotBuilder: (_, cell) => '${cell.value} 分',
       cellStyleBuilder: (cell) => const Style(color: Color(0xff2196f3)),
     ),
     TableColumn(
@@ -46,8 +46,8 @@ Table(controller: controller, style: const TableStyle(height: 320));
 | key / prop / title | 稳定身份、Map 取值字段、表头；prop 支持点路径 |
 | width / minWidth / flex | 普通列定宽或按权重分剩余宽；内置列统一定宽，index 随序号位数自适应 |
 | fixed / visible | 左右固定、显隐 |
-| formatter / slotBuilder | 格式化值或返回完整内容；cell 包含 row、rowKey、rowIndex、column、value 等 |
-| headerBuilder / headerStyle / headerAlign | 表头内容与外观；controller.headerCellBuilder 可接管完整表头单元格 |
+| slotBuilder | 格式化值或返回完整内容；cell 包含 row、rowKey、rowIndex、column、value 等 |
+| title / headerStyle / headerAlign | 表头内容与外观；controller.headerCellBuilder 可接管完整表头单元格 |
 | align / cellStyleBuilder / showOverflow | 单元格对齐、数据驱动样式、溢出配置 |
 | children | 分组表头，叶子列参与数据区域 |
 
@@ -125,7 +125,7 @@ Table(
 
 ```dart
 final controller = TableController(
-  id: 'users', cacheEnabled: true, rowKey: 'id',
+  id: 'users', rowKey: 'id',
   data: [{'id': 1, 'name': 'Alice'}],
   columns: [TableColumn(prop: 'name', title: '姓名', resizable: true)],
   columnReorderable: true,
@@ -138,9 +138,9 @@ Table(controller: controller, style: const TableStyle(height: 320));
 
 - data、columns 用新集合替换，或用 update 批量更新；不要直接修改只读配置集合。
 - setColumnVisible / toggleColumnVisible、setColumnFixed、setColumnOrder / moveColumnTo 调整列配置。
-- setColumnWidth / resetColumnWidth / clearColumnWidths；setRowHeight / resetRowHeight / clearRowHeights 管理尺寸，rowResizable 开启行高拖动，columnReorderable 开启表头拖拽换序。
+- setColumnWidth / resetColumnWidth / columnWidths = {}；setRowHeight / resetRowHeight / rowHeights = {} 管理尺寸，rowResizable 开启行高拖动，columnReorderable 开启表头拖拽换序。
 - showHeader、emptyBuilder、pinnedRowKeys、summaryBuilder、rowStyleBuilder、headerCellBuilder 分别控制表头、空态、固定行、合计、行样式与完整表头单元格。
-- id + cacheEnabled 启用配置缓存，使用项目 ElStorage 配置；clearCachedConfiguration 清除当前表缓存。
+- 设置非空 id 启用配置缓存，使用项目 ElStorage 配置；clearCachedConfiguration 清除当前表缓存。
 - 用户拖动事件为 TableEvent 的 onColumnOrderChanged / onColumnWidthsChanged / onRowHeightsChanged，都在拖动结束时触发一次。
 
 通过 `Table.style` 传入 `TableStyle` 配置外观，也可以在自己的 Widget 中按主题构建样式后传入；基于一份预设做局部调整用 `copyWith`，例如 `style.copyWith(height: 320, stripe: true)`。`autoRowHeight` 让数据行按单元格内容自动增高，开启后每个可见行会挂载全部列。

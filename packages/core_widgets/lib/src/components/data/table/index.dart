@@ -7,8 +7,6 @@ export 'column.dart'
         TableColumnType,
         TableRow,
         TableRowPredicate,
-        TableCellFormatter,
-        TableHeaderBuilder,
         TableHeaderCellBuilder,
         TableCellBuilder,
         TableCellStyleBuilder,
