@@ -18,7 +18,7 @@
 
 控制器是 `ChangeNotifier`。用 `useMemoized` 或页面 State 长期持有；挂载后不要每次 build 都新建。自己注册的 `addListener` 应配对 `removeListener`。视图卸载后由创建方调用 `dispose()`，外部 `focusNode` 也由其创建方释放。
 
-| 构造参数 / 可写属性 | 默认值、读取方式和限制 |
+| 构造参数 | 默认值、读取方式和限制 |
 | --- | --- |
 | `data` | 默认空。每行 `TableRow` 是 `Map<String, Object?>`。传入 List 只包裹为只读视图，不深复制；请替换被修改的 Map 和集合 |
 | `rowKey` | 标识行的字段或点路径，值应唯一且非空。未声明时取 `id`，再回退到行对象。`rowKeyOf(row)` 取键，`rowByKey(key)` 查当前数据，找不到返回 null |
@@ -31,7 +31,7 @@
 | `localSort`、`sortRequired` | 默认 true、false。分别决定本地重排和是否允许清除，详见[排序](#sort) |
 | `id`、`cacheEnabled` | 默认 null、false。去掉首尾空白，空 ID 视为未设置。仅两项都有效才持久化。[缓存的保存范围与清除](./table-state#layout) |
 
-`update(...)` 可批量替换上述除 `id`、`cacheEnabled` 外的构造项，把多次变化合成一次通知。传 null 表示不修改；清掉可空设置要直接赋值。行键和数据同时改变时用这一方法，避免用新键检查旧行。
+合计、行样式、表头三个构建器和两项拖拽开关只在创建控制器时配置；回调仍可读取最新的行列数据。其余参数可以在运行中赋值。`update(...)` 能批量替换除 `id`、`cacheEnabled` 外的可写属性，只通知一次。传 null 表示不修改；清掉可空设置要直接赋值。行键和数据同时改变时用这一方法，避免用新键检查旧行。
 
 ```dart
 table.update(

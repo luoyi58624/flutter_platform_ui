@@ -1,53 +1,54 @@
-// ignore_for_file: prefer_initializing_formals
-
 part of 'table.dart';
 
 /// 展示顺序：固定行在前且不参与排序，其余数据行按当前排序排列。
 typedef _TableDisplay = ({List<TableRow> pinned, List<TableRow> body});
 
-/// 表格数据、列配置、运行状态与命令的唯一宿主。
-///
-/// Table 只负责把这里的状态画出来；除外观（TableStyle）和用户事件（TableEvent）以外，
-/// 表格的一切配置都在本控制器上。
-class TableController extends ChangeNotifier {
-  /// 创建控制器；所有配置都可在创建后通过 setter 或 [update] 替换。
-  TableController({
-    String? id,
-    bool cacheEnabled = false,
-    Iterable<TableRow> data = const [],
-    Iterable<TableColumn> columns = const [],
-    String? rowKey,
-    Map<Object, double> columnWidths = const {},
-    Map<Object, double> rowHeights = const {},
-    bool showHeader = true,
-    TableEmptyBuilder? emptyBuilder,
-    Iterable<Object> pinnedRowKeys = const [],
-    TableSummaryCellBuilder? summaryBuilder,
-    TableRowStyleBuilder? rowStyleBuilder,
-    TableHeaderCellBuilder? headerCellBuilder,
-    bool rowResizable = false,
-    bool columnReorderable = false,
-    bool localSort = true,
-    bool sortRequired = false,
-    FocusNode? focusNode,
-  }) : _id = _normalizeTableId(id),
-       _cacheEnabled = cacheEnabled,
-       _data = _freezeData(data),
-       _columns = _copyColumns(columns),
-       _rowKey = rowKey == null ? null : _TablePathReader(rowKey),
-       _columnWidths = _copyExtents(columnWidths, 'columnWidths'),
-       _rowHeights = _copyExtents(rowHeights, 'rowHeights'),
-       _showHeader = showHeader,
-       _emptyBuilder = emptyBuilder,
-       _pinnedRowKeys = Set<Object>.of(pinnedRowKeys),
-       _summaryBuilder = summaryBuilder,
-       _rowStyleBuilder = rowStyleBuilder,
-       _headerCellBuilder = headerCellBuilder,
-       _rowResizable = rowResizable,
-       _columnReorderable = columnReorderable,
-       _localSort = localSort,
-       _sortRequired = sortRequired,
-       _focusNode = focusNode {
+/// 列身份对应的兄弟列表和位置。列表来自已冻结的列树，只在列配置变化后重建。
+class _ColumnSlot(final List<TableColumn> siblings, final int index, final int root, final Object key) {
+  TableColumn get column => siblings[index];
+}
+
+typedef _ColumnIndex = ({List<_ColumnSlot> entries, Map<Object, _ColumnSlot> byKey, Map<TableColumn, int> byGroup});
+
+/// 表格数据、列配置与交互状态。一次替换多项数据使用 [update]，仅发出一次通知。
+class TableController({
+  String? id,
+  this._cacheEnabled = false,
+  Iterable<TableRow> data = const [],
+  Iterable<TableColumn> columns = const [],
+  String? rowKey,
+  Map<Object, double> columnWidths = const {},
+  Map<Object, double> rowHeights = const {},
+  this._showHeader = true,
+  this._emptyBuilder,
+  Iterable<Object> pinnedRowKeys = const [],
+
+  /// 固定在表格底部的合计行构建器。
+  final TableSummaryCellBuilder? summaryBuilder,
+
+  /// 按展示行叠加样式的构建器，可实现斑马纹、业务状态色等策略。
+  final TableRowStyleBuilder? rowStyleBuilder,
+
+  /// 完整表头单元格构建器；普通调用只配置列，组件库皮肤可用它接管分组与叶子表头。
+  final TableHeaderCellBuilder? headerCellBuilder,
+
+  /// 是否允许用户拖拽数据行底缘调整单行高度。
+  final bool rowResizable = false,
+
+  /// 是否允许用户横向拖拽表头来调整顶层列或分组的顺序。
+  final bool columnReorderable = false,
+  this._localSort = true,
+  this._sortRequired = false,
+  this._focusNode,
+}) extends ChangeNotifier {
+  this
+    : _id = _normalizeTableId(id),
+      _data = _freezeData(data),
+      _columns = _copyColumns(columns),
+      _rowKey = rowKey == null ? null : _TablePathReader(rowKey),
+      _columnWidths = _copyExtents(columnWidths, 'columnWidths'),
+      _rowHeights = _copyExtents(rowHeights, 'rowHeights'),
+      _pinnedRowKeys = pinnedRowKeys.toSet() {
     if (_data.isNotEmpty) rowKeyOf(_data.first);
     _rebuildColumnPlans();
     _restoreCachedConfiguration();
@@ -70,11 +71,6 @@ class TableController extends ChangeNotifier {
   bool _showHeader;
   TableEmptyBuilder? _emptyBuilder;
   final Set<Object> _pinnedRowKeys;
-  TableSummaryCellBuilder? _summaryBuilder;
-  TableRowStyleBuilder? _rowStyleBuilder;
-  TableHeaderCellBuilder? _headerCellBuilder;
-  bool _rowResizable;
-  bool _columnReorderable;
   bool _localSort;
   bool _sortRequired;
   FocusNode? _focusNode;
@@ -87,7 +83,7 @@ class TableController extends ChangeNotifier {
   late List<List<TableColumn>> _visibleColumnPaths;
   late List<_TableColumnPlan> _visibleColumnPlans;
   late Map<TableColumn, _TableColumnPlan> _plansByColumn;
-  ({Map<Object, int> byKey, Map<TableColumn, int> byGroup})? _reorderIndex;
+  _ColumnIndex? _slots;
   _TableDisplay? _display;
   Map<Object, int>? _displayIndex;
   ({List<TableRow> rows, _TableColumnPlan plan, _TableSortOrders orders})? _sortCache;
@@ -158,18 +154,25 @@ class TableController extends ChangeNotifier {
   /// 替换完整数据，不隐式清除排序、选择与展开状态；List 只包裹不复制。
   ///
   /// 当前行不在新数据里时，改为指向它原先展示位置上的那一行。
-  set data(Iterable<TableRow> value) {
-    final next = _freezeData(value);
-    if (listEquals(_data, next)) return;
-    if (next.isNotEmpty) rowKeyOf(next.first);
+  set data(Iterable<TableRow> value) => _replaceRows(_freezeData(value), rowKey);
+
+  /// 新行键只校验新数据；修复当前行时，旧位置仍须用旧行键计算。
+  void _replaceRows(List<TableRow> next, String? path) {
+    if (path == rowKey && listEquals(_data, next)) return;
+    final reader = path == rowKey
+        ? _rowKey
+        : path == null
+        ? null
+        : _TablePathReader(path);
+    if (next.isNotEmpty) reader?.keyOf(next.first);
     final currentKey = _currentRowKey;
     final previousIndex = currentKey == null ? -1 : _displayIndexOf(currentKey);
+    _rowKey = reader;
     _data = next;
     _invalidateRows();
     var repaired = false;
     if (currentKey != null && !next.any((row) => rowKeyOf(row) == currentKey)) {
-      final rows = _displayRows;
-      final count = rows.pinned.length + rows.body.length;
+      final count = next.length;
       _currentRowKey = count == 0 ? null : rowKeyOf(_displayRowAt(previousIndex.clamp(0, count - 1)));
       repaired = true;
     }
@@ -242,10 +245,10 @@ class TableController extends ChangeNotifier {
     _rowsRevision++;
   }
 
-  /// 当前列配置的不可变视图，声明顺序就是表格解析顺序。
+  /// 当前列树，每一级子列都是只读列表。
   List<TableColumn> get columns => _columns;
 
-  /// 替换完整列配置，controller 会冻结子列与标签选项以避免外部可变列表串改。
+  /// 替换完整列配置，冻结各层子列，避免外部列表变动影响表格。
   set columns(Iterable<TableColumn> value) {
     final next = _prepareColumns(value);
     if (listEquals(_columns, next)) return;
@@ -261,148 +264,62 @@ class TableController extends ChangeNotifier {
     for (var index = 0; index < _columns.length; index++) _topLevelColumnKeyOf(_columns[index], index),
   ]);
 
-  /// 所有已声明列的显隐状态；稳定 key 优先使用列 key，其次使用 prop。
-  Map<Object, bool> get columnVisibility {
-    final result = <Object, bool>{};
-    for (final entry in _declaredColumnEntries()) {
-      result[entry.key] = entry.column.visible;
-    }
-    return Map<Object, bool>.unmodifiable(result);
-  }
+  /// 所有已声明列的可见性；分组内也能按声明键读写。
+  Map<Object, bool> get columnVisibility =>
+      .unmodifiable({for (final slot in _columnIndex.entries) slot.key: slot.column.visible});
 
-  /// 把顶层列、分组或分组内叶子列移动到目标下标；返回 false 表示身份不存在或顺序未改变。
-  ///
-  /// 顶层身份取 [columnOrderKeys]（表头拖拽就走这条路径）；分组内的列另有两种写法：
-  /// 嵌套身份 `父身份/本级身份`（见 [_nestedColumnIdentity]）或它自己的声明 key，
-  /// 此时 [targetIndex] 是它在**父分组 children** 中的目标下标。
+  /// 移到同级目标位置。顶层列用 [columnOrderKeys]，子列还支持声明键或「父键/子键」。
   bool moveColumnTo(Object columnKey, int targetIndex) {
-    final keys = columnOrderKeys;
-    final sourceIndex = keys.indexOf(columnKey);
-    if (sourceIndex >= 0) return _moveTopLevelColumn(sourceIndex, targetIndex);
-    final path = _columnPathOf(columnKey);
-    if (path == null) return false;
-    if (path.length == 1) return _moveTopLevelColumn(path.single, targetIndex);
-    final parentPath = path.sublist(0, path.length - 1);
-    final siblings = _columnAt(_columns, parentPath)!.children;
-    if (siblings.length < 2) return false;
-    final resolvedTarget = targetIndex.clamp(0, siblings.length - 1);
-    if (path.last == resolvedTarget) return false;
-    final reordered = List<TableColumn>.of(siblings);
-    reordered.insert(resolvedTarget, reordered.removeAt(path.last));
-    _columns = _replaceColumnAt(
-      _columns,
-      parentPath,
-      (column) => _copyColumn(column, children: List<TableColumn>.unmodifiable(reordered)),
-    );
-    _commitColumnConfiguration();
-    return true;
+    final slot = _columnIndex.byKey[columnKey];
+    if (slot == null) return false;
+    final target = targetIndex.clamp(0, slot.siblings.length - 1);
+    if (slot.index == target) return false;
+    final next = slot.siblings.toList();
+    next.insert(target, next.removeAt(slot.index));
+    return _editColumns({slot.siblings: next});
   }
 
-  /// 顶层列 / 分组互换显示下标；表头拖拽提交时走的就是这里。
-  bool _moveTopLevelColumn(int sourceIndex, int targetIndex) {
-    if (_columns.length < 2) return false;
-    final resolvedTarget = targetIndex.clamp(0, _columns.length - 1);
-    if (sourceIndex == resolvedTarget) return false;
-    final next = List<TableColumn>.of(_columns);
-    final column = next.removeAt(sourceIndex);
-    next.insert(resolvedTarget, column);
-    _columns = List<TableColumn>.unmodifiable(next);
-    _commitColumnConfiguration();
-    return true;
-  }
-
-  /// 按给定稳定身份重排列；未列出的声明列保持原相对顺序并追加到末尾。
-  ///
-  /// 顶层身份取 [columnOrderKeys]；分组内的列用嵌套身份 `父身份/本级身份` 或它自己的
-  /// 声明 key，命中的列在**它所在分组内**按请求顺序排到前面（其余保持原相对顺序）。
+  /// 请求内的列在各自分组内排到前面，未列出者按原顺序追加。
+  /// 一次可以同时调整祖先和子列，位置均相对于变更前的列树。
   bool setColumnOrder(Iterable<Object> columnKeys) {
-    final requested = <Object>[];
+    final groups = <List<TableColumn>, Set<int>>{};
     for (final key in columnKeys) {
-      if (!requested.contains(key)) requested.add(key);
+      final slot = _columnIndex.byKey[key];
+      if (slot != null) (groups[slot.siblings] ??= {}).add(slot.index);
     }
-    final currentKeys = columnOrderKeys;
-    final byKey = <Object, TableColumn>{
-      for (var index = 0; index < _columns.length; index++) currentKeys[index]: _columns[index],
-    };
-    final next = <TableColumn>[];
-    for (final key in requested) {
-      final column = byKey.remove(key);
-      if (column != null) next.add(column);
-    }
-    for (final key in currentKeys) {
-      final column = byKey.remove(key);
-      if (column != null) next.add(column);
-    }
-    final ordered = _applyNestedColumnOrder(next, requested);
-    if (listEquals(ordered, _columns)) return false;
-    _columns = List<TableColumn>.unmodifiable(ordered);
-    _commitColumnConfiguration();
-    return true;
+    final edits = <List<TableColumn>, List<TableColumn>>{};
+    groups.forEach((siblings, order) {
+      order.addAll(Iterable.generate(siblings.length));
+      edits[siblings] = [for (final index in order) siblings[index]];
+    });
+    return _editColumns(edits);
   }
 
-  /// 更新单列或整组列的可见性；返回 false 表示身份不存在或状态未改变。
+  /// 更新单列或整组的可见性。身份不存在或状态不变时返回 false。
   bool setColumnVisible(Object columnKey, bool visible) {
-    var found = false;
-    var changed = false;
-    var leafIndex = 0;
-
-    TableColumn visit(TableColumn column) {
-      final index = leafIndex;
-      if (column.children.isEmpty) leafIndex++;
-      final children = <TableColumn>[for (final child in column.children) visit(child)];
-      final key = _declaredColumnKeyOf(column, index);
-      if (key == columnKey) {
-        found = true;
-        if (column.visible != visible) changed = true;
-        return _copyColumn(column, visible: visible, children: children);
-      }
-      if (!listEquals(children, column.children)) changed = true;
-      return _copyColumn(column, children: children);
-    }
-
-    final next = <TableColumn>[for (final column in _columns) visit(column)];
-    if (!found || !changed) return false;
-    _columns = List<TableColumn>.unmodifiable(next);
-    _commitColumnConfiguration();
-    return true;
+    final slot = _columnIndex.byKey[columnKey];
+    if (slot == null || slot.column.visible == visible) return false;
+    return _editColumn(slot, _copyColumn(slot.column, visible: visible));
   }
 
-  /// 翻转单列或整组列的可见性；身份不存在时返回 false。
+  /// 翻转单列或整组的可见性。
   bool toggleColumnVisible(Object columnKey) {
-    final current = columnVisibility[columnKey];
-    return current == null ? false : setColumnVisible(columnKey, !current);
+    final slot = _columnIndex.byKey[columnKey];
+    return slot != null && setColumnVisible(columnKey, !slot.column.visible);
   }
 
-  /// 写入单列固定方向；null 表示取消固定，返回 false 表示身份不存在或状态未变。
-  ///
-  /// 固定方向只按**叶子列**分带（渲染层读的就是叶子列的 `fixed`），所以分组列的身份
-  /// 不算固定列身份、返回 false；分组内的叶子列支持嵌套身份 `父身份/本级身份`
-  /// 与它自己的声明 key，写法与 [moveColumnTo] 一致。
+  /// 只有叶子列参与固定分带；传 null 取消固定。身份规则与 [moveColumnTo] 相同。
   bool setColumnFixed(Object columnKey, TableColumnFixed? fixed) {
-    final path = _columnPathOf(columnKey);
-    if (path == null) return false;
-    final column = _columnAt(_columns, path)!;
-    if (column.children.isNotEmpty || column.fixed == fixed) return false;
-    _columns = _replaceColumnAt(_columns, path, (column) => _copyColumn(column, fixed: fixed, replaceFixed: true));
-    _commitColumnConfiguration();
-    return true;
+    final slot = _columnIndex.byKey[columnKey];
+    if (slot == null || slot.column.children.isNotEmpty || slot.column.fixed == fixed) return false;
+    return _editColumn(slot, _copyColumn(slot.column, fixed: fixed, replaceFixed: true));
   }
 
   /// 行键字段路径；null 时优先读取 Map 的 id 字段，否则使用行对象本身。
   String? get rowKey => _rowKey?.path;
 
   /// 替换行键字段路径，选择、当前行、展开、行高和滚动定位都会改用新身份。
-  set rowKey(String? value) {
-    if (rowKey != value) _replaceRowKey(value, _data);
-  }
-
-  void _replaceRowKey(String? value, List<TableRow> rows) {
-    final reader = value == null ? null : _TablePathReader(value);
-    if (rows.isNotEmpty) reader?.keyOf(rows.first);
-    _rowKey = reader;
-    _invalidateRows();
-    notifyListeners();
-  }
+  set rowKey(String? value) => _replaceRows(_data, value);
 
   /// 当前排序状态；null 表示未排序。
   TableSort? get sortState => _sort;
@@ -420,7 +337,7 @@ class TableController extends ChangeNotifier {
   }
 
   /// 当前选中行 key 的不可变快照。
-  Set<Object> get selectedRowKeys => UnmodifiableSetView<Object>(_selectedRowKeys);
+  Set<Object> get selectedRowKeys => UnmodifiableSetView(_selectedRowKeys);
 
   /// 直接替换选中行 key。
   set selectedRowKeys(Iterable<Object> keys) => _replaceSelection(Set<Object>.of(keys));
@@ -529,36 +446,6 @@ class TableController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 固定在表格底部的合计行构建器。
-  TableSummaryCellBuilder? get summaryBuilder => _summaryBuilder;
-
-  /// 更新合计行构建器，允许显式设为 null 移除合计行。
-  set summaryBuilder(TableSummaryCellBuilder? value) {
-    if (identical(_summaryBuilder, value)) return;
-    _summaryBuilder = value;
-    notifyListeners();
-  }
-
-  /// 按展示行叠加样式的构建器，可实现斑马纹、业务状态色等策略。
-  TableRowStyleBuilder? get rowStyleBuilder => _rowStyleBuilder;
-
-  /// 更新展示行样式构建器。
-  set rowStyleBuilder(TableRowStyleBuilder? value) {
-    if (identical(_rowStyleBuilder, value)) return;
-    _rowStyleBuilder = value;
-    notifyListeners();
-  }
-
-  /// 是否允许用户拖拽数据行底缘调整单行高度。
-  bool get rowResizable => _rowResizable;
-
-  /// 更新行高拖拽开关。
-  set rowResizable(bool value) {
-    if (_rowResizable == value) return;
-    _rowResizable = value;
-    notifyListeners();
-  }
-
   /// 是否由底层根据 sortState 对数据执行本地排序；false 只保留排序状态和事件。
   bool get localSort => _localSort;
 
@@ -567,26 +454,6 @@ class TableController extends ChangeNotifier {
     if (_localSort == value) return;
     _localSort = value;
     _invalidateDisplay();
-    notifyListeners();
-  }
-
-  /// 完整表头单元格构建器；普通调用只配置列，组件库皮肤可用它接管分组与叶子表头。
-  TableHeaderCellBuilder? get headerCellBuilder => _headerCellBuilder;
-
-  /// 更新完整表头单元格构建器，允许显式设为 null 恢复默认表头。
-  set headerCellBuilder(TableHeaderCellBuilder? value) {
-    if (identical(_headerCellBuilder, value)) return;
-    _headerCellBuilder = value;
-    notifyListeners();
-  }
-
-  /// 是否允许用户横向拖拽表头来调整顶层列或分组的顺序。
-  bool get columnReorderable => _columnReorderable;
-
-  /// 更新表头换序开关。
-  set columnReorderable(bool value) {
-    if (_columnReorderable == value) return;
-    _columnReorderable = value;
     notifyListeners();
   }
 
@@ -610,32 +477,21 @@ class TableController extends ChangeNotifier {
     bool? showHeader,
     TableEmptyBuilder? emptyBuilder,
     Iterable<Object>? pinnedRowKeys,
-    TableSummaryCellBuilder? summaryBuilder,
-    TableRowStyleBuilder? rowStyleBuilder,
-    TableHeaderCellBuilder? headerCellBuilder,
-    bool? rowResizable,
-    bool? columnReorderable,
     bool? localSort,
     bool? sortRequired,
     FocusNode? focusNode,
   }) {
     _batchDepth++;
     try {
-      // 行键与数据一起换时，新行键按新数据校验。
-      final nextData = data == null ? _data : _freezeData(data);
-      if (rowKey != null && rowKey != this.rowKey) _replaceRowKey(rowKey, nextData);
-      if (data != null) this.data = nextData;
+      if (data != null || rowKey != null) {
+        _replaceRows(data == null ? _data : _freezeData(data), rowKey ?? this.rowKey);
+      }
       if (columns != null) this.columns = columns;
       if (columnWidths != null) this.columnWidths = columnWidths;
       if (rowHeights != null) this.rowHeights = rowHeights;
       if (showHeader != null) this.showHeader = showHeader;
       if (emptyBuilder != null) this.emptyBuilder = emptyBuilder;
       if (pinnedRowKeys != null) this.pinnedRowKeys = pinnedRowKeys;
-      if (summaryBuilder != null) this.summaryBuilder = summaryBuilder;
-      if (rowStyleBuilder != null) this.rowStyleBuilder = rowStyleBuilder;
-      if (headerCellBuilder != null) this.headerCellBuilder = headerCellBuilder;
-      if (rowResizable != null) this.rowResizable = rowResizable;
-      if (columnReorderable != null) this.columnReorderable = columnReorderable;
       if (localSort != null) this.localSort = localSort;
       if (sortRequired != null) this.sortRequired = sortRequired;
       if (focusNode != null) this.focusNode = focusNode;
@@ -846,12 +702,7 @@ class TableController extends ChangeNotifier {
   }
 
   /// 清除全部列宽状态。
-  void clearColumnWidths() {
-    if (_columnWidths.isEmpty) return;
-    _columnWidths.clear();
-    _persistCachedConfiguration();
-    notifyListeners();
-  }
+  void clearColumnWidths() => columnWidths = const {};
 
   /// 设置单行高度，key 通常来自 [rowKeyOf]。
   void setRowHeight(Object rowKey, double height) {
@@ -868,11 +719,7 @@ class TableController extends ChangeNotifier {
   }
 
   /// 清除全部行高状态。
-  void clearRowHeights() {
-    if (_rowHeights.isEmpty) return;
-    _rowHeights.clear();
-    notifyListeners();
-  }
+  void clearRowHeights() => rowHeights = const {};
 
   void _commitColumnConfiguration() {
     _rebuildColumnPlans();
@@ -882,184 +729,71 @@ class TableController extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<({TableColumn column, Object key, int topLevelIndex})> _declaredColumnEntries() {
-    final result = <({TableColumn column, Object key, int topLevelIndex})>[];
-    var leafIndex = 0;
+  /// 拖动、命令、持久化共用一份索引。冲突时顶层身份优先于声明键，最后才匹配嵌套路径。
+  _ColumnIndex get _columnIndex => _slots ??= _indexColumns();
 
-    void visit(TableColumn column, int topLevelIndex) {
-      final index = leafIndex;
-      if (column.children.isEmpty) leafIndex++;
-      result.add((column: column, key: _declaredColumnKeyOf(column, index), topLevelIndex: topLevelIndex));
-      for (final child in column.children) {
-        visit(child, topLevelIndex);
+  _ColumnIndex _indexColumns() {
+    final entries = <_ColumnSlot>[];
+    final byKey = <Object, _ColumnSlot>{};
+    final paths = <String, _ColumnSlot>{};
+    final byGroup = HashMap<TableColumn, int>.identity();
+    var leaf = 0;
+
+    void visit(List<TableColumn> siblings, [int? root, String? parent]) {
+      for (final (i, column) in siblings.indexed) {
+        final key = _plansByColumn[column]?.key ?? _columnKeyCandidate(column, leaf);
+        final slot = _ColumnSlot(siblings, i, root ?? i, key);
+        entries.add(slot);
+        final own = _topLevelColumnKeyOf(column, i);
+        if (parent == null) byKey[own] ??= slot;
+        final path = parent == null ? '$own' : '$parent/$own';
+        paths[path] ??= slot;
+        if (column.children.isEmpty) {
+          leaf++;
+        } else {
+          byGroup[column] = slot.root;
+          visit(column.children, slot.root, path);
+        }
       }
     }
 
-    for (var index = 0; index < _columns.length; index++) {
-      visit(_columns[index], index);
+    visit(_columns);
+    for (final slot in entries) {
+      byKey[slot.key] ??= slot;
     }
-    return result;
-  }
-
-  Object _declaredColumnKeyOf(TableColumn column, int index) {
-    final plan = _plansByColumn[column];
-    if (plan != null) return plan.key;
-    return _columnKeyCandidate(column, index);
+    paths.forEach((path, slot) => byKey[path] ??= slot);
+    return (entries: entries, byKey: byKey, byGroup: byGroup);
   }
 
   Object _topLevelColumnKeyOf(TableColumn column, int index) {
-    final explicit = column.key;
-    if (explicit != null) return explicit;
     final field = column.prop;
-    if (field != null && field.isNotEmpty) return field;
+    if (column.key != null || field != null && field.isNotEmpty) return _columnKeyCandidate(column, index);
     return _tableColumnToken(column) ?? _columnKeyCandidate(column, index);
   }
 
-  /// 首次拖动才索引列归属。顶层键优先，同名声明取首个；分组表头按实例匹配。
-  ({Map<Object, int> byKey, Map<TableColumn, int> byGroup}) get _topLevelIndices {
-    final cached = _reorderIndex;
-    if (cached != null) return cached;
-    final byKey = <Object, int>{};
-    final byGroup = HashMap<TableColumn, int>.identity();
-    for (var i = 0; i < _columns.length; i++) {
-      byKey[_topLevelColumnKeyOf(_columns[i], i)] ??= i;
-    }
-    for (final entry in _declaredColumnEntries()) {
-      byKey[entry.key] ??= entry.topLevelIndex;
-      if (entry.column.children.isNotEmpty) byGroup[entry.column] ??= entry.topLevelIndex;
-    }
-    return _reorderIndex = (byKey: byKey, byGroup: byGroup);
-  }
+  bool _editColumn(_ColumnSlot slot, TableColumn replacement) =>
+      _editColumns({slot.siblings: slot.siblings.toList()..[slot.index] = replacement});
 
-  /// 分组内列的嵌套身份：父身份 + 本级身份，层级之间用 `/` 连接。
-  ///
-  /// 本级身份与顶层身份同源（[TableColumn.key] → [TableColumn.prop] → 稳定 token →
-  /// 声明位置兜底），所以 `info/age` 这种写法在 [moveColumnTo] / [setColumnOrder] /
-  /// [setColumnFixed] 里都是有效身份；带显式 key / prop 的身份不随位置变化。
-  String _nestedColumnIdentity(TableColumn column, int index, String? parentKey) {
-    final own = '${_topLevelColumnKeyOf(column, index)}';
-    return parentKey == null ? own : '$parentKey/$own';
-  }
-
-  /// 把列身份解析成「从根到该列的兄弟下标路径」；null 表示身份不存在。
-  ///
-  /// 解析顺序固定为 顶层 key → 声明 key → 分组内嵌套身份：
-  ///  · 顶层 key 取 [columnOrderKeys] 的口径，保证原有顶层语义逐字不变；
-  ///  · 声明 key 与 [setColumnVisible] / [columnKeyOf] 同源（含位置兜底）；
-  ///  · 嵌套身份见 [_nestedColumnIdentity]。
-  List<int>? _columnPathOf(Object columnKey, [List<TableColumn>? columns]) {
-    final root = columns ?? _columns;
-    for (var index = 0; index < root.length; index++) {
-      if (_topLevelColumnKeyOf(root[index], index) == columnKey) return <int>[index];
-    }
-    final declared = _findColumnPath(
-      root,
-      (column, declaredIndex, nestedKey) => _declaredColumnKeyOf(column, declaredIndex) == columnKey,
-    );
-    if (declared != null) return declared;
-    return _findColumnPath(root, (column, declaredIndex, nestedKey) => nestedKey == columnKey);
-  }
-
-  /// 先序深度优先查找第一个满足 [matches] 的列；`declaredIndex` 是声明序叶子下标
-  /// （与 [_declaredColumnEntries] 同一口径），`nestedKey` 是 [_nestedColumnIdentity]。
-  List<int>? _findColumnPath(
-    List<TableColumn> columns,
-    bool Function(TableColumn column, int declaredIndex, String nestedKey) matches,
-  ) {
-    var leafIndex = 0;
-
-    List<int>? visit(List<TableColumn> siblings, List<int> parentPath, String? parentKey) {
-      for (var index = 0; index < siblings.length; index++) {
-        final column = siblings[index];
-        final declaredIndex = leafIndex;
-        final nestedKey = _nestedColumnIdentity(column, index, parentKey);
-        if (column.children.isEmpty) leafIndex++;
-        final path = List<int>.of(parentPath)..add(index);
-        if (matches(column, declaredIndex, nestedKey)) return path;
-        final found = visit(column.children, path, nestedKey);
-        if (found != null) return found;
+  /// 按原兄弟列表匹配修改；先处理子列，只复制变动分支，未动的列保留原实例。
+  bool _editColumns(Map<List<TableColumn>, List<TableColumn>> edits) {
+    if (edits.isEmpty) return false;
+    List<TableColumn> apply(List<TableColumn> source) {
+      var next = edits[source] ?? source;
+      for (final (i, column) in next.indexed) {
+        if (column.children.isEmpty) continue;
+        final children = apply(column.children);
+        if (identical(children, column.children)) continue;
+        if (identical(next, source)) next = source.toList();
+        next[i] = _copyColumn(column, children: children);
       }
-      return null;
+      return listEquals(next, source) ? source : List.unmodifiable(next);
     }
 
-    return visit(columns, const <int>[], null);
-  }
-
-  /// 路径上的列；路径越界时返回 null。
-  static TableColumn? _columnAt(List<TableColumn> columns, List<int> path) {
-    TableColumn? column;
-    List<TableColumn> siblings = columns;
-    for (final index in path) {
-      if (index < 0 || index >= siblings.length) return null;
-      column = siblings[index];
-      siblings = column.children;
-    }
-    return column;
-  }
-
-  /// 用 [replace] 改写路径末端那一列，沿路重建祖先并冻结新增的 children；返回新的根列表。
-  static List<TableColumn> _replaceColumnAt(
-    List<TableColumn> columns,
-    List<int> path,
-    TableColumn Function(TableColumn column) replace,
-  ) {
-    var updated = replace(_columnAt(columns, path)!);
-    for (var depth = path.length - 2; depth >= 0; depth--) {
-      final parentPath = path.sublist(0, depth + 1);
-      final parent = _columnAt(columns, parentPath)!;
-      final children = List<TableColumn>.of(parent.children);
-      children[path[depth + 1]] = updated;
-      updated = _copyColumn(parent, children: List<TableColumn>.unmodifiable(children));
-    }
-    final roots = List<TableColumn>.of(columns);
-    roots[path.first] = updated;
-    return List<TableColumn>.unmodifiable(roots);
-  }
-
-  /// 分组内换序：请求里的分组内身份在它所在的那组 children 里排到最前，其余保持原相对顺序。
-  ///
-  /// 顶层身份已由 [setColumnOrder] 的顶层换序处理，这里只处理 `path.length >= 2` 的身份；
-  /// 同一组收到的多个身份合到一次重排里，重排只替换该分组的 children、不改变任何列表长度，
-  /// 因此先算好的路径全程有效（父路径按值比较，不能用 List 当 map key）。
-  List<TableColumn> _applyNestedColumnOrder(List<TableColumn> columns, List<Object> requested) {
-    final parents = <List<int>>[];
-    final grouped = <List<int>>[];
-    for (final key in requested) {
-      if (columnOrderKeys.contains(key)) continue;
-      final path = _columnPathOf(key, columns);
-      if (path == null || path.length < 2) continue;
-      final parent = path.sublist(0, path.length - 1);
-      var slot = -1;
-      for (var index = 0; index < parents.length; index++) {
-        if (listEquals(parents[index], parent)) {
-          slot = index;
-          break;
-        }
-      }
-      if (slot < 0) {
-        parents.add(parent);
-        grouped.add(<int>[]);
-        slot = parents.length - 1;
-      }
-      if (!grouped[slot].contains(path.last)) grouped[slot].add(path.last);
-    }
-    var result = columns;
-    for (var slot = 0; slot < parents.length; slot++) {
-      final indices = grouped[slot];
-      final siblings = _columnAt(result, parents[slot])!.children;
-      final reordered = <TableColumn>[
-        for (final index in indices)
-          if (index < siblings.length) siblings[index],
-        for (var index = 0; index < siblings.length; index++)
-          if (!indices.contains(index)) siblings[index],
-      ];
-      result = _replaceColumnAt(
-        result,
-        parents[slot],
-        (column) => _copyColumn(column, children: List<TableColumn>.unmodifiable(reordered)),
-      );
-    }
-    return result;
+    final next = apply(_columns);
+    if (identical(next, _columns)) return false;
+    _columns = next;
+    _commitColumnConfiguration();
+    return true;
   }
 
   String _cacheStorageKey(String tableId) => '$_tableStoragePrefix$tableId';
@@ -1103,17 +837,21 @@ class TableController extends ChangeNotifier {
       _invalidateDisplay();
       changed = true;
     }
-    final maps = _persistentColumnMaps();
+    final tokenToKey = <String, Object>{};
+    for (final slot in _columnIndex.entries) {
+      final token = _tableColumnToken(slot.column);
+      if (token != null && slot.column.children.isEmpty) tokenToKey[token] ??= slot.key;
+    }
     final nextWidths = <Object, double>{};
     for (final entry in state.widths.entries) {
-      final key = maps.tokenToKey[entry.key];
+      final key = tokenToKey[entry.key];
       if (key != null) nextWidths[key] = entry.value;
     }
     if (!mapEquals(_columnWidths, nextWidths)) {
       _columnWidths = nextWidths;
       changed = true;
     }
-    final key = maps.tokenToKey[state.sortKey];
+    final key = tokenToKey[state.sortKey];
     final ascending = state.sortAscending;
     return _replaceSort(key != null && ascending != null ? .new(columnKey: key, ascending: ascending) : null) ||
         changed;
@@ -1164,40 +902,29 @@ class TableController extends ChangeNotifier {
     return List<TableColumn>.unmodifiable(ordered);
   }
 
-  ({Map<String, Object> tokenToKey, Map<Object, String> keyToToken}) _persistentColumnMaps() {
-    final tokenToKey = <String, Object>{};
-    final keyToToken = <Object, String>{};
-    for (final entry in _declaredColumnEntries()) {
-      if (entry.column.children.isNotEmpty) continue;
-      final token = _tableColumnToken(entry.column);
-      if (token == null || tokenToKey.containsKey(token)) continue;
-      tokenToKey[token] = entry.key;
-      keyToToken[entry.key] = token;
-    }
-    return (tokenToKey: tokenToKey, keyToToken: keyToToken);
-  }
-
   void _persistCachedConfiguration() {
     final currentId = _id;
     if (!_cacheEnabled || currentId == null) return;
-    final maps = _persistentColumnMaps();
+    final keyToToken = <Object, String>{};
+    final seen = <String>{};
     final visibility = <String, bool>{};
     final fixed = <String, TableColumnFixed>{};
-    for (final entry in _declaredColumnEntries()) {
+    for (final entry in _columnIndex.entries) {
       final column = entry.column;
       final token = _tableColumnToken(column);
       if (token == null) continue;
       visibility[token] = column.visible;
-      // 分组不参与固定。只记录已固定的叶子列，缺省仍表示未固定。
-      if (column.children.isEmpty && column.fixed != null) fixed[token] = column.fixed!;
+      if (column.children.isNotEmpty) continue;
+      if (seen.add(token)) keyToToken[entry.key] = token;
+      if (column.fixed != null) fixed[token] = column.fixed!;
     }
-    final sortToken = maps.keyToToken[_sort?.columnKey];
+    final sortToken = keyToToken[_sort?.columnKey];
     _TableCacheBackend.write(
       _cacheStorageKey(currentId),
       _TableCachedState(
         order: _columns.map(_tableColumnToken).nonNulls.toSet().toList(),
         visibility: visibility,
-        widths: {for (final entry in _columnWidths.entries) ?maps.keyToToken[entry.key]: entry.value},
+        widths: {for (final entry in _columnWidths.entries) ?keyToToken[entry.key]: entry.value},
         fixed: fixed,
         sortKey: sortToken,
         sortAscending: sortToken == null ? null : _sort?.ascending,
@@ -1211,7 +938,7 @@ class TableController extends ChangeNotifier {
 
   /// 把列配置展开成可见叶子列，并为每个叶子列确定唯一身份。
   void _rebuildColumnPlans() {
-    _reorderIndex = null;
+    _slots = null;
     // 列可携带闭包，换列后不能保留旧选择条件和比较器。
     _selectionAggregates.clear();
     _sortCache = null;
@@ -1333,8 +1060,11 @@ class TableController extends ChangeNotifier {
     super.dispose();
   }
 
-  static List<TableColumn> _copyColumns(Iterable<TableColumn> columns) =>
-      List<TableColumn>.unmodifiable(columns.map(_copyColumn));
+  // 同一 const 列可以声明多次；按位置复制，否则身份索引会把它们当成同一列。
+  static List<TableColumn> _copyColumns(Iterable<TableColumn> columns) => .unmodifiable([
+    for (final column in columns)
+      _copyColumn(column, children: column.children.isEmpty ? const [] : _copyColumns(column.children)),
+  ]);
 
   static String? _normalizeTableId(String? value) {
     final normalized = value?.trim();
@@ -1380,7 +1110,7 @@ class TableController extends ChangeNotifier {
     slotBuilder: column.slotBuilder,
     formatter: column.formatter,
     sorter: column.sorter,
-    children: children ?? _copyColumns(column.children),
+    children: children ?? column.children,
   );
 
   static void _collectVisibleColumnPaths(
@@ -1427,7 +1157,6 @@ class TableController extends ChangeNotifier {
 
 class _TableSelectionAggregate {
   _TableSelectionAggregate(this.selectableCount, this.selectedCount);
-
   final int selectableCount;
   int selectedCount;
 }
@@ -1482,14 +1211,14 @@ class _TableColumnPlan(
   TableHeaderCell headerOf(TableController controller) =>
       TableHeaderCell(controller: controller, column: column, columnKey: key, columnIndex: index);
 
-  TableCell cellOf(TableController controller, TableRow row, Object rowKey, int rowIndex) => TableCell(
-    controller: controller,
-    row: row,
-    rowKey: rowKey,
-    rowIndex: rowIndex,
+  TableCell cellOf(TableRowContext row) => .new(
+    controller: row.controller,
+    row: row.row,
+    rowKey: row.rowKey,
+    rowIndex: row.rowIndex,
     column: column,
     columnKey: key,
     columnIndex: index,
-    value: valueOf(row),
+    value: valueOf(row.row),
   );
 }

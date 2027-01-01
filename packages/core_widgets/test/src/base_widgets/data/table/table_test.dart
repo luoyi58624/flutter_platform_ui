@@ -50,6 +50,71 @@ class _ParentPainter extends CustomPainter {
 }
 
 void main() {
+  test('多级换序按原始身份一次提交，隐藏、固定和移动不会改写旧快照', () {
+    final table = TableController(
+      columns: const [
+        .new(
+          key: 'a',
+          children: [
+            .new(key: 'a1'),
+            .new(
+              key: 'a2',
+              children: [
+                .new(key: 'x'),
+                .new(key: 'y'),
+              ],
+            ),
+          ],
+        ),
+        .new(key: 'b'),
+      ],
+    );
+    addTearDown(table.dispose);
+    var changes = 0;
+    table.addListener(() => changes++);
+    final original = table.columns;
+    const request = ['b', 'a/a2', 'a/a2/y', 'y', 'missing'];
+    expect(table.setColumnOrder(request), isTrue);
+    expect(table.setColumnOrder(request), isFalse);
+    expect(changes, 1);
+    expect(table.visibleColumns.map((c) => c.key), ['b', 'y', 'x', 'a1']);
+    expect(table.setColumnFixed('a/a2', .left), isFalse);
+    expect(table.setColumnFixed('a/a2/y', .left), isTrue);
+    expect(table.moveColumnTo('x', 0), isTrue);
+    expect(table.toggleColumnVisible('a/a2/x'), isTrue);
+    expect(table.visibleColumns[1].fixed, TableColumnFixed.left);
+    expect(table.columnVisibility['x'], isFalse);
+    expect(original.first.children.last.children.last.fixed, isNull);
+    expect(original.first.children.last.children.first.visible, isTrue);
+    expect(() => table.columns.last.children.clear(), throwsUnsupportedError);
+  });
+
+  test('行键和数据一起更换时先按旧键记住当前位置，按新键定位新行', () {
+    final table = TableController(
+      rowKey: 'old',
+      data: const [
+        {'old': 1},
+        {'old': 2},
+      ],
+    )..currentRowKey = 2;
+    addTearDown(table.dispose);
+    var changes = 0;
+    table.addListener(() => changes++);
+    table.update(
+      rowKey: 'new',
+      data: const [
+        {'new': 3},
+        {'new': 4},
+      ],
+    );
+    expect(changes, 1);
+    expect(table.currentRowKey, 4);
+    expect(table.currentRow, same(table.data.last));
+    expect(() => table.update(rowKey: 'missing'), throwsArgumentError);
+    expect(table.rowKey, 'new');
+    expect(changes, 1);
+  });
+
   testWidgets('共享表头整份替换默认外观，显式 TableStyle 不再读取共享表头', (tester) async {
     final controller = TableController(
       rowKey: 'id',

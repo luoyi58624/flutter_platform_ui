@@ -519,7 +519,7 @@ class TableState extends State<Table> {
     final key = ValueKey<int>(span.start);
     if (column == null) return Div(key: key, style: cellStyle);
     final reorder = _reorder;
-    if (reorder != null && reorder.sourceTopLevel == controller._topLevelIndices.byGroup[column]) {
+    if (reorder != null && reorder.sourceTopLevel == controller._columnIndex.byGroup[column]) {
       cellStyle = style.draggingHeaderCell.merge(cellStyle);
     }
     final header = TableHeaderCell(
@@ -537,17 +537,10 @@ class TableState extends State<Table> {
           ? defaultCell
           : builder(
               context,
-              TableHeaderCellScope(
+              .new(
                 header: header,
                 content: content is Widget ? content : Div(child: content),
                 defaultCell: defaultCell,
-                sortable: false,
-                sorted: false,
-                ascending: null,
-                toggleSort: null,
-                sort: null,
-                clearSort: null,
-                isGroup: true,
                 columnSpan: span.end - span.start,
               ),
             ),
@@ -555,7 +548,7 @@ class TableState extends State<Table> {
   }
 
   /// 表头内容：列级 headerBuilder 优先，其次是内置列的默认表头，最后是 title。
-  Object? _headerContent(TableStyle style, _TableColumnPlan plan) {
+  Object? _headerContent(_TableColumnPlan plan) {
     final controller = _controller;
     final column = plan.column;
     final builder = column.headerBuilder;
@@ -570,7 +563,7 @@ class TableState extends State<Table> {
       disabled: !controller.hasSelectableRows(where: column.selectable),
       onPressed: () {
         controller.toggleAllSelection(where: column.selectable);
-        _event.onSelectionChanged?.call(TableSelectionChange(controller: controller));
+        _event.onSelectionChanged?.call(.new(controller: controller));
       },
     );
   }
@@ -578,7 +571,7 @@ class TableState extends State<Table> {
   Widget _headerCell(TableStyle style, _TableColumnPlan plan, int visual) {
     final controller = _controller;
     final column = plan.column;
-    final content = _headerContent(style, plan);
+    final content = _headerContent(plan);
     final sort = controller.sortState;
     final sorted = sort?.columnKey == plan.key;
     final ascending = sorted ? sort!.ascending : null;
@@ -589,7 +582,7 @@ class TableState extends State<Table> {
     final reorder = _reorder;
     if (reorderEvent != null &&
         reorder != null &&
-        reorder.sourceTopLevel == controller._topLevelIndices.byKey[plan.key]) {
+        reorder.sourceTopLevel == controller._columnIndex.byKey[plan.key]?.root) {
       cellStyle = style.draggingHeaderCell.merge(cellStyle);
     }
 
@@ -620,12 +613,10 @@ class TableState extends State<Table> {
         ? defaultCell
         : builder(
             context,
-            TableHeaderCellScope(
+            .new(
               header: plan.headerOf(controller),
               content: content is Widget ? content : Div(child: content),
               defaultCell: defaultCell,
-              sortable: column.sort,
-              sorted: sorted,
               ascending: ascending,
               toggleSort: column.sort ? toggleSort : null,
               sort: column.sort ? (value) => _setSort(plan.key, value) : null,
@@ -671,7 +662,7 @@ class TableState extends State<Table> {
       height: height,
       minHeight: rowHeight,
       count: _plans.length,
-      builder: (_, column) => _dataCell(style, rowContext, _plans[column]),
+      builder: (_, column) => _dataCell(rowContext, _plans[column]),
     );
     if (controller.rowResizable) {
       line = Stack(
@@ -708,36 +699,31 @@ class TableState extends State<Table> {
       children: [
         rowDiv,
         if (expanded)
-          Div(
-            style: _expandedStyle,
-            child: detailPlan.column.slotBuilder!(context, detailPlan.cellOf(controller, row, key, rowIndex)),
-          ),
+          Div(style: _expandedStyle, child: detailPlan.column.slotBuilder!(context, detailPlan.cellOf(rowContext))),
       ],
     );
   }
 
-  Widget _dataCell(TableStyle style, TableRowContext row, _TableColumnPlan plan) {
-    final cell = plan.cellOf(_controller, row.row, row.rowKey, row.rowIndex);
-    var cellStyle = _cellStyle(plan, header: false);
-    final extension = plan.column.cellStyleBuilder?.call(cell);
-    if (extension != null) cellStyle = cellStyle.merge(extension);
+  Widget _dataCell(TableRowContext row, _TableColumnPlan plan) {
+    final cell = plan.cellOf(row);
+    final cellStyle = _cellStyle(plan, header: false).merge(cell.column.cellStyleBuilder?.call(cell));
     final onCellTap = _event.onCellTap;
     return Div(
       key: ValueKey<Object>(plan.key),
       style: cellStyle,
       event: onCellTap == null ? null : Event(onTap: (_) => onCellTap(cell)),
-      child: _cellContent(style, plan, row, cell, cellStyle),
+      child: _cellContent(cell, cellStyle),
     );
   }
 
   /// 单元格内容：slotBuilder 接管普通列与序号列，其次是内置列的控件，最后是 formatter 或原始值。
-  Object? _cellContent(TableStyle style, _TableColumnPlan plan, TableRowContext row, TableCell cell, Style cellStyle) {
+  Object? _cellContent(TableCell cell, Style cellStyle) {
     final controller = _controller;
-    final column = plan.column;
+    final column = cell.column;
     final slot = column.slotBuilder;
     // 展开列的 slotBuilder 构建的是行详情，单元格里仍是内置箭头。
-    if (slot != null && plan.type != TableColumnType.expanded) return slot(context, cell);
-    switch (plan.type) {
+    if (slot != null && column.type != TableColumnType.expanded) return slot(context, cell);
+    switch (column.type) {
       case TableColumnType.index:
         var text = controller._indexText;
         var width = controller._indexWidthOf(column.index);
@@ -758,7 +744,7 @@ class TableState extends State<Table> {
           onPressed: () {
             controller.toggleSelection(cell.row);
             _event.onSelectionChanged?.call(
-              TableSelectionChange(controller: controller, row: row, selected: controller.isSelected(cell.row)),
+              .new(controller: controller, row: cell, selected: controller.isSelected(cell.row)),
             );
           },
         );
@@ -796,7 +782,7 @@ class TableState extends State<Table> {
             style: _cellStyle(plan, header: false),
             child: builder(
               context,
-              TableSummaryCell(
+              .new(
                 controller: controller,
                 column: plan.column,
                 columnKey: plan.key,
@@ -1069,15 +1055,15 @@ class TableState extends State<Table> {
   /// 建立换序会话：拖动的是源列所属的顶层列或分组，落点只能是同一固定带里的其他顶层列或分组。
   _ColumnReorder? _beginReorder(_TableColumnPlan source, double pointer) {
     final controller = _controller;
-    final byKey = controller._topLevelIndices.byKey;
-    final sourceTopLevel = byKey[source.key];
+    final byKey = controller._columnIndex.byKey;
+    final sourceTopLevel = byKey[source.key]?.root;
     if (sourceTopLevel == null) return null;
     final sourceBand = _bandOf(_plans.indexOf(source));
     // 每个顶层列或分组覆盖的显示列范围；叶子列分散在多个固定带里的分组不参与换序。
     final ranges = <int, (int, int)>{};
     final split = <int>{};
     for (var column = 0; column < _plans.length; column++) {
-      final topLevel = byKey[_plans[column].key];
+      final topLevel = byKey[_plans[column].key]?.root;
       if (topLevel == null) continue;
       final range = ranges[topLevel];
       if (range == null) {

@@ -61,3 +61,4 @@
 - NoticeController.bottom 共用底栏、键盘、安全区避让和高度登记。去掉 AndroidMessage 的额外面板 Widget 和 AndroidToast 空的版本文件；没有动作的穿透通知不参加焦点遍历。iOS 提示与横幅分别由自身类型分组，自定义分组仍使用 Notice.show。
 - WinIcon 和 WinStockIcon 保持原来的枚举、构造与读屏名称。内置静态轮廓以标准 SVG 路径数据替代逐帧逐点造型，颜色、线宽、小尺寸简化和渐变随绘制环境计算；仅 16 / 32 格几何数据在内部复用。win_ui 对原有锁定依赖 path_parsing 1.1.0 作直接声明，没有新增锁文件条目。
 - 表格序号只在 Table 行内按绝对序号绘制。删去未导出的编辑器多行模式、相对行号、快照回调及成组的配置转发，保留单行 RenderBox。普通行共用控制器已按真实序号范围测好的宽度，局部排版变化或系统字体替换才重测。
+- TableController 的 summaryBuilder、rowStyleBuilder、headerCellBuilder、rowResizable、columnReorderable 只在初始化时设置，不再重复提供 setter 和 update 参数。数据、行键、固定行、焦点、空态、排序和尺寸仍能动态更新。分组换序、固定和显隐共用列身份索引，批量换行键与数据不会用新键查询旧数据。表头作用域的 sorted、sortable 和 isGroup 由方向、切换动作和列下标推导，仍可读取，不再重复传入。

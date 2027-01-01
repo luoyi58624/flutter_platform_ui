@@ -257,45 +257,38 @@ class const TableHeaderCellScope({
   /// 底层完整默认单元格，包含样式、整块点击排序和当前方向指示。
   required final Widget defaultCell,
 
-  /// 当前列是否允许排序。
-  required final bool sortable,
-
-  /// 当前列是否是控制器正在使用的排序列。
-  required final bool sorted,
-
   /// 当前排序方向；未排序时为 null。
-  required final bool? ascending,
+  final bool? ascending,
 
   /// 按列配置的初始方向开始排序，之后在升序与降序之间切换。
-  required final VoidCallback? toggleSort,
+  final VoidCallback? toggleSort,
 
   /// 显式设置当前列的排序方向。
-  required final ValueChanged<bool>? sort,
+  final ValueChanged<bool>? sort,
 
   /// 清除当前表格排序状态。
-  required final VoidCallback? clearSort,
-
-  /// 是否为跨越多个叶子列的分组表头。
-  final bool isGroup = false,
+  final VoidCallback? clearSort,
 
   /// 当前表头横跨的叶子列数量，普通叶子表头固定为 1。
   final int columnSpan = 1,
-});
+}) {
+  /// 可排序的列才有切换动作。
+  bool get sortable => toggleSort != null;
 
-/// 单元格上下文，列类型和事件通过它拿到行、列、位置和值。
+  /// 未排序时没有方向。
+  bool get sorted => ascending != null;
+
+  /// 分组表头不占用叶子列序号。
+  bool get isGroup => header.columnIndex < 0;
+}
+
+/// 单元格复用行事件的上下文，再提供列身份和原始值。
 @immutable
 class const TableCell({
-  /// 所属表格控制器。
-  required final TableController controller,
-
-  /// 原始业务行。
-  required final TableRow row,
-
-  /// 当前行稳定身份。
-  required final Object rowKey,
-
-  /// 当前展示序行号。
-  required final int rowIndex,
+  required super.controller,
+  required super.row,
+  required super.rowKey,
+  required super.rowIndex,
 
   /// 当前列配置。
   required final TableColumn column,
@@ -308,7 +301,7 @@ class const TableCell({
 
   /// 单元格原始值，来自 prop 点路径。
   required final Object? value,
-});
+}) extends TableRowContext;
 
 /// 展示行上下文，行事件与行样式通过它共享稳定身份和排序后的展示序号。
 @immutable
@@ -329,18 +322,11 @@ class const TableRowContext({
 /// 合计单元格上下文，汇总函数可访问列身份与原始全量数据。
 @immutable
 class const TableSummaryCell({
-  /// 所属表格控制器。
-  required final TableController controller,
-
-  /// 当前可见叶子列。
-  required final TableColumn column,
-
-  /// 当前列稳定身份。
-  required final Object columnKey,
-
-  /// 当前列在声明序中的序号。
-  required final int columnIndex,
+  required super.controller,
+  required super.column,
+  required super.columnKey,
+  required super.columnIndex,
 
   /// controller 中未经固定行拆分与本地排序的完整数据。
   required final List<TableRow> data,
-});
+}) extends TableHeaderCell;
