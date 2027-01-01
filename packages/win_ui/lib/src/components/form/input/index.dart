@@ -11,14 +11,12 @@ import '../input_frame/index.dart';
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
 
-part 'password_box.dart';
-
 part 'theme.dart';
 
 /// 只替换输入框外观和附件，不重建选区与输入法。
 class WinInputState extends InputState {
-  late WinInputThemeData _input;
-  Widget? get _suffix => _input.suffix;
+  WinInputThemeData _input = const .new();
+  Widget? get _suffix => _input.suffix ?? (_available ? _eye : null);
   bool get _clearable => _input.clearable == true;
   InputFrame? _frame;
   double _width = 0;
@@ -39,6 +37,7 @@ class WinInputState extends InputState {
     _input = const WinInputThemeData()
         .merge(StyleContext(context).getVar<InputThemeData>(Tokens.input))
         .merge(widget.themeData);
+    if (!_available) _clearReveal();
     _frame = InputFrame(
       context,
       _input.style?.merge(widget.style) ?? widget.style,
@@ -142,4 +141,106 @@ class WinInputState extends InputState {
       ),
     );
   }
+
+  // 只改变密码字形，输入法、读屏、复制和剪切始终使用同一份遮蔽文档。
+  int? _pointer;
+  bool _key = false;
+  bool get _available => widget.obscureText && _input.allowReveal == true && !disabled && !readOnly;
+
+  @override
+  bool get revealObscuredText => _available && (_pointer != null || _key);
+
+  void _clearReveal() {
+    _pointer = null;
+    _key = false;
+  }
+
+  void _hide() {
+    if (_pointer != null || _key) setState(_clearReveal);
+  }
+
+  @override
+  void didChangeValue(String previous) {
+    // 同一个 modelValue 也可能收到另一份内容，不能让按住查看跨越这次更新。
+    _clearReveal();
+    super.didChangeValue(previous);
+  }
+
+  @override
+  void didUpdateWidget(Input oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.modelValue != oldWidget.modelValue || widget.focusNode != oldWidget.focusNode) _clearReveal();
+  }
+
+  @override
+  void deactivate() {
+    _clearReveal();
+    super.deactivate();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != .resumed) _hide();
+    super.didChangeAppLifecycleState(state);
+  }
+
+  @override
+  void onBlur(EventDetails details) {
+    _hide();
+    super.onBlur(details);
+  }
+
+  @override
+  KeyEventResult onKeyEvent(FocusNode node, KeyEvent event) {
+    final key = event.logicalKey;
+    if (_key && event is KeyUpEvent && (key == .f8 || key == .altLeft || key == .altRight)) {
+      _hide();
+      return .handled;
+    }
+    if (_available &&
+        key == .f8 &&
+        event is KeyDownEvent &&
+        HardwareKeyboard.instance.isAltPressed &&
+        !event.synthesized &&
+        _pointer == null &&
+        buffer.length > 0) {
+      setState(() => _key = true);
+      return .handled;
+    }
+    if (event is KeyDownEvent) _hide();
+    return super.onKeyEvent(node, event);
+  }
+
+  /// 只有按下时的指针能结束此次查看，不给附属按钮额外的 Tab 焦点。
+  late final Widget _eye = StopPropagation(
+    child: Div(
+      semantics: .new(label: '按住查看密码，或按住 Alt+F8'),
+      style: const .new(
+        width: 24,
+        height: 22,
+        alignment: .center,
+        cursor: SystemMouseCursors.basic,
+        onHover: .new(bgColor: .new(0x200078d4)),
+        onTap: .new(bgColor: .new(0x400078d4)),
+      ),
+      event: .new(
+        behavior: .opaque,
+        onPointerDown: (e) {
+          if (!_available || e.buttons != kPrimaryButton || revealObscuredText || buffer.length == 0) return;
+          requestEditorFocus();
+          setState(() => _pointer = e.pointer);
+        },
+        onPointerUp: (e) {
+          if (e.pointer == _pointer) _hide();
+        },
+        onPointerCancel: (e) {
+          if (e.pointer == _pointer) _hide();
+        },
+        onPointerExit: (_) {
+          if (_pointer != null) _hide();
+        },
+      ),
+      child: const WinIcon(.eye, size: 15),
+    ),
+  );
 }

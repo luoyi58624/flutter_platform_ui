@@ -24,7 +24,7 @@ export 'form/picker/index.dart'
         IosTimerPickerMode;
 export 'form/picker_field/index.dart' show IosColorWell, IosPickerField;
 export 'form/stepper/index.dart' show IosStepper;
-export 'form/text_field/index.dart' show IosSearchTextField, IosInputThemeData;
+export 'form/text_field/index.dart' show IosInputThemeData;
 export 'form/text_selection/index.dart'
     show IosSelectionStyle, IosSelectionActionsBuilder, IosTextSelectionToolbar, IosMagnifier;
 export 'layout/scroll_view/index.dart' show IosScrollView, IosSliverNavigationBar, IosSliverScrollView;

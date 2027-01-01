@@ -38,7 +38,7 @@ void main() {
 | `WinPopupMenu` | 从按钮旁展开。用 `items` 声明静态菜单，或用 `getItems` 在打开时读取最新选择，空列表不弹出。 |
 | `WinContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |
 | 按钮与选择 | `Button`、`IconButton`、`WinSplitButton`、`WinToggleSplitButton`、`WinRepeatButton`、`Checkbox`、`WinRadioButtons`、`Switch`、`WinSelectorBar`。 |
-| 输入与编辑 | `Input`、`WinPasswordBox`、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
+| 输入与编辑 | `Input`（密码模式可用 `WinInputThemeData(allowReveal: true)` 允许按住查看）、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
 | `Select` | 在 `WinFluent` 中，非编辑单选框展开时，当前选项原位覆盖触发框。经典窗口、搜索和多选默认沿边展开。显式 `placement` 优先；`.center` 居中的是整个面板，不是选中行。 |
 | 列表与导航 | `WinListBox`、`WinGridView` 和 `WinDragListBox` 支持按需读取；`WinNavigationView`、`WinFlipView`、`WinPagerControl` 管理导航和翻页。 |
 | 数值、日期和颜色 | `Slider`、`Slider.range`、`WinRatingControl`、`WinProgressBar`、`WinRangeCalendar`、`DatePicker`、`TimePicker`、`WinColorSpectrum`。 |

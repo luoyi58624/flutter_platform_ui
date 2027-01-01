@@ -29,14 +29,16 @@ void main() {
     final calls = <String>[];
     final submitted = <String>[];
     var cleared = 0;
-    final field = IosSearchTextField(
+    final field = Input(
+      placeholder: '搜索',
+      inputConfiguration: const .new(inputAction: .search, autocorrect: false),
       modelValue: model,
       focusNode: focus,
       onChanged: calls.add,
       onSubmitted: submitted.add,
       onClear: () => cleared++,
     );
-    final search = find.byType(IosSearchTextField);
+    final search = find.byWidget(field);
     final surface = find.byWidgetPredicate((w) => w is Div && w.focusNode == focus);
     final magnifier = find.byWidgetPredicate((w) => w is Div && w.child is Icon);
     await tester.pumpWidget(host(field, version: .ios18));

@@ -19,7 +19,7 @@ export 'data/history_chart/index.dart' show WinHistoryChart;
 export 'form/hot_key_box/index.dart' show WinHotKeyBox;
 export 'basic/hyperlink/index.dart' show WinHyperlink;
 export 'feedback/info_bar/index.dart' show WinInfoBar, WinSeverity;
-export 'form/input/index.dart' show WinInputThemeData, WinPasswordBox;
+export 'form/input/index.dart' show WinInputThemeData;
 export 'form/ip_address_box/index.dart' show WinIpAddressBox;
 export 'basic/keycap/index.dart' show WinKeycap, WinKeyTone;
 export 'data/list_box/index.dart'

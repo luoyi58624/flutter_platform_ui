@@ -15,6 +15,9 @@ class const WinInputThemeData({
   /// 允许清除非空内容。
   final bool? clearable,
 
+  /// 仅在密码输入中允许按住眼睛或 Alt+F8 临时查看。默认关闭。
+  final bool? allowReveal,
+
   /// 不覆盖文本，使用错误描边。
   final bool? error,
 
@@ -39,6 +42,7 @@ class const WinInputThemeData({
       prefix: local?.prefix ?? prefix,
       suffix: local?.suffix ?? suffix,
       clearable: local?.clearable ?? clearable,
+      allowReveal: local?.allowReveal ?? allowReveal,
       error: local?.error ?? error,
       showButtons: local?.showButtons ?? showButtons,
       increaseLabel: local?.increaseLabel ?? increaseLabel,

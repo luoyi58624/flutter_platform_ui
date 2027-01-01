@@ -46,7 +46,11 @@ class _Places extends HookWidget {
             ),
             maxLength: 28,
           ),
-          IosSearchTextField(
+          Input(
+            inputConfiguration: const .new(
+              inputAction: .search,
+              autocorrect: false,
+            ),
             modelValue: query,
             placeholder: 'Search places',
             themeData: IosInputThemeData(clearButtonLabel: 'Clear search'),

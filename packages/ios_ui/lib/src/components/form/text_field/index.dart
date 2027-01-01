@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart'
-    show Button, FormItem, Input, InputState, InputThemeData, Tokens, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show Button, FormItem, InputState, InputThemeData, Tokens, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -14,36 +13,6 @@ part 'ios18.dart';
 part 'ios26.dart';
 
 part 'theme.dart';
-
-/// 带放大镜、清除按钮和搜索键的单行输入框。
-///
-/// onChanged 适合实时筛选；onSubmitted 在用户确认搜索时收到完整文本。
-class IosSearchTextField extends Input {
-  /// 默认不自动纠错，提交动作为搜索。自定义 inputConfiguration 时以传入配置为准。
-  const IosSearchTextField({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.onSubmitted,
-    super.onClear,
-    super.placeholder = '搜索',
-    super.placeholderStyle,
-    super.focusNode,
-    super.autofocus,
-    super.readOnly,
-    super.disabled,
-    super.inputConfiguration = const .new(inputAction: .search, autocorrect: false),
-    super.inputFormatters,
-    super.maxLength,
-    super.onFocus,
-    super.onBlur,
-    super.onAction,
-    super.style,
-    super.caretStyle,
-    super.themeData,
-  });
-}
 
 typedef _FieldSkin = ({
   double minHeight,
@@ -62,7 +31,8 @@ class IosInputState extends InputState with GlassSurface {
     '<circle cx="8.3" cy="8.3" r="6.1"/><path d="m13 13 5 5"/></svg>',
   );
   late IosInputThemeData _input;
-  bool get _search => widget is IosSearchTextField;
+  // 搜索仍是单行 Input，不因切换键盘动作而更换编辑器。
+  bool get _search => widget.singleLine && !widget.obscureText && widget.inputConfiguration?.inputAction == .search;
   Object? get _prefix => _input.prefix ?? (_search ? _searchIcon : null);
   bool get _clearable => _input.clearable ?? _search;
   bool get _showClear => _clearable && !disabled && !readOnly && focused && buffer.length > 0;

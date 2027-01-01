@@ -51,3 +51,4 @@
 - 顶栏：AndroidAppBar 和 IosNavigationBar 合并到 AppBar.buildToolbar，原有自定义内容仍用 AppBar(child: ...)。不必传 context 或再包一层 AppBar。iOS 的 middle、trailing 分别对应 title、actions；本地化读屏名和 Material 投影、遮罩由已有 Tokens.appBar 下的对应平台主题处理。
 - 删除纯转发的 IosPageScaffold。用公共 Scaffold 的 appBar、body、footer 和 style.bgColor，不再重复一套 navigationBar、child、bottomBar、backgroundColor。移除既不布局也不绘制的 sidebar 和 hasSidebar，实际分栏仍由 IosNavigationSplitView 提供。
 - 提示：AndroidTooltip、IosTooltip、WinTooltip 统一使用 Tooltip。复用 Popup 和 TooltipThemeData，树预览、滑块、命令按钮和 IconButton 直接使用同一入口，不再逐个转发消息、触发方式或弹层控制参数。
+- 搜索和密码字段直接用 Input。iOS 搜索框使用 inputConfiguration: const .new(inputAction: .search, autocorrect: false)，placeholder 由调用者本地化。Windows 密码输入始终声明 obscureText: true；原允许按住查看的开关改为 themeData: WinInputThemeData(allowReveal: true)，不再隐式允许查看。

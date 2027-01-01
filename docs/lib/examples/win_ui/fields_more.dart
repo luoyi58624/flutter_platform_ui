@@ -22,7 +22,12 @@ class const WinFieldsMoreExample({super.key}) extends StatelessWidget {
       spacing: 14,
       children: [
         // #region usage
-        WinPasswordBox(value: 'sample', placeholder: 'Test only'),
+        Input(
+          obscureText: true,
+          themeData: WinInputThemeData(allowReveal: true),
+          value: 'sample',
+          placeholder: 'Test only',
+        ),
         // #endregion usage
         // #region textarea
         Input.textarea(

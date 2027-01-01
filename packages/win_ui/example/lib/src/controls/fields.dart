@@ -28,9 +28,10 @@ class _Fields extends State<FieldSample> {
       DemoGroup('密码框', [
         DemoField(
           '示例密码',
-          WinPasswordBox(
-            key: const ValueKey('password'),
-            allowReveal: _reveal,
+          Input(
+            obscureText: true,
+            key: const .new('password'),
+            themeData: WinInputThemeData(allowReveal: _reveal),
             disabled: _disabled,
             placeholder: '使用任意示例文字',
             onChanged: (s) => _length.value = s.characters.length,

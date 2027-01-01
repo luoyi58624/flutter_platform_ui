@@ -24,8 +24,8 @@
 - `focusNode` 由调用方管理和释放。需要主动选中或清除文本时，可以用 `GlobalKey<InputState>` 访问编辑器。
 - 长按可拖选文字。自定义选区工具栏、追加文字替换命令见[文本选择与放大镜](./text_selection)。
 
-## IosSearchTextField 搜索框
+## Input 搜索框
 
-默认有放大镜、清除按钮和搜索键。示例用模型变化实时筛选；如果只在用户确认后发起查询，请在 `onSubmitted` 中处理。传入自定义 `inputConfiguration` 时，记得指定需要的键盘动作。
+设置 `inputConfiguration: const .new(inputAction: .search, autocorrect: false)` 后，普通单行输入框显示放大镜、清除按钮和搜索键。示例用模型变化实时筛选；如果只在用户确认后发起查询，请在 `onSubmitted` 中处理。
 
 iOS 18 使用短圆角搜索框，iOS 26 使用半透明胶囊。高对比度下改为实色。切换预设不会替换正在编辑的输入框。

@@ -22,14 +22,7 @@ import 'package:docs/examples/base_widgets/canvas.dart';
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart'
-    show
-        IosActivityIndicator,
-        IosComponents,
-        IosSearchTextField,
-        Slider,
-        Switch,
-        Input,
-        IosVersion;
+    show IosActivityIndicator, IosComponents, Slider, Switch, Input, IosVersion;
 import 'package:android_ui/android_ui.dart' show Button, ButtonGroup, Checkbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
 
@@ -131,12 +124,16 @@ void main() {
     tester,
   ) async {
     await show(tester, 'iosFields');
-    await tester.tap(find.byType(Input));
+    await tester.tap(find.byType(Input).first);
     await tester.pumpAndSettle();
     tester.testTextInput.enterText('Holiday');
     await tester.pump();
     expect(label('Holiday'), findsWidgets);
-    await tester.tap(find.byType(IosSearchTextField));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is Input && w.inputConfiguration?.inputAction == .search,
+      ),
+    );
     await tester.pumpAndSettle();
     tester.testTextInput.enterText('TEA');
     await tester.pumpAndSettle();

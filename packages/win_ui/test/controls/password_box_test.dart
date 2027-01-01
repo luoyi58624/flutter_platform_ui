@@ -12,10 +12,11 @@ void main() {
 
   final eye = find.byWidgetPredicate((w) => w is WinIcon && w.symbol == .eye);
   Widget frame({String text = 'fish', bool allowReveal = true, bool disabled = false}) => WinStage.build(
-    WinPasswordBox(
+    Input(
+      obscureText: true,
       value: text,
       disabled: disabled,
-      allowReveal: allowReveal,
+      themeData: WinInputThemeData(allowReveal: allowReveal),
       focusNode: focus,
       autofocus: true,
       obscuringCharacter: '\u200b',
@@ -28,7 +29,7 @@ void main() {
     addTearDown(focus.dispose);
     await t.pumpWidget(frame());
     await t.pumpAndSettle();
-    field = t.state<InputState>(find.byType(WinPasswordBox));
+    field = t.state<InputState>(find.byType(Input));
     masked = field.rectAtOffset(4)!.left;
   }
 
@@ -110,6 +111,31 @@ void main() {
     await t.pumpAndSettle();
     check(false);
     await end();
+  });
+
+  testWidgets('普通密码默认不能查看；按住时外部修改模型立即遮蔽新文本', (t) async {
+    tester = t;
+    final model = ValueNotifier('fish');
+    addTearDown(model.dispose);
+    Widget page({WinInputThemeData? theme}) => WinStage.build(
+      Input(modelValue: model, obscureText: true, obscuringCharacter: '\u200b', autofocus: true, themeData: theme),
+    );
+    await t.pumpWidget(page());
+    await t.pumpAndSettle();
+    field = t.state<InputState>(find.byType(Input));
+    masked = field.rectAtOffset(4)!.left;
+    expect(eye, findsNothing);
+    check(false);
+    await t.pumpWidget(page(theme: const .new(allowReveal: true)));
+    final press = await t.startGesture(t.getCenter(eye));
+    await t.pumpAndSettle();
+    check(true);
+    model.value = 'next';
+    await t.pumpAndSettle();
+    expect(field.text, 'next');
+    expect(find.semantics.byValue('next'), findsNothing);
+    check(false);
+    await press.up();
   });
 
   testWidgets('查看权限关闭及禁用时没有眼睛，快捷键不能绕过', (t) async {

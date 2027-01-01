@@ -127,6 +127,18 @@ class InputState extends _InputBaseState<Input, String> {
   EditableInputRules get inputRules =>
       (maxLength: widget.maxLength, inputFormatters: widget.inputFormatters ?? const []);
 
+  /// 密码输入默认不参与个性化学习、纠错或联想。显示字形不改变输入连接的遮蔽标记。
+  @override
+  TextInputConfiguration? get defaultInputConfiguration => widget.obscureText
+      ? const .new(
+          obscureText: true,
+          enableSuggestions: false,
+          autocorrect: false,
+          enableIMEPersonalizedLearning: false,
+          inputAction: .done,
+        )
+      : super.defaultInputConfiguration;
+
   @override
   String? get obscuringCharacter => widget.obscureText ? widget.obscuringCharacter ?? '•' : null;
 

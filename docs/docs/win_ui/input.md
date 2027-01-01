@@ -24,7 +24,7 @@ Fluent 样式下，非搜索的单选 `Select` 默认让已选行与触发器原
 
 ## 密码、多行输入与数字步进
 
-长按查看示例密码，再试试带单位的小数步进。
+密码使用 `Input(obscureText: true)`，默认不能查看。Windows 通过 `WinInputThemeData(allowReveal: true)` 允许按住眼睛或 Alt+F8 临时查看。松开、移出、失焦或内容变化后恢复遮蔽。
 
 <flutter-preview name="winFieldsMore">
 

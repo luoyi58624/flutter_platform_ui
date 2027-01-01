@@ -79,7 +79,7 @@ class const ControlSample(
       '专用输入框',
       .keyboard,
       '密码、快捷键和 IP 地址',
-      ['WinPasswordBox', 'WinHotKeyBox', 'WinIpAddressBox'],
+      ['Input', 'WinHotKeyBox', 'WinIpAddressBox'],
       FieldSample(),
       size: .new(550, 496),
     ),
