@@ -20,28 +20,26 @@ import '../color_picker/index.dart';
 import '../picker/index.dart';
 
 /// 确认式单选字段。只有点完成才把滚轮草稿写入模型；取消、下拉和外部改值不提交。
-class IosPickerField<T extends Object> extends PickerField<T> {
-  /// 候选全部禁用或为空时字段不可打开。已绑定的无效值仅回退显示，不触发写入。
-  const IosPickerField({
-    super.key,
-    required this.items,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.disabled,
-    super.readOnly,
-    super.autofocus,
-    super.focusNode,
-    super.placeholder = '请选择',
-    super.semanticLabel,
-    super.confirmText = '完成',
-    super.cancelText = '取消',
-    super.style,
-  });
+///
+/// 候选全部禁用或为空时字段不可打开。已绑定的无效值仅回退显示，不触发写入。
+class const IosPickerField<T extends Object>({
+  super.key,
 
   /// 业务值不可重复，候选变化时请替换列表。
-  final List<PickerOption<T>> items;
-
+  required final List<PickerOption<T>> items,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+  super.disabled,
+  super.readOnly,
+  super.autofocus,
+  super.focusNode,
+  super.placeholder = '请选择',
+  super.semanticLabel,
+  super.confirmText = '完成',
+  super.cancelText = '取消',
+  super.style,
+}) extends PickerField<T> {
   @override
   T? resolve(T? requested) {
     final valid = items.where((item) => !item.disabled);
@@ -97,43 +95,39 @@ class IosDatePickerState extends DatePickerState with IosPickerSheet<DateTime> {
 }
 
 /// 颜色选择按钮。点击打开带临时草稿的 Sheet，只有点确认才更新模型或表单。
-class IosColorWell extends PickerField<Color> {
-  /// [value] 与 [modelValue] 二选一。未选颜色时使用 [defaultColor] 预览。
-  const IosColorWell({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.disabled,
-    super.readOnly,
-    super.autofocus,
-    super.focusNode,
-    super.semanticLabel = '选择颜色',
-    super.placeholder = '未选择颜色',
-    super.cancelText = '取消',
-    super.confirmText = '完成',
-    super.style,
-    this.defaultColor = const .new(0xff007aff),
-    this.supportsOpacity = true,
-    this.initialMode = .grid,
-    this.labels = const .new(),
-    this.diameter = 32,
-  }) : assert(diameter > 0 && diameter < double.infinity);
+///
+/// [value] 与 [modelValue] 二选一。未选颜色时使用 [defaultColor] 预览。
+class const IosColorWell({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+  super.disabled,
+  super.readOnly,
+  super.autofocus,
+  super.focusNode,
+  super.semanticLabel = '选择颜色',
+  super.placeholder = '未选择颜色',
+  super.cancelText = '取消',
+  super.confirmText = '完成',
+  super.style,
 
   /// 空值时的预览色，不自动写入模型。
-  final Color defaultColor;
+  final Color defaultColor = const .new(0xff007aff),
 
   /// 关闭后隐藏不透明度，确认的颜色始终不透明。
-  final bool supportsOpacity;
+  final bool supportsOpacity = true,
 
   /// 每次打开时默认展示的调色方式。
-  final IosColorPickerMode initialMode;
+  final IosColorPickerMode initialMode = .grid,
 
   /// 调色器文案。取消和确认按钮分别由 [cancelText]、[confirmText] 设置。
-  final IosColorPickerLabels labels;
+  final IosColorPickerLabels labels = const .new(),
 
   /// 色环外径。默认点击区域至少 44 点。
-  final double diameter;
+  final double diameter = 32,
+}) extends PickerField<Color> {
+  this : assert(diameter > 0 && diameter < double.infinity);
 
   @override
   Color resolve(Color? requested) {

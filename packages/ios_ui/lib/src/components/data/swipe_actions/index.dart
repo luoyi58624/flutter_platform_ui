@@ -18,31 +18,26 @@ part 'ios26.dart';
 enum IosSwipeSide { leading, trailing }
 
 /// 侧滑操作。每一侧的第一项靠近外边缘，也是开启全滑执行时的候选项。
+///
+/// [label] 供视觉和辅助功能使用；有图标时仍保留读屏文字。
 @immutable
-class IosSwipeAction {
-  /// [label] 供视觉和辅助功能使用；有图标时仍保留读屏文字。
-  const IosSwipeAction({
-    required this.label,
-    required this.onPressed,
-    this.icon,
-    this.color,
-    this.isDestructive = false,
-  }) : assert(label != '');
-
+class const IosSwipeAction({
   /// 同一行内使用不同的名称，便于通过读屏的操作列表选择。
-  final String label;
-
-  /// 可选的自定义图标。图标继承按钮的前景色。
-  final Widget? icon;
+  required final String label,
 
   /// 为空即禁用，全滑也不会跳过它去执行其他项。
-  final VoidCallback? onPressed;
+  required final VoidCallback? onPressed,
+
+  /// 可选的自定义图标。图标继承按钮的前景色。
+  final Widget? icon,
 
   /// 背景色。省略时使用强调色或破坏性操作的系统红色。
-  final Color? color;
+  final Color? color,
 
   /// 是否为破坏性操作；只负责颜色，业务确认由回调处理。
-  final bool isDestructive;
+  final bool isDestructive = false,
+}) {
+  this : assert(label != '');
 }
 
 /// 从外部打开或收起一行。仅在绑定期间持有行的引用，一个控制器对应一个行。
@@ -68,40 +63,34 @@ class IosSwipeActionsController {
 ///
 /// 短滑露出按钮，点正文或别处收起。按住已露出的按钮可滑到另一项后松手。
 /// 只有显式启用 [allowsFullSwipe]、滑过阈值且松手时，才执行对应侧的第一项。
-class IosSwipeActions extends StatefulWidget {
-  /// 动态列表应把代表业务数据的 key 放在本组件上，避免状态跟随位置移动。
-  const IosSwipeActions({
-    super.key,
-    required this.child,
-    this.leading = const [],
-    this.trailing = const [],
-    this.controller,
-    this.actionExtent = 78,
-    this.allowsFullSwipe = false,
-    this.disabled = false,
-    this.onChanged,
-  }) : assert(actionExtent > 0 && actionExtent < double.infinity);
+///
+/// 动态列表应把代表业务数据的 key 放在本组件上，避免状态跟随位置移动。
+class const IosSwipeActions({
+  super.key,
 
   /// 静止状态可操作的行。
-  final Widget child;
+  required final Widget child,
 
   /// 分别从阅读起点和终点向内排列，建议每侧不超过三个短操作。
-  final List<IosSwipeAction> leading, trailing;
+  final List<IosSwipeAction> leading = const [],
+  final List<IosSwipeAction> trailing = const [],
 
   /// 可从键盘命令、编辑按钮等位置主动展开或收起。
-  final IosSwipeActionsController? controller;
+  final IosSwipeActionsController? controller,
 
   /// 单个按钮的期望宽度。多项在窄屏上自动收缩，保留正文的关闭区域。
-  final double actionExtent;
+  final double actionExtent = 78,
 
   /// 是否允许继续拉过露出位置，松手执行第一项。默认关闭。
-  final bool allowsFullSwipe;
+  final bool allowsFullSwipe = false,
 
   /// 禁用侧滑和辅助操作，不影响正文自身的按钮。
-  final bool disabled;
+  final bool disabled = false,
 
   /// 停靠目标改变时回调，收起传 null；逐帧拖动不会重复触发。
-  final ValueChanged<IosSwipeSide?>? onChanged;
+  final ValueChanged<IosSwipeSide?>? onChanged,
+}) extends StatefulWidget {
+  this : assert(actionExtent > 0 && actionExtent < double.infinity);
 
   @override
   State<IosSwipeActions> createState() => _SwipeState();

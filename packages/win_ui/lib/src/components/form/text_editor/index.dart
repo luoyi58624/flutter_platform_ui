@@ -18,35 +18,33 @@ part 'rich_edit.dart';
 ///
 /// [wordWrap] 关闭时长行可以水平滚动，切换时不重置编辑历史。传入 `GlobalKey<InputState>`
 /// 即可将选区、撤销、剪贴板等操作接到应用自己的菜单。普通表单请使用 Input。
-class WinTextEditor extends Input {
-  const WinTextEditor({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.style,
-    super.caretStyle,
-    super.autofocus,
-    super.focusNode,
-    super.readOnly,
-    super.disabled,
-    super.onFocus,
-    super.onBlur,
-    super.onKeyEvent,
-    super.inputFormatters,
-    super.inputConfiguration,
-    super.maxLength,
-    super.tapRegionGroupId,
-    super.placeholder,
-    this.wordWrap = false,
-    this.fixedScrollbars = true,
-  }) : super.textarea(minLine: 1);
+class const WinTextEditor({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+  super.style,
+  super.caretStyle,
+  super.autofocus,
+  super.focusNode,
+  super.readOnly,
+  super.disabled,
+  super.onFocus,
+  super.onBlur,
+  super.onKeyEvent,
+  super.inputFormatters,
+  super.inputConfiguration,
+  super.maxLength,
+  super.tapRegionGroupId,
+  super.placeholder,
 
   /// 按客户区宽度自动折行，不向原文插入换行符。
-  final bool wordWrap;
+  final bool wordWrap = false,
 
   /// 短文档也显示禁用的滚动轨道，使输入时正文宽度稳定。
-  final bool fixedScrollbars;
+  final bool fixedScrollbars = true,
+}) extends Input {
+  this : super.textarea(minLine: 1);
 
   @override
   InputState createState() => _DocumentState();

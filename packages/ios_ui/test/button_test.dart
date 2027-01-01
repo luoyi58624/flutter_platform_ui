@@ -38,8 +38,13 @@ void main() {
     const button = Button(child: '取消');
     final previous = Components.instance;
     addTearDown(() => Components.instance = previous);
-    Components.instance = const Components();
-    await tester.pumpWidget(const Directionality(textDirection: .ltr, child: button));
+    Components.instance = const .new();
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: .ltr,
+        child: App(child: button),
+      ),
+    );
     expect(tester.state<ButtonState>(find.byWidget(button)), isNot(isA<IosButtonState>()));
     await tester.pumpWidget(host(button));
     expect(tester.state(find.byWidget(button)), isA<IosButtonState>());

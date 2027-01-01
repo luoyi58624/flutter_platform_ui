@@ -89,10 +89,8 @@ class const _SliderThumb({required final SliderState state, required final int i
 }
 
 /// 还原原生数值提示的 83/117 毫秒缩放，以及延后到 19% 才出现的文字。
-class _SliderTooltipTransition extends PopupTransition {
-  const _SliderTooltipTransition(this.arrow)
-    : super(duration: const .new(milliseconds: 83), reverseDuration: const .new(milliseconds: 117));
-  final bool arrow;
+class const _SliderTooltipTransition(final bool arrow) extends PopupTransition {
+  this : super(duration: const .new(milliseconds: 83), reverseDuration: const .new(milliseconds: 117));
 
   double _scale(double value, bool reverse) =>
       reverse ? const FlippedCurve(Cubic(.4, 0, 1, 1)).transform(value) : Curves.decelerate.transform(value);

@@ -11,63 +11,48 @@ part 'theme.dart';
 part 'button.g.dart';
 
 /// 普通按钮的声明。应用选择实现，每个挂载位置有独立的 [ButtonState]。
-class Button extends StatefulWidget {
-  const Button({
-    super.key,
-    this.type,
-    this.variant = .base,
-    this.style,
-    this.event,
-    this.onTap,
-    this.disabled = false,
-    this.loading = false,
-    this.selected,
-    this.block = false,
-    this.autofocus = false,
-    this.focusNode,
-    this.semanticLabel,
-    this.child,
-  });
-
-  /// 按字段覆盖按钮默认样式。指定宽度或高度时不再受主题中同方向的最小尺寸限制。
-  final Style? style;
-
-  /// 可覆盖键盘激活策略。显式的 [Event.onTap] 优先于 [onTap]。
-  final Event? event;
-
-  /// 指针、键盘和读屏共用的激活回调。
-  final EventHandler<TapEventDetails>? onTap;
-
-  /// 禁止交互和读屏激活，仍保留内容和名称。
-  final bool disabled;
-
-  /// 由调用方控制。null 是普通按钮，false 是可选但未选中。
-  final bool? selected;
-
-  /// 占满可用宽度，显式宽度优先。
-  final bool block;
+class const Button({
+  super.key,
 
   /// 语义色，未指定时使用平台默认配色。
-  final ThemeType? type;
+  final ThemeType? type,
 
   /// 按钮的表现形式，由当前平台实现绘制。
-  final ComponentVariant variant;
+  final ComponentVariant variant = .base,
+
+  /// 按字段覆盖按钮默认样式。指定宽度或高度时不再受主题中同方向的最小尺寸限制。
+  final Style? style,
+
+  /// 可覆盖键盘激活策略。显式的 [Event.onTap] 优先于 [onTap]。
+  final Event? event,
+
+  /// 指针、键盘和读屏共用的激活回调。
+  final EventHandler<TapEventDetails>? onTap,
+
+  /// 禁止交互和读屏激活，仍保留内容和名称。
+  final bool disabled = false,
 
   /// 显示进度时保留内容测量和读屏名称，拒绝重复提交。
-  final bool loading;
+  final bool loading = false,
+
+  /// 由调用方控制。null 是普通按钮，false 是可选但未选中。
+  final bool? selected,
+
+  /// 占满可用宽度，显式宽度优先。
+  final bool block = false,
 
   /// 挂载时自动申请焦点。
-  final bool autofocus;
+  final bool autofocus = false,
 
   /// 外部焦点节点，由调用方释放。
-  final FocusNode? focusNode;
+  final FocusNode? focusNode,
 
   /// 没有可读文字时提供按钮的名称。
-  final String? semanticLabel;
+  final String? semanticLabel,
 
   /// 文字、图标或自定义内容。
-  final Object? child;
-
+  final Object? child,
+}) extends StatefulWidget {
   /// 由应用指定具体的 State，工厂每次均创建新实例。
   @override
   // ignore: no_logic_in_create_state

@@ -63,35 +63,29 @@ class IosColorPickerLabels {
 
 /// 内嵌取色面板。支持色块、二维光谱、RGB 滑块和六位十六进制输入。
 /// 需要确认再写入表单时，可改用 IosColorWell 的面板会话。
-class IosColorPicker extends ModelValue<Color> {
-  /// [value] 和 [modelValue] 不能同时使用。未指定时从蓝色开始。
-  const IosColorPicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    this.initialMode = .grid,
-    this.supportsOpacity = true,
-    this.disabled = false,
-    this.labels = const .new(),
-    this.planeFocusNode,
-  });
+///
+/// [value] 和 [modelValue] 不能同时使用。未指定时从蓝色开始。
+class const IosColorPicker({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
 
   /// 初次展示的调色方式。
-  final IosColorPickerMode initialMode;
+  final IosColorPickerMode initialMode = .grid,
 
   /// 关闭后不显示透明度滑块，所选颜色始终不透明。
-  final bool supportsOpacity;
+  final bool supportsOpacity = true,
 
   /// 禁止所有编辑，不影响从外部更新颜色。
-  final bool disabled;
+  final bool disabled = false,
 
   /// 标题和读屏文字。
-  final IosColorPickerLabels labels;
+  final IosColorPickerLabels labels = const .new(),
 
   /// 网格或光谱的键盘焦点。切到 RGB 模式后改由各滑块管理焦点。
-  final FocusNode? planeFocusNode;
-
+  final FocusNode? planeFocusNode,
+}) extends ModelValue<Color> {
   /// 六位 sRGB 十六进制色值，不含井号与透明度。
   static String hex(Color color) => (color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase();
 
@@ -293,24 +287,18 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
 }
 
 /// 色井和取色面板共用的透明底样本。可选的色环仅用于可打开面板的入口。
-class ColorSample extends StatelessWidget {
-  const ColorSample({super.key, required this.color, required this.diameter, this.ring = false});
-
-  final Color color;
-  final double diameter;
-  final bool ring;
-
+class const ColorSample({
+  super.key,
+  required final Color color,
+  required final double diameter,
+  final bool ring = false,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       CustomPaint(size: .square(diameter), painter: _SamplePainter(color, ring, Div.of(context).bgColor));
 }
 
-class _SamplePainter extends CustomPainter {
-  const _SamplePainter(this.color, this.ring, this.background);
-
-  final Color color, background;
-  final bool ring;
-
+class const _SamplePainter(final Color color, final bool ring, final Color background) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;

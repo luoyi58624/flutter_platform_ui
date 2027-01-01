@@ -169,11 +169,7 @@ class _RebarState<T extends Object> extends State<WinRebar<T>> {
 }
 
 /// 以物理像素画两列凹点，不为每个点创建单独的控件。
-class _Grip extends CustomPainter {
-  const _Grip(this.skin, this.ratio);
-  final ControlSkin skin;
-  final double ratio;
-
+class const _Grip(final ControlSkin skin, final double ratio) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final step = math.max(3, (3 * ratio).round());

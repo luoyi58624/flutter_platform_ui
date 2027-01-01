@@ -89,12 +89,10 @@ class WinSwitchState extends SwitchState {
 typedef _TrackState = ({ControlSkin skin, bool on, bool loading, bool disabled, bool down, bool hover, bool motion});
 
 /// 三类布尔控件只共用几何和调色；状态由基础控件在自己的 Div 内分发。
-class _Face {
-  _Face(BuildContext context, this.label)
-    : skin = ControlSkin.of(context),
-      dpi = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+class _Face(BuildContext context, final Object? label) {
+  this : skin = ControlSkin.of(context), dpi = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
   final ControlSkin skin;
-  final Object? label;
+
   final double dpi;
 
   static final _roots = Expando<Style>();
@@ -207,11 +205,7 @@ class _Face {
 typedef _SwitchFace = ({Style track, Style thumb});
 
 /// 设置页与 Aero 的矢量笔画不依赖特定设备字体或图标资源。
-class _Tick extends CustomPainter {
-  const _Tick(this.color, this.mixed);
-  final Color color;
-  final bool mixed;
-
+class const _Tick(final Color color, final bool mixed) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = color;

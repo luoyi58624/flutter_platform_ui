@@ -9,44 +9,35 @@ import 'package:flutter/foundation.dart' show listEquals;
 /// 气泡面板：圆角面板与指向目标的箭头合成同一条轮廓后一次填充，衔接处没有拼接缝；阴影沿同一轮廓绘制。
 ///
 /// 面板本身不再绘制背景与阴影，由气泡统一承担；未解算方位或不显示箭头时只画圆角面板。
-class PopupBubble extends StatelessWidget {
-  /// 箭头在交叉轴上与面板两端保持 inset，避免压到圆角。
-  const PopupBubble({
-    super.key,
-    required this.color,
-    required this.radius,
-    this.arrow = true,
-    this.arrowDirection,
-    this.shadows = const [],
-    this.size = 6,
-    this.inset = 12,
-    required this.child,
-  });
+///
+/// 箭头在交叉轴上与面板两端保持 inset，避免压到圆角。
+class const PopupBubble({
+  super.key,
 
   /// 填充色。
-  final Color color;
+  required final Color color,
 
   /// 面板圆角。
-  final BorderRadius radius;
+  required final BorderRadius radius,
 
   /// 是否画指向目标的箭头。
-  final bool arrow;
+  final bool arrow = true,
 
   /// 手动定位时指定箭头指向，箭头居中；省略时跟随弹窗实际位置。
-  final AxisDirection? arrowDirection;
+  final AxisDirection? arrowDirection,
 
   /// 沿气泡轮廓绘制的阴影。
-  final List<BoxShadow> shadows;
+  final List<BoxShadow> shadows = const [],
 
   /// 箭头最大高度，也是最大底边半宽。
-  final double size;
+  final double size = 6,
 
   /// 箭头中心距面板两端的最小距离。
-  final double inset;
+  final double inset = 12,
 
   /// 面板内容。
-  final Widget child;
-
+  required final Widget child,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     painter: _BubblePainter(
@@ -63,27 +54,16 @@ class PopupBubble extends StatelessWidget {
   );
 }
 
-class _BubblePainter extends CustomPainter {
-  _BubblePainter(
-    this.geometry,
-    this.arrowDirection,
-    this.color,
-    this.radius,
-    this.shadows,
-    this.extent,
-    this.inset,
-    this.devicePixelRatio,
-  );
-
-  final PopupGeometry? geometry;
-  final AxisDirection? arrowDirection;
-  final Color color;
-  final BorderRadius radius;
-  final List<BoxShadow> shadows;
-  final double extent;
-  final double inset;
-  final double devicePixelRatio;
-
+class _BubblePainter(
+  final PopupGeometry? geometry,
+  final AxisDirection? arrowDirection,
+  final Color color,
+  final BorderRadius radius,
+  final List<BoxShadow> shadows,
+  final double extent,
+  final double inset,
+  final double devicePixelRatio,
+) extends CustomPainter {
   Path _outline(Size size) {
     final panel = radius.toRRect(Offset.zero & size).scaleRadii();
     final body = Path()..addRRect(panel);

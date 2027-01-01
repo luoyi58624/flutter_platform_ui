@@ -318,16 +318,12 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
 }
 
 /// 由同一个 Flex 对齐按钮和绘制共用边，分隔线不占布局空间。
-class _GroupFlex extends Flex {
-  const _GroupFlex({
-    required super.direction,
-    required super.mainAxisSize,
-    required super.children,
-    this.dividerOwners,
-  });
-
-  final List<int?>? dividerOwners;
-
+class const _GroupFlex({
+  required super.direction,
+  required super.mainAxisSize,
+  required super.children,
+  final List<int?>? dividerOwners,
+}) extends Flex {
   @override
   _RenderGroupFlex createRenderObject(BuildContext context) => _RenderGroupFlex(
     direction: direction,

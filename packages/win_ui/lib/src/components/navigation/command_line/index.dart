@@ -12,37 +12,28 @@ import '../../skin/index.dart';
 ///
 /// 控件只处理编辑和导航，不解释文本或执行系统命令。选区和剪贴板沿用 [InputState]；
 /// 提示符不进入可编辑内容。窄窗口会把长路径独立放在上一行。
-class WinCommandLine extends Input {
-  const WinCommandLine({
-    super.key,
-    required this.prompt,
-    required this.onCommand,
-    this.complete,
-    this.onInterrupt,
-    this.historyLimit = 50,
-    this.color,
-    this.fontSize = 16,
-    super.autofocus,
-    super.focusNode,
-    super.maxLength,
-  }) : assert(historyLimit >= 0),
-       assert(fontSize > 0 && fontSize < double.infinity);
-
-  final String prompt;
+class const WinCommandLine({
+  super.key,
+  required final String prompt,
 
   /// 送出完整的一行，包括用户主动提交的空行。相同的连续命令只占用一条历史记录。
-  final ValueChanged<String> onCommand;
+  required final ValueChanged<String> onCommand,
 
   /// 输入当前行，返回可直接替换的完整候选行。Tab 和 Shift+Tab 循环选择，绝不触发提交。
-  final Iterable<String> Function(String line)? complete;
+  final Iterable<String> Function(String line)? complete,
 
   /// 没有选区时按 Ctrl+C 回调；有选区时仍走普通复制。
-  final ValueChanged<String>? onInterrupt;
+  final ValueChanged<String>? onInterrupt,
 
   /// 设为 0 时清除并停止保留输入历史。历史不跨控件实例共享。
-  final int historyLimit;
-  final Color? color;
-  final double fontSize;
+  final int historyLimit = 50,
+  final Color? color,
+  final double fontSize = 16,
+  super.autofocus,
+  super.focusNode,
+  super.maxLength,
+}) extends Input {
+  this : assert(historyLimit >= 0), assert(fontSize > 0 && fontSize < double.infinity);
 
   @override
   InputState createState() => _Line();

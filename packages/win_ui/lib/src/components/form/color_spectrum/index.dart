@@ -141,9 +141,7 @@ class _SpectrumState extends State<WinColorSpectrum> {
   static const _plane = RepaintBoundary(child: CustomPaint(painter: _Spectrum(false)));
 }
 
-class _Spectrum extends CustomPainter {
-  const _Spectrum(this.ring);
-  final bool ring;
+class const _Spectrum(final bool ring) extends CustomPainter {
   static const _hues = <Color>[
     .new(0xffff0000),
     .new(0xffffff00),
@@ -177,12 +175,8 @@ class _Spectrum extends CustomPainter {
   bool shouldRepaint(_Spectrum oldDelegate) => ring != oldDelegate.ring;
 }
 
-class _Marker extends CustomPainter {
-  _Marker(this.value, this.ring, this.focus, this.ink) : super(repaint: focus);
-  final HSVColor value;
-  final bool ring;
-  final FocusNode focus;
-  final Color ink;
+class _Marker(final HSVColor value, final bool ring, final FocusNode focus, final Color ink) extends CustomPainter {
+  this : super(repaint: focus);
 
   @override
   void paint(Canvas canvas, Size size) {

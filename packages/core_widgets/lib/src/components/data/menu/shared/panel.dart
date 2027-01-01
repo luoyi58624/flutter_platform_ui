@@ -10,12 +10,9 @@ class _MenuAnchor {
 }
 
 /// 每个面板只持有一种交互实现。命令、焦点和分支归 Menu 管理，平台只决定输入和呈现方式。
-abstract class _MenuInteraction {
-  _MenuInteraction(this.menu);
-
+abstract class _MenuInteraction(final _MenuState menu) {
   static const _line = Style(width: '100%', height: 1, bgColor: Color(0x33000000));
 
-  final _MenuState menu;
   Menu get widget => menu.widget;
   BuildContext get context => menu.context;
   _Branch? get open => menu._open;

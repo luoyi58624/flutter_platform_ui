@@ -1,11 +1,8 @@
 part of 'index.dart';
 
 /// 动画时钟由 Popup 管理，不为菜单另建控制器。
-class _Reveal extends PopupTransition {
-  const _Reveal({required this.panelDrawsShadow})
-    : super(duration: const .new(milliseconds: 250), reverseDuration: const .new(milliseconds: 300));
-
-  final bool panelDrawsShadow;
+class const _Reveal({required final bool panelDrawsShadow}) extends PopupTransition {
+  this : super(duration: const .new(milliseconds: 250), reverseDuration: const .new(milliseconds: 300));
 
   static double _fade(double t) => (1 - math.cos(math.pi * t)) / 2;
 
@@ -65,11 +62,7 @@ class _Reveal extends PopupTransition {
   );
 }
 
-class _SurfaceClipper extends CustomClipper<Path> {
-  const _SurfaceClipper(this.rect);
-
-  final Rect? rect;
-
+class const _SurfaceClipper(final Rect? rect) extends CustomClipper<Path> {
   @override
   Path getClip(Size size) =>
       Path()..addRRect(RRect.fromRectAndRadius(rect ?? (Offset.zero & size), const .circular(4)));

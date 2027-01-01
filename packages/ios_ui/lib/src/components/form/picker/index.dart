@@ -33,51 +33,43 @@ part 'theme.dart';
 ///
 /// 传 value 设置初值，或传 modelValue 双向绑定。无效值只在界面回退到首个可选项，
 /// 不主动修改外部数据；用户停止在禁用项上时沿滚动方向寻找下一项。
-class IosPicker<T extends Object> extends ModelValue<T> {
-  /// 默认显示五行，行高会随系统文字缩放增大。
-  const IosPicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    required this.items,
-    this.disabled = false,
-    this.autofocus = false,
-    this.focusNode,
-    this.semanticLabel,
-    this.itemExtent = 36,
-    this.visibleItemCount = 5,
-    this.selectionOverlay = const IosPickerDefaultSelectionOverlay(),
-    this.style,
-  }) : assert(itemExtent > 0 && itemExtent < double.infinity),
-       assert(visibleItemCount > 0 && visibleItemCount % 2 == 1);
+///
+/// 默认显示五行，行高会随系统文字缩放增大。
+class const IosPicker<T extends Object>({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
 
   /// 非空、值唯一的单列选项。自定义标签可通过 PickerOption.semanticLabel 命名。
-  final List<PickerOption<T>> items;
+  required final List<PickerOption<T>> items,
 
   /// 禁止滚动、点击与键盘调节。
-  final bool disabled;
+  final bool disabled = false,
 
   /// 初次挂载时请求焦点。
-  final bool autofocus;
+  final bool autofocus = false,
 
   /// 外部焦点节点，由调用方释放。
-  final FocusNode? focusNode;
+  final FocusNode? focusNode,
 
   /// 读屏时的列名称。
-  final String? semanticLabel;
+  final String? semanticLabel,
 
   /// 每行的最小高度。
-  final double itemExtent;
+  final double itemExtent = 36,
 
   /// 可见行数，使用奇数使选中行始终居中。
-  final int visibleItemCount;
+  final int visibleItemCount = 5,
 
   /// 选中行的底色或装饰。设为 null 不绘制，装饰不会拦截滚动。
-  final Widget? selectionOverlay;
+  final Widget? selectionOverlay = const IosPickerDefaultSelectionOverlay(),
 
   /// 滚轮外观，文字与图标样式由行继承。
-  final Style? style;
+  final Style? style,
+}) extends ModelValue<T> {
+  this
+    : assert(itemExtent > 0 && itemExtent < double.infinity), assert(visibleItemCount > 0 && visibleItemCount % 2 == 1);
 
   @override
   State<IosPicker<T>> createState() => _PickerState<T>();
@@ -123,21 +115,18 @@ class _PickerState<T extends Object> extends State<IosPicker<T>>
 }
 
 /// 定高滚轮的选中带。组合多个独立滚轮时可分别关闭内侧圆角。
-class IosPickerDefaultSelectionOverlay extends StatelessWidget {
-  /// 首尾圆角按照阅读方向解析。
-  const IosPickerDefaultSelectionOverlay({
-    super.key,
-    this.background,
-    this.capStartEdge = true,
-    this.capEndEdge = true,
-  });
+///
+/// 首尾圆角按照阅读方向解析。
+class const IosPickerDefaultSelectionOverlay({
+  super.key,
 
   /// 覆盖选中带的填充色。
-  final Color? background;
+  final Color? background,
 
   /// 是否保留起点和终点的圆角。
-  final bool capStartEdge, capEndEdge;
-
+  final bool capStartEdge = true,
+  final bool capEndEdge = true,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);

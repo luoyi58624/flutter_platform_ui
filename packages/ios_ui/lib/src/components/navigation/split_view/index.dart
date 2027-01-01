@@ -12,61 +12,48 @@ import '../../skin/index.dart';
 import '../navigation_bar/index.dart';
 
 /// 侧边栏中的一个目标。用 [value] 表示身份，不依赖顺序或翻译后的名称。
+///
+/// 建议使用简短的 [title]，它也是内置详情导航栏的标题。
 @immutable
-class IosSidebarItem<T extends Object> {
-  /// 建议使用简短的 [title]，它也是内置详情导航栏的标题。
-  const IosSidebarItem({
-    required this.value,
-    required this.title,
-    this.subtitle,
-    this.leading,
-    this.trailing,
-    this.disabled = false,
-  });
-
+class const IosSidebarItem<T extends Object>({
   /// 在侧边栏中唯一的业务键。
-  final T value;
+  required final T value,
 
   /// 主标题与可选说明。
-  final String title;
-  final String? subtitle;
+  required final String title,
+  final String? subtitle,
 
   /// 起始图标与末尾附件，例如 Badge。
-  final Widget? leading, trailing;
+  final Widget? leading,
+  final Widget? trailing,
 
   /// 禁止此目标被选择。
-  final bool disabled;
-}
+  final bool disabled = false,
+});
 
 /// 独立侧边栏。内部可滚动，放在高度有限的区域。由父级管理当前选择。
 /// 导航目标需要直接激活；上下滑动只滚动列表，不会切换目标。
-class IosSidebar<T extends Object> extends StatefulWidget {
-  /// [selectedValue] 为空时没有高亮行。
-  const IosSidebar({
-    super.key,
-    required this.items,
-    required this.onSelected,
-    this.selectedValue,
-    this.header,
-    this.footer,
-    this.showChevron = false,
-  });
+///
+/// [selectedValue] 为空时没有高亮行。
+class const IosSidebar<T extends Object>({
+  super.key,
 
   /// 按显示顺序排列的目标。
-  final List<IosSidebarItem<T>> items;
-
-  /// 已选业务键。重新排序不影响选择。
-  final T? selectedValue;
+  required final List<IosSidebarItem<T>> items,
 
   /// 激活可用行时通知，包括重新点击当前行。
-  final ValueChanged<T> onSelected;
+  required final ValueChanged<T> onSelected,
+
+  /// 已选业务键。重新排序不影响选择。
+  final T? selectedValue,
 
   /// 可跟随列表滚动的头部和尾部。
-  final Widget? header, footer;
+  final Widget? header,
+  final Widget? footer,
 
   /// 在没有末尾附件的可用行显示导航箭头。
-  final bool showChevron;
-
+  final bool showChevron = false,
+}) extends StatefulWidget {
   @override
   State<IosSidebar<T>> createState() => _SidebarState<T>();
 }
@@ -186,46 +173,40 @@ class _SidebarState<T extends Object> extends State<IosSidebar<T>> {
 ///
 /// [value] 和 [modelValue] 二选一，空值表示未选择。窄屏返回时清空选择，
 /// 调整窗口宽度、横竖屏切换、重排或修改标题均保留同一目标的编辑状态。
-class IosNavigationSplitView<T extends Object> extends ModelValue<T?> {
-  /// [detailBuilder] 构建导航栏下方的正文；没有目标、目标被禁用时不调用。
-  const IosNavigationSplitView({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    required this.items,
-    required this.detailBuilder,
-    this.sidebarTitle = '浏览',
-    this.sidebarHeader,
-    this.sidebarFooter,
-    this.placeholder = const SizedBox.shrink(),
-    this.sidebarWidth = 292,
-    this.breakpoint = 680,
-    this.backButtonLabel = '返回',
-  }) : assert(sidebarWidth > 0 && sidebarWidth < double.infinity),
-       assert(breakpoint > 0 && breakpoint < double.infinity);
+///
+/// [detailBuilder] 构建导航栏下方的正文；没有目标、目标被禁用时不调用。
+class const IosNavigationSplitView<T extends Object>({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
 
   /// 每个目标使用唯一的业务键。移除或禁用选中项时不自动选择其他项，也不改写外部模型。
-  final List<IosSidebarItem<T>> items;
+  required final List<IosSidebarItem<T>> items,
 
   /// 打开目标时才构建。切换到不同目标会创建新的详情子树。
-  final Widget Function(BuildContext context, T value) detailBuilder;
+  required final Widget Function(BuildContext context, T value) detailBuilder,
 
   /// 列表导航栏标题、列表前后的可选内容。
-  final String sidebarTitle;
-  final Widget? sidebarHeader, sidebarFooter;
+  final String sidebarTitle = '浏览',
+  final Widget? sidebarHeader,
+  final Widget? sidebarFooter,
 
   /// 宽屏中还未选中可用目标时的详情区。
-  final Widget placeholder;
+  final Widget placeholder = const SizedBox.shrink(),
 
   /// 宽屏侧边栏的期望宽度，最多使用可用宽度的 45%。
-  final double sidebarWidth;
+  final double sidebarWidth = 292,
 
   /// 根据父级约束而非屏幕宽度判断。可用宽度小于此值时改为单栏。
-  final double breakpoint;
+  final double breakpoint = 680,
 
   /// 窄屏详情页返回按钮的读屏文案。
-  final String backButtonLabel;
+  final String backButtonLabel = '返回',
+}) extends ModelValue<T?> {
+  this
+    : assert(sidebarWidth > 0 && sidebarWidth < double.infinity),
+      assert(breakpoint > 0 && breakpoint < double.infinity);
 
   @override
   State<IosNavigationSplitView<T>> createState() => _SplitState<T>();

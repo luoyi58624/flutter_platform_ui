@@ -109,13 +109,14 @@ class _OrbitState extends State<_Orbit> with SingleTickerProviderStateMixin {
   );
 }
 
-class _Ring extends CustomPainter {
-  _Ring(this.ink, this.stroke, {this.progress, this.track, this.clock}) : super(repaint: clock);
-  final AnimationController? clock;
-  final double? progress;
-  final Color ink;
-  final Color? track;
-  final double stroke;
+class _Ring(
+  final Color ink,
+  final double stroke, {
+  final double? progress,
+  final Color? track,
+  final AnimationController? clock,
+}) extends CustomPainter {
+  this : super(repaint: clock);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -177,23 +178,17 @@ class _BusyState extends State<_Busy> with SingleTickerProviderStateMixin {
 }
 
 /// 前景、背景和描边共用一块画布。等待动画只通知重绘，定量更新也不再改变布局约束。
-class _Bar extends CustomPainter {
-  _Bar({
-    required this.fill,
-    required this.track,
-    required this.edge,
-    required this.line,
-    required this.rtl,
-    required this.rounded,
-    required this.progress,
-    required this.clock,
-  }) : super(repaint: clock);
-
-  final Color fill, track, edge;
-  final double line;
-  final bool rtl, rounded;
-  final double? progress;
-  final AnimationController? clock;
+class _Bar({
+  required final Color fill,
+  required final Color track,
+  required final Color edge,
+  required final double line,
+  required final bool rtl,
+  required final bool rounded,
+  required final double? progress,
+  required final AnimationController? clock,
+}) extends CustomPainter {
+  this : super(repaint: clock);
 
   @override
   void paint(Canvas canvas, Size size) {

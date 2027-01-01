@@ -7,52 +7,41 @@ import 'package:core_widgets/style.dart';
 part 'style.dart';
 
 /// 覆盖正文的平铺水印，正文继续响应指针操作。
-class Watermark extends StatelessWidget {
-  /// 在 [child] 上方重复绘制 [content]，不改变正文布局。
-  const Watermark({
-    super.key,
-    required this.child,
-    this.content,
-    this.fontSize = _defaultFontSize,
-    this.fontWeight = _defaultFontWeight,
-    this.fontFamily,
-    this.color = _defaultColor,
-    this.rotate = -22,
-    this.gap = const Offset(100, 100),
-    this.offset,
-    this.style,
-  });
+///
+/// 在 [child] 上方重复绘制 [content]，不改变正文布局。
+class const Watermark({
+  super.key,
 
   /// 水印下方的正文。
-  final Widget child;
+  required final Widget child,
 
   /// 水印文案，单行传 String，多行传 `List<String>`
-  final Object? content;
+  final Object? content,
 
   /// 水印字号。
-  final double fontSize;
+  final double fontSize = _defaultFontSize,
 
   /// 水印字重。
-  final FontWeight fontWeight;
+  final FontWeight fontWeight = _defaultFontWeight,
 
   /// 水印字体。
-  final String? fontFamily;
+  final String? fontFamily,
 
   /// 水印文字颜色。
-  final Color color;
+  final Color color = _defaultColor,
 
   /// 顺时针旋转角度，单位为度。
-  final double rotate;
+  final double rotate = -22,
 
   /// 相邻水印的水平 / 垂直间距
-  final Offset gap;
+  final Offset gap = const Offset(100, 100),
 
   /// 整体偏移，缺省取 [gap] 的一半
-  final Offset? offset;
+  final Offset? offset,
 
   /// 包含正文和水印的外层样式。
-  final Style? style;
-
+  final Style? style,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = switch (content) {
@@ -79,23 +68,14 @@ class Watermark extends StatelessWidget {
   }
 }
 
-class _WatermarkPainter extends CustomPainter {
-  _WatermarkPainter({
-    required this.text,
-    required this.textStyle,
-    required this.textDirection,
-    required this.rotate,
-    required this.gap,
-    required this.offset,
-  });
-
-  final String text;
-  final Style textStyle;
-  final TextDirection textDirection;
-  final double rotate;
-  final Offset gap;
-  final Offset offset;
-
+class _WatermarkPainter({
+  required final String text,
+  required final Style textStyle,
+  required final TextDirection textDirection,
+  required final double rotate,
+  required final Offset gap,
+  required final Offset offset,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final painter = TextPainter(

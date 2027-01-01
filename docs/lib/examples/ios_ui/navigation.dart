@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Scaffold;
 import 'package:core_widgets/cores.dart' show Div, Icon, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;

@@ -74,32 +74,22 @@ class const WinHistoryChart({
   }
 }
 
-class _HistoryPainter extends CustomPainter {
-  _HistoryPainter({
-    required this.pixel,
-    required this.primary,
-    required this.secondary,
-    required this.maximum,
-    required this.ink,
-    required this.second,
-    required this.paper,
-    required this.monitor,
-    required this.dark,
-    required this.showGrid,
-    required this.phase,
-    required this.divisions,
-    required this.contrast,
-  });
-
+class _HistoryPainter({
   /// 画布内的直线和外框使用同一物理线宽，数据曲线仍按原有逻辑线宽抗锯齿绘制。
-  final double pixel;
-  final List<double> primary;
-  final List<double>? secondary;
-  final double maximum;
-  final Color ink, second, paper;
-  final bool dark, showGrid, contrast, monitor;
-  final int phase, divisions;
-
+  required final double pixel,
+  required final List<double> primary,
+  required final List<double>? secondary,
+  required final double maximum,
+  required final Color ink,
+  required final Color second,
+  required final Color paper,
+  required final bool monitor,
+  required final bool dark,
+  required final bool showGrid,
+  required final int phase,
+  required final int divisions,
+  required final bool contrast,
+}) extends CustomPainter {
   int get _steps => math.max(1, math.max(primary.length, secondary?.length ?? 0) - 1);
 
   // 按采样步数取余。跨过一整个网格后，网格与曲线都在原位。

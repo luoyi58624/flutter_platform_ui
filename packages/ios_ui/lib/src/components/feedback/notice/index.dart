@@ -30,35 +30,28 @@ extension on ControlSkin {
 /// 应用内非模态通知。可以放进页面，也能通过 [show] 从顶部滑入，向上扫走。
 ///
 /// 不请求系统通知权限，不跨应用展示。要在页面关闭时撤销通知，可保存返回的 NoticeController。
-class IosBanner extends StatelessWidget {
-  /// 行内展示时不创建计时器，是否移除由 [onDismiss] 决定。
-  const IosBanner({
-    super.key,
-    required this.title,
-    this.message,
-    this.leading,
-    this.actionLabel,
-    this.onAction,
-    this.onDismiss,
-    this.dismissLabel = '关闭',
-    this.style,
-  }) : assert((actionLabel == null) == (onAction == null));
+///
+/// 行内展示时不创建计时器，是否移除由 [onDismiss] 决定。
+class const IosBanner({
+  super.key,
 
   /// 主标题、正文和可选前缀。
-  final Object title;
-  final Object? message;
-  final Widget? leading;
+  required final Object title,
+  final Object? message,
+  final Widget? leading,
 
   /// 操作名称和回调应成对提供。
-  final String? actionLabel;
-  final VoidCallback? onAction;
+  final String? actionLabel,
+  final VoidCallback? onAction,
 
   /// 关闭图标的回调和读屏名称。
-  final VoidCallback? onDismiss;
-  final String dismissLabel;
+  final VoidCallback? onDismiss,
+  final String dismissLabel = '关闭',
 
   /// 自定义卡片样式。
-  final Style? style;
+  final Style? style,
+}) extends StatelessWidget {
+  this : assert((actionLabel == null) == (onAction == null));
 
   /// 同组的新通知收起旧通知。时长为零时常驻；辅助导航启用时不自动关闭带操作的通知。
   ///
@@ -201,12 +194,11 @@ class IosBanner extends StatelessWidget {
 }
 
 /// 直接接管 Notice 的退场进度，取消和回弹都从松手位置继续。
-class _BannerGesture extends StatefulWidget {
-  const _BannerGesture({required this.animation, required this.notice, required this.child});
-  final AnimationController animation;
-  final NoticeController notice;
-  final Widget child;
-
+class const _BannerGesture({
+  required final AnimationController animation,
+  required final NoticeController notice,
+  required final Widget child,
+}) extends StatefulWidget {
   @override
   State<_BannerGesture> createState() => _BannerGestureState();
 }
@@ -270,14 +262,15 @@ class _BannerGestureState extends State<_BannerGesture> {
 }
 
 /// 不拦截点击的底部轻提示。需要用户做选择时应改用 IosBanner。
-class IosToast extends StatelessWidget {
-  /// 简短的状态文字，可配合前缀图标。
-  const IosToast({super.key, required this.message, this.icon});
+///
+/// 简短的状态文字，可配合前缀图标。
+class const IosToast({
+  super.key,
 
   /// 提示文字、可选前缀。
-  final String message;
-  final Widget? icon;
-
+  required final String message,
+  final Widget? icon,
+}) extends StatelessWidget {
   /// 展示在同一 Overlay 的底栏、安全区和键盘上方；相同分组会替换上一条提示。
   static NoticeController show(
     BuildContext context, {

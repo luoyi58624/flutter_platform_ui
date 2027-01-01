@@ -19,8 +19,10 @@ void main() {
   }
 
   Future<void> host(WidgetTester tester, Widget child) => tester.pumpWidget(
-    ElTestApp(
-      home: ElTestScaffold(body: TestFrame(child: child)),
+    App(
+      child: ElTestApp(
+        home: ElTestScaffold(body: TestFrame(child: child)),
+      ),
     ),
   );
 

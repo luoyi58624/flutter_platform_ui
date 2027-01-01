@@ -86,26 +86,23 @@ class const WinListBox<T extends Object>({
 ///
 /// [itemBuilder] 只创建可见区域附近的内容。手势、焦点和语义由网格管理；
 /// 为自定义图片提供 [SelectOption.searchText] 可以同时支持快捷搜索及读屏。
-class WinGridView<T extends Object> extends WinListBox<T> {
-  const WinGridView({
-    super.key,
-    required super.options,
-    required super.selected,
-    required super.onChanged,
-    required this.itemBuilder,
-    this.minItemWidth = 96,
-    double itemHeight = 84,
-    super.autofocus,
-    super.focusNode,
-    super.mode,
-    super.onActivate,
-    super.semanticLabel,
-  }) : assert(minItemWidth > 0 && minItemWidth < double.infinity),
-       super(rowHeight: itemHeight);
+class const WinGridView<T extends Object>({
+  super.key,
+  required super.options,
+  required super.selected,
+  required super.onChanged,
+  required final Widget Function(BuildContext context, SelectOption<T> item) itemBuilder,
 
   /// 视口不足一列时允许缩到剩余宽度；其余情况等分剩余空间。
-  final double minItemWidth;
-  final Widget Function(BuildContext context, SelectOption<T> item) itemBuilder;
+  final double minItemWidth = 96,
+  double itemHeight = 84,
+  super.autofocus,
+  super.focusNode,
+  super.mode,
+  super.onActivate,
+  super.semanticLabel,
+}) extends WinListBox<T> {
+  this : assert(minItemWidth > 0 && minItemWidth < double.infinity), super(rowHeight: itemHeight);
 }
 
 class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
@@ -559,11 +556,7 @@ class _SlotKey<T extends Object> extends ValueKey<T> {
 }
 
 /// Ctrl 移动或复选列表导航只影响新旧行，得失焦还需刷新选区配色。
-class _ListCursor extends InheritedModel<Object> {
-  const _ListCursor({required this.value, required super.child});
-
-  final Object? value;
-
+class const _ListCursor({required final Object? value, required super.child}) extends InheritedModel<Object> {
   /// 视口本身更新时，虚拟列表会重新传入当前行数据，无需再唤醒旧行。
   @override
   bool updateShouldNotify(_ListCursor oldWidget) => identical(child, oldWidget.child) && value != oldWidget.value;

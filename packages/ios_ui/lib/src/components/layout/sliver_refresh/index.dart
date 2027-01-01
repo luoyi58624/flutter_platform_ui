@@ -8,27 +8,23 @@ import '../../feedback/activity_indicator/index.dart';
 
 /// 使用 Flutter Sliver 布局的下拉刷新。放在竖直、正向且允许越界回弹的视口顶部。
 /// 对 core_widgets 的 Scroll 请直接传 onRefresh，避免两层同时消费下拉。
-class IosSliverRefreshControl extends StatefulWidget {
-  /// 超过 [refreshTriggerPullDistance] 时触发一次，等待任务完成后收回指示器。
-  const IosSliverRefreshControl({
-    super.key,
-    required this.onRefresh,
-    this.refreshTriggerPullDistance = 100,
-    this.refreshIndicatorExtent = 60,
-    this.color,
-    this.semanticLabel = '正在刷新',
-  }) : assert(refreshIndicatorExtent > 0),
-       assert(refreshTriggerPullDistance >= refreshIndicatorExtent);
+///
+/// 超过 [refreshTriggerPullDistance] 时触发一次，等待任务完成后收回指示器。
+class const IosSliverRefreshControl({
+  super.key,
 
   /// 触发刷新的异步任务，同一轮回弹中不会再次执行。
-  final Future<void> Function() onRefresh;
+  required final Future<void> Function() onRefresh,
 
   /// 达到阈值所需的实际越界距离与加载时保留的间隙。
-  final double refreshTriggerPullDistance, refreshIndicatorExtent;
+  final double refreshTriggerPullDistance = 100,
+  final double refreshIndicatorExtent = 60,
 
   /// 加载指示器颜色和读屏名称。
-  final Color? color;
-  final String semanticLabel;
+  final Color? color,
+  final String semanticLabel = '正在刷新',
+}) extends StatefulWidget {
+  this : assert(refreshIndicatorExtent > 0), assert(refreshTriggerPullDistance >= refreshIndicatorExtent);
 
   @override
   State<IosSliverRefreshControl> createState() => _SliverRefreshState();
@@ -98,10 +94,7 @@ class _SliverRefreshState extends State<IosSliverRefreshControl> with SingleTick
   }
 }
 
-class _RefreshGap extends SingleChildRenderObjectWidget {
-  const _RefreshGap({required this.reserved, required super.child});
-  final double reserved;
-
+class const _RefreshGap({required final double reserved, required super.child}) extends SingleChildRenderObjectWidget {
   @override
   _RenderRefreshGap createRenderObject(BuildContext context) => _RenderRefreshGap(reserved);
 

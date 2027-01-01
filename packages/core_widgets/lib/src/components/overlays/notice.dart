@@ -209,12 +209,7 @@ class _NoticeHostState extends State<_NoticeHost> {
 }
 
 /// 直接复用居中布局得到的子节点尺寸，不重测文案，不监听每一帧滑入动画。
-class _BottomNotice extends SingleChildLayoutDelegate {
-  const _BottomNotice(this.notice, this.inset);
-
-  final NoticeController notice;
-  final double inset;
-
+class const _BottomNotice(final NoticeController notice, final double inset) extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen();
 

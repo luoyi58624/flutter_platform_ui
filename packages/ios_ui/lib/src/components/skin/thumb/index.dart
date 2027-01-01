@@ -20,25 +20,17 @@ extension ThumbSkin on ControlSkin {
 typedef _ThumbMaterial = ({Color? fill, Filter? filter, Gradient? gradient, List<BoxShadow> shadow});
 
 /// 开关与滑块的滑钮。只放大绘制，不改变轨道行程或指针命中区域。
-class ControlThumb extends StatefulWidget {
-  const ControlThumb({
-    super.key,
-    required this.skin,
-    required this.pressed,
-    required this.size,
-    required this.progress,
-    this.focused = false,
-    this.child,
-  });
-
-  final ControlSkin skin;
-  final bool pressed, focused;
-  final Size size;
+class const ControlThumb({
+  super.key,
+  required final ControlSkin skin,
+  required final bool pressed,
+  required final Size size,
 
   /// 轨道内的逻辑进度，光源沿物理移动方向扫过滑钮。
-  final double progress;
-  final Widget? child;
-
+  required final double progress,
+  final bool focused = false,
+  final Widget? child,
+}) extends StatefulWidget {
   @override
   State<ControlThumb> createState() => _ThumbState();
 }

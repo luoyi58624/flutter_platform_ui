@@ -181,11 +181,8 @@ class _MobileMenu extends _MenuInteraction {
 }
 
 /// 触屏列表的滚动位置指示条。内容无需滚动时不绘制。
-class _Thumb extends CustomPainter {
-  _Thumb(this.scroll, this.dark, this.rtl)
-    : super(repaint: Listenable.merge([scroll.offsetListenable, scroll.dimensions]));
-  final ScrollState scroll;
-  final bool dark, rtl;
+class _Thumb(final ScrollState scroll, final bool dark, final bool rtl) extends CustomPainter {
+  this : super(repaint: Listenable.merge([scroll.offsetListenable, scroll.dimensions]));
 
   @override
   void paint(Canvas canvas, Size size) {

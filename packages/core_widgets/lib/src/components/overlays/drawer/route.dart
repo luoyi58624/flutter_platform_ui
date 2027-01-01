@@ -1,30 +1,18 @@
 part of 'drawer.dart';
 
 /// 遮罩、过渡和拖动复用路由自身的动画进度，关闭时由 Navigator 交付结果。
-class _DrawerRoute<T> extends PopupRoute<T> with _DrawerInteraction<T> {
-  _DrawerRoute({
-    required this.themes,
-    required this.textDirection,
-    required this.panel,
-    required this.barrierDismissible,
-    required this.barrierColor,
-    required this.ignoreModalPointer,
-    required this.nestedScrollMode,
-  });
-
-  final CapturedThemes themes;
-  final TextDirection textDirection;
-  final _DrawerPanel panel;
-  final bool ignoreModalPointer;
-
+class _DrawerRoute<T>({
+  required final CapturedThemes themes,
+  required final TextDirection textDirection,
+  required final _DrawerPanel panel,
+  @override required final bool barrierDismissible,
+  @override required final Color barrierColor,
+  required final bool ignoreModalPointer,
+  @override required final DrawerScrollMode nestedScrollMode,
+}) extends PopupRoute<T> with _DrawerInteraction<T> {
   @override
   AxisDirection get placement => panel.placement;
-  @override
-  final DrawerScrollMode nestedScrollMode;
-  @override
-  final bool barrierDismissible;
-  @override
-  final Color barrierColor;
+
   @override
   String? get barrierLabel => null;
   @override

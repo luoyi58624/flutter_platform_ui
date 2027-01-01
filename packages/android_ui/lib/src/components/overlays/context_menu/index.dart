@@ -13,31 +13,28 @@ part 'm3.dart';
 ///
 /// 默认右击或长按打开。传入 [menus] 或 [getMenus] 显示与 [AndroidMenu] 一致的命令面板；
 /// 完全自定义时传入 [builder]，在内容中使用 Popup.of(context).close() 关闭。
-class AndroidContextMenu extends ContextMenu {
-  const AndroidContextMenu({
-    super.key,
-    super.popupKey,
-    super.offset,
-    super.viewportPadding,
-    super.triggers,
-    super.onOpenChanged,
-    super.popupBuilder,
-    super.builder,
-    super.menus,
-    super.getMenus,
-    super.hoverIntent,
-    super.itemBuilder,
-    super.itemStyleBuilder,
-    super.backIcon,
-    super.style,
-    super.transition,
-    this.usePlatformStyle = false,
-    required super.child,
-  });
+class const AndroidContextMenu({
+  super.key,
+  super.popupKey,
+  super.offset,
+  super.viewportPadding,
+  super.triggers,
+  super.onOpenChanged,
+  super.popupBuilder,
+  super.builder,
+  super.menus,
+  super.getMenus,
+  super.hoverIntent,
+  super.itemBuilder,
+  super.itemStyleBuilder,
+  super.backIcon,
+  super.style,
+  super.transition,
 
   /// 仅切换命令面板外观；快捷键、触发和关闭策略与默认的 Material 外观相同。
-  final bool usePlatformStyle;
-
+  final bool usePlatformStyle = false,
+  required super.child,
+}) extends ContextMenu {
   @override
   PopupTransition get transition => super.transition ?? AndroidMenuTransitions.contextMenu;
 

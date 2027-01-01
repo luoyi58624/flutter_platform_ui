@@ -12,59 +12,46 @@ import '../sliver_refresh/index.dart';
 
 /// 为 core_widgets 的 Scroll 组合可折叠大标题、边缘回弹、iOS 滚动条和下拉刷新。
 /// 建议作为 Scaffold 的正文使用，不必再指定外部导航栏。
-class IosScrollView extends StatelessWidget {
-  /// [children] 可以混用普通组件和 VirtualList。只在提供 largeTitle 时安装顶栏。
-  const IosScrollView({
-    super.key,
-    required this.children,
-    this.scrollKey,
-    this.largeTitle,
-    this.leading,
-    this.trailing,
-    this.automaticallyImplyLeading = true,
-    this.padding = .zero,
-    this.spacing = 0,
-    this.onRefresh,
-    this.refreshTriggerDistance = 100,
-    this.showScrollbar = true,
-    this.primary,
-    this.restorationId,
-    this.keyboardDismissBehavior,
-  }) : assert(refreshTriggerDistance > 0),
-       assert(spacing >= 0);
+///
+/// [children] 可以混用普通组件和 VirtualList。只在提供 largeTitle 时安装顶栏。
+class const IosScrollView({
+  super.key,
 
   /// 正文内容，在同一滚动区域内按需布局。
-  final List<Widget> children;
+  required final List<Widget> children,
 
   /// 访问 ScrollState，用来滚至起点、主动刷新或订阅滚动位置。
-  final GlobalKey<ScrollState>? scrollKey;
+  final GlobalKey<ScrollState>? scrollKey,
 
   /// 列表顶部的大标题，滚动后切换为居中标题。
-  final Object? largeTitle;
+  final Object? largeTitle,
 
   /// 导航栏起始和结束侧的操作。
-  final Widget? leading, trailing;
+  final Widget? leading,
+  final Widget? trailing,
 
   /// 是否按路由自动补返回按钮。
-  final bool automaticallyImplyLeading;
+  final bool automaticallyImplyLeading = true,
 
   /// 滚动内容的内边距和间距。
-  final EdgeInsets padding;
-  final double spacing;
+  final EdgeInsets padding = .zero,
+  final double spacing = 0,
 
   /// 超过触发距离后松手执行。完成或抛出异常后自动收起。
-  final Future<void> Function()? onRefresh;
+  final Future<void> Function()? onRefresh,
 
   /// 下拉至可刷新状态所需的距离。
-  final double refreshTriggerDistance;
+  final double refreshTriggerDistance = 100,
 
   /// 长按后可拖动的浮动滚动条。
-  final bool showScrollbar;
+  final bool showScrollbar = true,
 
   /// 可选的主滚动区、状态恢复和键盘策略。
-  final bool? primary;
-  final String? restorationId;
-  final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior;
+  final bool? primary,
+  final String? restorationId,
+  final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior,
+}) extends StatelessWidget {
+  this : assert(refreshTriggerDistance > 0), assert(spacing >= 0);
 
   @override
   Widget build(BuildContext context) {
@@ -111,47 +98,42 @@ class IosScrollView extends StatelessWidget {
 ///
 /// 刷新控件始终位于吸顶栏之前，二者与正文共享同一个滚动位置。普通盒子请放入
 /// [SliverToBoxAdapter]；如需与 Sheet 接力或混排 core_widgets 虚拟列表，请用 [IosScrollView]。
-class IosSliverScrollView extends ScrollView {
-  /// 可传入外部 [controller]，或按 [primary] 规则继承宿主的滚动控制器。
-  const IosSliverScrollView({
-    super.key,
-    required this.slivers,
-    this.refreshControl,
-    this.navigationBar,
-    this.showScrollbar = true,
-    super.controller,
-    super.primary,
-    super.keyboardDismissBehavior,
-    super.restorationId,
-    super.scrollCacheExtent,
-    super.semanticChildCount,
-    super.clipBehavior,
-  }) : super(
-         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-         scrollBehavior: showScrollbar ? const _SliverScrollBehavior(true) : const _SliverScrollBehavior(false),
-       );
+///
+/// 可传入外部 [controller]，或按 [primary] 规则继承宿主的滚动控制器。
+class const IosSliverScrollView({
+  super.key,
 
   /// 正文 Sliver，不要重复传入顶部刷新控件或导航栏。
-  final List<Widget> slivers;
+  required final List<Widget> slivers,
 
   /// 在内容不足一屏时也能通过下拉启动。
-  final IosSliverRefreshControl? refreshControl;
+  final IosSliverRefreshControl? refreshControl,
 
   /// 可选的折叠大标题和吸顶栏。
-  final IosSliverNavigationBar? navigationBar;
+  final IosSliverNavigationBar? navigationBar,
 
   /// 默认在滚动时短暂显示。使用自定义外层滚动条时请关闭。
-  final bool showScrollbar;
+  final bool showScrollbar = true,
+  super.controller,
+  super.primary,
+  super.keyboardDismissBehavior,
+  super.restorationId,
+  super.scrollCacheExtent,
+  super.semanticChildCount,
+  super.clipBehavior,
+}) extends ScrollView {
+  this
+    : super(
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        scrollBehavior: showScrollbar ? const _SliverScrollBehavior(true) : const _SliverScrollBehavior(false),
+      );
 
   @override
   List<Widget> buildSlivers(BuildContext context) => [?refreshControl, ?navigationBar, ...slivers];
 }
 
 /// 从 Scrollable 取得实际生效的控制器，避免主控制器、私有回退控制器和滑块各自定位。
-class _SliverScrollBehavior extends IosScrollBehavior {
-  const _SliverScrollBehavior(this.visible);
-  final bool visible;
-
+class const _SliverScrollBehavior(final bool visible) extends IosScrollBehavior {
   // 运行时切换时，Scrollable 需要重新读取装饰配置，不能仅更换委托实例。
   @override
   bool shouldNotify(ScrollBehavior oldDelegate) =>
@@ -163,33 +145,27 @@ class _SliverScrollBehavior extends IosScrollBehavior {
 }
 
 /// [IosSliverScrollView] 等 Sliver 视口用的吸顶导航栏。标题移出视口时，居中标题逐渐显现。
-class IosSliverNavigationBar extends StatelessWidget {
-  /// 把它放在 slivers 中。已有 SafeArea 时传入 ignoreStatusBar。
-  const IosSliverNavigationBar({
-    super.key,
-    required this.largeTitle,
-    this.middle,
-    this.leading,
-    this.trailing,
-    this.automaticallyImplyLeading = true,
-    this.ignoreStatusBar = false,
-    this.pinned = true,
-    this.backgroundColor,
-  });
+///
+/// 把它放在 slivers 中。已有 SafeArea 时传入 ignoreStatusBar。
+class const IosSliverNavigationBar({
+  super.key,
 
   /// 展开时的大标题和折叠后使用的标题。
-  final Object largeTitle;
-  final Object? middle;
+  required final Object largeTitle,
+  final Object? middle,
 
   /// 导航按钮和尾部操作。
-  final Widget? leading, trailing;
+  final Widget? leading,
+  final Widget? trailing,
 
   /// 是否自动推断返回按钮、忽略状态栏或保持吸顶。
-  final bool automaticallyImplyLeading, ignoreStatusBar, pinned;
+  final bool automaticallyImplyLeading = true,
+  final bool ignoreStatusBar = false,
+  final bool pinned = true,
 
   /// 自定义顶栏背景色。
-  final Color? backgroundColor;
-
+  final Color? backgroundColor,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
@@ -201,13 +177,8 @@ class IosSliverNavigationBar extends StatelessWidget {
   }
 }
 
-class _PinnedHeader extends SliverPersistentHeaderDelegate {
-  _PinnedHeader(this.config, this.minExtent, this.extra);
-  final IosSliverNavigationBar config;
-  final double extra;
-
-  @override
-  final double minExtent;
+class _PinnedHeader(final IosSliverNavigationBar config, @override final double minExtent, final double extra)
+    extends SliverPersistentHeaderDelegate {
   @override
   double get maxExtent => minExtent + extra;
 
@@ -255,10 +226,7 @@ class _PinnedHeader extends SliverPersistentHeaderDelegate {
       config != oldDelegate.config || minExtent != oldDelegate.minExtent || extra != oldDelegate.extra;
 }
 
-class _LargeTitle extends StatelessWidget {
-  const _LargeTitle(this.title);
-  final Object title;
-
+class const _LargeTitle(final Object title) extends StatelessWidget {
   /// 动态字体放大时同步增加标题行高度，避免裁掉基线。
   static double extentOf(BuildContext context) => math.max(54.0, MediaQuery.textScalerOf(context).scale(34) * 1.35 + 8);
 
@@ -278,11 +246,7 @@ class _LargeTitle extends StatelessWidget {
   );
 }
 
-class _InlineTitle extends StatelessWidget {
-  const _InlineTitle(this.title, this.progress);
-  final Object title;
-  final double progress;
-
+class const _InlineTitle(final Object title, final double progress) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => progress <= .58
       ? const SizedBox.shrink()

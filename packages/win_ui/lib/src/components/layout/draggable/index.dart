@@ -6,27 +6,26 @@ import 'package:core_widgets/flutter_widgets.dart';
 ///
 /// 只有主键按下后实际移动至少 4 个逻辑像素才开始拖放。即使下面的命令按钮不参与
 /// Flutter 手势竞争，单击也不会创建反馈浮层或触发 onDragStarted。
-class WinDraggable<T extends Object> extends Draggable<T> {
-  const WinDraggable({
-    super.key,
-    required T data,
-    required super.child,
-    required super.feedback,
-    super.childWhenDragging,
-    super.axis,
-    this.supportedDevices = const {.mouse, .stylus},
-    super.dragAnchorStrategy,
-    super.feedbackOffset,
-    super.onDragStarted,
-    super.onDragUpdate,
-    super.onDragEnd,
-    super.onDraggableCanceled,
-    super.onDragCompleted,
-    super.hitTestBehavior,
-  }) : super(data: data, maxSimultaneousDrags: 1);
+class const WinDraggable<T extends Object>({
+  super.key,
+  required T data,
+  required super.child,
+  required super.feedback,
+  super.childWhenDragging,
+  super.axis,
 
   /// 可启动拖放的设备。文档页签等原生支持触摸拖放的区域可传 null 允许所有设备。
-  final Set<PointerDeviceKind>? supportedDevices;
+  final Set<PointerDeviceKind>? supportedDevices = const {.mouse, .stylus},
+  super.dragAnchorStrategy,
+  super.feedbackOffset,
+  super.onDragStarted,
+  super.onDragUpdate,
+  super.onDragEnd,
+  super.onDraggableCanceled,
+  super.onDragCompleted,
+  super.hitTestBehavior,
+}) extends Draggable<T> {
+  this : super(data: data, maxSimultaneousDrags: 1);
 
   @override
   MultiDragGestureRecognizer createRecognizer(GestureMultiDragStartCallback onStart) => _DragRecognizer(this, onStart);
@@ -61,11 +60,8 @@ class _DragRecognizer extends MultiDragGestureRecognizer {
 }
 
 /// “已获得指针”与“已越过拖动阈值”是独立条件，先后顺序随外层可滚动容器是否溢出而变化。
-class _Candidate extends MultiDragPointerState {
-  _Candidate(this._recognizer, this._down) : super(_down.position, _down.kind, _recognizer.gestureSettings);
-
-  final _DragRecognizer _recognizer;
-  final PointerDownEvent _down;
+class _Candidate(final _DragRecognizer _recognizer, final PointerDownEvent _down) extends MultiDragPointerState {
+  this : super(_down.position, _down.kind, _recognizer.gestureSettings);
 
   GestureMultiDragStartCallback? _ready;
   bool _moved = false;

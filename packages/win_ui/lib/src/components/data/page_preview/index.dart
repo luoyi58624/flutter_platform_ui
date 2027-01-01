@@ -77,10 +77,7 @@ class const WinPagePreview({
 }
 
 /// 按物理像素画纸边、阴影和虚线。示例文字只排一次，重复使用现有段落。
-class _PagePainter extends CustomPainter {
-  const _PagePainter(this.value, this.dpi);
-  final WinPageSettings value;
-  final double dpi;
+class const _PagePainter(final WinPageSettings value, final double dpi) extends CustomPainter {
   static const _sample =
       'Morning by the lake\nA short walk in the park.\nWe followed the path\npast the old bridge.\nThe sky was clear.\nA boat crossed the bay.\nThe water grew still.\nA bird flew away.\nOver the quiet hills\nthe trees turned gold.\n';
 

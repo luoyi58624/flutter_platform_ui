@@ -88,77 +88,58 @@ class PreviewController extends ChangeNotifier {
 /// 持续按视口局部坐标计算，所以捏合、旋转、平移和翻页之间切换不会中断。
 /// 两指里先越过角度阈值的进入旋转模式（同时可缩放），先越过间距阈值的进入缩放模式（锁定旋转），
 /// 模式保持到手指少于两根；松手后旋转沿最短方向吸附到最近的直角，缩放保留。
-class Preview extends StatefulWidget {
-  /// 创建预览视图。
-  const Preview({
-    super.key,
-    required this.itemCount,
-    required this.itemBuilder,
-    this.controller,
-    this.pageSpacing = 16,
-    this.maxScale = 4,
-    this.doubleTapScale = 2.5,
-    this.enableRotation = true,
-    this.enableDoubleTap = true,
-    this.enableWheelZoom = true,
-    this.wheelZoomSensitivity = 0.002,
-    this.onPressed,
-    this.onIndexChanged,
-    this.onVerticalDragStart,
-    this.onVerticalDragUpdate,
-    this.onVerticalDragEnd,
-    this.clipBehavior = Clip.hardEdge,
-  }) : assert(maxScale >= 1),
-       assert(doubleTapScale >= 1),
-       assert(pageSpacing >= 0);
+class const Preview({
+  super.key,
 
   /// 预览项数量。
-  final int itemCount;
+  required final int itemCount,
 
   /// 构建第 index 项的内容，任意 Widget，按视口尺寸布局。
-  final IndexedWidgetBuilder itemBuilder;
+  required final IndexedWidgetBuilder itemBuilder,
 
   /// 外部控制器；缺省时组件内部创建。
-  final PreviewController? controller;
+  final PreviewController? controller,
 
   /// 相邻项之间的横向间隔。
-  final double pageSpacing;
+  final double pageSpacing = 16,
 
   /// 最大缩放倍数，捏合越界时带阻尼，松手回弹。
-  final double maxScale;
+  final double maxScale = 4,
 
   /// 双击放大的目标倍数；已缩放或旋转时双击还原。
-  final double doubleTapScale;
+  final double doubleTapScale = 2.5,
 
   /// 是否允许双指旋转。
-  final bool enableRotation;
+  final bool enableRotation = true,
 
   /// 是否启用双击缩放；启用后单击回调延迟到双击判定窗口结束。
-  final bool enableDoubleTap;
+  final bool enableDoubleTap = true,
 
   /// 是否响应鼠标滚轮缩放。
-  final bool enableWheelZoom;
+  final bool enableWheelZoom = true,
 
   /// 滚轮每逻辑像素对应的缩放指数。
-  final double wheelZoomSensitivity;
+  final double wheelZoomSensitivity = 0.002,
 
   /// 单击回调，常用于切换上层外观。
-  final VoidCallback? onPressed;
+  final VoidCallback? onPressed,
 
   /// 当前项变化回调。
-  final ValueChanged<int>? onIndexChanged;
+  final ValueChanged<int>? onIndexChanged,
 
   /// 未缩放时纵向拖动开始；声明任一纵向回调后组件才接管纵向手势，否则留给祖先。
-  final GestureDragStartCallback? onVerticalDragStart;
+  final GestureDragStartCallback? onVerticalDragStart,
 
   /// 未缩放时纵向拖动更新。
-  final GestureDragUpdateCallback? onVerticalDragUpdate;
+  final GestureDragUpdateCallback? onVerticalDragUpdate,
 
   /// 纵向拖动结束；第二指落下转为捏合时也以零速度结束。
-  final GestureDragEndCallback? onVerticalDragEnd;
+  final GestureDragEndCallback? onVerticalDragEnd,
 
   /// 视口裁剪行为。
-  final Clip clipBehavior;
+  final Clip clipBehavior = Clip.hardEdge,
+}) extends StatefulWidget {
+  this : assert(maxScale >= 1), assert(doubleTapScale >= 1), assert(pageSpacing >= 0);
 
   @override
   State<Preview> createState() => _PreviewState();
@@ -221,13 +202,11 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
 }
 
 // 翻页位移与该项自身变换合成一个矩阵，每帧只重建变换节点，内容子树保持原实例。
-class _ItemTransform extends StatelessWidget {
-  const _ItemTransform({required this.engine, required this.index, required this.child});
-
-  final _PreviewEngine engine;
-  final int index;
-  final Widget child;
-
+class const _ItemTransform({
+  required final _PreviewEngine engine,
+  required final int index,
+  required final Widget child,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: engine.changed,

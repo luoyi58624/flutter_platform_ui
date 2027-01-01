@@ -279,42 +279,23 @@ class const Dialog({
 }
 
 /// 面板和遮罩共用进度，进出只改变透明度，不引入位移或缩放。
-class _DialogRoute<T> extends PopupRoute<T> {
-  _DialogRoute({
-    required this.themes,
-    required this.textDirection,
-    required this.builder,
-    required this.barrierDismissible,
-    required this.barrierColor,
-    required this.barrierLabel,
-    required this.ignoreModalPointer,
-    required this.alignment,
-    required this.insetPadding,
-    required this.constraints,
-    required this.transitionDuration,
-    required this.curve,
-    required this.reverseCurve,
-    super.settings,
-  }) : super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
-
-  final CapturedThemes themes;
-  final TextDirection textDirection;
-  final WidgetBuilder builder;
-  final bool ignoreModalPointer;
-  final AlignmentGeometry alignment;
-  final EdgeInsetsGeometry insetPadding;
-  final BoxConstraints constraints;
-  final Curve curve;
-  final Curve reverseCurve;
-
-  @override
-  final bool barrierDismissible;
-  @override
-  final Color barrierColor;
-  @override
-  final String barrierLabel;
-  @override
-  final Duration transitionDuration;
+class _DialogRoute<T>({
+  required final CapturedThemes themes,
+  required final TextDirection textDirection,
+  required final WidgetBuilder builder,
+  @override required final bool barrierDismissible,
+  @override required final Color barrierColor,
+  @override required final String barrierLabel,
+  required final bool ignoreModalPointer,
+  required final AlignmentGeometry alignment,
+  required final EdgeInsetsGeometry insetPadding,
+  required final BoxConstraints constraints,
+  @override required final Duration transitionDuration,
+  required final Curve curve,
+  required final Curve reverseCurve,
+  super.settings,
+}) extends PopupRoute<T> {
+  this : super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
 
   /// 使用 maybePop 而非强制 pop，保留异步操作和自定义内容的关闭门禁。
   void _dismiss() {

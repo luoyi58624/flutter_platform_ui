@@ -1,10 +1,10 @@
 part of 'menu.dart';
 
 /// 每次构建只解析一次列宽、占位策略和行样式。此处不处理焦点、手势或浮层。
-class _MenuRows {
+class _MenuRows(final MenuStyle style, List<MenuItem> items, {required final bool mobile}) {
   /// 只在移交给前景的返回首行中声明，不影响同一面板的子命令。
   static const backIconKey = #baseWidgetsMenuBackIcon;
-  _MenuRows(this.style, List<MenuItem> items, {required this.mobile})
+  this
     : fallbackItemStyle = mobile ? _touchItem : _defaultItem,
       showLeading = _showSlot(
         items,
@@ -28,9 +28,6 @@ class _MenuRows {
         maxLines: 1,
         textOverflow: .ellipsis,
       ).merge(style.shortcutStyle);
-
-  final MenuStyle style;
-  final bool mobile;
 
   /// 仅当面板和品牌都未提供行样式时使用，不能覆盖波纹等品牌反馈。
   final Style fallbackItemStyle;

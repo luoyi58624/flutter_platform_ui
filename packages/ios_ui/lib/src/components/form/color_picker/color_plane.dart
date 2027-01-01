@@ -1,10 +1,7 @@
 part of 'index.dart';
 
 /// 渐变轨道与滑钮使用相同的物理方向。RGB 的两个端点保留其余通道。
-class _ChannelRamp extends CustomPainter {
-  const _ChannelRamp(this.colors, this.rtl);
-  final List<Color> colors;
-  final bool rtl;
+class const _ChannelRamp(final List<Color> colors, final bool rtl) extends CustomPainter {
   static const hues = <Color>[
     .new(0xffff0000),
     .new(0xffffff00),
@@ -59,26 +56,17 @@ class _ChannelRamp extends CustomPainter {
 }
 
 /// 同一块二维命中面接收整笔滑选。只在松手更新颜色，预览时仅重绘游标，不重建表单。
-class _ColorPlane extends StatefulWidget {
-  const _ColorPlane({
-    super.key,
-    required this.grid,
-    required this.disabled,
-    required this.focusNode,
-    required this.label,
-    required this.color,
-    required this.hsv,
-    required this.onColor,
-    required this.onHsv,
-  });
-  final bool grid, disabled;
-  final FocusNode? focusNode;
-  final String label;
-  final Color color;
-  final HSVColor hsv;
-  final ValueChanged<Color> onColor;
-  final ValueChanged<HSVColor> onHsv;
-
+class const _ColorPlane({
+  super.key,
+  required final bool grid,
+  required final bool disabled,
+  required final FocusNode? focusNode,
+  required final String label,
+  required final Color color,
+  required final HSVColor hsv,
+  required final ValueChanged<Color> onColor,
+  required final ValueChanged<HSVColor> onHsv,
+}) extends StatefulWidget {
   @override
   State<_ColorPlane> createState() => _PlaneState();
 }
@@ -216,10 +204,7 @@ abstract final class _Swatches {
   static Offset center(int cell) => .new((cell % cols + .5) / cols, (cell ~/ cols + .5) / rows);
 }
 
-class _Palette extends CustomPainter {
-  const _Palette(this.grid, this.hue);
-  final bool grid;
-  final double hue;
+class const _Palette(final bool grid, final double hue) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint();
@@ -244,12 +229,9 @@ class _Palette extends CustomPainter {
   bool shouldRepaint(_Palette old) => old.grid != grid || (!grid && old.hue != hue);
 }
 
-class _ColorCursor extends CustomPainter {
-  _ColorCursor(this.cursor, this.grid, this.color, this.hsv) : super(repaint: cursor);
-  final ValueNotifier<Offset?> cursor;
-  final bool grid;
-  final Color color;
-  final HSVColor hsv;
+class _ColorCursor(final ValueNotifier<Offset?> cursor, final bool grid, final Color color, final HSVColor hsv)
+    extends CustomPainter {
+  this : super(repaint: cursor);
 
   @override
   void paint(Canvas canvas, Size size) {

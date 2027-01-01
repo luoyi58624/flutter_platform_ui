@@ -99,73 +99,62 @@ class const WinToggleButton({
 
 /// 带下拉箭头的对话框按钮。整块执行展开，F4 和 Alt+↓ 也可操作。
 /// 工具栏上的平面菜单按钮使用 `WinMenuButton`。
-class WinDropDownButton extends StatefulWidget {
-  const WinDropDownButton({
-    super.key,
-    required this.child,
-    this.items = const [],
-    this.getItems,
-    this.focusNode,
-    this.disabled = false,
-    this.semanticLabel,
-  });
+class const WinDropDownButton({
+  super.key,
 
   /// 按钮标题或自定义图文内容。
-  final Object child;
-  final List<MenuItem> items;
+  required final Object child,
+  final List<MenuItem> items = const [],
 
   /// 动态菜单优先。请不要在读取时产生副作用。
-  final ValueGetter<List<MenuItem>>? getItems;
-  final FocusNode? focusNode;
-  final bool disabled;
-  final String? semanticLabel;
-
+  final ValueGetter<List<MenuItem>>? getItems,
+  final FocusNode? focusNode,
+  final bool disabled = false,
+  final String? semanticLabel,
+}) extends StatefulWidget {
   @override
   State<WinDropDownButton> createState() => _DropDownState();
 }
 
 /// 主操作和展开区共享一个外框。主操作不可用时仍可从右侧选择其他命令。
-class WinSplitButton extends WinDropDownButton {
-  const WinSplitButton({
-    super.key,
-    required super.child,
-    required VoidCallback? onPressed,
-    super.items,
-    super.getItems,
-    super.focusNode,
-    super.disabled,
-    super.semanticLabel,
-    this.menuLabel = '更多选项',
-  }) : _action = onPressed;
+class const WinSplitButton({
+  super.key,
+  required super.child,
+  required VoidCallback? onPressed,
+  super.items,
+  super.getItems,
+  super.focusNode,
+  super.disabled,
+  super.semanticLabel,
+  final String menuLabel = '更多选项',
+}) extends WinDropDownButton {
+  this : _action = onPressed;
 
   final VoidCallback? _action;
 
   /// Enter、空格和主区域点击只执行该命令，不打开菜单。
   VoidCallback? get onPressed => _action;
-  final String menuLabel;
 }
 
 /// 带菜单的开关按钮。点击左侧切换状态，另一侧独立弹出选项。
 /// [onChanged] 为空时仍可从菜单选择预设；要禁止两侧操作请设置 [disabled]。
-class WinToggleSplitButton extends WinSplitButton {
-  const WinToggleSplitButton({
-    super.key,
-    required super.child,
-    required this.value,
-    required this.onChanged,
-    super.items,
-    super.getItems,
-    super.focusNode,
-    super.disabled,
-    super.semanticLabel,
-    super.menuLabel,
-  }) : super(onPressed: null);
+class const WinToggleSplitButton({
+  super.key,
+  required super.child,
 
   /// 主段的保持状态，不受菜单打开和关闭的影响。
-  final bool value;
+  required final bool value,
 
   /// 请求切换主段。由调用方更新 [value]。
-  final ValueChanged<bool>? onChanged;
+  required final ValueChanged<bool>? onChanged,
+  super.items,
+  super.getItems,
+  super.focusNode,
+  super.disabled,
+  super.semanticLabel,
+  super.menuLabel,
+}) extends WinSplitButton {
+  this : super(onPressed: null);
 
   void _toggle() => onChanged?.call(!value);
 

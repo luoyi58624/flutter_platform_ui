@@ -86,12 +86,8 @@ class _ActivityState extends State<IosActivityIndicator> with SingleTickerProvid
 }
 
 /// 时钟只驱动绘制，按整段轮换亮度，不逐帧重建周围的控件。
-class _Ticks extends CustomPainter {
-  _Ticks(this.clock, this.color, this.progress) : super(repaint: clock);
-
-  final AnimationController clock;
-  final Color color;
-  final double? progress;
+class _Ticks(final AnimationController clock, final Color color, final double? progress) extends CustomPainter {
+  this : super(repaint: clock);
 
   @override
   void paint(Canvas canvas, Size size) {

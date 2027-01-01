@@ -53,11 +53,7 @@ class const ListGroup({
 }
 
 /// 允许外部封装列表项。行消费组配置后，向自己的内容提供空作用域。
-class _ListScope extends InheritedWidget {
-  const _ListScope({this.group, required super.child});
-
-  final ListGroup? group;
-
+class const _ListScope({final ListGroup? group, required super.child}) extends InheritedWidget {
   @override
   bool updateShouldNotify(_ListScope oldWidget) =>
       group?.itemStyle != oldWidget.group?.itemStyle ||

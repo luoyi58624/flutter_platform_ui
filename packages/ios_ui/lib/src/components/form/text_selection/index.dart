@@ -15,12 +15,13 @@ typedef IosSelectionActionsBuilder = Iterable<IosMenuItem> Function(BuildContext
 
 /// 可编辑文本和可选正文共用的触摸反馈。长按使用浮动选区栏，鼠标右键使用带快捷键的纵向菜单。
 /// 剪切、复制、粘贴与全选沿用宿主的权限、命令有效期和本地化。
-class IosSelectionStyle extends SelectionStyle {
-  /// 只切换当前子树的反馈方式，不改变设备平台或输入方式。
-  const IosSelectionStyle({this.additionalActions}) : super(feedbackPlatform: .iOS);
-
+///
+/// 只切换当前子树的反馈方式，不改变设备平台或输入方式。
+class const IosSelectionStyle({
   /// 在两类菜单后追加单层命令。可根据 selection.canReplace 和 selection.selectedText 决定可用操作。
-  final IosSelectionActionsBuilder? additionalActions;
+  final IosSelectionActionsBuilder? additionalActions,
+}) extends SelectionStyle {
+  this : super(feedbackPlatform: .iOS);
 
   @override
   SelectionMagnifierBuilder get magnifierBuilder => IosMagnifier._forSelection;
@@ -52,19 +53,21 @@ class IosSelectionStyle extends SelectionStyle {
 
 /// iOS 选区浮动工具栏。由 [IosSelectionStyle] 自动安装，也可用于自定义选区布局。
 /// 空间不足时收起尾部命令。编辑命令需要直接点击，不把栏外松手投影到剪切或粘贴。
-class IosTextSelectionToolbar extends StatefulWidget {
-  /// [items] 可以使用 [IosMenuItem] 声明标题和回调。
-  const IosTextSelectionToolbar({super.key, required this.items, this.isAbove = true, this.style, this.actionStyle});
+///
+/// [items] 可以使用 [IosMenuItem] 声明标题和回调。
+class const IosTextSelectionToolbar({
+  super.key,
 
   /// 单层命令，禁用或没有回调的操作不可执行。
-  final List<MenuItem> items;
+  required final List<MenuItem> items,
 
   /// 工具栏是否在选区上方，影响更多面板的展开方向。
-  final bool isAbove;
+  final bool isAbove = true,
 
   /// 面板和命令的外观。
-  final Style? style, actionStyle;
-
+  final Style? style,
+  final Style? actionStyle,
+}) extends StatefulWidget {
   @override
   State<IosTextSelectionToolbar> createState() => _ToolbarState();
 }
@@ -116,32 +119,27 @@ class _ToolbarState extends State<IosTextSelectionToolbar> with GlassSurface {
 
 /// 采样下方真实内容的镜框。选区宿主负责跟手、边缘避让和淡入淡出，无需手动定位。
 /// 单独使用时将镜框置于要放大的内容上方，用 [focalPointOffset] 指向采样位置。
-class IosMagnifier extends StatelessWidget {
-  /// 默认平移显示文字。可通过 [magnificationScale] 放大。
-  const IosMagnifier({
-    super.key,
-    this.size = const .new(80, 47.5),
-    this.focalPointOffset = .zero,
-    this.magnificationScale = 1,
-    this.opacity = 1,
-    this.child,
-  }) : assert(magnificationScale > 0 && magnificationScale < double.infinity),
-       assert(opacity >= 0 && opacity <= 1);
+///
+/// 默认平移显示文字。可通过 [magnificationScale] 放大。
+class const IosMagnifier({
+  super.key,
 
   /// 镜框大小，与文字命中区域无关。
-  final Size size;
+  final Size size = const .new(80, 47.5),
 
   /// 采样中心相对镜框中心的偏移。
-  final Offset focalPointOffset;
+  final Offset focalPointOffset = .zero,
 
   /// 放大倍数，默认显示原始字形。
-  final double magnificationScale;
+  final double magnificationScale = 1,
 
   /// 镜框和采样结果的不透明度。
-  final double opacity;
+  final double opacity = 1,
 
   /// 叠在镜面上的辅助标记。
-  final Widget? child;
+  final Widget? child,
+}) extends StatelessWidget {
+  this : assert(magnificationScale > 0 && magnificationScale < double.infinity), assert(opacity >= 0 && opacity <= 1);
 
   static Widget _forSelection(
     BuildContext context, {

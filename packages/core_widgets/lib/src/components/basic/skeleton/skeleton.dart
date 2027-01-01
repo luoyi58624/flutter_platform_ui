@@ -5,36 +5,27 @@ import 'package:core_widgets/style.dart';
 part 'style.dart';
 
 /// 加载时展示占位骨架，保留正文状态。
-class Skeleton extends StatelessWidget {
-  /// 创建带有可选头像占位的骨架屏。
-  const Skeleton({
-    super.key,
-    this.loading = true,
-    this.rows = 3,
-    this.avatar = false,
-    this.color,
-    this.style,
-    this.child,
-  });
+class const Skeleton({
+  super.key,
 
   /// 是否显示骨架。
-  final bool loading;
+  final bool loading = true,
 
   /// 正文行数，有限值向下取整后限制在 1 到 10，取整为 0 或 NaN 时使用 3 行。
-  final num rows;
+  final num rows = 3,
 
   /// 是否显示边长为 42 的头像占位。
-  final bool avatar;
+  final bool avatar = false,
 
   /// 占位图形填充色，未指定时使用中性的半透明色。
-  final Color? color;
+  final Color? color,
 
   /// 应用到根视图的样式。
-  final Style? style;
+  final Style? style,
 
   /// 加载结束后展示的正文，加载期间保留实例并暂停焦点、语义和动画。
-  final Widget? child;
-
+  final Widget? child,
+}) extends StatelessWidget {
   int get _rowCount {
     if (rows.isNaN) return 3;
     if (rows == double.infinity) return 10;

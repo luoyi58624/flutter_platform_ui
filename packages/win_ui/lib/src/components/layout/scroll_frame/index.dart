@@ -37,11 +37,7 @@ class const WinScrollFrame({
   State<WinScrollFrame> createState() => _FrameState();
 }
 
-class _Link {
-  _Link(this.axis, this._frame);
-
-  final Axis axis;
-  final _FrameState _frame;
+class _Link(final Axis axis, final _FrameState _frame) {
   core.ScrollState? state;
   AxisDirection? direction;
   Axis? mainAxis;
@@ -369,11 +365,8 @@ class _StepState extends State<_StepButton> {
 
 /// 只收窄可见表面。抓取、滚轮、定位和反向拖动仍由原轨道的整个矩形处理。
 /// 长度和行程分别取整，避免中点处缩短一个像素或拖到底时留下缺口。
-class _ThumbFace extends RoundedRectangleBorder {
-  const _ThumbFace(this.vertical, this.ratio, this.cap, this.length);
-  final bool vertical;
-  final double ratio, cap, length;
-
+class const _ThumbFace(final bool vertical, final double ratio, final double cap, final double length)
+    extends RoundedRectangleBorder {
   @override
   bool get preferPaintInterior => true;
 
@@ -407,13 +400,8 @@ class _ThumbFace extends RoundedRectangleBorder {
 enum _StepPhase { normal, hot, down, disabled }
 
 /// 禁用轨道没有交互节点，一次绘制轨道和两端箭头。浅色轨道靠正文一侧有一物理像素的分隔。
-class _Track extends CustomPainter {
-  const _Track(this.skin, this.ratio, this.axis, {this.disabled = false});
-  final ControlSkin skin;
-  final double ratio;
-  final Axis axis;
-  final bool disabled;
-
+class const _Track(final ControlSkin skin, final double ratio, final Axis axis, {final bool disabled = false})
+    extends CustomPainter {
   static Color track(ControlSkin skin) => skin.contrast ? skin.paper : .new(skin.dark ? 0xff171717 : 0xfff0f0f0);
 
   @override
@@ -445,13 +433,14 @@ class _Track extends CustomPainter {
 
 /// Win10 取三档折线字形而非缩放实心三角。每个方向每档只构造一次轮廓；
 /// 指针悬停和按住直接使画笔失效，按钮和读屏节点不随指针重建。
-class _Arrow extends CustomPainter {
-  _Arrow(this.skin, this.ratio, this.axis, this.first, this.phase) : super(repaint: phase);
-  final ControlSkin skin;
-  final double ratio;
-  final Axis axis;
-  final bool first;
-  final ValueNotifier<_StepPhase> phase;
+class _Arrow(
+  final ControlSkin skin,
+  final double ratio,
+  final Axis axis,
+  final bool first,
+  final ValueNotifier<_StepPhase> phase,
+) extends CustomPainter {
+  this : super(repaint: phase);
 
   static final _glyphs = <(int, Axis, bool), Path>{};
 

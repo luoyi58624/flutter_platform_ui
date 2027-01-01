@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show AppBar, BottomTabBar, Button, Scaffold;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

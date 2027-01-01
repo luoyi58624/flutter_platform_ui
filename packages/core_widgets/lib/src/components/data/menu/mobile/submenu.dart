@@ -1,14 +1,10 @@
 part of '../menu.dart';
 
 /// 前景首行和子命令共用同一段开合动画。首行不随子命令滚动。
-class _MobileFlight {
-  _MobileFlight(this.branch, this.header, Animation<double> animation, this.alignment)
-    : progress = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+class _MobileFlight(final _Branch branch, final Widget header, Animation<double> animation, final Alignment alignment) {
+  this : progress = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
 
-  final _Branch branch;
-  final Widget header;
   final CurvedAnimation progress;
-  final Alignment alignment;
 
   Widget buildCard(Widget list, Widget? divider) => Column(
     mainAxisSize: MainAxisSize.min,
@@ -34,24 +30,20 @@ class _MobileFlight {
 }
 
 /// 触屏子菜单和父面板共用 Popup 的进度。子层退场时仍使用打开时的触发行。
-class _MobileSubmenu extends PopupTransition implements PopupExitFollower {
-  const _MobileSubmenu({
-    required this.flight,
-    required this.group,
-    required this.padding,
-    required this.width,
-    required bool reducedMotion,
-  }) : super(
-         duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 340),
-         reverseDuration: reducedMotion ? Duration.zero : const Duration(milliseconds: 250),
-       );
+class const _MobileSubmenu({
+  required final _MobileFlight? flight,
+  required final Object group,
+  required final EdgeInsets padding,
+  required final Object? width,
+  required bool reducedMotion,
+}) extends PopupTransition implements PopupExitFollower {
+  this
+    : super(
+        duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 340),
+        reverseDuration: reducedMotion ? Duration.zero : const Duration(milliseconds: 250),
+      );
 
   static const _parentScale = .9;
-
-  final _MobileFlight? flight;
-  final Object group;
-  final EdgeInsets padding;
-  final Object? width;
 
   Animation<double> get progress => flight?.progress ?? kAlwaysDismissedAnimation;
   Alignment get alignment => flight?.alignment ?? Alignment.topCenter;
@@ -103,11 +95,7 @@ class _MobileSubmenu extends PopupTransition implements PopupExitFollower {
 }
 
 /// 首行沿父菜单的缩放轨迹移动；底部空间不足时整张卡片随展开高度向上让位。
-class _SubmenuLayout extends SingleChildLayoutDelegate {
-  const _SubmenuLayout(this.position, this.width);
-  final Offset position;
-  final double width;
-
+class const _SubmenuLayout(final Offset position, final double width) extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen().tighten(width: width);
 

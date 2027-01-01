@@ -5,22 +5,18 @@ part of 'index.dart';
 ///
 /// [onReorder] 给出业务值与移除原行后应插入的最终下标，调用方负责提交新列表。
 /// 传 null 可锁定顺序而保留选择。禁用行不能作为拖动源。长列表可使用 [WinListSource]。
-class WinDragListBox<T extends Object> extends WinListBox<T> {
-  const WinDragListBox({
-    super.key,
-    required super.options,
-    required super.selected,
-    required super.onChanged,
-    required this.onReorder,
-    super.onActivate,
-    super.autofocus,
-    super.focusNode,
-    super.rowHeight,
-    super.semanticLabel,
-  });
-
-  final void Function(T value, int index)? onReorder;
-
+class const WinDragListBox<T extends Object>({
+  super.key,
+  required super.options,
+  required super.selected,
+  required super.onChanged,
+  required final void Function(T value, int index)? onReorder,
+  super.onActivate,
+  super.autofocus,
+  super.focusNode,
+  super.rowHeight,
+  super.semanticLabel,
+}) extends WinListBox<T> {
   @override
   State<WinListBox<T>> createState() => _DragListState<T>();
 }
@@ -229,11 +225,9 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
   }
 }
 
-class _InsertionLine extends CustomPainter {
-  _InsertionLine(this.position, this.color, this.scale) : super(repaint: position);
-  final ValueNotifier<double?> position;
-  final Color color;
-  final double scale;
+class _InsertionLine(final ValueNotifier<double?> position, final Color color, final double scale)
+    extends CustomPainter {
+  this : super(repaint: position);
 
   @override
   void paint(Canvas canvas, Size size) {

@@ -91,12 +91,9 @@ extension _TabMotion<T> on TabsState<T> {
 }
 
 /// 指示条直接监听标题共用的位置，不依赖正文重建。
-class _TabPainter extends CustomPainter {
-  _TabPainter(this.position, this.bounds, this.indicator) : super(repaint: position);
-
-  final AnimationController position;
-  final Rect? Function(double) bounds;
-  final TabIndicator indicator;
+class _TabPainter(final AnimationController position, final Rect? Function(double) bounds, final TabIndicator indicator)
+    extends CustomPainter {
+  this : super(repaint: position);
 
   @override
   void paint(Canvas canvas, Size size) {

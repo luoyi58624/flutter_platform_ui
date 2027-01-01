@@ -13,23 +13,18 @@ import 'package:core_widgets/style.dart';
 ///   child: LoadingWidget(child: icon),
 /// )
 /// ```
-class LoadingWidget extends StatelessWidget {
-  const LoadingWidget({
-    super.key,
-    this.enabled = true,
-    this.duration = const Duration(seconds: 2),
-    required this.child,
-  });
+class const LoadingWidget({
+  super.key,
 
   /// 为 false 或系统要求减少动画时停在当前角度，恢复后继续旋转。
-  final bool enabled;
+  final bool enabled = true,
 
   /// 旋转一圈的时长，非正值时不旋转。
-  final Duration duration;
+  final Duration duration = const Duration(seconds: 2),
 
   /// 需要旋转的内容。
-  final Widget child;
-
+  required final Widget child,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Div(
     style: const Style().withLoading(

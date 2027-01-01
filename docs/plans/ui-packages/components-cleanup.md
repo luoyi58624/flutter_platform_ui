@@ -23,6 +23,11 @@
 
 手写实现 451 个文件；其中非空非整行注释 45,332 行。另有生成文件 325 行。目标净减至少 18,309 行。
 
+### 构造声明核查
+
+- 仅把单一、不可变的字段初始化与对应构造参数写在同一个位置。保留普通构造函数处理非 const 初始化、有元数据和生成器约束的声明。
+- 对照 f32de441，114 个构造声明去重。解析四个组件目录内 634 个类，逐类比较父类、各构造器及静态方法的参数类型、名称、位置、必填、默认值和 const 标记；本批无差异。此项不代替行为验证。
+
 ## 已迁移使用方式
 
 - 表单：AndroidForm、IosForm 和相关状态统一使用 Form、FormState。AndroidFormItem、IosFormRow 改用 FormItem。紧凑模式用 Tokens.formItem 中原有的 FormItemThemeData.compact，不给 FormItem 追加参数。

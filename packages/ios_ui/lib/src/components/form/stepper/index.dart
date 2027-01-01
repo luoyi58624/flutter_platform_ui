@@ -15,35 +15,33 @@ part 'ios26.dart';
 typedef _StepperSkin = ({Style rail, Style pressed});
 
 /// 成对的减、加按钮。轻点或用键盘单步调整，长按连发，可在两侧之间滑动。
-class IosStepper extends ModelValue<double> {
-  /// value 或 modelValue 为空时读取所在表单，否则从 min 起步。
-  const IosStepper({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    this.min = 0,
-    this.max = 100,
-    this.step = 1,
-    this.wraps = false,
-    this.autorepeat = true,
-    this.disabled = false,
-    this.decreaseLabel = '减少',
-    this.increaseLabel = '增加',
-  }) : assert(min > double.negativeInfinity && max < double.infinity && min <= max),
-       assert(step > 0 && step < double.infinity);
+///
+/// value 或 modelValue 为空时读取所在表单，否则从 min 起步。
+class const IosStepper({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
 
   /// 闭区间端点和每步增量。
-  final double min, max, step;
+  final double min = 0,
+  final double max = 100,
+  final double step = 1,
 
   /// 到达端点时是否回到另一端，以及是否允许长按连发。
-  final bool wraps, autorepeat;
+  final bool wraps = false,
+  final bool autorepeat = true,
 
   /// 禁用两侧操作。
-  final bool disabled;
+  final bool disabled = false,
 
   /// 减少和增加的读屏文案。
-  final String decreaseLabel, increaseLabel;
+  final String decreaseLabel = '减少',
+  final String increaseLabel = '增加',
+}) extends ModelValue<double> {
+  this
+    : assert(min > double.negativeInfinity && max < double.infinity && min <= max),
+      assert(step > 0 && step < double.infinity);
 
   @override
   State<IosStepper> createState() => _StepperState();

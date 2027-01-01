@@ -23,42 +23,40 @@ class TimePickerResolution {
 
 /// 当天时间的确认式字段。默认提供小时/分钟列，品牌可替换为表盘。
 /// 步长按各单位的零点对齐；选择距离请求时间最近的合法刻度，同距取较早者。
-class TimePicker extends PickerField<Duration> {
-  TimePicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    this.min,
-    this.max,
-    this.hourStep = 1,
-    this.minuteStep = 1,
-    this.secondStep = 1,
-    this.showSeconds = false,
-    super.disabled,
-    super.readOnly,
-    super.autofocus,
-    super.focusNode,
-    super.placeholder,
-    super.semanticLabel,
-    super.confirmText,
-    super.cancelText,
-    super.style,
-  }) : assert(min == null || min >= Duration.zero && min < Duration(days: 1)),
-       assert(max == null || max >= Duration.zero && max < Duration(days: 1)),
-       assert(min == null || max == null || min <= max) {
+class TimePicker({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+
+  /// 含端点的当天时间范围。没有合法步长刻度时 resolve 返回 null，不能打开。
+  final Duration? min,
+  final Duration? max,
+
+  /// 小时/分钟/秒分别从 0 按此间隔取刻度。
+  final int hourStep = 1,
+  final int minuteStep = 1,
+  final int secondStep = 1,
+  final bool showSeconds = false,
+  super.disabled,
+  super.readOnly,
+  super.autofocus,
+  super.focusNode,
+  super.placeholder,
+  super.semanticLabel,
+  super.confirmText,
+  super.cancelText,
+  super.style,
+}) extends PickerField<Duration> {
+  this
+    : assert(min == null || min >= Duration.zero && min < Duration(days: 1)),
+      assert(max == null || max >= Duration.zero && max < Duration(days: 1)),
+      assert(min == null || max == null || min <= max) {
     // 这些步长直接用作循环增量与除数，发布模式也不能接受零或负数。
     RangeError.checkValueInInterval(hourStep, 1, 24, 'hourStep');
     RangeError.checkValueInInterval(minuteStep, 1, 60, 'minuteStep');
     RangeError.checkValueInInterval(secondStep, 1, 60, 'secondStep');
   }
-
-  /// 含端点的当天时间范围。没有合法步长刻度时 resolve 返回 null，不能打开。
-  final Duration? min, max;
-
-  /// 小时/分钟/秒分别从 0 按此间隔取刻度。
-  final int hourStep, minuteStep, secondStep;
-  final bool showSeconds;
 
   // 每个合法的小时包含相同数量的分钟刻度，每个合法的分钟包含相同数量的秒刻度。
   // 因此全天的候选按「时 → 分 → 秒」连续编号，min/max 只截去编号区间的两端。

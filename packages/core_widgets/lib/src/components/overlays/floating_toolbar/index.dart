@@ -38,42 +38,33 @@ enum FloatingToolbarInteraction {
 
 /// 移动端选区工具条。选区宿主决定何时显示，放不下的命令使用触屏 [Menu]，
 /// 展开时保留主栏和当前选区焦点。
-class FloatingToolbar extends StatefulWidget {
-  const FloatingToolbar({
-    super.key,
-    required this.items,
-    this.isAbove = true,
-    this.style,
-    this.actionStyle,
-    this.overflowStyle,
-    this.moreIcon,
-    this.interaction = .touch,
-  });
+class const FloatingToolbar({
+  super.key,
 
   /// 按展示顺序排列的选区命令。
-  final List<MenuItem> items;
+  required final List<MenuItem> items,
 
   /// 工具条是否位于选区上方。此值不移动工具条本身。
   ///
   /// 为 true 时更多菜单优先向上展开，为 false 时优先向下展开，以免遮住选区。
   /// 首选方向空间不足时，菜单可改向另一侧展开。
-  final bool isAbove;
+  final bool isAbove = true,
 
   /// 主栏颜色、圆角、模糊与投影；单行操作高度固定为 42。
-  final Style? style;
+  final Style? style,
 
   /// 按钮外观和文字样式。文字测量与实际绘制使用同一份解析结果。
-  final Style? actionStyle;
+  final Style? actionStyle,
 
   /// 更多菜单的外观，未指定时沿用基础移动菜单，不继承普通命令菜单的品牌行装饰。
-  final MenuStyle? overflowStyle;
+  final MenuStyle? overflowStyle,
 
   /// 收纳按钮图标。
-  final Object? moreIcon;
+  final Object? moreIcon,
 
   /// 默认为触屏滑选模式；品牌组件可为 iOS、Web 选择普通锚点模式。
-  final FloatingToolbarInteraction interaction;
-
+  final FloatingToolbarInteraction interaction = .touch,
+}) extends StatefulWidget {
   @override
   State<FloatingToolbar> createState() => _FloatingToolbarState();
 }

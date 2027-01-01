@@ -172,22 +172,19 @@ class const WinPagerControl({
 }
 
 /// 图片浏览与引导页的圆点分页器。可横排或竖排，超出容量时让圆点窗口跟随选择。
-class WinPipsPager extends WinPagerControl {
-  const WinPipsPager({
-    super.key,
-    required super.pageCount,
-    required super.selectedIndex,
-    required super.onChanged,
-    super.maxVisible = 5,
-    super.showButtons,
-    super.focusNode,
-    super.autofocus,
-    this.orientation = .horizontal,
-  });
+class const WinPipsPager({
+  super.key,
+  required super.pageCount,
+  required super.selectedIndex,
+  required super.onChanged,
+  super.maxVisible = 5,
+  super.showButtons,
+  super.focusNode,
+  super.autofocus,
 
   /// 竖向排列使用上下键，横向排列遵循文本方向。
-  final Axis orientation;
-
+  final Axis orientation = .horizontal,
+}) extends WinPagerControl {
   @override
   bool get _pips => true;
   @override

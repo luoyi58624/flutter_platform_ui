@@ -233,14 +233,12 @@ extension TreeViewAttachment on TreeController {
 }
 
 /// 行内容通过常数时间的下标读取。旧快照只投影不变的行，绝不暴露入口的可变下标。
-class _Projection extends UnmodifiableListView<({TreeItem node, int depth})> {
-  _Projection(this.entries, {this.previous, this.start = 0}) : super(entries.map((e) => e.row));
+class _Projection(final List<_TreeEntry> entries, {final Object? previous, final int start = 0})
+    extends UnmodifiableListView<({TreeItem node, int depth})> {
+  this : super(entries.map((e) => e.row));
 
-  final List<_TreeEntry> entries;
-  final int start;
   // 仅记身份，不持有上一版列表或形成快照链。
   final Object stamp = Object();
-  final Object? previous;
 }
 
 /// 仅供同包树视图同步测量槽位；若视图跳过了一版投影则必须按业务键迁移。
@@ -254,10 +252,9 @@ extension TreeProjectionChange on List<({TreeItem node, int depth})> {
 
 /// 同一份数据的父子关系和深度不随展开改变。重排时只刷新可见下标，
 /// 复用原来的只读行，不给每次展开再建一张全量键表。
-class _TreeEntry {
-  _TreeEntry(TreeItem node, this.parent) : row = (node: node, depth: (parent?.row.depth ?? -1) + 1);
+class _TreeEntry(TreeItem node, final _TreeEntry? parent) {
+  this : row = (node: node, depth: (parent?.row.depth ?? -1) + 1);
 
-  final _TreeEntry? parent;
   final ({TreeItem node, int depth}) row;
   int index = -1;
   bool hasLeading = false;

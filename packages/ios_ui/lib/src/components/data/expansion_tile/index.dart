@@ -20,41 +20,33 @@ class IosExpansionTileController extends ValueNotifier<bool> {
 }
 
 /// 带旋转箭头的可折叠列表行。标题使用设置行原有的键盘、语义和禁用逻辑。
-class IosExpansionTile extends StatefulWidget {
-  /// [controller] 优先于 [initiallyExpanded]。默认折叠后释放子树。
-  const IosExpansionTile({
-    super.key,
-    required this.title,
-    required this.children,
-    this.subtitle,
-    this.leading,
-    this.additionalInfo,
-    this.controller,
-    this.initiallyExpanded = false,
-    this.maintainState = false,
-    this.disabled = false,
-    this.onExpansionChanged,
-  });
+///
+/// [controller] 优先于 [initiallyExpanded]。默认折叠后释放子树。
+class const IosExpansionTile({
+  super.key,
 
   /// 主标题、副标题、前缀和箭头前的补充内容。
-  final Object title;
-  final Object? subtitle, leading, additionalInfo;
+  required final Object title,
 
   /// 从上到下排列，不再创建嵌套滚动区域。
-  final List<Widget> children;
+  required final List<Widget> children,
+  final Object? subtitle,
+  final Object? leading,
+  final Object? additionalInfo,
 
   /// 外部控制器。切换控制器时直接采用新值，不触发业务回调。
-  final IosExpansionTileController? controller;
+  final IosExpansionTileController? controller,
 
   /// 默认展开状态；折叠后是否保留输入值等子树状态。
-  final bool initiallyExpanded, maintainState;
+  final bool initiallyExpanded = false,
+  final bool maintainState = false,
 
   /// 禁止用户切换，仍允许控制器操作。
-  final bool disabled;
+  final bool disabled = false,
 
   /// 标题或控制器引起的展开状态变化，不等候过渡完成。
-  final ValueChanged<bool>? onExpansionChanged;
-
+  final ValueChanged<bool>? onExpansionChanged,
+}) extends StatefulWidget {
   @override
   State<IosExpansionTile> createState() => _ExpansionState();
 }

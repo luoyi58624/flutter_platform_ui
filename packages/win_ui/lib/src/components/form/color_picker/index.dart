@@ -248,9 +248,7 @@ class _ColorState extends State<WinColorPicker> {
   }
 }
 
-class _Sample extends CustomPainter {
-  const _Sample(this.color, this.edge);
-  final Color color, edge;
+class const _Sample(final Color color, final Color edge) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint();

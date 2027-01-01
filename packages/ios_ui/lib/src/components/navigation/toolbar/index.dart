@@ -52,35 +52,30 @@ class IosToolbarItem {
 }
 
 /// 底部或行内工具栏。滑选只改变预览，松手触发命令；操作过多时自动收纳到末尾菜单。
-class IosToolbar extends StatefulWidget {
-  /// 通常放在 Scaffold.footer。建议单个图标占 48 至 56 点。
-  const IosToolbar({
-    super.key,
-    required this.items,
-    this.itemExtent = 52,
-    this.moreLabel = '更多',
-    this.followFinger = true,
-    this.padding = const .symmetric(horizontal: 14, vertical: 8),
-    this.style,
-  }) : assert(itemExtent >= 44 && itemExtent < double.infinity);
+///
+/// 通常放在 Scaffold.footer。建议单个图标占 48 至 56 点。
+class const IosToolbar({
+  super.key,
 
   /// 命令及可选的组间隔。
-  final List<IosToolbarItem> items;
+  required final List<IosToolbarItem> items,
 
   /// 常规操作宽度，用于计算可见个数。
-  final double itemExtent;
+  final double itemExtent = 52,
 
   /// 收纳菜单的读屏名称。
-  final String moreLabel;
+  final String moreLabel = '更多',
 
   /// 默认从工具按下后，移出仍沿横轴跟随，松手只执行起手组内的最后一项。
   /// [IosToolbarItem.spacer] 分隔的组互不接管，破坏性操作和更多菜单必须实际命中。
   /// 设为 false 可让所有操作在移出组时取消。
-  final bool followFinger;
+  final bool followFinger = true,
 
   /// 工具栏整体留白和外观。
-  final EdgeInsetsGeometry padding;
-  final Style? style;
+  final EdgeInsetsGeometry padding = const .symmetric(horizontal: 14, vertical: 8),
+  final Style? style,
+}) extends StatefulWidget {
+  this : assert(itemExtent >= 44 && itemExtent < double.infinity);
 
   @override
   State<IosToolbar> createState() => _ToolbarState();
@@ -240,12 +235,11 @@ class _ToolbarState extends State<IosToolbar> {
 }
 
 /// 每个独立工具组使用自己的材质和滑选区域，越界也不能把指针交给另一组。
-class _ToolsGroup extends StatefulWidget {
-  const _ToolsGroup({required this.skin, required this.followFinger, required this.children});
-  final ControlSkin skin;
-  final bool followFinger;
-  final List<Widget> children;
-
+class const _ToolsGroup({
+  required final ControlSkin skin,
+  required final bool followFinger,
+  required final List<Widget> children,
+}) extends StatefulWidget {
   @override
   State<_ToolsGroup> createState() => _ToolsGroupState();
 }

@@ -38,30 +38,21 @@ extension SelectionMotion on ControlSkin {
 }
 
 /// 分段控件和标签栏共用一块移动的选中底板。只负责绘制，命中与提交仍由 TouchAction 处理。
-class GlassSelection extends StatefulWidget {
-  const GlassSelection({
-    super.key,
-    required this.skin,
-    required this.child,
-    required this.followFinger,
-    this.tabs = false,
-    this.allowMouseDrag = false,
-    this.onHoldChanged,
-  });
-
-  final ControlSkin skin;
-  final bool tabs;
-
-  /// 分段控件允许鼠标拖选；页签和导航操作的滑选只响应触摸。
-  final bool allowMouseDrag;
+class const GlassSelection({
+  super.key,
+  required final ControlSkin skin,
+  required final Widget child,
 
   /// 单排跟随独立于底板外观；工具栏的每一组有自己的跟随范围。
-  final bool followFinger;
-  final Widget child;
+  required final bool followFinger,
+  final bool tabs = false,
+
+  /// 分段控件允许鼠标拖选；页签和导航操作的滑选只响应触摸。
+  final bool allowMouseDrag = false,
 
   /// 触摸预览时允许宿主把强调色交给按住的标签，不改动页面选中状态。
-  final ValueChanged<bool>? onHoldChanged;
-
+  final ValueChanged<bool>? onHoldChanged,
+}) extends StatefulWidget {
   /// 保留基础项的语义、焦点、禁用和激活逻辑。工具栏用 [pressOrigin] 标记只在起跳时
   /// 使用的激活项，不为独立的开关命令额外绘制常驻底板。
   static Widget item(Div row, {bool requireDirectHit = false, bool pressOrigin = false}) =>
@@ -72,13 +63,7 @@ class GlassSelection extends StatefulWidget {
 }
 
 /// 记录实际布局而非按总宽估算，兼容非等宽选项、RTL、文字缩放与重排。
-class _Cell extends StatefulWidget {
-  const _Cell(this.row, this.requireDirectHit, this.pressOrigin);
-
-  final Div row;
-  final bool requireDirectHit;
-  final bool pressOrigin;
-
+class const _Cell(final Div row, final bool requireDirectHit, final bool pressOrigin) extends StatefulWidget {
   @override
   State<_Cell> createState() => _CellState();
 }

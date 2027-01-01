@@ -8,29 +8,25 @@ import '../../skin/index.dart';
 enum IosLabelStyle { titleAndIcon, titleOnly, iconOnly }
 
 /// 行内图标和名称，在工具栏、列表和按钮内继承字号与颜色。
-class IosLabel extends StatelessWidget {
-  /// 图标从阅读起始侧排列。自定义标题或纯图标模式请提供 [semanticLabel]。
-  const IosLabel({
-    super.key,
-    required this.title,
-    required this.icon,
-    this.style = .titleAndIcon,
-    this.spacing = 7,
-    this.semanticLabel,
-  }) : assert(spacing >= 0);
+///
+/// 图标从阅读起始侧排列。自定义标题或纯图标模式请提供 [semanticLabel]。
+class const IosLabel({
+  super.key,
 
   /// 文字或自定义标题。
-  final Object title;
+  required final Object title,
 
   /// 图标。
-  final Widget icon;
+  required final Widget icon,
 
   /// 图文排列方式和间距。
-  final IosLabelStyle style;
-  final double spacing;
+  final IosLabelStyle style = .titleAndIcon,
+  final double spacing = 7,
 
   /// 显式读屏名称。
-  final String? semanticLabel;
+  final String? semanticLabel,
+}) extends StatelessWidget {
+  this : assert(spacing >= 0);
 
   @override
   Widget build(BuildContext context) {

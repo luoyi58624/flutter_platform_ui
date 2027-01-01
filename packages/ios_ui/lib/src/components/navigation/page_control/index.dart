@@ -152,57 +152,46 @@ class _PageViewState extends State<IosPageView> {
 }
 
 /// 受控的页码指示器。可点击、按住拖选、用方向键或读屏调节，松手后才切页。
-class IosPageControl extends StatefulWidget {
-  /// 零页不占空间。页数较多时仅显示当前页附近的圆点，边缘小圆点表示还有更多。
-  const IosPageControl({
-    super.key,
-    required this.numberOfPages,
-    this.currentPage = 0,
-    this.progress,
-    this.onPageChanged,
-    this.hidesForSinglePage = true,
-    this.maxVisibleDots = 7,
-    this.backgroundStyle = .automatic,
-    this.activeColor,
-    this.inactiveColor,
-    this.semanticLabel,
-    this.pageLabel,
-    this.focusNode,
-  }) : assert(numberOfPages >= 0),
-       assert(maxVisibleDots >= 3);
+///
+/// 零页不占空间。页数较多时仅显示当前页附近的圆点，边缘小圆点表示还有更多。
+class const IosPageControl({
+  super.key,
 
   /// 页面总数。
-  final int numberOfPages;
+  required final int numberOfPages,
 
   /// 当前页，从 0 开始。删除页面后超出范围的页码只在显示时修正。
-  final int currentPage;
+  final int currentPage = 0,
 
   /// 可选的分数页码，用于翻页途中在相邻圆点之间过渡，不改变提交的页码。
-  final double? progress;
+  final double? progress,
 
   /// 用户确认不同页码后通知。未传入时只读。
-  final ValueChanged<int>? onPageChanged;
+  final ValueChanged<int>? onPageChanged,
 
   /// 只有一页时隐藏控件。
-  final bool hidesForSinglePage;
+  final bool hidesForSinglePage = true,
 
   /// 最多同时绘制几个圆点，默认 7。实际空间较小时还会继续减少。
-  final int maxVisibleDots;
+  final int maxVisibleDots = 7,
 
   /// 在滑动时、始终或从不显示底板。
-  final IosPageControlBackgroundStyle backgroundStyle;
+  final IosPageControlBackgroundStyle backgroundStyle = .automatic,
 
   /// 当前圆点和其他圆点的颜色。
-  final Color? activeColor, inactiveColor;
+  final Color? activeColor,
+  final Color? inactiveColor,
 
   /// 读屏控件名称。
-  final String? semanticLabel;
+  final String? semanticLabel,
 
   /// 自定义读数。参数是从 0 开始的页码与总页数。
-  final String Function(int index, int total)? pageLabel;
+  final String Function(int index, int total)? pageLabel,
 
   /// 键盘焦点由调用方持有。
-  final FocusNode? focusNode;
+  final FocusNode? focusNode,
+}) extends StatefulWidget {
+  this : assert(numberOfPages >= 0), assert(maxVisibleDots >= 3);
 
   @override
   State<IosPageControl> createState() => _ControlState();

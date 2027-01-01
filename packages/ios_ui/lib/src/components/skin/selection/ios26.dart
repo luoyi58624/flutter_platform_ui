@@ -19,12 +19,8 @@ extension on _Jump {
 }
 
 /// 位移与玻璃的抬升分别承接速度。松手可以立即提交操作，无需等待镜面落地。
-class _GlassMotion extends StatefulWidget {
-  const _GlassMotion({required this.plate, required this.paint});
-
-  final _Plate? plate;
-  final Widget Function(_Plate, Rect, double) paint;
-
+class const _GlassMotion({required final _Plate? plate, required final Widget Function(_Plate, Rect, double) paint})
+    extends StatefulWidget {
   @override
   State<_GlassMotion> createState() => _GlassMotionState();
 }

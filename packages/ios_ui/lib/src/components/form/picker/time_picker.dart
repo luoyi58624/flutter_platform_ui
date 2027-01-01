@@ -1,24 +1,20 @@
 part of 'index.dart';
 
 /// 时钟和计时器共用的读屏名称、固定单位与半日标识。
+///
+/// 12 小时制使用 [am] 与 [pm]，24 小时制不显示半日列。
 @immutable
-class IosTimePickerLabels {
-  /// 12 小时制使用 [am] 与 [pm]，24 小时制不显示半日列。
-  const IosTimePickerLabels({
-    this.hour = '时',
-    this.minute = '分',
-    this.second = '秒',
-    this.period = '时段',
-    this.am = '上午',
-    this.pm = '下午',
-  });
-
+class const IosTimePickerLabels({
   /// 时、分、秒三列的本地化名称。
-  final String hour, minute, second;
+  final String hour = '时',
+  final String minute = '分',
+  final String second = '秒',
 
   /// 时段、上午和下午。
-  final String period, am, pm;
-}
+  final String period = '时段',
+  final String am = '上午',
+  final String pm = '下午',
+});
 
 /// 确认式时间字段的滚轮直接读取基础步长和草稿，不创建另一个模型。
 class IosTimePickerState extends TimePickerState with IosPickerSheet<Duration> {
@@ -51,27 +47,40 @@ class IosTimePickerState extends TimePickerState with IosPickerSheet<Duration> {
 }
 
 /// 一天之内的时间，使用距零点的 Duration 表达。支持时段、秒列和有效范围。
-class IosTimePicker extends ModelValue<Duration> {
-  /// 未提供初值时从第一个合法刻度开始，分钟与秒间隔需整除 60。
-  IosTimePicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    this.minimumTime,
-    this.maximumTime,
-    this.use24hFormat = true,
-    this.showSeconds = false,
-    this.minuteInterval = 1,
-    this.secondInterval = 1,
-    this.disabled = false,
-    this.autofocus = false,
-    this.itemExtent = 36,
-    this.visibleItemCount = 5,
-    this.labels = const .new(),
-    this.style,
-  }) : assert(itemExtent > 0 && itemExtent < double.infinity),
-       assert(visibleItemCount > 0 && visibleItemCount.isOdd) {
+///
+/// 未提供初值时从第一个合法刻度开始，分钟与秒间隔需整除 60。
+class IosTimePicker({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+
+  /// 包含两端的可选时间，不能跨越零点。
+  final Duration? minimumTime,
+  final Duration? maximumTime,
+
+  /// 使用 24 小时制，或增加秒列。
+  final bool use24hFormat = true,
+  final bool showSeconds = false,
+
+  /// 从零开始的分钟和秒步长。
+  final int minuteInterval = 1,
+  final int secondInterval = 1,
+
+  /// 禁止修改，或首次挂载时聚焦首列。
+  final bool disabled = false,
+  final bool autofocus = false,
+
+  /// 每行最小高度与可见的奇数行数。
+  final double itemExtent = 36,
+  final int visibleItemCount = 5,
+
+  /// 本地化列名称与整体样式。
+  final IosTimePickerLabels labels = const .new(),
+  final Style? style,
+}) extends ModelValue<Duration> {
+  this
+    : assert(itemExtent > 0 && itemExtent < double.infinity), assert(visibleItemCount > 0 && visibleItemCount.isOdd) {
     _Clock.validate(minuteInterval, secondInterval);
     const day = Duration(days: 1);
     final first = minimumTime ?? Duration.zero;
@@ -80,26 +89,6 @@ class IosTimePicker extends ModelValue<Duration> {
       throw ArgumentError('当天时间范围内必须存在可选的刻度。');
     }
   }
-
-  /// 包含两端的可选时间，不能跨越零点。
-  final Duration? minimumTime, maximumTime;
-
-  /// 使用 24 小时制，或增加秒列。
-  final bool use24hFormat, showSeconds;
-
-  /// 从零开始的分钟和秒步长。
-  final int minuteInterval, secondInterval;
-
-  /// 禁止修改，或首次挂载时聚焦首列。
-  final bool disabled, autofocus;
-
-  /// 每行最小高度与可见的奇数行数。
-  final double itemExtent;
-  final int visibleItemCount;
-
-  /// 本地化列名称与整体样式。
-  final IosTimePickerLabels labels;
-  final Style? style;
 
   TimePicker get _picker => .new(
     min: minimumTime,
@@ -150,42 +139,36 @@ enum IosTimerPickerMode {
 }
 
 /// 选择一段小于 24 小时的时长，不涉及日期、时区或倒计时任务。
-class IosTimerPicker extends ModelValue<Duration> {
-  /// 隐藏的单位归零。初值超界时只修正显示，用户操作后再提交。
-  IosTimerPicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    this.mode = .hms,
-    this.minuteInterval = 1,
-    this.secondInterval = 1,
-    this.disabled = false,
-    this.autofocus = false,
-    this.showUnits = true,
-    this.labels = const .new(),
-    this.itemExtent = 36,
-    this.visibleItemCount = 5,
-    this.style,
-  }) : assert(itemExtent > 0 && itemExtent < double.infinity),
-       assert(visibleItemCount > 0 && visibleItemCount.isOdd) {
-    _Clock.validate(minuteInterval, secondInterval);
-  }
+///
+/// 隐藏的单位归零。初值超界时只修正显示，用户操作后再提交。
+class IosTimerPicker({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
 
   /// 可见的单位。
-  final IosTimerPickerMode mode;
+  final IosTimerPickerMode mode = .hms,
 
   /// 分钟与秒步长，须整除 60。
-  final int minuteInterval, secondInterval;
+  final int minuteInterval = 1,
+  final int secondInterval = 1,
 
   /// 禁用、自动聚焦与是否在滚轮旁显示固定单位。
-  final bool disabled, autofocus, showUnits;
+  final bool disabled = false,
+  final bool autofocus = false,
+  final bool showUnits = true,
 
   /// 单位名称、行高、可见行数和样式。
-  final IosTimePickerLabels labels;
-  final double itemExtent;
-  final int visibleItemCount;
-  final Style? style;
+  final IosTimePickerLabels labels = const .new(),
+  final double itemExtent = 36,
+  final int visibleItemCount = 5,
+  final Style? style,
+}) extends ModelValue<Duration> {
+  this
+    : assert(itemExtent > 0 && itemExtent < double.infinity), assert(visibleItemCount > 0 && visibleItemCount.isOdd) {
+    _Clock.validate(minuteInterval, secondInterval);
+  }
 
   @override
   State<IosTimerPicker> createState() => _TimerPickerState();
@@ -226,23 +209,16 @@ class _TimerPickerState extends State<IosTimerPicker>
 typedef _ClockReading = ({TimePicker picker, Duration time});
 
 /// 列范围统一交给基础 TimePicker 解析，切换半日和多列同时停稳时重新读取最新值。
-class _Clock {
-  const _Clock({
-    required this.source,
-    required this.onChanged,
-    required this.disabled,
-    required this.autofocus,
-    required this.labels,
-    this.hideHours = false,
-    this.units = false,
-    this.use24hFormat = true,
-  });
-
-  final _ClockReading Function() source;
-  final ValueChanged<Duration> onChanged;
-  final bool disabled, autofocus, hideHours, units, use24hFormat;
-  final IosTimePickerLabels labels;
-
+class const _Clock({
+  required final _ClockReading Function() source,
+  required final ValueChanged<Duration> onChanged,
+  required final bool disabled,
+  required final bool autofocus,
+  required final IosTimePickerLabels labels,
+  final bool hideHours = false,
+  final bool units = false,
+  final bool use24hFormat = true,
+}) {
   static void validate(int minutes, int seconds) {
     if (minutes <= 0 || 60 % minutes != 0) throw ArgumentError.value(minutes, 'minuteInterval');
     if (seconds <= 0 || 60 % seconds != 0) throw ArgumentError.value(seconds, 'secondInterval');

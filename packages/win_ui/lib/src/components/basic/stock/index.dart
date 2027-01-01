@@ -57,10 +57,7 @@ class const WinStockIcon(final WinStockSymbol symbol, {super.key, final double s
   }
 }
 
-class _StockPainter extends CustomPainter {
-  const _StockPainter(this.symbol);
-  final WinStockSymbol symbol;
-
+class const _StockPainter(final WinStockSymbol symbol) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
@@ -104,10 +101,7 @@ class _StockPainter extends CustomPainter {
 }
 
 /// 所有路径使用 32×32 坐标；16px 列表图形省去装饰线，并确保轮廓和高光不会缩成灰边。
-class _StockInk {
-  _StockInk(this.c, this.small);
-  final Canvas c;
-  final bool small;
+class _StockInk(final Canvas c, final bool small) {
   final _brush = Paint();
   final _pen = Paint()..style = PaintingStyle.stroke;
 

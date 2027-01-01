@@ -5,37 +5,32 @@ part of 'index.dart';
 /// [initialRuns] 按起点升序、不重叠，仅首次载入；未覆盖的文字使用编辑器默认样式。
 /// 文字、选区、输入法和撤销栈沿用 [WinTextEditor]，剪贴板按纯文本读写。
 /// 格式与正文分别通过 [WinRichEditBoxState.runs] 和 [WinRichEditBoxState.text] 保存。
-class WinRichEditBox extends WinTextEditor {
-  const WinRichEditBox({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.style,
-    super.caretStyle,
-    super.autofocus,
-    super.focusNode,
-    super.readOnly,
-    super.disabled,
-    super.onFocus,
-    super.onBlur,
-    super.onKeyEvent,
-    super.inputFormatters,
-    super.inputConfiguration,
-    super.maxLength,
-    super.tapRegionGroupId,
-    super.placeholder,
-    super.wordWrap = true,
-    super.fixedScrollbars = false,
-    this.initialRuns = const [],
-    this.onFormattingChanged,
-  });
-
-  final List<WinTextRun> initialRuns;
+class const WinRichEditBox({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+  super.style,
+  super.caretStyle,
+  super.autofocus,
+  super.focusNode,
+  super.readOnly,
+  super.disabled,
+  super.onFocus,
+  super.onBlur,
+  super.onKeyEvent,
+  super.inputFormatters,
+  super.inputConfiguration,
+  super.maxLength,
+  super.tapRegionGroupId,
+  super.placeholder,
+  super.wordWrap = true,
+  super.fixedScrollbars = false,
+  final List<WinTextRun> initialRuns = const [],
 
   /// 选区、历史或格式变动后于帧尾通知一次，便于工具栏读取当前格式和撤销状态。
-  final VoidCallback? onFormattingChanged;
-
+  final VoidCallback? onFormattingChanged,
+}) extends WinTextEditor {
   @override
   WinRichEditBoxState createState() => WinRichEditBoxState();
 }

@@ -1,18 +1,12 @@
 part of '../menu.dart';
 
 /// 定宽时只测量快捷键列，自适应时再测量标题。图标与间距使用行内已知的固定宽度。
-class _MenuLayout extends SingleChildRenderObjectWidget {
-  const _MenuLayout({
-    required this.fillWidth,
-    required this.minShortcutWidth,
-    required this.pixelRatio,
-    required super.child,
-  });
-
-  final bool fillWidth;
-  final double minShortcutWidth;
-  final double pixelRatio;
-
+class const _MenuLayout({
+  required final bool fillWidth,
+  required final double minShortcutWidth,
+  required final double pixelRatio,
+  required super.child,
+}) extends SingleChildRenderObjectWidget {
   @override
   _RenderMenuLayout createRenderObject(BuildContext context) => .new(fillWidth, minShortcutWidth, pixelRatio);
 
@@ -101,12 +95,8 @@ class _RenderMenuLayout extends RenderProxyBox {
 /// 返回首行隐藏快捷键时保留原子树，但不参与当前面板测宽。
 enum _MenuColumn { title, pairedTitle, shortcut, hiddenShortcut }
 
-class _MenuCell extends SingleChildRenderObjectWidget {
-  const _MenuCell({super.key, this.column = .title, this.fixed = 0, required super.child});
-
-  final _MenuColumn column;
-  final double fixed;
-
+class const _MenuCell({super.key, final _MenuColumn column = .title, final double fixed = 0, required super.child})
+    extends SingleChildRenderObjectWidget {
   @override
   _RenderMenuCell createRenderObject(BuildContext context) => _RenderMenuCell(column, fixed);
 

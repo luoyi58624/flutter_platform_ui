@@ -31,48 +31,37 @@ class const MenuBarItemState({
 
 /// 横向命令菜单栏。每组使用既有 Menu 的层级、快捷键和平台行为，根项只处理横向导航。
 /// 单个 Tab 入口，左右/Home/End 移焦，Enter/空格/上下键展开；打开后悬停切换菜单。
-class MenuBar extends StatefulWidget {
-  const MenuBar({
-    super.key,
-    required this.items,
-    this.disabled = false,
-    this.autofocus = false,
-    this.style,
-    this.itemStyle,
-    this.menuStyle,
-    this.itemKey,
-    this.viewportPadding = const EdgeInsets.all(8),
-    this.hoverIntent = Menu.defaultHoverIntent,
-    this.transition,
-  });
+class const MenuBar({
+  super.key,
 
   /// 顶层普通命令或分支，分组和分隔线会被忽略。
-  final List<MenuItem> items;
+  required final List<MenuItem> items,
 
   /// 整体禁用时关闭所有子面板，并停止处理命令快捷键。
-  final bool disabled;
+  final bool disabled = false,
 
   /// 初次挂载时将焦点放到首个可用项。
-  final bool autofocus;
+  final bool autofocus = false,
 
   /// 菜单栏自身的布局和各顶层项共享的外观。
-  final Style? style, itemStyle;
+  final Style? style,
+  final Style? itemStyle,
 
   /// 子面板共享样式，分支的 [MenuItem.submenuStyle] 可再按字段覆盖。
-  final MenuStyle? menuStyle;
+  final MenuStyle? menuStyle,
 
   /// 默认用 title（无标题时用数据对象）保持重排身份；标题重复或动态本地化时应提供稳定业务键。
-  final Object Function(MenuItem item)? itemKey;
+  final Object Function(MenuItem item)? itemKey,
 
   /// 弹出面板到视口边缘的最小距离。
-  final EdgeInsets viewportPadding;
+  final EdgeInsets viewportPadding = const EdgeInsets.all(8),
 
   /// 级联菜单的悬停设备和展开、收起延时。
-  final HoverIntent hoverIntent;
+  final HoverIntent hoverIntent = Menu.defaultHoverIntent,
 
   /// 顶级分支面板的进退场动画，默认无过渡。
-  final PopupTransition? transition;
-
+  final PopupTransition? transition,
+}) extends StatefulWidget {
   /// 仅在没有单项、共享或祖先样式时构建顶层行的默认外观。
   Style buildItemStyle(BuildContext context, MenuBarItemState item) => item._defaultStyle;
 

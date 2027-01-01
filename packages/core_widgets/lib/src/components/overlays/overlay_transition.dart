@@ -2,19 +2,20 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show internal;
 
 /// 路由和提示服务使用的进退场动画；未接入服务的动画登记时直接显示终态。
-class OverlayTransition extends StatefulWidget {
-  /// 时长与曲线由品牌决定，builder 按进度构建外观。
-  const OverlayTransition({super.key, required this.duration, this.reverseDuration, required this.builder});
+///
+/// 时长与曲线由品牌决定，builder 按进度构建外观。
+class const OverlayTransition({
+  super.key,
 
   /// 进场时长。
-  final Duration duration;
+  required final Duration duration,
 
   /// 退场时长，省略时与进场相同。
-  final Duration? reverseDuration;
+  final Duration? reverseDuration,
 
   /// 按 0 到 1 的进度构建外观；拿到的是控制器本身，跟手拖动等交互可直接改写进度。
-  final Widget Function(BuildContext context, AnimationController animation) builder;
-
+  required final Widget Function(BuildContext context, AnimationController animation) builder,
+}) extends StatefulWidget {
   @override
   State<OverlayTransition> createState() => _OverlayTransitionState();
 }
@@ -89,11 +90,7 @@ final class OverlayTransitions {
   ]);
 }
 
-class _Scope extends InheritedWidget {
-  const _Scope({required this.transitions, required super.child});
-
-  final OverlayTransitions transitions;
-
+class const _Scope({required final OverlayTransitions transitions, required super.child}) extends InheritedWidget {
   @override
   bool updateShouldNotify(_Scope oldWidget) => !identical(transitions, oldWidget.transitions);
 }

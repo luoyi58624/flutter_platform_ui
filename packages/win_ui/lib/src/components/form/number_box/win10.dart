@@ -25,13 +25,7 @@ const _classicSteps = core.Style(
 );
 
 /// 桌面步进键的实心小三角只有 3 或 5 行物理像素，避免缩放空心图标时出现灰边。
-class _SpinArrow extends CustomPainter {
-  const _SpinArrow(this.up, this.rows, this.color);
-
-  final bool up;
-  final int rows;
-  final Color color;
-
+class const _SpinArrow(final bool up, final int rows, final Color color) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final pixel = size.height / rows;

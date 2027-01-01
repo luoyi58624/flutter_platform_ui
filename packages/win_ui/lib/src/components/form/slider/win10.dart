@@ -17,13 +17,7 @@ class const _Thumb(final Color tone, final bool vertical) extends CustomPainter 
 
 /// Win32 的滑块游标有两套物理大小，轨道厚度则随 DPI 连续变化。
 /// 游标由基础 Slider 定位，绘制不再按 value 自行换算（包括 RTL、步进和拖动预览）。
-class _TrackBar extends CustomPainter {
-  _TrackBar(this.dpr, this.vertical, this.dark, {this.thumb});
-
-  final double dpr;
-  final bool vertical, dark;
-  final Color? thumb;
-
+class _TrackBar(final double dpr, final bool vertical, final bool dark, {final Color? thumb}) extends CustomPainter {
   static final _small = _pointer(11, 19, 5);
   static final _large = _pointer(15, 28, 6.75);
 

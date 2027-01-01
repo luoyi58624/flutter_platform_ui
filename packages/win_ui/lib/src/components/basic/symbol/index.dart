@@ -153,11 +153,7 @@ class const WinIcon(
 }
 
 /// 坐标正好落在半像素上的水平和垂直笔画在 100% 缩放时保持锐利。
-class _SymbolPainter extends CustomPainter {
-  const _SymbolPainter(this.symbol, this.color);
-  final WinSymbol symbol;
-  final Color color;
-
+class const _SymbolPainter(final WinSymbol symbol, final Color color) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final d = size.shortestSide;
