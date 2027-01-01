@@ -67,3 +67,4 @@
 - Picker 不再同时接受 `labelStyle / itemStyle` 和同名 token；统一使用 `Tokens.picker`。iOS 内嵌时钟、日期和时长滚轮的行高、选中带、时制与时间文案读取现有 `IosPickerThemeData`，时刻和时长共用一个表单 State，时长不显示 AM/PM。正文、示例和调用点已同步。
 - Windows 多列单选与横向选择栏直接共用一层状态，去掉转发用的 Widget 和每行额外的分组订阅。仍由公共 RadioGroup 负责表单、互斥、键盘和增量刷新。
 - Button 已有的 `flat / outline / text` 在 Windows 区分实色、描边、文字，语义色不再只认 primary，普通 Win7 按钮仍走 Aero。iOS 描边按平台预设，文字和描边不再加载 iOS 26 玻璃。未变更公共 Button 声明和默认版。
+- 按钮组取消 `inheritTheme` 和外层 `semantics`，选择栏的 tabBar 角色交由 Tabs 自己声明。只有单选保留页签、导航实际使用的自绘行；多选数量下限使用 min。默认、Android、Windows 统一由原有 RenderFlex 绘制共用边，平台只给边框样式；删除 Android 为每条接缝创建的 Stack、定位和 Div，不修改波纹扩展。

@@ -11,7 +11,7 @@ part 'ios26.dart';
 
 /// 横向单选组沿用 iOS 分段滑选。多选和竖排各自显示选中背景。
 class IosButtonGroupState<D> extends ButtonGroupState<D> {
-  bool get _sliding => widget.inheritTheme && widget.mode == .single && widget.axis == .horizontal;
+  bool get _sliding => widget.itemBuilder == null && widget.mode == .single && widget.axis == .horizontal;
 
   @override
   Style buildDefaultStyle() {

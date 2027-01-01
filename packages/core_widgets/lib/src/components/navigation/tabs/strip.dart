@@ -14,12 +14,12 @@ extension _TabsStrip<T> on TabsState<T> {
             equalWidth && constraints.hasBoundedWidth && constraints.maxWidth >= widget.tabs.length * minTabWidth;
         final indicator = active == null ? null : buildIndicator(context, active);
         final animated = indicator != null || widget.controller != null;
-        final group = SizedBox(
-          width: wide ? math.min(constraints.maxWidth, widget.tabs.length * _maxTabWidth) : null,
+        // tabBar 的直接语义子节点必须是 tab，不能把滚动视口包含进来。
+        final group = Div(
+          semantics: const .new(container: true, explicitChildNodes: true, role: .tabBar),
+          style: wide ? .new(width: math.min(constraints.maxWidth, widget.tabs.length * _maxTabWidth)) : null,
           child: ButtonGroup<T?>.single(
             mandatory: true,
-            inheritTheme: false,
-            semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
             block: wide,
             modelValue: _stripModel,
             disabled: widget.disabled,

@@ -8,10 +8,12 @@ import '../../../support/el_test_app.dart';
 
 void main() {
   Finder row(String label) => find.byWidgetPredicate((w) => w is Div && w.focusNode != null && w.child == label);
-  Widget host(Widget child, {TextDirection direction = .ltr}) => ElTestApp(
-    home: Directionality(
-      textDirection: direction,
-      child: Center(child: child),
+  Widget host(Widget child, {TextDirection direction = .ltr}) => App(
+    child: ElTestApp(
+      home: Directionality(
+        textDirection: direction,
+        child: Center(child: child),
+      ),
     ),
   );
   final items = [
@@ -103,6 +105,7 @@ void main() {
         await tester.pumpWidget(
           host(
             ButtonGroup<int>(
+              itemStyle: const .new(padding: .zero, minWidth: 0, minHeight: 0),
               onChanged: (_) => calls++,
               axis: axis,
               block: block,
@@ -143,6 +146,7 @@ void main() {
       await tester.pumpWidget(
         host(
           ButtonGroup<int>(
+            itemStyle: const .new(padding: .zero, minWidth: 0, minHeight: 0),
             axis: axis,
             block: block,
             children: [
@@ -370,6 +374,7 @@ void main() {
       SizedBox(
         width: width,
         child: ButtonGroup<int>(
+          itemStyle: const .new(padding: .zero, minWidth: 0, minHeight: 0),
           itemStyleBuilder: (_, index) => index == 0 ? const .new(width: 40) : null,
           autofocus: true,
           children: [

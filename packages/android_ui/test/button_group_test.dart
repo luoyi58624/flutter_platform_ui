@@ -2,28 +2,40 @@ import 'dart:ui' as ui;
 
 import 'package:android_ui/src/core.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary, RenderObject, RenderFlex;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
 import 'support/host.dart';
 
+/// 只记录 Flex 自己画的共用边，排除按钮底色和波纹。
+class _GroupPaint(super.canvas) extends TestRecordingPaintingContext {
+  @override
+  void paintChild(RenderObject child, Offset offset) {}
+}
+
+class _Seams extends TestRecordingCanvas {
+  final edges = <(Rect, Color)>[];
+  @override
+  void drawRect(Rect rect, Paint paint) => edges.add((rect, paint.color));
+}
+
 void main() {
   Finder row(Object child) => find.byWidgetPredicate((w) => w is Div && w.focusNode != null && w.child == child);
-  final lines = find.descendant(
-    of: find.byWidgetPredicate((w) => w is ButtonGroup),
-    matching: find.byWidgetPredicate((widget) {
-      // 波纹也会穿透，但分隔线直接包住一块纯色叶子。
-      if (widget case IgnorePointer(ignoring: true, child: Div(child: null, :final style))) {
-        return style?.bgColor != null;
-      }
-      return false;
-    }),
-  );
-  List<Color> seams(WidgetTester tester) => [
-    for (final line in tester.widgetList<IgnorePointer>(lines)) (line.child! as Div).style!.bgColor!,
-  ];
+  List<(Rect, Color)> lines(WidgetTester tester) {
+    final flex = find
+        .descendant(
+          of: find.byWidgetPredicate((w) => w is ButtonGroup),
+          matching: find.byWidgetPredicate((w) => w is Flex),
+        )
+        .first;
+    final canvas = _Seams();
+    tester.renderObject<RenderFlex>(flex).paint(_GroupPaint(canvas), .zero);
+    return canvas.edges;
+  }
+
+  List<Color> seams(WidgetTester tester) => [for (final line in lines(tester)) line.$2];
 
   testWidgets('同一份按钮主题决定组内排版、首尾圆角、外框和共用边', (tester) async {
     const ink = Color(0xff914025);
@@ -65,7 +77,7 @@ void main() {
     expect(first.borderRadius, const BorderRadius.horizontal(left: .circular(12)));
     expect(tester.widget<Div>(row('B')).style!.borderRadius, BorderRadius.zero);
     expect(first.border!.borderTop.borderWidth, 3);
-    expect(tester.getSize(lines.first).width, 3);
+    expect(lines(tester).first.$1.width, 3);
     expect(seams(tester), [ink, ink]);
   });
 
@@ -148,7 +160,7 @@ void main() {
     expect(focus.hasPrimaryFocus, isTrue);
     expect(tester.getSize(row('Item 1')).height, 56);
     expect(tester.getSize(row('Item 2')).height, 56);
-    expect(tester.getSize(lines.first).height, 54);
+    expect(lines(tester).first.$1.height, 56);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
     await tester.pump();

@@ -32,10 +32,8 @@ class ButtonGroup<D> extends ModelValue<D> {
     this.style,
     this.itemStyle,
     this.itemStyleBuilder,
-    this.itemBuilder,
-    this.semantics,
-    this.inheritTheme = true,
-  }) : mode = null,
+  }) : itemBuilder = null,
+       mode = null,
        mandatory = false,
        min = null,
        max = null;
@@ -56,8 +54,6 @@ class ButtonGroup<D> extends ModelValue<D> {
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
-    this.semantics,
-    this.inheritTheme = true,
   }) : mode = .single,
        min = null,
        max = null;
@@ -69,7 +65,6 @@ class ButtonGroup<D> extends ModelValue<D> {
     super.modelValue,
     super.onChanged,
     required this.children,
-    this.mandatory = false,
     this.min,
     this.max,
     this.axis = .horizontal,
@@ -79,10 +74,9 @@ class ButtonGroup<D> extends ModelValue<D> {
     this.style,
     this.itemStyle,
     this.itemStyleBuilder,
-    this.itemBuilder,
-    this.semantics,
-    this.inheritTheme = true,
-  }) : mode = .multi,
+  }) : itemBuilder = null,
+       mandatory = false,
+       mode = .multi,
        assert(min == null || min >= 0),
        assert(max == null || max >= 0),
        assert(min == null || max == null || min <= max);
@@ -93,7 +87,7 @@ class ButtonGroup<D> extends ModelValue<D> {
   /// null 表示命令组，其余模式使用 [ModelValue] 绑定选中值。
   final ModelValueType? mode;
 
-  /// 用户不能取消最后一个已选项。
+  /// 单选禁止再次点击取消。多选的最小选择数使用 [min]。
   final bool mandatory;
 
   /// 多选的用户交互下限和上限。
@@ -120,14 +114,8 @@ class ButtonGroup<D> extends ModelValue<D> {
   /// 按索引自定义一项的完整样式。返回 null 时使用共享样式。
   final Style? Function(BuildContext context, int index)? itemStyleBuilder;
 
-  /// 页签和导航可以复用已有焦点、事件和语义，自己构建行。
+  /// 单选页签和导航通过此槽复用焦点和激活，接管整行外观，不再套用平台按钮装饰。
   final Widget Function(BuildContext context, int index, Div button)? itemBuilder;
-
-  /// 默认保留各项独立的语义节点；页签可指定标签栏角色。
-  final Semantics? semantics;
-
-  /// 页签等只复用交互的控件可以关闭按钮主题和平台装饰。
-  final bool inheritTheme;
 
   @override
   // ignore: no_logic_in_create_state

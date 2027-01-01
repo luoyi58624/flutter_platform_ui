@@ -70,7 +70,6 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
       case .multi:
         final current = _selection;
         final selected = current.contains(id);
-        if (selected && widget.mandatory && current.length == 1) return;
         // 从原集合复制，保留泛型实参；选项本身也可以是集合。
         if (current is Set<Object?>) {
           final next = current.toSet();
@@ -160,17 +159,13 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     final key = event.logicalKey;
     final horizontal = widget.axis == .horizontal;
     final rtl = Directionality.of(context) == .rtl;
-    final step = horizontal
-        ? key == LogicalKeyboardKey.arrowRight
-              ? (rtl ? -1 : 1)
-              : key == LogicalKeyboardKey.arrowLeft
-              ? (rtl ? 1 : -1)
-              : 0
-        : key == LogicalKeyboardKey.arrowDown
-        ? 1
-        : key == LogicalKeyboardKey.arrowUp
-        ? -1
-        : 0;
+    final step = switch (key) {
+      LogicalKeyboardKey.arrowRight when horizontal => rtl ? -1 : 1,
+      LogicalKeyboardKey.arrowLeft when horizontal => rtl ? 1 : -1,
+      LogicalKeyboardKey.arrowDown when !horizontal => 1,
+      LogicalKeyboardKey.arrowUp when !horizontal => -1,
+      _ => 0,
+    };
     if (step == 0 && key != LogicalKeyboardKey.home && key != LogicalKeyboardKey.end) return;
     final enabled = _indices.values.where((i) => !isDisabled(i)).toList();
     if (enabled.isEmpty || !_indices.containsKey(id)) return;
@@ -246,17 +241,13 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
       if (current != null) activateItem(current);
     }
 
-    var defaults = widget.inheritTheme ? buildButtonStyle(index) : const Style();
-    final local = widget.itemStyle;
-    if (local?.width != null) defaults = defaults.copyWith(minWidth: null);
-    if (local?.height != null) defaults = defaults.copyWith(minHeight: null);
     final button = Div(
       key: ValueKey(id),
       focusNode: node,
       autofocus: widget.autofocus && index == _entry,
       selected: isSelected(index),
       disabled: isDisabled(index),
-      style: widget.itemStyleBuilder?.call(context, index) ?? defaults.merge(local),
+      style: _itemStyle(index),
       event: Button.wrapEvent(
         event: Event(onKeyDown: (e) => _key(e, id), onFocus: (_) => _focused(id)),
         onTap: (_) => activate(),
@@ -267,20 +258,64 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     return widget.itemBuilder?.call(context, index, button) ?? button;
   }
 
-  /// 第 i 条分隔线取第 i 或 i + 1 项的实时描边。返回 null 的位置不画线。
-  @protected
-  List<int?>? buildDividerOwners(List<Widget> buttons) => null;
+  final _edges = <int, BorderSide>{};
+
+  /// 平台只决定四边的颜色和宽度。每项保留外侧边及对应的圆角，内侧共用边不占布局空间。
+  Style? _itemStyle(int index) {
+    final override = widget.itemStyleBuilder?.call(context, index);
+    if (override != null) return override;
+    final local = widget.itemStyle;
+    if (widget.itemBuilder != null) return local;
+    var defaults = buildButtonStyle(index);
+    if (local?.width != null) defaults = defaults.copyWith(minWidth: null);
+    if (local?.height != null) defaults = defaults.copyWith(minHeight: null);
+    final border = defaults.border;
+    if (border == null || !border.isUniform || local?.border != null) return defaults.merge(local);
+
+    final side = border.borderTop;
+    if (side.resolveWidth() > 0) _edges[index] = side;
+    final direction = Directionality.of(context);
+    final horizontal = widget.axis == .horizontal;
+    final first = index == 0, last = index == widget.children.length - 1;
+    final top = horizontal || first, bottom = horizontal || last;
+    final left = !horizontal || (direction == .rtl ? last : first);
+    final right = !horizontal || (direction == .rtl ? first : last);
+    final radius = style.borderRadius?.resolve(direction) ?? BorderRadius.zero;
+    return defaults
+        .copyWith(
+          border: Border.only(
+            borderTop: top ? side : .none,
+            borderBottom: bottom ? side : .none,
+            borderLeft: left ? side : .none,
+            borderRight: right ? side : .none,
+          ),
+          borderRadius: BorderRadius.only(
+            topLeft: top && left ? radius.topLeft : .zero,
+            topRight: top && right ? radius.topRight : .zero,
+            bottomLeft: bottom && left ? radius.bottomLeft : .zero,
+            bottomRight: bottom && right ? radius.bottomRight : .zero,
+          ),
+        )
+        .merge(local);
+  }
+
+  /// 优先跟随选中项，否则取可用一侧。无框或自绘项不强加分隔线。
+  _Seam? _seam(int i) {
+    final a = _edges[i], b = _edges[i + 1];
+    if (a == null || b == null) return null;
+    return isSelected(i) || !isSelected(i + 1) && isDisabled(i + 1) ? (i, a) : (i + 1, b);
+  }
 
   /// 保留公共排列和焦点顺序。平台可为整排按钮附加滑选反馈。
   @protected
   Widget buildButtons() {
+    if (widget.children.isEmpty) return const SizedBox.shrink();
+    _edges.clear();
     final buttons = List<Widget>.generate(widget.children.length, buildButton);
-    final owners = widget.inheritTheme && buttons.length > 1 ? buildDividerOwners(buttons) : null;
-    assert(owners == null || owners.length == buttons.length - 1);
+    final owners = _edges.isEmpty ? null : List<_Seam?>.generate(buttons.length - 1, _seam);
     return LayoutBuilder(
       builder: (_, constraints) {
         final fill = widget.block && constraints.hasBoundedWidth;
-        if (widget.children.isEmpty) return const SizedBox.shrink();
         final expand = fill && widget.axis == .horizontal;
         return SizedBox(
           width: fill ? constraints.maxWidth : null,
@@ -306,23 +341,26 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
   @override
   Widget build(BuildContext context) {
     _entry = _focusEntry();
-    if (widget.inheritTheme) _themeData = StyleContext(context).getVar<ButtonThemeData>(Tokens.button)!;
-    final defaults = widget.inheritTheme ? buildDefaultStyle() : const Style();
+    if (widget.itemBuilder == null) _themeData = StyleContext(context).getVar<ButtonThemeData>(Tokens.button)!;
+    final defaults = widget.itemBuilder == null ? buildDefaultStyle() : const Style();
     _style = defaults.merge(widget.style).resolveEnvironment(context);
     return Div(
       style: style,
-      semantics: widget.semantics ?? const Semantics(container: true, explicitChildNodes: true),
+      semantics: widget.itemBuilder == null ? const .new(container: true, explicitChildNodes: true) : null,
       child: buildButtons(),
     );
   }
 }
+
+/// 绘制时可直接读取按钮正在过渡的描边；有平台装饰层时使用该项声明的边。
+typedef _Seam = (int, BorderSide);
 
 /// 由同一个 Flex 对齐按钮和绘制共用边，分隔线不占布局空间。
 class const _GroupFlex({
   required super.direction,
   required super.mainAxisSize,
   required super.children,
-  final List<int?>? dividerOwners,
+  final List<_Seam?>? dividerOwners,
 }) extends Flex {
   @override
   _RenderGroupFlex createRenderObject(BuildContext context) => _RenderGroupFlex(
@@ -341,8 +379,8 @@ class const _GroupFlex({
 class _RenderGroupFlex extends RenderFlex {
   _RenderGroupFlex({required super.direction, required super.mainAxisSize, required super.textDirection});
 
-  List<int?>? _dividerOwners;
-  set dividerOwners(List<int?>? value) {
+  List<_Seam?>? _dividerOwners;
+  set dividerOwners(List<_Seam?>? value) {
     if (listEquals(_dividerOwners, value)) return;
     _dividerOwners = value;
     markNeedsPaint();
@@ -361,15 +399,13 @@ class _RenderGroupFlex extends RenderFlex {
     for (var i = 0; i < owners.length; i++) {
       final previous = child;
       child = childAfter(previous)!;
-      final index = owners[i];
-      if (index == null) continue;
-      assert(index == i || index == i + 1);
+      final seam = owners[i];
+      if (seam == null) continue;
+      final (index, original) = seam;
       final source = index == i ? previous : child;
-      if (source is! RenderDiv) continue;
-      // 直接取当前帧，颜色、线宽和外框共用同一次过渡。
-      final border = source.committedResolvedStyle.box.border;
-      final side = horizontal ? border?.borderTop : border?.borderLeft;
-      if (side == null || side.borderStyle == .none || side.borderColor == null) continue;
+      final border = source is RenderDiv ? source.committedResolvedStyle.box.border : null;
+      final side = (horizontal ? border?.borderTop : border?.borderLeft) ?? original;
+      if (side.borderStyle == .none || side.borderColor == null) continue;
       final width = side.resolveWidth();
       if (width <= 0) continue;
       final origin = offset + (child.parentData! as FlexParentData).offset;
