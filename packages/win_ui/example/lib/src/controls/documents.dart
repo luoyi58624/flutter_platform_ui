@@ -154,7 +154,6 @@ class _Console extends State<ConsoleSample> {
             ),
             WinCommandLine(
               key: const ValueKey('console-input'),
-              color: const .new(0xffcccccc),
               prompt: 'Demo> ',
               onCommand: _run,
               onInterrupt: (_) => _run('^C'),

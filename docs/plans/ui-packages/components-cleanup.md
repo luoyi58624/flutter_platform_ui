@@ -125,3 +125,4 @@
 - Windows 快速操作把 toggled 合并到 WinCommandButton 的语义节点；大磁贴不再把题注读两遍，角标和实时内容保留。移除重复的展开、对齐与留白包装，由已有的命令按钮样式负责。
 - WinCommandBar.commands 直接放 WinCommandButton，移除 WinBarCommand 和每次重新构造按钮的中转。图标命令的 label、icon 分别改为 tooltip、child；收纳到菜单时沿用按钮的禁用、选中和回调，纯文字按钮也不重复显示。
 - CheckboxGroup 和 RadioGroup 一样直接交出持有模型的 State，删除 CheckboxGroupScope 和 state.scope 两层转交。CheckboxGroup.of / maybeOf 仍按成员订阅，显式声明旧类型的调用改用 CheckboxGroupState。标签、复选、Select 读取同一套上下限和成员索引，已卸载分组拒绝旧回调。29 项分组、表单、同帧限制、列表快照和标签焦点检查通过。
+- WinCommandLine 删除 color、fontSize，不再用两个字段和两个 getter 缓存输入样式。提示符和命令正文共用 Tokens.input 与祖先文字样式，命令窗口在外层设置一次输出和输入的颜色。通过历史回退、组字、Tab 补全、中断、示例清屏和窄屏长路径操作检查。

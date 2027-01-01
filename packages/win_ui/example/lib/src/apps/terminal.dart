@@ -119,7 +119,7 @@ class _TerminalState extends State<TerminalApp> {
     final ink = Color(_colors[model.color & 15]);
     final output = model.transcript;
     return Div(
-      style: .new(bgColor: .new(_colors[model.color >> 4])),
+      style: .new(bgColor: .new(_colors[model.color >> 4]), color: ink, fontSize: 16, lineHeight: 1.25),
       child: ContextMenu(
         getMenus: _edit,
         child: Div(
@@ -148,15 +148,11 @@ class _TerminalState extends State<TerminalApp> {
                           SelectionArea(
                             controller: _selection,
                             contextMenuEnabled: false,
-                            child: Text(
-                              output,
-                              style: .new(fontSize: 16, lineHeight: 1.25, color: ink, userSelect: .text),
-                            ),
+                            child: Text(output, style: const .new(userSelect: .text)),
                           ),
                         WinCommandLine(
                           key: _input,
                           prompt: model.prompt,
-                          color: ink,
                           autofocus: true,
                           focusNode: _focus,
                           maxLength: 2048,

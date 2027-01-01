@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Div, Text, TextPainter;
-import 'package:core_widgets/base_widgets.dart' show Input, InputState;
+import 'package:core_widgets/cores.dart' show StyleContext, Text, TextPainter;
+import 'package:core_widgets/base_widgets.dart' show Input, InputState, InputThemeData, Tokens;
 import 'package:core_widgets/style.dart' show CaretStyle, Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -12,6 +12,7 @@ import '../../skin/index.dart';
 ///
 /// 控件只处理编辑和导航，不解释文本或执行系统命令。选区和剪贴板沿用 [InputState]；
 /// 提示符不进入可编辑内容。窄窗口会把长路径独立放在上一行。
+/// 字号和颜色沿用 [Tokens.input] 与外层文字样式，提示符、光标和草稿一起更新。
 class const WinCommandLine({
   super.key,
   required final String prompt,
@@ -27,13 +28,11 @@ class const WinCommandLine({
 
   /// 设为 0 时清除并停止保留输入历史。历史不跨控件实例共享。
   final int historyLimit = 50,
-  final Color? color,
-  final double fontSize = 16,
   super.autofocus,
   super.focusNode,
   super.maxLength,
 }) extends Input {
-  this : assert(historyLimit >= 0), assert(fontSize > 0 && fontSize < double.infinity);
+  this : assert(historyLimit >= 0);
 
   @override
   InputState createState() => _Line();
@@ -46,13 +45,6 @@ class _Line extends InputState {
   String _draft = '';
   String? _last;
   List<String> _choices = const [];
-  Style? _line;
-  CaretStyle? _caret;
-
-  @override
-  Style? get style => _line ?? super.style;
-  @override
-  CaretStyle get defaultCaretStyle => super.defaultCaretStyle.merge(_caret);
 
   @override
   void didUpdateWidget(Input oldWidget) {
@@ -149,31 +141,39 @@ class _Line extends InputState {
 
   @override
   Widget build(BuildContext context) {
-    final color = field.color ?? ControlSkin.of(context).ink;
-    final size = field.fontSize;
+    final source = StyleContext(context);
+    final text = source.textStyle;
+    final input = source.getVar<InputThemeData>(Tokens.input);
+    final color = input?.style?.color ?? text.color ?? ControlSkin.of(context).ink;
+    final size = input?.style?.fontSize ?? text.fontSize ?? 16.0;
     final scaler = MediaQuery.textScalerOf(context);
+    final em = scaler.scale(size);
     final font = Style(fontSize: size, color: color, lineHeight: 1.25);
-    _line = font.copyWith(width: '100%', padding: EdgeInsets.zero);
-    final labelStyle = Style.toTextStyle(font);
-    _caret = .new(
-      width: scaler.scale(size) * .48,
+    final caret = CaretStyle(
+      width: em * .48,
       height: 2,
-      offset: .new(0, scaler.scale(size) * .49),
+      offset: .new(0, em * .49),
       color: color,
       motionDuration: .zero,
     );
-    final editor = super.build(context);
+    final editor = buildWithTheme(
+      context,
+      .new(
+        style: font.copyWith(width: '100%', padding: EdgeInsets.zero),
+        caretStyle: caret.merge(input?.caretStyle),
+      ),
+    );
     return Directionality(
       textDirection: .ltr,
       child: LayoutBuilder(
         builder: (context, box) {
           final label = Text(field.prompt, style: font);
           final painter = TextPainter(
-            text: TextSpan(text: field.prompt, style: Div.maybeOf(context)?.textStyle.merge(labelStyle) ?? labelStyle),
+            text: TextSpan(text: field.prompt, style: text.merge(Style.toTextStyle(font))),
             textScaler: scaler,
             textDirection: .ltr,
           )..layout();
-          final separate = painter.width + math.min(box.maxWidth * .4, scaler.scale(size) * 10) > box.maxWidth;
+          final separate = painter.width + math.min(box.maxWidth * .4, em * 10) > box.maxWidth;
           painter.dispose();
           if (separate) {
             return Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: [label, editor]);
