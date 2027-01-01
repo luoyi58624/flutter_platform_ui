@@ -133,7 +133,6 @@ class const _WheelGroup({
     final min = height is num && height.isFinite ? height.toDouble() : 36.0;
     final fontSize = itemStyle?.fontSize ?? style?.fontSize ?? 21;
     final extent = math.max(min, MediaQuery.textScalerOf(context).scale(fontSize) * 1.25 + 6);
-    final contrast = MediaQuery.highContrastOf(context);
     return Div(
       style: Style(fontSize: 21, color: vars.textColor, lineHeight: 1.15).merge(style),
       child: SizedBox(
@@ -158,7 +157,7 @@ class const _WheelGroup({
                     child: Row(
                       children: [
                         Expanded(
-                          child: _WheelView(column: column, extent: extent, contrast: contrast, itemStyle: itemStyle),
+                          child: _WheelView(column: column, extent: extent, itemStyle: itemStyle),
                         ),
                         if (column.unit case final unit?)
                           ExcludeSemantics(
@@ -186,6 +185,7 @@ class const _Wheel({
   required final String Function(int index) textAt,
   required final ValueChanged<int> onSelected,
   required final bool disabled,
+  final bool readOnly = false,
   final bool Function(int index)? disabledAt,
   final Object Function(int index)? childAt,
   final bool autofocus = false,
@@ -194,6 +194,8 @@ class const _Wheel({
   final int flex = 1,
   final String? unit,
 }) {
+  bool get locked => disabled || readOnly;
+
   /// 单列与级联列用相同的选项和读屏文本；没有有效值的列只读，空列显示占位。
   static _Wheel options<T extends Object>(
     List<PickerOption<T>> items,
@@ -201,12 +203,14 @@ class const _Wheel({
     ValueChanged<T> select, {
     required bool disabled,
     required bool autofocus,
+    bool readOnly = false,
     FocusNode? focusNode,
     Object? label,
   }) => .new(
     index: math.max(0, index),
     count: math.max(1, items.length),
     disabled: disabled || index < 0,
+    readOnly: readOnly,
     autofocus: autofocus,
     focusNode: focusNode,
     semanticLabel: label is String ? label : null,
@@ -225,12 +229,8 @@ class const _Wheel({
   }
 }
 
-class const _WheelView({
-  required final _Wheel column,
-  required final double extent,
-  required final bool contrast,
-  final Style? itemStyle,
-}) extends StatefulWidget {
+class const _WheelView({required final _Wheel column, required final double extent, final Style? itemStyle})
+    extends StatefulWidget {
   @override
   State<_WheelView> createState() => _WheelViewState();
 }
@@ -249,9 +249,13 @@ class _WheelViewState extends State<_WheelView> {
   void didUpdateWidget(_WheelView oldWidget) {
     super.didUpdateWidget(oldWidget);
     final before = oldWidget.column;
+    if (column.locked) {
+      _contacts.clear();
+      _waitingForRelease = false;
+    }
     if (before.index != column.index ||
         before.count != column.count ||
-        before.disabled != column.disabled ||
+        before.locked != column.locked ||
         oldWidget.extent != widget.extent) {
       _syncPosition();
     }
@@ -265,7 +269,7 @@ class _WheelViewState extends State<_WheelView> {
       if (!mounted) return;
       final animate = _animateTo == column.index && MediaQuery.maybeDisableAnimationsOf(context) != true;
       _animateTo = null;
-      if (_controller.hasClients && (column.disabled || _contacts.isEmpty)) {
+      if (_controller.hasClients && (column.locked || _contacts.isEmpty)) {
         final target = column.index * widget.extent;
         if ((_controller.offset - target).abs() > .01) {
           if (animate) {
@@ -286,7 +290,7 @@ class _WheelViewState extends State<_WheelView> {
   }
 
   void _select(int? index, {bool animate = true}) {
-    if (!mounted || column.disabled || index == null || index < 0 || index >= column.count) return;
+    if (!mounted || column.locked || index == null || index < 0 || index >= column.count) return;
     if (column.disabledAt?.call(index) == true) return;
     _animateTo = animate && column.index != index ? index : null;
     column.onSelected(index);
@@ -295,7 +299,7 @@ class _WheelViewState extends State<_WheelView> {
   /// 按住减速中的滚轮也会产生 ScrollEnd。此时既不提交中途经过的日期，也不吸走手指。
   /// 用通知而不是 onSelectedItemChanged：放手后同一索引再次停稳也必须能提交。
   bool _scroll(ScrollNotification event) {
-    if (event.depth != 0 || column.disabled || _syncPending) return false;
+    if (event.depth != 0 || column.locked || _syncPending) return false;
     final metrics = event.metrics;
     if (metrics is! FixedExtentMetrics) return false;
     if (event is ScrollUpdateNotification) {
@@ -327,7 +331,7 @@ class _WheelViewState extends State<_WheelView> {
 
   /// 拖动期间只预览，停到禁用项时优先继续向前寻找，末端则反向回退。
   void _settled(int index) {
-    if (_syncPending || !mounted || column.disabled || index == column.index) return;
+    if (_syncPending || !mounted || column.locked || index == column.index) return;
     final step = index > column.index ? 1 : -1;
     final next = column.find(index, step) ?? column.find(index, -step);
     if (next != index) _syncPosition();
@@ -335,19 +339,16 @@ class _WheelViewState extends State<_WheelView> {
   }
 
   void _key(KeyEventDetails event) {
-    if (column.disabled || event.defaultPrevented) return;
-    final key = event.logicalKey;
-    if (key == .arrowUp) {
-      _select(column.find(column.index - 1, -1));
-    } else if (key == .arrowDown) {
-      _select(column.find(column.index + 1, 1));
-    } else if (key == .home) {
-      _select(column.find(0, 1));
-    } else if (key == .end) {
-      _select(column.find(column.count - 1, -1));
-    } else {
-      return;
-    }
+    if (column.locked || event.defaultPrevented) return;
+    final target = switch (event.logicalKey) {
+      .arrowUp => (column.index - 1, -1),
+      .arrowDown => (column.index + 1, 1),
+      .home => (0, 1),
+      .end => (column.count - 1, -1),
+      _ => null,
+    };
+    if (target == null) return;
+    _select(column.find(target.$1, target.$2));
     event.preventDefault();
   }
 
@@ -359,10 +360,17 @@ class _WheelViewState extends State<_WheelView> {
 
   @override
   Widget build(BuildContext context) {
+    final contrast = MediaQuery.highContrastOf(context);
+    final source = column;
+    // 读屏和虚拟行都可能保留旧回调。同一序号在新分支可能已经是另一项。
+    void select(int index) {
+      if (mounted && identical(source, column)) _select(index);
+    }
+
     final current = column.index;
     final behavior = ScrollConfiguration.of(context);
-    final next = column.disabled ? null : column.find(current + 1, 1);
-    final previous = column.disabled ? null : column.find(current - 1, -1);
+    final next = column.locked ? null : column.find(current + 1, 1);
+    final previous = column.locked ? null : column.find(current - 1, -1);
     return Div(
       focusNode: column.focusNode,
       autofocus: column.autofocus,
@@ -371,47 +379,48 @@ class _WheelViewState extends State<_WheelView> {
         onDisabled: const .new(opacity: .42),
         onFocusVisible: .new(outline: .new(outlineColor: Div.of(context).primary, outlineWidth: 2, outlineOffset: -2)),
       ),
-      event: .new(
-        onKeyDown: _key,
-        onKeyRepeat: _key,
-        onPointerDown: (event) {
-          if (column.disabled || !_contacts.add(event.pointer)) return;
-          _animateTo = null;
-          _haptics.reset();
-          _feedbackIndex = TouchHaptics.accepts(event.pointerEvent) ? _controller.selectedItem : null;
-        },
-        onPointerUp: (event) => _release(event.pointer),
-        onPointerCancel: (event) => _release(event.pointer),
-        onPointerSignal: (event) {
-          if (column.disabled || !_controller.hasClients) return;
-          final delta = event.remainingPrimaryDelta(.vertical);
-          final position = _controller.position;
-          // SDK 会消费当前列内的滚轮信号。只有越过首尾时，才交给外面的 core Scroll。
-          if (delta < 0 && position.extentBefore > 0 || delta > 0 && position.extentAfter > 0) {
-            event.stopPropagation();
-          }
-        },
-        // SDK 滚轮和外层的 core Scroll 使用两套路由，同一次纵向拖动只应由滚轮消费。
-        onVerticalDragStart: column.disabled || column.count < 2
-            ? null
-            : (event) => event.eagerGesture(cancelSelfTap: true),
-      ),
+      event: column.locked
+          ? null
+          : .new(
+              onKeyDown: _key,
+              onKeyRepeat: _key,
+              onPointerDown: (event) {
+                if (!_contacts.add(event.pointer)) return;
+                _animateTo = null;
+                _haptics.reset();
+                _feedbackIndex = TouchHaptics.accepts(event.pointerEvent) ? _controller.selectedItem : null;
+              },
+              onPointerUp: (event) => _release(event.pointer),
+              onPointerCancel: (event) => _release(event.pointer),
+              onPointerSignal: (event) {
+                if (!_controller.hasClients) return;
+                final delta = event.remainingPrimaryDelta(.vertical);
+                final position = _controller.position;
+                // SDK 会消费当前列内的滚轮信号。只有越过首尾时，才交给外面的 core Scroll。
+                if (delta < 0 && position.extentBefore > 0 || delta > 0 && position.extentAfter > 0) {
+                  event.stopPropagation();
+                }
+              },
+              // SDK 滚轮和外层的 core Scroll 使用两套路由，同一次纵向拖动只应由滚轮消费。
+              onVerticalDragStart: column.count < 2 ? null : (event) => event.eagerGesture(cancelSelfTap: true),
+            ),
       semantics: .new(
         container: true,
         properties: .new(
           slider: true,
           enabled: !column.disabled,
+          readOnly: column.readOnly,
           label: column.semanticLabel,
           value: column.textAt(current),
           increasedValue: next == null ? null : column.textAt(next),
           decreasedValue: previous == null ? null : column.textAt(previous),
-          onIncrease: next == null ? null : () => _select(next),
-          onDecrease: previous == null ? null : () => _select(previous),
+          onIncrease: next == null ? null : () => select(next),
+          onDecrease: previous == null ? null : () => select(previous),
         ),
       ),
       child: ExcludeSemantics(
         child: IgnorePointer(
-          ignoring: column.disabled,
+          ignoring: column.locked,
           child: NotificationListener<ScrollNotification>(
             onNotification: _scroll,
             child: ListWheelScrollView.useDelegate(
@@ -422,7 +431,7 @@ class _WheelViewState extends State<_WheelView> {
               diameterRatio: 1.5,
               useMagnifier: true,
               magnification: 1.04,
-              overAndUnderCenterOpacity: widget.contrast ? .8 : .46,
+              overAndUnderCenterOpacity: contrast ? .8 : .46,
               childDelegate: ListWheelChildBuilderDelegate(
                 childCount: column.count,
                 builder: (context, index) {
@@ -432,7 +441,7 @@ class _WheelViewState extends State<_WheelView> {
                     selected: index == current,
                     event: disabled
                         ? null
-                        : .new(config: const .new(tapCancelDistance: 6), onTap: (_) => _select(index)),
+                        : .new(config: const .new(tapCancelDistance: 6), onTap: (_) => select(index)),
                     style: Style(
                       alignment: .center,
                       maxLines: 1,
@@ -440,7 +449,7 @@ class _WheelViewState extends State<_WheelView> {
                       textOverflow: .ellipsis,
                       cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
                       // 非中心行已有透视淡化，禁用时不要再叠加一层很低的透明度。
-                      onDisabled: .new(opacity: widget.contrast ? .8 : .62),
+                      onDisabled: .new(opacity: contrast ? .8 : .62),
                     ).merge(widget.itemStyle),
                     child: column.childAt?.call(index) ?? column.textAt(index),
                   );

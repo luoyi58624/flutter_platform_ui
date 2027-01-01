@@ -7,7 +7,6 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../../app/index.dart' show Components, Tokens;
 import '../form/index.dart' show FormModelValueMixin;
@@ -187,28 +186,20 @@ class PickerState<T extends Object> extends State<Picker<T>>
     if (widget.disabled || widget.readOnly || event.defaultPrevented) return;
     final current = resolved;
     if (column >= current.selected.length) return;
-    final choices = current.columns[column].where((o) => !o.disabled).toList();
     final key = event.logicalKey;
-    final index = choices.indexWhere((o) => o.value == current.selected[column]);
-    if ([
-      LogicalKeyboardKey.arrowUp,
-      LogicalKeyboardKey.arrowDown,
-      LogicalKeyboardKey.home,
-      LogicalKeyboardKey.end,
-    ].contains(key)) {
-      final next = key == .home
-          ? 0
-          : key == .end
-          ? choices.length - 1
-          : (index + (key == .arrowDown ? 1 : -1)) % choices.length;
-      choose(column, choices[next].value);
-    } else if (key == .arrowLeft || key == .arrowRight) {
+    if (key == .arrowLeft || key == .arrowRight) {
       final rtl = Directionality.of(context) == .rtl;
-      final direction = (key == .arrowRight ? 1 : -1) * (rtl ? -1 : 1);
-      final next = column + direction;
+      final next = column + ((key == .arrowRight) == rtl ? -1 : 1);
       if (next >= 0 && next < current.selected.length) focusColumn(next);
     } else {
-      return;
+      if (key != .arrowUp && key != .arrowDown && key != .home && key != .end) return;
+      final choices = current.columns[column].where((o) => !o.disabled).map((o) => o.value).toList();
+      final index = choices.indexOf(current.selected[column]);
+      choose(column, switch (key) {
+        .home => choices.first,
+        .end => choices.last,
+        _ => choices[(index + (key == .arrowDown ? 1 : -1)) % choices.length],
+      });
     }
     event.preventDefault();
     event.stopPropagation();
@@ -250,16 +241,14 @@ class PickerState<T extends Object> extends State<Picker<T>>
       child: Row(
         crossAxisAlignment: .start,
         children: [
-          for (final (index, options) in data.columns.indexed)
+          for (var index = 0; index < data.columns.length; index++)
             Expanded(
               key: ValueKey(index),
               child: _PickerColumn<T>(
                 owner: this,
                 visibleItemCount: widget.visibleItemCount,
                 column: index,
-                options: options,
-                path: data.selected,
-                enabled: !widget.disabled && !widget.readOnly && index < data.selected.length,
+                data: data,
                 focusNode: focusNodes.putIfAbsent(index, () => .new(debugLabel: 'Picker column $index')),
                 extent: extent,
               ),

@@ -19,7 +19,8 @@ class IosPickerState<T extends Object> extends PickerState<T> {
         autofocus: column == 0 && widget.autofocus,
         focusNode: focusNodes.putIfAbsent(column, FocusNode.new),
         label: widget.columnLabels.elementAtOrNull(column),
-        disabled: widget.disabled || widget.readOnly,
+        disabled: widget.disabled,
+        readOnly: widget.readOnly,
       );
     }
 

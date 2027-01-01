@@ -4,14 +4,15 @@ part of 'picker.dart';
 class const _PickerColumn<T extends Object>({
   required final PickerState<T> owner,
   required final int column,
-  required final List<PickerOption<T>> options,
-  required final List<T> path,
+  required final PickerResolution<T> data,
   required final int visibleItemCount,
-  required final bool enabled,
   required final FocusNode focusNode,
   required final double extent,
 }) extends StatefulWidget {
+  List<PickerOption<T>> get options => data.columns[column];
+  List<T> get path => data.selected;
   T? get selected => path.elementAtOrNull(column);
+  bool get enabled => !owner.widget.disabled && !owner.widget.readOnly && selected != null;
 
   /// 同值选项可出现在不同分支。不能让旧的回调选中新路径中的同名项。
   bool sameBranch(List<T> previous) {

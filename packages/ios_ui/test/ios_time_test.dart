@@ -139,6 +139,81 @@ void main() {
     expect(value.value, const Duration(hours: 1, minutes: 50));
   });
 
+  testWidgets('多列滚轮的左右键按阅读方向换列，不能写入只读路径', (tester) async {
+    final key = GlobalKey<PickerState<int>>();
+    final value = ValueNotifier([1, 10]);
+    addTearDown(value.dispose);
+    Widget view({bool rtl = false, bool readOnly = false}) => host(
+      Directionality(
+        textDirection: rtl ? .rtl : .ltr,
+        child: Picker<int>(
+          key: key,
+          modelValue: value,
+          readOnly: readOnly,
+          columns: const [
+            [.new(value: 1), .new(value: 2)],
+            [.new(value: 10), .new(value: 11)],
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(view());
+    key.currentState!.focusColumn(0);
+    await tester.pump();
+    await tester.sendKeyEvent(.arrowRight);
+    await tester.pump();
+    await tester.sendKeyEvent(.arrowDown);
+    await tester.pumpAndSettle();
+    expect(value.value, [1, 11]);
+    await tester.pumpWidget(view(rtl: true));
+    await tester.sendKeyEvent(.arrowRight);
+    await tester.pump();
+    await tester.sendKeyEvent(.arrowDown);
+    await tester.pumpAndSettle();
+    expect(value.value, [2, 11]);
+    await tester.pumpWidget(view(readOnly: true));
+    await tester.pump();
+    final first = tester.widget<Div>(
+      find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.slider == true).first,
+    );
+    expect(first.focusNode!.hasFocus, isTrue);
+    expect(first.semantics!.properties.readOnly, isTrue);
+    expect(first.semantics!.properties.onDecrease, isNull);
+    await tester.sendKeyEvent(.arrowUp);
+    await tester.pumpAndSettle();
+    expect(value.value, [2, 11]);
+  });
+
+  testWidgets('级联切换后旧读屏操作不能提交新分支的同序号选项', (tester) async {
+    final value = ValueNotifier([1, 10]);
+    addTearDown(value.dispose);
+    await tester.pumpWidget(
+      host(
+        Picker<int>(
+          modelValue: value,
+          options: const [
+            .new(value: 1, children: [.new(value: 10), .new(value: 11)]),
+            .new(value: 2, children: [.new(value: 20), .new(value: 21)]),
+          ],
+        ),
+      ),
+    );
+    VoidCallback increase() => tester
+        .widget<Div>(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.onIncrease != null).last)
+        .semantics!
+        .properties
+        .onIncrease!;
+    final old = increase();
+    await select(tester, 0, '2');
+    expect(value.value, [2, 20]);
+    old();
+    await tester.pumpAndSettle();
+    expect(value.value, [2, 20]);
+    increase()();
+    await tester.pumpAndSettle();
+    expect(value.value, [2, 21]);
+  });
+
   testWidgets('联动切换会丢弃旧子路径，独立列保留其他列选择', (tester) async {
     final model = ValueNotifier(['JP', 'Kyoto']);
     addTearDown(model.dispose);
