@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt, Divider;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
 import '../../../presentation/page_route/index.dart';
-import '../../basic/accessories/index.dart';
 import '../../data/list_section/index.dart';
 import '../../layout/page_scaffold/index.dart';
 import '../../layout/scroll_view/index.dart';
@@ -33,7 +32,7 @@ class IosSidebarItem<T extends Object> {
   final String title;
   final String? subtitle;
 
-  /// 起始图标与末尾附件，例如 IosBadge。
+  /// 起始图标与末尾附件，例如 Badge。
   final Widget? leading, trailing;
 
   /// 禁止此目标被选择。
@@ -315,7 +314,7 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
               width: math.min(widget.sidebarWidth, width * .45),
               child: MediaQuery.removePadding(context: context, removeLeft: rtl, removeRight: !rtl, child: sidebar),
             ),
-            const IosDivider(vertical: true),
+            const Divider(vertical: true),
             Expanded(
               child: MediaQuery.removePadding(
                 context: context,

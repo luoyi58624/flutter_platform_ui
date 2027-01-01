@@ -55,7 +55,7 @@ void main() {
         Center(
           child: ValueListenableBuilder(
             valueListenable: count,
-            builder: (_, value, child) => WinBadge(count: value, max: 9, child: child),
+            builder: (_, value, child) => Badge(value: value, isDot: value == null, max: 9, child: child),
             child: const WinPersonPicture(size: 32),
           ),
         ),
@@ -68,7 +68,7 @@ void main() {
     for (final v in [5, 13, null, 0]) {
       count.value = v;
       await t.pumpAndSettle();
-      expect(t.getSize(find.byType(WinBadge)), const Size.square(32));
+      expect(t.getSize(find.byType(Badge)), const Size.square(32));
       expect(t.element(find.byType(WinPersonPicture)), same(host));
       expect(countLabel('9+'), v == 13 ? findsOne : findsNothing);
       expect(countLabel('5'), v == 5 ? findsOne : findsNothing);

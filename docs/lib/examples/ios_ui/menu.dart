@@ -124,7 +124,10 @@ class _Library extends HookWidget {
                     ),
                   ),
                   trailing: library[name]!
-                      ? const IosBadge.dot(semanticLabel: 'Favorite')
+                      ? const Div(
+                          semantics: .new(label: 'Favorite'),
+                          child: Badge(isDot: true),
+                        )
                       : null,
                 ),
             ],

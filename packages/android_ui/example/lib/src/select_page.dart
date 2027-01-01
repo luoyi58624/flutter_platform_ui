@@ -79,7 +79,7 @@ class _SelectExampleState extends State<SelectExample> {
             searchable: true,
             clearable: true,
           ),
-          const AndroidDivider(size: 16),
+          const Divider(size: 16),
           Row(
             children: [
               const Expanded(child: Text('协作团队')),

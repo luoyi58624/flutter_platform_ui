@@ -188,7 +188,7 @@ class _DialogExampleState extends State<DialogExample> {
             Button(variant: .outline, onTap: (_) => _chooseAlbums(), child: '多选'),
           ],
         ),
-        AndroidDivider(),
+        Divider(),
         Div(child: '新相册：$_name'),
         Div(child: '可见范围：$_access'),
         Wrap(

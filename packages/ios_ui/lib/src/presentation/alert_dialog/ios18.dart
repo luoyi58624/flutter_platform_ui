@@ -5,9 +5,9 @@ const _DialogSkin _ios18 = (
   curve: Curves.easeOutCubic,
   emphasizeCancel: true,
   padding: .zero,
-  top: IosDivider(),
-  betweenRows: IosDivider(),
-  betweenColumns: IosDivider(vertical: true),
+  top: Divider(),
+  betweenRows: Divider(),
+  betweenColumns: Divider(vertical: true),
 );
 
 extension on IosDialogAction {

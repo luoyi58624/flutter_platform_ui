@@ -4,8 +4,8 @@ const _defaultColor = Color(0xff2861dd);
 const _height = 18.0;
 const _dotSize = 8.0;
 
-extension _BadgeStyle on Badge {
-  Style get _markStyle => isDot
+extension _BadgeStyle on BadgeState {
+  Style get _markStyle => widget.isDot
       ? .new(width: _dotSize, height: _dotSize, bgColor: bgColor, borderRadius: .circular(_dotSize / 2))
       : .new(
           height: _height,

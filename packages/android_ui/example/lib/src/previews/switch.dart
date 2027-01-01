@@ -16,7 +16,7 @@ class SwitchPreview extends StatelessWidget {
           Switch(key: Key('notify'), value: true),
         ],
       ),
-      AndroidDivider(),
+      Divider(),
       Row(
         children: [
           Expanded(child: Text('同步到云端')),

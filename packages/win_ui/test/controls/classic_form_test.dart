@@ -86,7 +86,7 @@ void main() {
       WinStage.build(
         const SizedBox(
           height: 48,
-          child: WinGroupBox(title: '分组选项', child: SizedBox(height: 12)),
+          child: GroupBox(title: '分组选项', child: SizedBox(height: 12)),
         ),
       ),
     );

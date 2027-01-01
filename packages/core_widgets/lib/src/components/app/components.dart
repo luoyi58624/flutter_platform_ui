@@ -2,10 +2,13 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show SelectionStyle, Style;
 
+import '../basic/badge/badge.dart' show BadgeState;
 import '../basic/button/button.dart' show ButtonState, ButtonThemeData;
 import '../basic/button/default.dart' show DefaultButtonState;
 import '../basic/button_group/button_group.dart' show ButtonGroupState;
 import '../basic/button_group/default.dart' show DefaultButtonGroupState;
+import '../basic/divider/divider.dart' show DividerState;
+import '../basic/group_box/group_box.dart' show GroupBoxState;
 import '../basic/icon_button/default.dart' show DefaultIconButtonState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonThemeData;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
@@ -139,6 +142,15 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 标题和正文共用语义边界，平台决定标题与边线的布局。
+  GroupBoxState createGroupBoxState() => .new();
+
+  /// 分隔线共用布局，线宽、间距和颜色按设计选取。
+  DividerState createDividerState() => .new();
+
+  /// 计数、圆点与定位共享，只覆盖平台默认色和零值策略。
+  BadgeState createBadgeState() => .new();
 
   /// 按当前设计展示时间草稿，字段本身负责确认与取消。
   TimePickerState createTimePickerState() => .new();

@@ -36,7 +36,7 @@ class const CheckboxExample({super.key}) extends StatelessWidget {
                 const SizedBox(width: 12),
               ],
             ),
-            const AndroidDivider(),
+            const Divider(),
             for (final file in _files.entries)
               Checkbox<String>(
                 key: ValueKey(file.key),

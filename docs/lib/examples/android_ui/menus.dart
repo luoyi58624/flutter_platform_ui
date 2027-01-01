@@ -50,7 +50,7 @@ class AndroidMenusExample extends HookWidget {
             ),
           ),
         ),
-        const AndroidDivider(),
+        const Divider(),
         AndroidMenu(items: actions, autofocus: false),
       ],
     );

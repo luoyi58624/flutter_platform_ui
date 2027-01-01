@@ -37,7 +37,7 @@ class const _ProcessProperties({required final TaskMonitor monitor, required fin
           ],
           if (active.isNotEmpty) ...[
             const SizedBox(height: 9),
-            WinGroupBox(
+            GroupBox(
               title: '资源使用情况',
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -300,7 +300,7 @@ class _AffinityState extends State<_Affinity> {
       children: [
         Text('哪些处理器允许运行“${widget.executable}”？'),
         const SizedBox(height: 12),
-        WinGroupBox(
+        GroupBox(
           title: '处理器',
           child: Column(
             mainAxisSize: MainAxisSize.min,

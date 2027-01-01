@@ -76,7 +76,7 @@ class _InputNumberExampleState extends State<InputNumberExample> {
             );
           },
         ),
-        const AndroidDivider(),
+        const Divider(),
         ListenableBuilder(
           listenable: _amounts,
           builder: (context, _) {

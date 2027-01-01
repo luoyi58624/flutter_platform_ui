@@ -29,7 +29,7 @@ class WinNavigationExample extends HookWidget {
           value: 'Alerts',
           title: 'Alerts',
           icon: WinIcon(.bell),
-          badge: WinBadge(count: 3),
+          badge: Badge(value: 3),
         ),
       ],
       child: Center(

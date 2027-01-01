@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption, Select;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption, Select, GroupBox;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../components/form/color_palette/index.dart';
-import '../../components/basic/group_box/index.dart';
 import '../../components/data/list_box/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/form/text_format/index.dart';
@@ -319,10 +318,10 @@ class _FontState extends State<_FontDialog> {
     };
     return SizedBox(
       height: d?.y(72),
-      child: WinGroupBox(
+      child: GroupBox(
         title: '效果',
-        background: paper,
-        padding: .fromLTRB(left, d == null ? 6 : d.y(110) - d.y(97) - 16, d?.x(10) ?? 10, 4),
+        titleStyle: .new(bgColor: paper),
+        contentStyle: .new(padding: .fromLTRB(left, d == null ? 6 : d.y(110) - d.y(97) - 16, d?.x(10) ?? 10, 4)),
         child: Column(
           crossAxisAlignment: .start,
           mainAxisSize: .min,
@@ -369,10 +368,10 @@ class _FontState extends State<_FontDialog> {
     );
   }
 
-  Widget _preview(ControlSkin skin, Color paper, WinTextFormat? format, DialogUnits? d) => WinGroupBox(
+  Widget _preview(ControlSkin skin, Color paper, WinTextFormat? format, DialogUnits? d) => GroupBox(
     title: '示例',
-    background: paper,
-    padding: const .fromLTRB(8, 4, 8, 4),
+    titleStyle: .new(bgColor: paper),
+    contentStyle: .new(padding: const .fromLTRB(8, 4, 8, 4)),
     child: SizedBox(
       height: d == null ? 78 : d.y(43) - 24,
       child: Center(

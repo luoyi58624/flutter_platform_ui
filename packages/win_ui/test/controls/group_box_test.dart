@@ -36,7 +36,7 @@ void main() {
       t.view.physicalSize = const Size(800, 600) * dpi;
       await t.pumpWidget(
         WinStage.build(
-          WinGroupBox(
+          GroupBox(
             title: '服务',
             child: Column(
               mainAxisSize: .min,
@@ -54,7 +54,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final box = t.getRect(find.byType(WinGroupBox));
+      final box = t.getRect(find.byType(GroupBox));
       final title = t.getRect(find.winText('服务'));
       // Win10 组框标题距起始边固定 8 个物理像素，设置页仍按逻辑像素布局。
       expect(rtl ? box.right - title.right : title.left - box.left, closeTo(fluent ? 12 : 8 / dpi, .01));
@@ -71,7 +71,7 @@ void main() {
     await t.pumpWidget(
       WinStage.build(
         const SingleChildScrollView(
-          child: WinGroupBox(
+          child: GroupBox(
             title: '内存使用情况',
             child: WinPropertyRow('正在使用', '7200 MB', leading: ColoredBox(color: Color(0xff84bd45))),
           ),

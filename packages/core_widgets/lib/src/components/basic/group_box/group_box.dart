@@ -3,9 +3,9 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 
-part 'style.dart';
+part 'default.dart';
 
 /// [Tokens.groupBox]：标题分组的样式，不改变正文的焦点与布局。
 @immutable
@@ -42,9 +42,6 @@ class const GroupBox({
   /// 标题支持文字、图标或自定义组件；为空时不占标题空间。
   final Object? title,
 
-  /// 在 [Tokens.groupBox] 之上覆盖各槽外观。
-  final GroupBoxThemeData? themeData,
-
   /// 分组外观，不参与正文的交互与焦点管理。
   final Style? style,
 
@@ -56,32 +53,49 @@ class const GroupBox({
 
   /// 分组正文，切换标题有无不会重建正文状态。
   required final Widget child,
-}) extends StatelessWidget {
+}) extends StatefulWidget {
+  @override
+  // ignore: no_logic_in_create_state
+  GroupBoxState createState() => Components.instance.createGroupBoxState();
+}
+
+/// 分组的标题和正文独立，保留内容身份和各自的语义。
+class GroupBoxState extends State<GroupBox> {
+  /// 先合并祖先和实例的主题，再应用各槽显式样式。
+  @protected
+  GroupBoxThemeData get themeData {
+    final local = widget.style?.vars?[Tokens.groupBox] as GroupBoxThemeData?;
+    return StyleContext(context).getVar<GroupBoxThemeData>(Tokens.groupBox)?.merge(local) ?? local ?? const .new();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final shared = StyleContext(context).getVar<GroupBoxThemeData>(Tokens.groupBox);
-    final theme = shared?.merge(themeData) ?? themeData;
+    final theme = themeData;
     final group = Div(
-      style: style ?? theme?.style,
-      semantics: Semantics(container: true, explicitChildNodes: true),
-      child: LayoutBuilder(
-        builder: (_, constraints) => Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: constraints.hasBoundedWidth ? .stretch : .start,
-          children: [
-            if (title != null)
-              Div(
-                key: const ValueKey(#groupTitle),
-                style: titleStyle ?? theme?.titleStyle ?? _defaultTitleStyle,
-                semantics: Semantics(header: true, container: true),
-                child: title,
-              ),
-            Div(key: const ValueKey(#groupContent), style: contentStyle ?? theme?.contentStyle, child: child),
-          ],
-        ),
-      ),
+      style: widget.style ?? theme.style,
+      semantics: const .new(container: true, explicitChildNodes: true),
+      child: buildGroup(theme),
     );
-    final line = theme?.dividerColor;
+    final line = theme.dividerColor;
     return line == null ? group : CustomPaint(foregroundPainter: _GroupDivider(line), child: group);
   }
+
+  /// 有限宽度下铺满标题和正文；无界时按内容收缩。
+  @protected
+  Widget buildGroup(GroupBoxThemeData theme) => LayoutBuilder(
+    builder: (_, constraints) => Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: constraints.hasBoundedWidth ? .stretch : .start,
+      children: [
+        if (widget.title != null)
+          Div(
+            key: const ValueKey(#groupTitle),
+            style: widget.titleStyle ?? theme.titleStyle ?? _defaultTitleStyle,
+            semantics: Semantics(header: true, container: true),
+            child: widget.title,
+          ),
+        Div(key: const ValueKey(#groupContent), style: widget.contentStyle ?? theme.contentStyle, child: widget.child),
+      ],
+    ),
+  );
 }

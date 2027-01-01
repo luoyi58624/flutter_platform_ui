@@ -11,12 +11,12 @@ class GroupBoxExample extends StatelessWidget {
     child: Column(
       crossAxisAlignment: .stretch,
       children: [
-        AndroidGroupBox(
+        GroupBox(
           title: '账户资料',
           contentStyle: Style(padding: .fromLTRB(16, 0, 16, 16)),
           child: Input(value: 'luoyi', placeholder: '昵称', themeData: AndroidInputThemeData(clearable: true)),
         ),
-        AndroidGroupBox(
+        GroupBox(
           title: '通知设置',
           child: AndroidListTile(title: '接收活动通知', trailing: Switch(value: true)),
         ),

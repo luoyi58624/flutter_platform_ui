@@ -49,7 +49,7 @@ class _ButtonGroupExampleState extends State<ButtonGroupExample> {
             ValueListenableBuilder<int>(valueListenable: _size, builder: _sizeButtons),
           ],
         ),
-        const AndroidDivider(),
+        const Divider(),
         LayoutBuilder(
           builder: (context, box) {
             final width = box.maxWidth >= 600 ? (box.maxWidth - 24) / 2 : box.maxWidth;

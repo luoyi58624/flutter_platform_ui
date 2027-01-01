@@ -68,7 +68,7 @@ class _SliderExampleState extends State<SliderExample> {
               ),
             ],
           ),
-          const AndroidDivider(),
+          const Divider(),
           _setting(
             '截取区间',
             _clip,
@@ -106,7 +106,7 @@ class _SliderExampleState extends State<SliderExample> {
               valueLabelFormat: (v, _) => '音量 ${v.round()}%',
             ),
           ),
-          const AndroidDivider(),
+          const Divider(),
           Wrap(
             alignment: .spaceBetween,
             crossAxisAlignment: .center,

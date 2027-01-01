@@ -20,7 +20,7 @@ void main() {
             child: AndroidListGroup(
               divider: Padding(
                 padding: EdgeInsetsDirectional.only(start: AndroidListTile.titleInset),
-                child: AndroidDivider(),
+                child: Divider(),
               ),
               children: [
                 AndroidListTile(leading: Icons.home, title: '首页', trailing: Icons.chevron_right),
@@ -39,7 +39,7 @@ void main() {
       expect(inset(slot('首页')), 72);
       expect(inset(slot('头像')), 72);
       expect(inset(slot('介绍')), 72);
-      expect(inset(find.byType(AndroidDivider).first), 72);
+      expect(inset(find.byType(Divider).first), 72);
       expect(inset(slot('宽图')), 88);
       expect(inset(slot('纯文本')), 16);
       expect(t.getCenter(slot(Icons.home)).dx, t.getCenter(find.byWidget(avatar)).dx);

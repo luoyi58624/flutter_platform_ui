@@ -1,37 +1,15 @@
-import 'package:core_widgets/base_widgets.dart' show Divider;
+import 'package:core_widgets/base_widgets.dart' show DividerState;
 
 import '../../../core.dart';
 
-part 'm2.dart';
-part 'm3.dart';
-
-/// 跟随明暗和当前前景色的分隔线；size 提供整条线所占的留白。
-class const AndroidDivider({
-  super.key,
-  final bool vertical = false,
-  final double? size,
-  final double thickness = 1,
-  final double? indent,
-  final double gap = 12,
-  final Color? color,
-  final Style? style,
-  final Object? child,
-}) extends StatelessWidget {
+/// M2 随当前前景色变化，M3 使用主题提供的分隔线色。
+class AndroidDividerState extends DividerState {
   @override
-  Widget build(BuildContext context) {
+  double get gap => widget.gap ?? 12;
+
+  @override
+  Color get color {
     final vars = Div.of(context);
-    return Divider(
-      vertical: vertical,
-      size: size,
-      thickness: thickness,
-      indent: indent,
-      gap: gap,
-      color:
-          color ??
-          vars.getStyle(Tokens.divider)?.bgColor ??
-          (context.useM3 ? vars.dividerColor : vars.currentColor.withValues(alpha: .12)),
-      style: style,
-      child: child,
-    );
+    return context.useM3 ? vars.dividerColor : vars.currentColor.withValues(alpha: .12);
   }
 }

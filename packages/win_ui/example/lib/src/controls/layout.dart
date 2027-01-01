@@ -11,12 +11,14 @@ class const DemoGroup(final String title, final List<Widget> children, {super.ke
   @override
   Widget build(BuildContext context) {
     final high = MediaQuery.highContrastOf(context);
-    return WinGroupBox(
+    return GroupBox(
       title: title,
-      background: .new(
-        ThemeModeProvider.isDark(context)
-            ? (high ? 0xff000000 : 0xff252525)
-            : (WinFluent.of(context) || high ? 0xffffffff : 0xfff0f0f0),
+      titleStyle: .new(
+        bgColor: .new(
+          ThemeModeProvider.isDark(context)
+              ? (high ? 0xff000000 : 0xff252525)
+              : (WinFluent.of(context) || high ? 0xffffffff : 0xfff0f0f0),
+        ),
       ),
       child: Column(mainAxisSize: .min, crossAxisAlignment: .start, spacing: 10, children: children),
     );

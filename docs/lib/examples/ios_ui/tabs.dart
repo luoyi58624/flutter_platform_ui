@@ -42,7 +42,7 @@ class _Trips extends HookWidget {
               .new(value: 2, label: 'Next', child: _Trip('Osaka')),
             ],
           ),
-          const IosDivider(),
+          const Divider(),
           Row(
             mainAxisAlignment: .spaceBetween,
             children: [

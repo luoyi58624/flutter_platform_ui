@@ -1,34 +1,19 @@
 import 'package:core_widgets/cores.dart' show Div, Text;
-import 'package:core_widgets/base_widgets.dart' show Badge;
+import 'package:core_widgets/base_widgets.dart' show BadgeState;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
 
-/// 通知数字或圆点。只改变覆盖层，不更改宿主尺寸和状态。
-/// [count] 为 null 时显示圆点；默认隐藏不大于 0 的计数。
-class const WinBadge({
-  super.key,
-  final int? count,
-  final int max = 99,
-  final bool visible = true,
-  final Color? color,
-  final Offset? offset,
-  final Widget? child,
-}) extends StatelessWidget {
-  this : assert(max > 0);
+/// Windows 使用可衬托白字的强调色，默认不显示零值。
+class WinBadgeState extends BadgeState {
   @override
-  Widget build(BuildContext context) {
-    final skin = ControlSkin.of(context);
-    return Badge(
-      value: count,
-      max: max,
-      isDot: count == null,
-      hidden: !visible || (count != null && count! <= 0),
-      bgColor: color ?? (skin.accent.computeLuminance() < .3 ? skin.accent : const Color(0xff0067b8)),
-      offset: offset,
-      child: child,
-    );
+  bool get showZero => widget.showZero ?? false;
+
+  @override
+  Color get bgColor {
+    final accent = ControlSkin.of(context).accent;
+    return widget.bgColor ?? (accent.computeLuminance() < .3 ? accent : const Color(0xff0067b8));
   }
 }
 

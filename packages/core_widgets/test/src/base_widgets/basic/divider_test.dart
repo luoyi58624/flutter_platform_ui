@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('默认只有分割线自身，不额外占位或构建子树', (tester) async {
-    const Div divider = Divider();
+    const divider = Divider();
     await tester.pumpWidget(Center(child: SizedBox(width: 120, child: divider)));
     final line = find.byWidget(divider);
     expect(tester.getSize(line), Size(120, 1));
@@ -35,7 +35,7 @@ void main() {
         ),
       );
       final divider = find.byType(Divider);
-      final line = find.byType(Div);
+      final line = find.byType(Div).last;
       expect(tester.getSize(divider), Size(120, size ?? 2));
       expect(tester.getSize(line), Size(100, 2));
       expect(tester.getCenter(line), tester.getCenter(divider));

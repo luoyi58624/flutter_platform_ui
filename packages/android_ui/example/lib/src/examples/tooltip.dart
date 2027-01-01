@@ -63,7 +63,7 @@ class _TooltipExampleState extends State<TooltipExample> {
             ),
           ],
         ),
-        const AndroidDivider(),
+        const Divider(),
         Wrap(
           spacing: 12,
           alignment: .start,
@@ -96,7 +96,7 @@ class _TooltipExampleState extends State<TooltipExample> {
             ),
           ],
         ),
-        const AndroidDivider(),
+        const Divider(),
         Wrap(
           children: [
             AndroidTooltip(

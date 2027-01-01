@@ -66,13 +66,16 @@ class _Inbox extends HookWidget {
           subtitle: notes[name],
           leading: SizedBox(
             width: 8,
-            child: IosBadge.dot(
-              hidden: seen,
-              color: IosColors.systemBlue.resolveFrom(context),
-              semanticLabel: 'Unread',
+            child: Div(
+              semantics: seen ? null : const .new(label: 'Unread'),
+              child: Badge(
+                isDot: true,
+                hidden: seen,
+                bgColor: IosColors.systemBlue.resolveFrom(context),
+              ),
             ),
           ),
-          trailing: flag ? const IosBadge(value: 'Flag') : null,
+          trailing: flag ? const Badge(value: 'Flag') : null,
           showChevron: false,
           onTap: (_) => toggle(read, name),
         ),
@@ -86,10 +89,13 @@ class _Inbox extends HookWidget {
         IosExpansionTile(
           title: 'Inbox',
           initiallyExpanded: true,
-          additionalInfo: IosBadge(value: unread),
+          additionalInfo: Badge(value: unread),
           children: [
             for (final name in active) ...[
-              const IosDivider(indent: 34),
+              const Padding(
+                padding: EdgeInsetsDirectional.only(start: 34),
+                child: Divider(),
+              ),
               message(name),
             ],
             if (active.isEmpty) const IosListTile(title: 'All done'),

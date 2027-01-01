@@ -79,9 +79,9 @@ class _TreeExampleState extends State<TreeExample> {
             IconButton(icon: Icons.unfold_less, tooltip: '收起全部', onTap: (_) => _project.collapseAll()),
           ],
         ),
-        const AndroidDivider(),
+        const Divider(),
         AndroidTree(controller: _project),
-        const AndroidDivider(),
+        const Divider(),
         // 选择变更只更新路径和新旧行，不重新构造整棵树。
         ListenableBuilder(
           listenable: _project,

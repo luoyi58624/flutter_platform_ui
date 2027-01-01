@@ -117,7 +117,7 @@ class _FormExampleState extends State<FormExample> {
               ),
               if (_receipt case final receipt?) ...[
                 SizedBox(height: 20),
-                AndroidDivider(),
+                Divider(),
                 SizedBox(height: 12),
                 Div(
                   style: Style(fontWeight: .w600),

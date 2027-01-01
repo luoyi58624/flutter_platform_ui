@@ -32,3 +32,5 @@
 - Select 取代 AndroidSelect 与 WinComboBox。单选、多选都走同一个 SelectState，平台负责默认触发器、候选外观和快捷键。Android 的局部紧凑和错误状态用 Tokens.input，Windows 单选的前导图形用原有 style.iconSize，不再单独传 selectedLeadingWidth。
 - Picker 取代 AndroidPicker、IosMultiPicker，保留独立列和级联两种数据源。标题统一传 columnLabels，滚轮的局部主题用 Tokens.picker，不再重复传 Picker.themeData。iOS 仍使用停稳提交的滚轮；多列选中带由 IosPickerThemeData.selectionOverlay 控制。
 - DatePicker、TimePicker 统一确认式字段；保留内嵌的 IosDatePicker、IosTimePicker 及倒计时滚轮。iOS 面板使用 IosPickerThemeData，Windows 的 today、firstWeekday 使用 WinPickerThemeData。原 minuteInterval、secondInterval 改用现有 minuteStep、secondStep。确认、取消文字由实例优先，未传时使用各端默认值。
+- Badge 统一用 value、hidden、isDot、bgColor。零值显隐和颜色沿用各平台习惯。Divider 只负责线段和对称留白，单边留白使用 Padding，避免把 iOS 的 endIndent 搬到公共参数里。
+- GroupBox 去掉重复的 themeData 参数，分区主题仍可用 Tokens.groupBox 覆盖。Windows 的 background、padding 使用标题的 bgColor 和正文的 padding 表达。

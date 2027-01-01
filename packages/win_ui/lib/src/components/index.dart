@@ -15,7 +15,6 @@ export 'data/details/index.dart' show WinDetailsView, WinDetailsHeader;
 export 'layout/draggable/index.dart' show WinDraggable;
 export 'layout/expander/index.dart' show WinExpander;
 export 'feedback/flyout/index.dart' show WinFlyout, WinFlyoutBuilder, WinFlyoutState, WinTeachingTip;
-export 'basic/group_box/index.dart' show WinGroupBox;
 export 'data/history_chart/index.dart' show WinHistoryChart;
 export 'form/hot_key_box/index.dart' show WinHotKeyBox;
 export 'basic/hyperlink/index.dart' show WinHyperlink;
@@ -31,7 +30,7 @@ export 'navigation/navigation_view/index.dart' show WinNavigationView, WinNaviga
 export 'navigation/navigation_tile/index.dart' show WinNavigationTile;
 export 'data/page_preview/index.dart' show WinPaperSize, WinPageSettings, WinPagePreview;
 export 'navigation/pager/index.dart' show WinFlipView, WinPagerControl, WinPipsPager;
-export 'data/person_picture/index.dart' show WinBadge, WinPersonPicture;
+export 'data/person_picture/index.dart' show WinPersonPicture;
 export 'data/progress/index.dart' show WinProgressBar, WinProgressRing;
 export 'navigation/quick_action/index.dart' show WinQuickAction;
 export 'form/rating/index.dart' show WinRatingControl;

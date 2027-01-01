@@ -492,7 +492,7 @@ class _BarState extends State<DesktopTaskbar> {
                       height: 14,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: WinBadge(count: session.alerts.value.length),
+                        child: Badge(value: session.alerts.value.length),
                       ),
                     ),
                   ),

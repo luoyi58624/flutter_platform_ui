@@ -76,7 +76,7 @@ class _VariantsState extends State<_Variants> {
             ],
           ),
         ),
-        const AndroidDivider(),
+        const Divider(),
         const DemoTitle('波纹对照'),
         const Text('按住按钮边缘再松开。切换顶栏版本后，只有「跟随」的波纹会变。点击查看写法。'),
         Wrap(

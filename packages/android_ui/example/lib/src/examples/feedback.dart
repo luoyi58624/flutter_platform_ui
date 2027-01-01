@@ -67,7 +67,7 @@ class _FeedbackExampleState extends State<FeedbackExample> {
             Button(variant: .outline, onTap: (_) => AndroidToast.show(context, '有一条待办提醒'), child: '待办提醒'),
           ],
         ),
-        AndroidDivider(),
+        Divider(),
         Div(
           style: Style(fontSize: 14, fontWeight: .w600),
           child: '底部消息',
@@ -97,7 +97,7 @@ class _FeedbackExampleState extends State<FeedbackExample> {
             ),
           ],
         ),
-        AndroidDivider(),
+        Divider(),
         Div(
           style: Style(fontSize: 14, fontWeight: .w600),
           child: '自定义浮层',
@@ -123,7 +123,7 @@ class _FeedbackExampleState extends State<FeedbackExample> {
           ),
           child: Button(variant: .outline, child: '文件预览'),
         ),
-        AndroidDivider(),
+        Divider(),
         Div(
           style: Style(fontSize: 14, fontWeight: .w600),
           child: '排序',
@@ -148,7 +148,7 @@ class _FeedbackExampleState extends State<FeedbackExample> {
             ),
           ),
         ),
-        AndroidDivider(),
+        Divider(),
         Div(
           style: Style(fontSize: 14, fontWeight: .w600),
           child: '长按或右键',

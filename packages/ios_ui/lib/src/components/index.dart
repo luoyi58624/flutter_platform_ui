@@ -1,7 +1,6 @@
 /// iOS 控件。只公开应用使用的组件和配置，不转导内部外观与玻璃实现。
 library;
 
-export 'basic/accessories/index.dart' show IosBadge, IosDivider;
 export 'basic/content/index.dart' show IosLabel, IosLabelStyle, IosContentUnavailableView;
 export 'data/expansion_tile/index.dart' show IosExpansionTile, IosExpansionTileController;
 export 'data/list_section/index.dart' show IosListSection, IosListTile, IosListTileChevron;

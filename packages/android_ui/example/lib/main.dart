@@ -193,7 +193,7 @@ class _GalleryAppState extends State<GalleryApp> {
                     width: 244,
                     child: _Navigation(selected: page, pick: _select, memory: _sidebar),
                   ),
-                if (wide) const AndroidDivider(vertical: true),
+                if (wide) const Divider(vertical: true),
                 Expanded(
                   child: Scroll(
                     key: ValueKey(page?.id ?? 'home'),

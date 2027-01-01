@@ -125,7 +125,7 @@ class _DrawerExampleState extends State<DrawerExample> {
               Button(variant: .outline, onTap: (_) => _filter(placement), child: label),
           ],
         ),
-        AndroidDivider(),
+        Divider(),
         Div(child: '底部抽屉 · 嵌套滚动'),
         Div(child: '用手指上下拖动列表，比较到达边界后抽屉和列表如何衔接。鼠标滚轮只滚动列表。'),
         Wrap(

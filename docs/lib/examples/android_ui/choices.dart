@@ -25,7 +25,7 @@ class AndroidChoicesExample extends HookWidget {
       spacing: 12,
       children: [
         // #region usage
-        AndroidGroupBox(
+        GroupBox(
           title: 'Join',
           child: RadioGroup<String>(
             value: mode.value,

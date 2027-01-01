@@ -38,7 +38,7 @@ class AndroidSettingsExample extends HookWidget {
             onChanged: (v) => enabled.value = v,
           ),
           // #endregion usage
-          const AndroidDivider(),
+          const Divider(),
           // #region list
           AndroidListGroup(
             children: [

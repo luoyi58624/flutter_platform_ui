@@ -94,7 +94,7 @@ class _ProgressExampleState extends State<ProgressExample> {
             buffer: (_sent + 20).toDouble(),
             contentBuilder: (_, data) => Text('${data.percentage.round()}%', style: .new(direction: .ltr)),
           ),
-          const AndroidDivider(),
+          const Divider(),
           MergeSemantics(
             child: AndroidListTile(
               style: const Style(padding: .zero),

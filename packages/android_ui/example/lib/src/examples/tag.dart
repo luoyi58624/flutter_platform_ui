@@ -50,7 +50,7 @@ class _TagExampleState extends State<TagExample> {
             AndroidTag(type: .warning, variant: .outline, label: '住宿待订'),
           ],
         ),
-        const AndroidDivider(),
+        const Divider(),
         const Text('旅行偏好（最多两项）'),
         AndroidTagGroup<String>(
           key: const Key('travel-filters'),
@@ -71,7 +71,7 @@ class _TagExampleState extends State<TagExample> {
           min: 1,
           children: [for (final city in _cities) AndroidTag(label: city, closeSemanticLabel: '移除$city')],
         ),
-        const AndroidDivider(),
+        const Divider(),
         Wrap(
           alignment: .spaceBetween,
           crossAxisAlignment: .center,

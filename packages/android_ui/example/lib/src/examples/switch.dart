@@ -28,7 +28,7 @@ class _SwitchExampleState extends State<SwitchExample> {
           labelBuilder: (indicator) => AndroidListTile(title: '接收通知', subtitle: '关闭后保留偏好', trailing: indicator),
           modelValue: _notifications,
         ),
-        const AndroidDivider(),
+        const Divider(),
         ValueListenableBuilder<bool>(
           valueListenable: _notifications,
           builder: (_, enabled, _) => Column(
@@ -38,7 +38,7 @@ class _SwitchExampleState extends State<SwitchExample> {
             ],
           ),
         ),
-        const AndroidDivider(),
+        const Divider(),
         const _SyncSetting(),
       ],
     ),

@@ -1,10 +1,9 @@
-import 'package:core_widgets/base_widgets.dart' show ListGroup, ListTile, TokenExt, Tokens;
+import 'package:core_widgets/base_widgets.dart' show ListGroup, ListTile, TokenExt, Tokens, Divider;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../basic/accessories/index.dart';
 import '../../skin/index.dart';
 
 part 'ios18.dart';
@@ -91,7 +90,10 @@ class IosListSection extends StatelessWidget {
               clipBehavior: .antiAlias,
             ).merge(style),
             child: ListGroup(
-              divider: IosDivider(indent: dividerInset),
+              divider: Padding(
+                padding: EdgeInsetsDirectional.only(start: dividerInset),
+                child: const Divider(),
+              ),
               children: children,
             ),
           ),

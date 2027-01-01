@@ -19,7 +19,7 @@ class WinOptionsExample extends HookWidget {
     final copies = useState(false);
     final mode = useState('Local');
 
-    return WinGroupBox(
+    return GroupBox(
       title: 'Backup',
       child: Column(
         mainAxisSize: .min,

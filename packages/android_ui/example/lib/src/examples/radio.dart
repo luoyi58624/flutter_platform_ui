@@ -35,7 +35,7 @@ class _RadioExampleState extends State<RadioExample> {
             ],
           ),
         ),
-        const AndroidDivider(),
+        const Divider(),
         ValueListenableBuilder<double?>(
           valueListenable: _height,
           builder: (_, height, _) => AndroidListGroup(

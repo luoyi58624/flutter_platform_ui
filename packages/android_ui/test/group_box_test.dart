@@ -1,5 +1,4 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show GroupBox;
 import 'package:flutter/rendering.dart' show RenderCustomPaint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -10,7 +9,7 @@ void main() {
   Finder title(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   Finder painter() => find
       .descendant(
-        of: find.byType(AndroidGroupBox),
+        of: find.byType(GroupBox),
         matching: find.byWidgetPredicate((w) => w is CustomPaint && w.foregroundPainter != null),
       )
       .first;
@@ -20,7 +19,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 260,
-          child: AndroidGroupBox(title: '基本信息', child: SizedBox(height: 50)),
+          child: GroupBox(title: '基本信息', child: SizedBox(height: 50)),
         ),
       ),
     );
@@ -51,10 +50,14 @@ void main() {
         ),
         child: SizedBox(
           width: 260,
-          child: AndroidGroupBox(
+          child: GroupBox(
             title: heading,
-            themeData: .new(
-              titleStyle: .new(fontWeight: .w700, padding: .all(10)),
+            style: .new(
+              vars: {
+                Tokens.groupBox: GroupBoxThemeData(
+                  titleStyle: .new(fontWeight: .w700, padding: .all(10)),
+                ),
+              },
             ),
             child: Input(key: input, focusNode: focus, value: '原值'),
           ),
@@ -78,7 +81,7 @@ void main() {
     expect(state.text, '原值编辑');
     expect(focus.hasPrimaryFocus, true);
     expect(title('设置'), findsNothing);
-    expect(tester.getSize(find.byType(AndroidGroupBox)).height, 44);
+    expect(tester.getSize(find.byType(GroupBox)).height, 44);
   });
 
   testWidgets('窄屏 RTL 与双倍字号标题可换行，正文仍可编辑且无外框裁剪', (tester) async {
@@ -88,7 +91,7 @@ void main() {
           data: MediaQueryData(textScaler: TextScaler.linear(2)),
           child: SizedBox(
             width: 240,
-            child: AndroidGroupBox(
+            child: GroupBox(
               title: '多语言标题与账户资料',
               child: Input(value: 'Test'),
             ),

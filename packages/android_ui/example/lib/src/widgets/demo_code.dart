@@ -221,7 +221,7 @@ class _SourcePanelState extends State<_SourcePanel> {
                   ),
                 ],
               ),
-              const AndroidDivider(),
+              const Divider(),
               Directionality(
                 textDirection: .ltr,
                 child: Div(

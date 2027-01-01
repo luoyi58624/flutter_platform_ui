@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/base_widgets.dart' show Button, GroupBox;
 import 'package:core_widgets/cores.dart' show Div, Positioned, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
-import '../../components/basic/group_box/index.dart';
 import '../../components/skin/index.dart';
 import '../dialog/index.dart';
 
@@ -132,12 +131,16 @@ class const PaperDialog({
   }
 
   /// 分组标题只遮盖自身所在的顶线，输入框在后续插槽中参与正常命中。
-  static Widget frame(String title, Color background) =>
-      WinGroupBox(title: title, background: background, padding: .zero, child: const SizedBox.shrink());
-
-  static Widget group(String title, Color background, List<Widget> children) => WinGroupBox(
+  static Widget frame(String title, Color background) => GroupBox(
     title: title,
-    background: background,
+    titleStyle: .new(bgColor: background),
+    contentStyle: .new(padding: .zero),
+    child: const SizedBox.shrink(),
+  );
+
+  static Widget group(String title, Color background, List<Widget> children) => GroupBox(
+    title: title,
+    titleStyle: .new(bgColor: background),
     child: Column(mainAxisSize: .min, crossAxisAlignment: .stretch, spacing: 8, children: children),
   );
 }

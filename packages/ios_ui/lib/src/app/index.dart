@@ -3,6 +3,7 @@ import 'package:core_widgets/base_widgets.dart'
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import '../components/basic/accessories/index.dart' show IosBadgeState, IosDividerState;
 import '../components/basic/button/index.dart' show IosButtonState;
 import '../components/basic/button_group/index.dart' show IosButtonGroupState;
 import '../components/basic/icon_button/index.dart' show IosIconButtonState;
@@ -61,6 +62,12 @@ class IosComponents extends Components {
 
   @override
   IosInputState createInputState() => .new();
+
+  @override
+  IosDividerState createDividerState() => .new();
+
+  @override
+  IosBadgeState createBadgeState() => .new();
 
   @override
   IosTimePickerState createTimePickerState() => .new();

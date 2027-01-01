@@ -12,7 +12,7 @@ export 'src/components/overlays/dialog/actions.dart'
 export 'src/components/overlays/dialog/dialog.dart' show Dialog;
 export 'src/components/overlays/drawer/index.dart';
 export 'src/components/overlays/dropdown.dart' show Dropdown;
-export 'src/components/basic/group_box/group_box.dart' show GroupBox, GroupBoxThemeData;
+export 'src/components/basic/group_box/group_box.dart' show GroupBox, GroupBoxState, GroupBoxThemeData;
 export 'src/components/forms/input/index.dart';
 export 'src/components/navigation/layout/index.dart'
     show AppBar, AppBarThemeData, BackButtonBuilder, BottomTabBar, BottomTabBarItem;
@@ -47,8 +47,8 @@ export 'src/components/navigation/scaffold.dart' show Scaffold, ScaffoldScope, S
 export 'src/components/overlays/context_menu.dart' show ContextMenu;
 export 'src/components/overlays/overlay_transition.dart' show OverlayTransition;
 export 'src/components/overlays/popup_bubble.dart' show PopupBubble;
-export 'src/components/basic/divider/divider.dart' show Divider;
-export 'src/components/basic/badge/badge.dart' show Badge;
+export 'src/components/basic/divider/divider.dart' show Divider, DividerState;
+export 'src/components/basic/badge/badge.dart' show Badge, BadgeState;
 export 'src/components/basic/loading.dart' show LoadingWidget;
 export 'src/components/basic/skeleton/skeleton.dart' show Skeleton;
 export 'src/components/basic/watermark/watermark.dart' show Watermark;

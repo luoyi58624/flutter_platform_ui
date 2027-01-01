@@ -12,7 +12,7 @@ class ListSettingsExample extends StatelessWidget {
     child: AndroidListGroup(
       divider: const Padding(
         padding: EdgeInsetsDirectional.only(start: AndroidListTile.titleInset),
-        child: AndroidDivider(),
+        child: Divider(),
       ),
       children: [
         const AndroidListTile(

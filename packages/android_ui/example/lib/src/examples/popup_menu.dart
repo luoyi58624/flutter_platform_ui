@@ -110,7 +110,7 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
       crossAxisAlignment: .stretch,
       children: [
         for (var i = 0; i < _files.length; i++) _file(context, i),
-        const AndroidDivider(),
+        const Divider(),
         const Div(
           style: .new(padding: .fromLTRB(16, 16, 16, 8), fontWeight: .w500),
           child: '菜单位置',

@@ -137,7 +137,7 @@ void main() {
               base.Divider(
                 style: .new(vars: {Tokens.divider: Style(bgColor: custom)}),
               ),
-              AndroidDivider(color: custom),
+              Divider(color: custom),
               base.Divider(child: '或'),
             ],
           ),

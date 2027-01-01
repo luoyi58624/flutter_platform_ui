@@ -19,6 +19,9 @@ export 'package:core_widgets/base_widgets.dart'
         FormItem,
         Input,
         InputNumber,
+        Badge,
+        Divider,
+        GroupBox,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -164,7 +167,6 @@ export 'src/commons/shadow.dart' show AndroidShadow;
 export 'src/app/index.dart' show AndroidVersion, AndroidComponents, AndroidSelectionStyle;
 export 'src/selection/menus.dart' show AndroidSelectionMenus;
 export 'src/components/basic/card/index.dart' show AndroidCard;
-export 'src/components/basic/divider/index.dart' show AndroidDivider;
 export 'src/components/basic/icon/index.dart' show AndroidPlatformIcons;
 export 'src/components/basic/icon_button/index.dart' show AndroidIconButtonThemeData;
 export 'src/components/basic/more_button/index.dart' show AndroidMoreButton;
@@ -177,7 +179,6 @@ export 'src/components/data/table/index.dart' show AndroidTable;
 export 'src/components/data/tag/index.dart' show AndroidTag;
 export 'src/components/data/tag_group/index.dart' show AndroidTagGroup;
 export 'src/components/data/tree/index.dart' show AndroidTree;
-export 'src/components/desktop/group_box/index.dart' show AndroidGroupBox;
 export 'src/components/desktop/menu_bar/index.dart' show AndroidMenuBar;
 export 'src/components/feedback/dialog/index.dart' show AndroidDialog;
 export 'src/components/feedback/dialog_confirm/index.dart' show AndroidDialogConfirm;

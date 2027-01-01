@@ -33,7 +33,7 @@ class _InputExampleState extends State<InputExample> {
             themeData: AndroidInputThemeData(clearable: true, showWordLimit: true),
             maxLength: 12,
           ),
-          AndroidDivider(),
+          Divider(),
           Div(child: '密码'),
           Input(
             placeholder: '密码',
@@ -41,7 +41,7 @@ class _InputExampleState extends State<InputExample> {
             obscureText: true,
             themeData: AndroidInputThemeData(clearable: true, showPassword: true),
           ),
-          AndroidDivider(),
+          Divider(),
           Div(child: '联系邮箱'),
           FormItem(
             error: _emailError ? '请输入有效邮箱' : null,
@@ -63,7 +63,7 @@ class _InputExampleState extends State<InputExample> {
               },
             ),
           ),
-          AndroidDivider(),
+          Divider(),
           Div(child: '活动预算'),
           Input(
             placeholder: '预算',
@@ -74,10 +74,10 @@ class _InputExampleState extends State<InputExample> {
               TextInputFormatter.withFunction((old, next) => RegExp(r'^\d*\.?\d*$').hasMatch(next.text) ? next : old),
             ],
           ),
-          AndroidDivider(),
+          Divider(),
           Div(child: '目的地'),
           Select<String>(value: '杭州', options: _cities),
-          AndroidDivider(),
+          Divider(),
           Div(child: '搜索'),
           Select<String>(
             searchable: true,
@@ -98,14 +98,14 @@ class _InputExampleState extends State<InputExample> {
               onChanged: state.setQuery,
             ),
           ),
-          AndroidDivider(),
+          Divider(),
           Div(child: '报名编号 · 只读'),
           Input(
             value: 'EVT-2026-0318',
             readOnly: true,
             themeData: AndroidInputThemeData(filled: true, compact: true, prefixIcon: Icons.receipt_long),
           ),
-          AndroidDivider(),
+          Divider(),
           Div(child: '课前提问'),
           Input.textarea(
             placeholder: '想问讲师的问题（选填）',

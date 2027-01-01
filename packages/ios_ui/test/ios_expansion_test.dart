@@ -122,11 +122,15 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            const IosBadge(value: 123),
-            const IosBadge(value: 0),
-            const IosBadge(value: 0, showZero: true),
-            const IosBadge.dot(child: Div(child: 'Avatar')),
-            const IosDivider(indent: 30, endIndent: 10),
+            const Badge(value: 123),
+            const Badge(value: 0),
+            const Badge(value: 0, showZero: true),
+            const Badge(isDot: true, child: Div(child: 'Avatar')),
+            const Padding(
+              key: ValueKey(#insets),
+              padding: EdgeInsetsDirectional.only(start: 30, end: 10),
+              child: Divider(),
+            ),
             IosListTile(title: 'Inbox', onTap: (_) {}),
           ],
         ),
@@ -139,7 +143,7 @@ void main() {
     expect(label('Avatar'), findsOneWidget);
     final line = find.byType(Divider);
     expect(tester.getSize(line), const Size(280, .5));
-    expect(tester.getTopLeft(line).dx, tester.getTopLeft(find.byType(IosDivider)).dx + 10);
+    expect(tester.getTopLeft(line).dx, tester.getTopLeft(find.byKey(const ValueKey(#insets))).dx + 10);
     final icon = find.descendant(of: find.byType(IosListTileChevron), matching: find.byType(Icon));
     expect(tester.widget<Icon>(icon).matchTextDirection, isTrue);
   });

@@ -32,7 +32,7 @@ class _Navigation extends State<NavigationSample> {
             value: 1,
             title: '通知',
             icon: const WinIcon(.bell),
-            badge: WinBadge(count: _count, visible: _count > 0),
+            badge: Badge(value: _count, hidden: _count <= 0),
           ),
           const .new(value: 2, title: '帐户', icon: WinIcon(.person)),
         ],
@@ -124,9 +124,9 @@ class _People extends State<PeopleSample> {
       for (var i = 0; i < _avatars.length; ++i)
         WinListItem(
           key: ValueKey('person-$i'),
-          leading: WinBadge(
-            count: _counts[i],
-            visible: _counts[i] > 0,
+          leading: Badge(
+            value: _counts[i],
+            hidden: _counts[i] <= 0,
             child: WinPersonPicture(name: _avatars[i], size: 44, group: i == 2),
           ),
           selected: i == _current,
