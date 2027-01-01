@@ -138,6 +138,10 @@ void main() {
     final command = t.widget<WinCommandButton>(find.byType(WinCommandButton));
     expect(command.semanticLabel, '夜间模式');
     expect(command.tooltip, '夜间模式');
+    // 开关状态与可激活的命令应属于同一个读屏节点。
+    final status = find.semantics.byLabel('夜间模式').evaluate().single.getSemanticsData();
+    expect(status.label, '夜间模式');
+    expect(status.flagsCollection.isToggled.toBoolOrNull(), true);
     await t.tap(item);
     await t.pumpAndSettle();
     expect(hits, 2);
@@ -182,6 +186,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.winText('日历'), findsOne);
     expect(find.winText('1'), findsOne);
+    final name = t.getSemantics(find.byType(WinCommandButton)).getSemanticsData().label;
+    expect(RegExp('日历').allMatches(name), hasLength(1), reason: name);
+    expect(name, contains('1'));
     await t.tap(find.byType(WinTileButton));
     expect(hits, 1);
   });

@@ -35,8 +35,26 @@ class const WinQuickAction({
         final width = box.constrainWidth(box.hasBoundedWidth ? box.maxWidth : 82);
         final height = box.constrainHeight(66);
         final compact = width < 48 || height < 52;
+        final direction = Directionality.of(context);
         final iconView = WinIcon(icon, size: 17, color: ink);
-        final button = WinCommandButton(
+        final content = ExcludeSemantics(
+          child: compact
+              ? FittedBox(fit: .scaleDown, child: iconView)
+              : Column(
+                  mainAxisAlignment: .spaceBetween,
+                  crossAxisAlignment: .start,
+                  children: [
+                    iconView,
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: .new(maxLines: height < 64 ? 1 : 2, textOverflow: .ellipsis),
+                      ),
+                    ),
+                  ],
+                ),
+        );
+        return WinCommandButton(
           semanticLabel: label,
           tooltip: tooltip ?? (compact ? label : null),
           onPressed: onPressed,
@@ -44,6 +62,10 @@ class const WinQuickAction({
           style: .new(
             width: width,
             height: height,
+            padding: compact ? .zero : const EdgeInsetsDirectional.fromSTEB(8, 8, 4, 5).resolve(direction),
+            alignment: compact ? .center : AlignmentDirectional.centerStart.resolve(direction),
+            fontSize: 12,
+            lineHeight: 1.15,
             color: ink,
             bgColor: fill,
             outline: skin.contrast ? edge : null,
@@ -54,45 +76,14 @@ class const WinQuickAction({
             onTap: .new(outline: edge, bgColor: .lerp(fill, ink, .17)),
             onFocusVisible: .new(outline: edge),
           ),
-          child: ExcludeSemantics(
-            child: compact
-                ? Center(
-                    child: FittedBox(fit: .scaleDown, child: iconView),
-                  )
-                : Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 4, 5),
-                    child: Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        iconView,
-                        Expanded(
-                          child: Div(
-                            style: .new(
-                              alignment: AlignmentDirectional.bottomStart.resolve(Directionality.of(context)),
-                            ),
-                            child: Text(
-                              label,
-                              style: .new(
-                                fontSize: 12,
-                                lineHeight: 1.15,
-                                color: ink,
-                                maxLines: height < 64 ? 1 : 2,
-                                textOverflow: .ellipsis,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-          ),
+          // 由命令按钮合并子项的开关状态，避免另建一个只有状态、没有名称的读屏节点。
+          child: value == null
+              ? content
+              : Div(
+                  semantics: .new(toggled: value),
+                  child: content,
+                ),
         );
-        return value == null
-            ? button
-            : Div(
-                semantics: .new(toggled: value),
-                child: button,
-              );
       },
     );
   }

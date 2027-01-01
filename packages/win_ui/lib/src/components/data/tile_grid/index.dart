@@ -135,37 +135,40 @@ class const WinTileButton({
             onTap: .new(bgColor: .lerp(base, ink, .23), outline: marker),
             onFocusVisible: .new(outline: marker),
           ),
-          child: SizedBox.expand(
-            child: Stack(
-              fit: .expand,
-              children: [
-                if (picture) ...[
-                  ExcludeSemantics(child: image!),
-                  const Div(
-                    style: .new(
-                      gradient: core.LinearGradient(
-                        angle: 180,
-                        stops: [.5, 1],
-                        colors: [.new(0x00000000), .new(0x99000000)],
-                      ),
+          child: Stack(
+            fit: .expand,
+            children: [
+              if (picture) ...[
+                ExcludeSemantics(child: image!),
+                const Div(
+                  style: .new(
+                    gradient: core.LinearGradient(
+                      angle: 180,
+                      stops: [.5, 1],
+                      colors: [.new(0x00000000), .new(0x99000000)],
                     ),
                   ),
-                ],
-                Padding(
-                  padding: .only(bottom: compact ? 0 : 8),
-                  child: Center(child: child),
                 ),
-                if (!compact)
-                  PositionedDirectional(
-                    start: 7,
-                    end: badge == null ? 6 : 29,
-                    bottom: 5,
-                    child: Text(label, style: .new(maxLines: 1, textOverflow: .ellipsis)),
-                  ),
-                if (!compact && badge != null)
-                  PositionedDirectional(end: 7, bottom: 7, child: SizedBox.square(dimension: 17, child: badge)),
               ],
-            ),
+              Padding(
+                padding: .only(bottom: compact ? 0 : 8),
+                child: Center(child: child),
+              ),
+              if (!compact)
+                PositionedDirectional(
+                  start: 7,
+                  end: badge == null ? 6 : 29,
+                  bottom: 5,
+                  // 标签由命令按钮提供； badge 和动态正文仍保留独立的读屏内容。
+                  child: Text(
+                    label,
+                    semantics: const .new(exclude: true),
+                    style: const .new(maxLines: 1, textOverflow: .ellipsis),
+                  ),
+                ),
+              if (!compact && badge != null)
+                PositionedDirectional(end: 7, bottom: 7, child: SizedBox.square(dimension: 17, child: badge)),
+            ],
           ),
         );
       },
