@@ -9,6 +9,47 @@ import '../support/stage.dart';
 void main() {
   final button = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
 
+  testWidgets('命令、链接和开关的旧读屏操作只访问当前回调，禁用和卸载时失效', (t) async {
+    final hits = <String>[];
+    Widget page(int revision, {bool disabled = false}) {
+      void activate() => hits.add('命令$revision');
+      void change(bool value) => hits.add('开关$revision-$value');
+      final press = disabled ? null : activate;
+      final toggle = disabled ? null : change;
+      return WinStage.build(
+        Column(
+          mainAxisSize: .min,
+          children: [
+            WinCommandButton(onPressed: press, child: '新建'),
+            WinCommandLink(title: '打开', onPressed: press),
+            WinHyperlink('详细信息', onPressed: press),
+            WinToggleButton(value: revision == 1, onChanged: toggle, child: '置顶'),
+            WinToggleSplitButton(value: revision == 1, onChanged: toggle, child: '对齐'),
+          ],
+        ),
+      );
+    }
+
+    await t.pumpWidget(page(0));
+    final actions = [for (final div in t.widgetList<Div>(find.byType(Div))) ?div.semantics?.properties.onTap];
+    expect(actions, hasLength(5));
+    await t.pumpWidget(page(1));
+    for (final run in actions) {
+      run();
+    }
+    expect(hits, ['命令1', '命令1', '命令1', '开关1-false', '开关1-false']);
+    await t.pumpWidget(page(2, disabled: true));
+    for (final run in actions) {
+      run();
+    }
+    await t.pumpWidget(page(3));
+    await t.pumpWidget(const SizedBox.shrink());
+    for (final run in actions) {
+      run();
+    }
+    expect(hits, hasLength(5));
+  });
+
   testWidgets('命令选中不换节点、不丢焦点；状态读者、读屏与最新回调一致', (t) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);

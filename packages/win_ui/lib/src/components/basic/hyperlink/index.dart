@@ -19,16 +19,27 @@ class const WinHyperlink(
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final enabled = onPressed != null;
+    void open() {
+      if (context.mounted) (context.widget as WinHyperlink).onPressed?.call();
+    }
+
     return Div(
       disabled: !enabled,
       focusNode: focusNode,
-      event: !enabled ? null : Button.wrapEvent(onTap: (_) => onPressed!()),
-      semantics: .new(container: true, label: label, link: true, linkUrl: url, enabled: enabled, onTap: onPressed),
-      style: Style(
+      event: !enabled ? null : Button.wrapEvent(onTap: (_) => open()),
+      semantics: .new(
+        container: true,
+        label: label,
+        link: true,
+        linkUrl: url,
+        enabled: enabled,
+        onTap: enabled ? open : null,
+      ),
+      style: .new(
         alignment: AlignmentDirectional.centerStart,
         widthFactor: 1,
         heightFactor: 1,
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const .symmetric(vertical: 3),
         userSelect: .none,
         fontSize: skin.fluent ? 14 : 13,
         lineHeight: 1.4,

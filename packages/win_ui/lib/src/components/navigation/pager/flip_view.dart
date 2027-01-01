@@ -117,6 +117,7 @@ class _FlipState extends State<WinFlipView> {
             final vertical = axis == .vertical;
             final ink = s.contrast ? s.ink : const Color(0xffffffff);
             return Positioned(
+              key: ValueKey(next),
               top: symbol == .up ? 0 : null,
               bottom: symbol == .down ? 0 : null,
               left: symbol == .left ? 0 : null,

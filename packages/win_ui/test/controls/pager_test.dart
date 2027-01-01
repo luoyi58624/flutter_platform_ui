@@ -14,6 +14,35 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('旧翻页操作不能选中缩减后的越界页，隐藏的上一页按钮不能替下一页提交', (t) async {
+    final hits = <int>[];
+    Widget pager(int count) => WinStage.build(WinPagerControl(pageCount: count, selectedIndex: 0, onChanged: hits.add));
+    await t.pumpWidget(pager(3));
+    final third = t.widget<Div>(label('第 3 页，共 3 页')).semantics!.properties.onTap!;
+    await t.pumpWidget(pager(2));
+    third();
+    expect(hits, isEmpty);
+
+    Widget flip(int index) => WinStage.build(
+      SizedBox(
+        height: 140,
+        child: WinFlipView(
+          itemCount: 3,
+          selectedIndex: index,
+          onChanged: hits.add,
+          itemBuilder: (_, _) => const SizedBox.expand(),
+        ),
+      ),
+    );
+    await t.pumpWidget(flip(1));
+    await t.pumpAndSettle();
+    final previous = t.widget<Div>(label('上一页')).semantics!.properties.onTap!;
+    await t.pumpWidget(flip(0));
+    await t.pumpAndSettle();
+    previous();
+    expect(hits, isEmpty);
+  });
+
   testWidgets('百万页只创建可见槽；省略号、首尾、方向键、跳组和重复点击', (t) async {
     const count = 1000000;
     var value = 500000;

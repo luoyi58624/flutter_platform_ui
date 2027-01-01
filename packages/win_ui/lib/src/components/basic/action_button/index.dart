@@ -91,7 +91,13 @@ class const WinToggleButton({
       focusNode: focusNode,
       semanticLabel: semanticLabel,
       value: value,
-      activate: onChanged == null ? null : () => onChanged!(!value),
+      activate: onChanged == null
+          ? null
+          : () {
+              if (!context.mounted) return;
+              final current = context.widget as WinToggleButton;
+              current.onChanged?.call(!current.value);
+            },
     );
   }
 }
@@ -176,7 +182,13 @@ class _DropDownState extends State<WinDropDownButton> {
   bool _open = false;
   bool get _enabled => !widget.disabled && (widget.items.isNotEmpty || widget.getItems != null);
 
-  void _toggle() => _popup.currentState?.toggle();
+  void _toggle() {
+    if (mounted && _enabled) _popup.currentState?.toggle();
+  }
+
+  void _activate() {
+    if (mounted && !widget.disabled) (widget as WinSplitButton).onPressed?.call();
+  }
 
   /// 只响应完整组合；Alt+F4 仍归所在窗口处理。
   KeyEventResult _key(FocusNode node, KeyEvent event) {
@@ -206,7 +218,7 @@ class _DropDownState extends State<WinDropDownButton> {
 
   Widget _body(ControlSkin s) {
     final split = widget is WinSplitButton ? widget as WinSplitButton : null;
-    final action = widget.disabled ? null : split?.onPressed;
+    final action = widget.disabled || split?.onPressed == null ? null : _activate;
     final enabled = _enabled || action != null;
     final body = switch (widget.child) {
       final String label => Text(label, style: const .new(maxLines: 1, textOverflow: .ellipsis)),

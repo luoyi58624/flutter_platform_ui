@@ -35,7 +35,6 @@ class const WinCommandButton({
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final activate = onPressed;
     // 日历、任务栏会接管整个背景（包括透明背景），不能用工具栏默认选中色再盖一层。
     final ownFill = style?.bgColor != null || style?.onSelected?.bgColor != null;
     final appearance = core.Style(
@@ -63,14 +62,20 @@ class const WinCommandButton({
       onDisabled: const .new(opacity: .42),
       onFocusVisible: .new(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
     ).merge(style);
-    // 与普通按钮共用 Enter / Space 约定，把选中位和语义放在同一个稳定的渲染节点上。
-    final event = base.Button.wrapEvent(onTap: activate == null ? null : (_) => activate());
+    // 语义系统可能保留旧命令；触发时只读这个挂载位置的最新声明。
+    final event = base.Button.wrapEvent(
+      onTap: onPressed == null
+          ? null
+          : (_) {
+              if (context.mounted) (context.widget as WinCommandButton).onPressed?.call();
+            },
+    );
     final button = Div(
       selected: selected,
-      disabled: activate == null,
+      disabled: onPressed == null,
       event: event,
       semantics: base.Button.wrapSemantics(
-        disabled: activate == null,
+        disabled: onPressed == null,
         label: semanticLabel ?? (child is! String ? tooltip : null),
         selected: selected ? true : null,
         onTap: event?.onTap,
@@ -106,7 +111,13 @@ class const WinCommandLink({
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final event = base.Button.wrapEvent(onTap: onPressed == null ? null : (_) => onPressed!());
+    final event = base.Button.wrapEvent(
+      onTap: onPressed == null
+          ? null
+          : (_) {
+              if (context.mounted) (context.widget as WinCommandLink).onPressed?.call();
+            },
+    );
     final (style, content) = _layout(context, skin);
     return Div(
       autofocus: autofocus,

@@ -50,12 +50,12 @@ class const WinPagerControl({
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext owner) {
     if (pageCount == 0) return const SizedBox.shrink();
-    final s = ControlSkin.of(context);
-    final rtl = Directionality.of(context) == .rtl;
+    final s = ControlSkin.of(owner);
+    final rtl = Directionality.of(owner) == .rtl;
     final horizontal = _axis == .horizontal;
-    final font = MediaQuery.textScalerOf(context).scale(s.controlFontSize);
+    final font = MediaQuery.textScalerOf(owner).scale(s.controlFontSize);
     final side = _pips ? 24.0 : math.max(s.controlHeight + 4, font * 1.5 + 6).ceilToDouble();
     final width = _pips ? 20.0 : math.max(side, pageCount.toString().length * font * .66 + 12).ceilToDouble();
     return LayoutBuilder(
@@ -88,32 +88,32 @@ class const WinPagerControl({
                     ? s.onHot
                     : s.controlInk;
                 final mark = current ? 8.0 : 5.0;
-                final Object face;
-                final String label;
-                if (forward != null) {
-                  label = forward ? '下一页' : '上一页';
-                  face = WinIcon(_PageKeys.symbol(_axis, rtl, forward), size: 12, color: color);
-                } else if (jump) {
-                  label = '跳到第 ${index + 1} 页';
-                  face = WinIcon(.more, size: 14, color: color);
-                } else {
-                  label = '第 ${index + 1} 页，共 $pageCount 页';
-                  face = _pips
-                      ? Div(
-                          style: .new(
-                            width: mark,
-                            height: mark,
-                            borderRadius: .circular(mark / 2),
-                            bgColor: !allowed
-                                ? s.disabledInk
-                                : current
-                                ? s.stroke
-                                : s.muted,
-                          ),
-                        )
-                      : '${index + 1}';
-                }
+                final page = '第 ${index + 1} 页';
+                final label = arrow
+                    ? (forward ? '下一页' : '上一页')
+                    : jump
+                    ? '跳到$page'
+                    : '$page，共 $pageCount 页';
+                final Object face = switch (forward) {
+                  final next? => WinIcon(_PageKeys.symbol(_axis, rtl, next), size: 12, color: color),
+                  _ when jump => WinIcon(.more, size: 14, color: color),
+                  _ when _pips => Div(
+                    style: .new(
+                      width: mark,
+                      height: mark,
+                      borderRadius: .circular(mark / 2),
+                      bgColor: !allowed
+                          ? s.disabledInk
+                          : current
+                          ? s.stroke
+                          : s.muted,
+                    ),
+                  ),
+                  _ => '${index + 1}',
+                };
                 void select() {
+                  // 缩减页数或切换只读后，旧页码对应的命令不再有效。
+                  if (!owner.mounted || owner.widget != this || !context.mounted) return;
                   FocusUtil.requestFocus(focus, reason: .pointer);
                   if (!current) onChanged!(index);
                 }
