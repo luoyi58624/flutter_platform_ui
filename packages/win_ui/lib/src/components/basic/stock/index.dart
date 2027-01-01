@@ -4,6 +4,8 @@ import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/style.dart' show LinearGradient;
 import 'package:core_widgets/flutter_widgets.dart';
 
+import '../symbol/path.dart';
+
 part 'folder_icons.dart';
 
 /// 适合文件列表、树和经典工具栏的彩色图形。按钮操作和单色线框请用 WinIcon。
@@ -47,7 +49,7 @@ class const WinStockIcon(final WinStockSymbol symbol, {super.key, final double s
 
   @override
   Widget build(BuildContext context) {
-    final icon = CustomPaint(size: Size.square(size), painter: _StockPainter(symbol));
+    final icon = CustomPaint(size: .square(size), painter: _StockPainter(symbol));
     return semanticLabel == null
         ? icon
         : Div(
@@ -61,10 +63,10 @@ class const _StockPainter(final WinStockSymbol symbol) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    final scale = size.shortestSide / 32;
-    canvas.translate((size.width - size.shortestSide) / 2, (size.height - size.shortestSide) / 2);
-    canvas.scale(scale);
-    final ink = _StockInk(canvas, size.shortestSide <= 20);
+    final d = size.shortestSide;
+    canvas.translate((size.width - d) / 2, (size.height - d) / 2);
+    canvas.scale(d / 32);
+    final ink = _StockInk(canvas, d <= 20);
     switch (symbol) {
       case .folder || .folderFull || .archive:
         ink.folder(contents: symbol == .folderFull, zip: symbol == .archive);
@@ -103,17 +105,17 @@ class const _StockPainter(final WinStockSymbol symbol) extends CustomPainter {
 /// 所有路径使用 32×32 坐标；16px 列表图形省去装饰线，并确保轮廓和高光不会缩成灰边。
 class _StockInk(final Canvas c, final bool small) {
   final _brush = Paint();
-  final _pen = Paint()..style = PaintingStyle.stroke;
+  final _pen = Paint()..style = .stroke;
 
   Paint _paint(int color) => _brush
     ..shader = null
-    ..color = Color(color);
+    ..color = .new(color);
   Paint _stroke(int color, double width) => _pen
-    ..color = Color(color)
+    ..color = .new(color)
     ..strokeWidth = width;
 
   Paint _shade(Rect rect, int start, int end, {bool diagonal = false}) => _brush
-    ..color = const Color(0xffffffff)
+    ..color = const .new(0xffffffff)
     ..shader = LinearGradient(angle: diagonal ? 135 : 180, colors: [.new(start), .new(end)]).createShader(rect);
 
   void _box(double x, double y, double w, double h, int color, [int? end]) {
@@ -132,27 +134,13 @@ class _StockInk(final Canvas c, final bool small) {
     final warning = kind == .warning;
     final error = kind == .error;
     if (warning) {
-      final shape = Path()
-        ..moveTo(14.6, 2.9)
-        ..quadraticBezierTo(15.7, .8, 16.9, 2.9)
-        ..lineTo(30.5, 27.3)
-        ..quadraticBezierTo(31.3, 29.2, 29, 29.2)
-        ..lineTo(2.5, 29.2)
-        ..quadraticBezierTo(.3, 29.2, 1.3, 27.3)
-        ..close();
+      final shape = IconPath.parse(
+        'M14.6 2.9 Q15.7 0.8 16.9 2.9 L30.5 27.3 Q31.3 29.2 29 29.2 H2.5 Q0.3 29.2 1.3 27.3 Z',
+      );
       c.drawPath(shape, _shade(face, 0xfff4fa1a, 0xffed9c00));
       c.drawPath(shape, _stroke(0xff858585, 2.2));
       c.drawPath(shape, _stroke(0xffeaeaea, 1.3));
-      _fill(
-        Path()
-          ..moveTo(13.6, 10)
-          ..lineTo(18, 10)
-          ..lineTo(17.6, 22)
-          ..lineTo(14.1, 22)
-          ..close(),
-        0xff4f4f4f,
-        0xff101010,
-      );
+      _fill(IconPath.parse('M13.6 10 H18 L17.6 22 H14.1 Z'), 0xff4f4f4f, 0xff101010);
       c.drawCircle(const .new(15.8, 25), 2, _paint(0xff232323));
       return;
     }
@@ -175,9 +163,7 @@ class _StockInk(final Canvas c, final bool small) {
       c.save();
       c.translate(15.5, 15.5);
       c.rotate(math.pi / 4);
-      final cross = Path()
-        ..addRect(const .fromLTWH(-9, -2.1, 18, 4.2))
-        ..addRect(const .fromLTWH(-2.1, -9, 4.2, 18));
+      final cross = IconPath.parse('M-9 -2.1 H9 V2.1 H-9 Z M-2.1 -9 H2.1 V9 H-2.1 Z');
       c.drawPath(cross, _shade(const .fromLTWH(-10, -10, 20, 20), 0xfffafafa, 0xffbbbbbb, diagonal: true));
       c.restore();
     } else if (kind == .information) {
@@ -185,14 +171,10 @@ class _StockInk(final Canvas c, final bool small) {
       c.drawRRect(.fromRectAndRadius(const .fromLTWH(13.35, 11, 4.3, 14), const .circular(.8)), ink);
     } else {
       _fill(
-        Path()
-          ..moveTo(10.6, 7)
-          ..cubicTo(14, 4.8, 21.2, 5, 21.2, 10.6)
-          ..cubicTo(21.2, 15, 16.7, 15.1, 16.7, 19.2)
-          ..lineTo(13.4, 19.2)
-          ..cubicTo(12.8, 14.7, 17.1, 13.7, 17.1, 11.1)
-          ..quadraticBezierTo(17.1, 7.3, 10.6, 10.6)
-          ..close(),
+        IconPath.parse(
+          'M10.6 7 C14 4.8 21.2 5 21.2 10.6 C21.2 15 16.7 15.1 16.7 19.2 H13.4 '
+          'C12.8 14.7 17.1 13.7 17.1 11.1 Q17.1 7.3 10.6 10.6 Z',
+        ),
         0xffffffff,
         0xffd0d0d0,
       );
@@ -215,16 +197,7 @@ class _StockInk(final Canvas c, final bool small) {
         _stroke(0xff515558, small ? 1.5 : .85),
       );
     }
-    _fill(
-      Path()
-        ..moveTo(8, 4)
-        ..lineTo(17.5, 15)
-        ..lineTo(19.4, 21)
-        ..lineTo(14.3, 17)
-        ..close(),
-      0xffff2525,
-      0xffb40708,
-    );
+    _fill(IconPath.parse('M8 4 L17.5 15 L19.4 21 L14.3 17 Z'), 0xffff2525, 0xffb40708);
     c.drawCircle(center, 2.3, _paint(0xff4a4a4a));
     if (!small) c.drawCircle(const Offset(15.6, 15.5), .92, _paint(0xffeeeeee));
   }
@@ -241,29 +214,13 @@ class _StockInk(final Canvas c, final bool small) {
       c.drawRect(Rect.fromLTWH(x, 21, 5.5, 3), _paint(0xff9ec7e2));
       if (!small) c.drawRect(Rect.fromLTWH(x, 21, 5.5, 3), _stroke(0xff5988a7, .8));
     }
-    final arrow = Path()
-      ..moveTo(.5, 19)
-      ..lineTo(6, 19)
-      ..lineTo(6, 15)
-      ..lineTo(14, 22)
-      ..lineTo(6, 29)
-      ..lineTo(6, 25)
-      ..lineTo(.5, 25)
-      ..close();
+    final arrow = IconPath.parse('M0.5 19 H6 V15 L14 22 L6 29 V25 H0.5 Z');
     c.drawPath(arrow, _shade(arrow.getBounds(), 0xff8ed74b, 0xff3c9e1a));
     c.drawPath(arrow, _stroke(0xff397b16, 1));
   }
 
   void folder({bool contents = false, bool zip = false}) {
-    final back = Path()
-      ..moveTo(1, 27)
-      ..lineTo(1, 5)
-      ..quadraticBezierTo(1, 4, 2, 4)
-      ..lineTo(12.6, 4)
-      ..lineTo(15.6, 7)
-      ..lineTo(29, 7)
-      ..lineTo(29, 27)
-      ..close();
+    final back = IconPath.parse('M1 27 V5 Q1 4 2 4 H12.6 L15.6 7 H29 V27 Z');
     _fill(back, 0xffffbd36, 0xffdf8013);
     _box(2, 5, 10, 1, 0xffffe399);
     _box(2, 8, 26, 2, 0xffffcf60);
@@ -274,12 +231,7 @@ class _StockInk(final Canvas c, final bool small) {
     }
     _box(3, 10, 25, 7, 0xfffffffb, 0xfffff0c1);
     final left = contents ? 4.0 : 1.0;
-    final front = Path()
-      ..moveTo(left, 12)
-      ..lineTo(31, 12)
-      ..lineTo(contents ? 28 : 31, 28)
-      ..lineTo(1, 28)
-      ..close();
+    final front = IconPath.parse(contents ? 'M4 12 H31 L28 28 H1 Z' : 'M1 12 H31 V28 H1 Z');
     _fill(front, 0xffffe993, 0xffffbd37);
     _box(left, 12, 31 - left, 1.2, 0xfffff5bc);
     _box(1, 27, contents ? 27 : 30, 1, 0xffdb941e);
@@ -298,12 +250,7 @@ class _StockInk(final Canvas c, final bool small) {
   }
 
   void drive({bool system = false}) {
-    final deck = Path()
-      ..moveTo(1, 20)
-      ..lineTo(5.3, 9)
-      ..lineTo(26.7, 9)
-      ..lineTo(31, 20)
-      ..close();
+    final deck = IconPath.parse('M1 20 L5.3 9 H26.7 L31 20 Z');
     _fill(deck, 0xffedf3f5, 0xff96a4ad);
     c.drawPath(deck, _stroke(0xff75848d, small ? 1.3 : .8));
     _box(1, 19, 30, 8, 0xff62717c, 0xff343f45);
@@ -319,69 +266,22 @@ class _StockInk(final Canvas c, final bool small) {
     }
     if (!system) return;
     const blue = 0xff0081da;
-    _fill(
-      Path()
-        ..moveTo(1, 5)
-        ..lineTo(7, 4)
-        ..lineTo(7, 9)
-        ..lineTo(1, 9)
-        ..close(),
-      blue,
-    );
-    _fill(
-      Path()
-        ..moveTo(8, 3.8)
-        ..lineTo(16, 2.5)
-        ..lineTo(16, 9)
-        ..lineTo(8, 9)
-        ..close(),
-      blue,
-    );
-    _fill(
-      Path()
-        ..moveTo(1, 10)
-        ..lineTo(7, 10)
-        ..lineTo(7, 15.3)
-        ..lineTo(1, 14.2)
-        ..close(),
-      blue,
-    );
-    _fill(
-      Path()
-        ..moveTo(8, 10)
-        ..lineTo(16, 10)
-        ..lineTo(16, 17)
-        ..lineTo(8, 15.5)
-        ..close(),
-      blue,
-    );
+    _fill(IconPath.parse('M1 5 L7 4 V9 H1 Z'), blue);
+    _fill(IconPath.parse('M8 3.8 L16 2.5 V9 H8 Z'), blue);
+    _fill(IconPath.parse('M1 10 H7 V15.3 L1 14.2 Z'), blue);
+    _fill(IconPath.parse('M8 10 H16 V17 L8 15.5 Z'), blue);
   }
 
   void document(WinStockSymbol kind) {
-    final paper = Path()
-      ..moveTo(5, 1)
-      ..lineTo(20, 1)
-      ..lineTo(27, 8)
-      ..lineTo(27, 31)
-      ..lineTo(5, 31)
-      ..close();
+    final paper = IconPath.parse('M5 1 H20 L27 8 V31 H5 Z');
     _fill(paper, 0xffffffff, 0xffedf2f5);
     c.drawPath(paper, _stroke(0xff8a9ca7, small ? 1.8 : 1.1));
-    final fold = Path()
-      ..moveTo(20, 1)
-      ..lineTo(20, 8)
-      ..lineTo(27, 8);
+    final fold = IconPath.parse('M20 1 V8 H27');
     _fill(fold, 0xffdeebf1, 0xffb0c2cb);
     c.drawPath(fold, _stroke(0xff8a9ca7, small ? 1.4 : .9));
     if (kind == .document) return;
     if (kind == .properties) {
-      c.drawPath(
-        Path()
-          ..moveTo(9, 16)
-          ..lineTo(14, 22)
-          ..lineTo(24, 10),
-        _stroke(0xffdc411e, small ? 4 : 3.1),
-      );
+      c.drawPath(IconPath.parse('M9 16 L14 22 L24 10'), _stroke(0xffdc411e, small ? 4 : 3.1));
       return;
     }
     _box(8, 6, 9, 1.7, 0xff7896aa);
@@ -390,22 +290,10 @@ class _StockInk(final Canvas c, final bool small) {
     }
     if (kind == .pdf) {
       _box(1, 16, 28, 12, 0xffea4039, 0xffbb1718);
-      final letters = Path()
-        ..moveTo(5, 26)
-        ..lineTo(5, 18.7)
-        ..lineTo(8, 18.7)
-        ..cubicTo(11, 18.7, 11, 22.7, 8, 22.7)
-        ..lineTo(5, 22.7)
-        ..moveTo(13, 18.7)
-        ..lineTo(13, 25.3)
-        ..lineTo(15, 25.3)
-        ..cubicTo(19.4, 25.3, 19.4, 18.7, 15, 18.7)
-        ..close()
-        ..moveTo(26, 18.7)
-        ..lineTo(21.5, 18.7)
-        ..lineTo(21.5, 26)
-        ..moveTo(21.5, 22)
-        ..lineTo(25.2, 22);
+      final letters = IconPath.parse(
+        'M5 26 V18.7 H8 C11 18.7 11 22.7 8 22.7 H5 M13 18.7 V25.3 H15 C19.4 25.3 19.4 18.7 15 18.7 Z '
+        'M26 18.7 H21.5 V26 M21.5 22 H25.2',
+      );
       c.drawPath(letters, _stroke(0xffffffff, 1.6));
     }
   }
@@ -421,19 +309,7 @@ class _StockInk(final Canvas c, final bool small) {
       c.scale(.63);
       document(kind == .moveTo ? .text : .document);
       c.restore();
-      _fill(
-        Path()
-          ..moveTo(1, 21)
-          ..lineTo(10, 21)
-          ..lineTo(10, 17)
-          ..lineTo(19, 24)
-          ..lineTo(10, 31)
-          ..lineTo(10, 27)
-          ..lineTo(1, 27)
-          ..close(),
-        0xff3aa8ef,
-        0xff0065b9,
-      );
+      _fill(IconPath.parse('M1 21 H10 V17 L19 24 L10 31 V27 H1 Z'), 0xff3aa8ef, 0xff0065b9);
       if (kind == .copyTo) {
         _box(22, 18, 3, 11, 0xff148c47);
         _box(18, 22, 11, 3, 0xff148c47);
@@ -461,65 +337,22 @@ class _StockInk(final Canvas c, final bool small) {
 
   void star() {
     _fill(
-      Path()
-        ..moveTo(16, 1)
-        ..lineTo(20, 11)
-        ..lineTo(31, 12)
-        ..lineTo(22.6, 19)
-        ..lineTo(25.3, 30)
-        ..lineTo(16, 24)
-        ..lineTo(6.7, 30)
-        ..lineTo(9.4, 19)
-        ..lineTo(1, 12)
-        ..lineTo(12, 11)
-        ..close(),
+      IconPath.parse('M16 1 L20 11 L31 12 L22.6 19 L25.3 30 L16 24 L6.7 30 L9.4 19 L1 12 L12 11 Z'),
       0xffffcf28,
       0xffef8d0a,
     );
   }
 
   void remove() {
-    c.drawPath(
-      Path()
-        ..moveTo(5, 5)
-        ..lineTo(27, 27)
-        ..moveTo(5, 27)
-        ..lineTo(27, 5),
-      _stroke(0xffdc4135, 4.6),
-    );
+    c.drawPath(IconPath.parse('M5 5 L27 27 M5 27 L27 5'), _stroke(0xffdc4135, 4.6));
   }
 
   void pin(bool crossed) {
     c.save();
     c.translate(16, 16);
     c.rotate(.78539816339);
-    _fill(
-      Path()
-        ..moveTo(-1.7, 1)
-        ..lineTo(1.7, 1)
-        ..lineTo(0, 18)
-        ..close(),
-      0xff8695a0,
-      0xff293d4e,
-    );
-    _fill(
-      Path()
-        ..moveTo(-7, -15)
-        ..lineTo(7, -15)
-        ..lineTo(7, -12)
-        ..lineTo(5, -11)
-        ..lineTo(5, -2)
-        ..lineTo(9, 1)
-        ..lineTo(9, 3)
-        ..lineTo(-9, 3)
-        ..lineTo(-9, 1)
-        ..lineTo(-5, -2)
-        ..lineTo(-5, -11)
-        ..lineTo(-7, -12)
-        ..close(),
-      0xff33b9fa,
-      0xff0062ab,
-    );
+    _fill(IconPath.parse('M-1.7 1 H1.7 L0 18 Z'), 0xff8695a0, 0xff293d4e);
+    _fill(IconPath.parse('M-7 -15 H7 V-12 L5 -11 V-2 L9 1 V3 H-9 V1 L-5 -2 V-11 L-7 -12 Z'), 0xff33b9fa, 0xff0062ab);
     c.restore();
     if (crossed) {
       c.drawLine(const Offset(4, 4), const Offset(28, 28), _stroke(0xffffffff, 5));

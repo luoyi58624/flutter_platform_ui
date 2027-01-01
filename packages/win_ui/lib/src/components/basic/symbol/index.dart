@@ -1,131 +1,359 @@
-import 'dart:math' as math;
-
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 
+import 'path.dart';
+
 /// 桌面、导航与常用文件命令。使用统一的 16 格笔画，不要求设备安装图标字体。
+/// 每项直接记录 SVG 路径。轮廓随控件缩放，实心部分不受描边宽度影响。
 enum WinSymbol {
-  windows,
-  search,
-  taskView,
-  menu,
-  more,
-  settings,
-  power,
-  person,
-  people,
-  home,
-  monitor,
-  bell,
-  calendar,
-  clock,
-  wifi,
-  ethernet,
-  battery,
-  volume,
-  mute,
-  message,
-  shield,
-  lock,
-  eye,
-  pin,
-  unpin,
-  left,
-  right,
-  up,
-  down,
-  back,
-  forward,
-  parent,
-  refresh,
-  sync,
-  close,
-  add,
-  remove,
-  check,
-  maximize,
-  restore,
-  document,
-  folder,
-  newFolder,
-  download,
-  upload,
-  delete,
-  backspace,
-  copy,
-  cut,
-  paste,
-  rename,
-  edit,
-  undo,
-  redo,
-  share,
-  list,
-  tiles,
-  details,
-  preview,
-  picture,
-  print,
-  info,
-  warning,
-  success,
-  error,
-  help,
-  globe,
-  mail,
-  keyboard,
-  bluetooth,
-  airplane,
-  moon,
-  sun,
-  phone,
-  gamepad,
-  accessibility,
-  palette,
-  update,
-  language,
-  drive,
-  terminal,
-  calculator,
-  graph,
-  play,
-  pause,
-  stop,
-  favorite,
-  recent,
-  laptop,
-  devices,
-  personalize,
-  apps,
-  timeLanguage,
-  gaming,
-  easeOfAccess,
-  tablet,
-  mouse,
-  pointer,
-  microphone,
-  camera,
-  projection,
-  remote,
-  link,
-  unplug,
-  expand,
-  contract,
-  brightness,
-  zoomIn,
-  zoomOut,
-  rotate,
-  save,
-  saveAs,
-  trash,
-  desktop,
-  sliders,
-  headset,
-  speaker,
-  panorama,
+  windows(fill: 'M0 0 H7.5 V7.5 H0 Z M0 8.5 H7.5 V16 H0 Z M8.5 0 H16 V7.5 H8.5 Z M8.5 8.5 H16 V16 H8.5 Z'),
+  search(stroke: 'M4.25 6.4 A5.35 5.35 0 0 1 14.95 6.4 A5.35 5.35 0 0 1 4.25 6.4 Z M0.5 15.5 L5.85 10.15'),
+  taskView(stroke: 'M2.5 3.5 H13.5 V12.5 H2.5 Z M0.5 3 V13 M15.5 3 V13 M3 6.5 H13'),
+  menu(stroke: 'M0 3.5 H16 M0 8.5 H16 M0 13.5 H16'),
+  more(
+    fill:
+        'M1.4 8 A1.1 1.1 0 0 1 3.6 8 A1.1 1.1 0 0 1 1.4 8 Z '
+        'M6.9 8 A1.1 1.1 0 0 1 9.1 8 A1.1 1.1 0 0 1 6.9 8 Z '
+        'M12.4 8 A1.1 1.1 0 0 1 14.6 8 A1.1 1.1 0 0 1 12.4 8 Z',
+  ),
+  settings(
+    stroke:
+        'M13.2199 5.8378 L13.9291 6.7964 L15.4747 6.9362 V9.0638 L13.9291 9.2036 L13.2199 10.1622 '
+        'L13.0436 11.3414 L14.0376 12.5332 L12.5332 14.0376 L11.3414 13.0436 L10.1622 13.2199 '
+        'L9.2036 13.9291 L9.0638 15.4747 H6.9362 L6.7964 13.9291 L5.8378 13.2199 L4.6586 13.0436 '
+        'L3.4668 14.0376 L1.9624 12.5332 L2.9564 11.3414 L2.7801 10.1622 L2.0709 9.2036 L0.5253 9.0638 '
+        'V6.9362 L2.0709 6.7964 L2.7801 5.8378 L2.9564 4.6586 L1.9624 3.4668 L3.4668 1.9624 '
+        'L4.6586 2.9564 L5.8378 2.7801 L6.7964 2.0709 L6.9362 0.5253 H9.0638 L9.2036 2.0709 '
+        'L10.1622 2.7801 L11.3414 2.9564 L12.5332 1.9624 L14.0376 3.4668 L13.0436 4.6586 Z '
+        'M5.4 8 A2.6 2.6 0 0 1 10.6 8 A2.6 2.6 0 0 1 5.4 8 Z',
+  ),
+  power(stroke: 'M11.011 3.5231 A6.25 6.25 0 1 1 4.989 3.5231 M8 0.25 V8.5'),
+  person(
+    stroke:
+        'M4.7 4.5 A3.3 3.3 0 0 1 11.3 4.5 A3.3 3.3 0 0 1 4.7 4.5 Z '
+        'M1.862 15.06 A6.138 6.138 0 0 1 14.138 15.06',
+  ),
+  people(
+    stroke:
+        'M3.05 5.5 A2.55 2.55 0 0 1 8.15 5.5 A2.55 2.55 0 0 1 3.05 5.5 Z '
+        'M0.857 13.66 A4.743 4.743 0 0 1 10.343 13.66 M8.7718 1.8966 A2.6 2.6 0 1 1 10.0553 6.5885 '
+        'M9.2747 7.4132 A4.7 4.7 0 0 1 15 12',
+  ),
+  home(stroke: 'M0.35 8 L8 0.5 L15.65 8 M2.5 6 V15.5 H6.5 V10 H9.5 V15.5 H13.5 V6'),
+  monitor(stroke: 'M0.5 1.5 H15.5 V11.5 H0.5 Z M8 12 V14.5 M4 14.5 H12'),
+  bell(
+    stroke:
+        'M1 12.5 Q3.5 11 3.5 8 V6 A4.5 4.5 0 0 1 12.5 6 V8 Q12.5 11 15 12.5 Z M8 0 V1.5 '
+        'M10 13 A2 2 0 0 1 6 13',
+  ),
+  calendar(
+    stroke: 'M1.5 2.5 H14.5 V15.5 H1.5 Z M2 5.5 H14 M4.5 0 V4 M11.5 0 V4',
+    fill:
+        'M4 8 H5.5 V9.5 H4 Z M4 11 H5.5 V12.5 H4 Z M7.25 8 H8.75 V9.5 H7.25 Z '
+        'M7.25 11 H8.75 V12.5 H7.25 Z M10.5 8 H12 V9.5 H10.5 Z M10.5 11 H12 V12.5 H10.5 Z',
+  ),
+  clock(stroke: 'M1 8 A7 7 0 0 1 15 8 A7 7 0 0 1 1 8 Z M8 3 V8.2 L11.3 10.4'),
+  wifi(
+    stroke:
+        'M5.1716 10.6716 A4 4 0 0 1 10.8284 10.6716 M2.7674 8.2674 A7.4 7.4 0 0 1 13.2326 8.2674 '
+        'M0.3632 5.8632 A10.8 10.8 0 0 1 15.6368 5.8632',
+    fill: 'M6.8 13 A1.2 1.2 0 0 1 9.2 13 A1.2 1.2 0 0 1 6.8 13 Z',
+  ),
+  ethernet(stroke: 'M8 11.5 H0.5 V1.5 H15.5 V8 M5 12 V14.5 H8 M10 9.5 H15 V12.7 H14 V14.5 H11 V12.7 H10 Z'),
+  battery(stroke: 'M0.5 4.5 H13.5 V11.5 H0.5 Z', fill: 'M2 6 H11 V10 H2 Z M14.5 6.5 H16 V9.5 H14.5 Z'),
+  volume(
+    stroke:
+        'M0.5 5.5 H3 L7 0.95 V15.05 L3 10.5 H0.5 Z M9.2503 6.0161 A3 3 0 0 1 9.2503 9.9839 '
+        'M11.2756 4.2305 A5.7 5.7 0 0 1 11.2756 11.7695 M13.3009 2.445 A8.4 8.4 0 0 1 13.3009 13.555',
+  ),
+  mute(stroke: 'M0.5 5.5 H3 L7 0.95 V15.05 L3 10.5 H0.5 Z M10 5.5 L15.5 11 M10 11 L15.5 5.5'),
+  message(stroke: 'M0.5 1.5 H15.5 V12.5 H11 L8 15.5 L5 12.5 H0.5 Z'),
+  shield(stroke: 'M8 0.75 L14.5 3 V6 Q14.5 12 8 15.4 Q1.5 12 1.5 6 V3 Z M4.5 7.5 L7 10 L11.5 5.5'),
+  lock(
+    stroke:
+        'M2.5 6.5 H13.5 V15.5 H2.5 Z M4.4 4.2 A3.6 3.6 0 0 1 11.6 4.2 M4.4 4.2 V6.5 M11.6 4.2 V6.5 '
+        'M8 10 V12.5',
+  ),
+  eye(stroke: 'M0.4 8 Q8 -1 15.6 8 Q8 17 0.4 8 M5.5 8 A2.5 2.5 0 0 1 10.5 8 A2.5 2.5 0 0 1 5.5 8 Z'),
+  pin(stroke: 'M5.8 4.6 L11 0.5 L15.5 5 L11.3 10.2 L11.4 13.6 L2.4 4.6 Z M6.9 9.1 L0.6 15.4'),
+  unpin(
+    stroke:
+        'M5.8 4.6 L11 0.5 L15.5 5 L11.3 10.2 L11.4 13.6 L2.4 4.6 Z M6.9 9.1 L0.6 15.4 '
+        'M0.5 0.5 L15.5 15.5',
+  ),
+  left(stroke: 'M11 14 L5 8 L11 2'),
+  right(stroke: 'M5 2 L11 8 L5 14'),
+  up(stroke: 'M2 11 L8 5 L14 11'),
+  down(stroke: 'M14 5 L8 11 L2 5'),
+  back(stroke: 'M15 7.5 H1.5 M7.75 13.75 L1.5 7.5 L7.75 1.25'),
+  forward(stroke: 'M1 8.5 H14.5 M8.25 2.25 L14.5 8.5 L8.25 14.75'),
+  parent(stroke: 'M8.5 15 V1.5 M2.25 7.75 L8.5 1.5 L14.75 7.75'),
+  refresh(stroke: 'M14.5813 6.7445 A6.7 6.7 0 1 1 12.5865 3.1159 M8 3.5 H13 V0.1'),
+  sync(
+    stroke:
+        'M1.2533 7.788 A6.75 6.75 0 0 1 13.201 3.6974 M8 3.5 H13.5 V0.1 '
+        'M14.7467 8.212 A6.75 6.75 0 0 1 2.799 12.3026 M8 12.5 H2.5 V15.9',
+  ),
+  close(stroke: 'M2 2 L14 14 M2 14 L14 2'),
+  add(stroke: 'M1 8 H15 M8 1 V15'),
+  remove(stroke: 'M1 8 H15'),
+  check(stroke: 'M0.8 8.5 L5.4 13 L15.2 3'),
+  maximize(stroke: 'M1.5 1.5 H14.5 V14.5 H1.5 Z'),
+  restore(stroke: 'M1.5 4.5 H11.5 V14.5 H1.5 Z M4.5 4.5 V1.5 H14.5 V11.5 H11.5'),
+  document(stroke: 'M2.5 0.5 H9.5 L13.5 4.5 V15.5 H2.5 Z M9.5 0.5 V4.5 H13.5 M5 8.5 H11 M5 11.5 H10'),
+  folder(stroke: 'M0.5 14.5 V2.5 H6 L8 4.5 H15.5 V14.5 Z M1 6.5 H15'),
+  newFolder(stroke: 'M0.5 14.5 V2.5 H6 L8 4.5 H15.5 V14.5 Z M1 6.5 H15 M8 8 V13 M5.5 10.5 H10.5'),
+  download(stroke: 'M7.5 1 V14.5 M13.75 8.25 L7.5 14.5 L1.25 8.25 M15.5 15.5 H0.5'),
+  upload(stroke: 'M8.5 15 V1.5 M2.25 7.75 L8.5 1.5 L14.75 7.75 M0.5 0.5 H15.5'),
+  delete(stroke: 'M3 3.5 L4 15.5 H12 L13 3.5 M1 3.5 H15 M6 3 V1 H10 V3 M6.5 6 V13 M9.5 6 V13'),
+  backspace(stroke: 'M0.6 8 L5.5 2.8 H15.3 V13.2 H5.5 Z M7.4 5.8 L11.8 10.2 M7.4 10.2 L11.8 5.8'),
+  copy(stroke: 'M5.5 4.5 H14.5 V15.5 H5.5 Z M3 11.5 H1.5 V0.5 H10.5 V2.5'),
+  cut(
+    stroke:
+        'M1.75 12.7 A2.55 2.55 0 0 1 6.85 12.7 A2.55 2.55 0 0 1 1.75 12.7 Z '
+        'M9.15 12.7 A2.55 2.55 0 0 1 14.25 12.7 A2.55 2.55 0 0 1 9.15 12.7 Z M5.6 10.5 L13 0.6 '
+        'M10.4 10.5 L3 0.6',
+  ),
+  paste(stroke: 'M5.5 0.5 H10.5 V3.5 H5.5 Z M5 2 H2 V15.5 H14 V2 H11 M5 7.5 H11 M5 10.5 H11'),
+  rename(stroke: 'M0.5 4.5 H15.5 V11.5 H0.5 Z M8.5 0.5 V15.5 M6 0.5 H11 M6 15.5 H11'),
+  edit(stroke: 'M1 15 L2 11 L12 0.9 L15.1 4 L5 14 Z M10 3 L13 6'),
+  undo(stroke: 'M6.5 1.25 L1.25 6.5 L6.5 11.75 M1.5 6.5 H9 Q15 6.5 15 14'),
+  redo(stroke: 'M9.5 1.25 L14.75 6.5 L9.5 11.75 M14.5 6.5 H7 Q1 6.5 1 14'),
+  share(stroke: 'M6 2.5 H0.5 V15.5 H13.5 V10 M9 0.7 H15.3 V7 M6 10 L15 0.9'),
+  list(stroke: 'M0.5 3.5 H3 M5 3.5 H15.5 M0.5 8 H3 M5 8 H15.5 M0.5 12.5 H3 M5 12.5 H15.5'),
+  tiles(
+    stroke:
+        'M1.5 1.5 H6.5 V6.5 H1.5 Z M1.5 9.5 H6.5 V14.5 H1.5 Z M9.5 1.5 H14.5 V6.5 H9.5 Z '
+        'M9.5 9.5 H14.5 V14.5 H9.5 Z',
+  ),
+  details(
+    stroke:
+        'M0.5 3.5 H3 M5 3.5 H15.5 M10 3 V4 M0.5 8 H3 M5 8 H15.5 M10 7.5 V8.5 M0.5 12.5 H3 '
+        'M5 12.5 H15.5 M10 12 V13',
+  ),
+  preview(stroke: 'M0.5 2.5 H15.5 V13.5 H0.5 Z M10.5 3 V13 M2 5.5 H8.5 M2 8.5 H8.5'),
+  picture(
+    stroke:
+        'M0.5 1.5 H15.5 V14.5 H0.5 Z M3.3 5.5 A1.7 1.7 0 0 1 6.7 5.5 A1.7 1.7 0 0 1 3.3 5.5 Z '
+        'M0.5 13 L5 9 L8 11 L12 6.5 L15.5 10',
+  ),
+  print(stroke: 'M3.5 9.5 H12.5 V15.5 H3.5 Z M3.5 12.5 H0.5 V5.5 H15.5 V12.5 H12.5 M3.5 5.5 V0.5 H12.5 V5.5'),
+  info(
+    stroke: 'M0.7 8 A7.3 7.3 0 0 1 15.3 8 A7.3 7.3 0 0 1 0.7 8 Z M8 7 V12.5',
+    fill: 'M7.15 4.5 A0.85 0.85 0 0 1 8.85 4.5 A0.85 0.85 0 0 1 7.15 4.5 Z',
+  ),
+  warning(
+    stroke: 'M8 0.9 L15.5 14.6 H0.5 Z M8 5.6 V9.7',
+    fill: 'M7.23 12.1 A0.77 0.77 0 0 1 8.77 12.1 A0.77 0.77 0 0 1 7.23 12.1 Z',
+  ),
+  success(stroke: 'M0.65 8 A7.35 7.35 0 0 1 15.35 8 A7.35 7.35 0 0 1 0.65 8 Z M4 8 L6.7 10.8 L12.1 5.3'),
+  error(
+    stroke:
+        'M0.65 8 A7.35 7.35 0 0 1 15.35 8 A7.35 7.35 0 0 1 0.65 8 Z M5.3 5.3 L10.7 10.7 '
+        'M10.7 5.3 L5.3 10.7',
+  ),
+  help(
+    stroke:
+        'M0.7 8 A7.3 7.3 0 0 1 15.3 8 A7.3 7.3 0 0 1 0.7 8 Z M5.8 6 A2.2 2.2 0 1 1 5.9077 6.6798 '
+        'M10 6.6 L8 9 M8 9 V10',
+    fill: 'M7.3 12 A0.7 0.7 0 0 1 8.7 12 A0.7 0.7 0 0 1 7.3 12 Z',
+  ),
+  globe(
+    stroke:
+        'M0.6 8 A7.4 7.4 0 0 1 15.4 8 A7.4 7.4 0 0 1 0.6 8 Z '
+        'M4.5 8 A3.5 7.4 0 0 1 11.5 8 A3.5 7.4 0 0 1 4.5 8 Z M0.5 8 H15.5 M2 4.5 H14 M2 11.5 H14',
+  ),
+  mail(stroke: 'M0.5 2.5 H15.5 V13.5 H0.5 Z M1 3 L8 9 L15 3'),
+  keyboard(
+    stroke:
+        'M0.5 3.5 H15.5 V12.5 H0.5 Z M2 5.5 H3.5 M4.6 5.5 H6.1 M7.2 5.5 H8.7 M9.8 5.5 H11.3 '
+        'M12.4 5.5 H13.9 M2 8 H3.5 M4.6 8 H6.1 M7.2 8 H8.7 M9.8 8 H11.3 M12.4 8 H13.9 M4 10.5 H12',
+  ),
+  bluetooth(stroke: 'M3 3.5 L12.5 12 L8.5 15.5 V0.5 L12.5 4 L3 12.5'),
+  airplane(stroke: 'M7 6 V2 L8 0.5 L9 2 V6 L15.5 10 V11 L9 9.5 V13 L11 15 L8 14.5 L5 15 L7 13 V9.5 L0.5 11 V10 Z'),
+  moon(stroke: 'M6 1.4 A7.1 7.1 0 0 0 14.7 10.5 A7.1 7.1 0 1 1 6 1.4'),
+  sun(
+    stroke:
+        'M4 8 A4 4 0 0 1 12 8 A4 4 0 0 1 4 8 Z M8 0 V2 M13.6569 2.3431 L12.2426 3.7574 M16 8 H14 '
+        'M13.6569 13.6569 L12.2426 12.2426 M8 16 V14 M2.3431 13.6569 L3.7574 12.2426 M0 8 H2 '
+        'M2.3431 2.3431 L3.7574 3.7574',
+  ),
+  phone(stroke: 'M4 0.5 H12 V15.5 H4 Z M6 13.5 H10'),
+  gamepad(
+    stroke: 'M5 3.5 H11 Q14 1.5 15.5 12 Q15 15 11 11 H5 Q1 15 0.5 12 Q2 1.5 5 3.5 M4.5 5 V9 M2.5 7 H6.5',
+    fill:
+        'M9.7 8 A0.8 0.8 0 0 1 11.3 8 A0.8 0.8 0 0 1 9.7 8 Z '
+        'M11.7 6 A0.8 0.8 0 0 1 13.3 6 A0.8 0.8 0 0 1 11.7 6 Z',
+  ),
+  accessibility(
+    stroke:
+        'M6.2 2.5 A1.8 1.8 0 0 1 9.8 2.5 A1.8 1.8 0 0 1 6.2 2.5 Z M1 5 L8 6 L15 5 M8 6 V10 '
+        'M4 15.5 L8 10 L12 15.5',
+  ),
+  palette(
+    stroke: 'M8 0.75 C-1 0.75 -2 13 7 15 C12 16 7 10 12 10 C18 10 16 0.75 8 0.75',
+    fill:
+        'M3 6 A1 1 0 0 1 5 6 A1 1 0 0 1 3 6 Z M6.5 4 A1 1 0 0 1 8.5 4 A1 1 0 0 1 6.5 4 Z '
+        'M10.5 5 A1 1 0 0 1 12.5 5 A1 1 0 0 1 10.5 5 Z M3 9.5 A1 1 0 0 1 5 9.5 A1 1 0 0 1 3 9.5 Z',
+  ),
+  update(
+    stroke:
+        'M1.2533 7.788 A6.75 6.75 0 0 1 13.201 3.6974 M8 3.5 H13.5 V0.1 '
+        'M14.7467 8.212 A6.75 6.75 0 0 1 2.799 12.3026 M8 12.5 H2.5 V15.9',
+  ),
+  language(stroke: 'M7.5 15 L11 6 L14.5 15 M9 12 H13 M5 0 V3 M0 3.5 H10 M8 4 Q7 10 1 13 M2 5 Q3 9 7 11'),
+  drive(stroke: 'M0.5 10.5 L3.5 3.5 H12.5 L15.5 10.5 M0.5 10.5 H15.5 V13.5 H0.5 Z M11 12 H14'),
+  terminal(stroke: 'M0.5 2.5 H15.5 V13.5 H0.5 Z M3 5.5 L6 8 L3 10.5 M7 10.5 H12'),
+  calculator(
+    stroke: 'M2.5 0.5 H13.5 V15.5 H2.5 Z M4.5 2.5 H11.5 V5.5 H4.5 Z',
+    fill:
+        'M4.3 8 A0.7 0.7 0 0 1 5.7 8 A0.7 0.7 0 0 1 4.3 8 Z '
+        'M4.3 10.5 A0.7 0.7 0 0 1 5.7 10.5 A0.7 0.7 0 0 1 4.3 10.5 Z '
+        'M4.3 13 A0.7 0.7 0 0 1 5.7 13 A0.7 0.7 0 0 1 4.3 13 Z '
+        'M7.3 8 A0.7 0.7 0 0 1 8.7 8 A0.7 0.7 0 0 1 7.3 8 Z '
+        'M7.3 10.5 A0.7 0.7 0 0 1 8.7 10.5 A0.7 0.7 0 0 1 7.3 10.5 Z '
+        'M7.3 13 A0.7 0.7 0 0 1 8.7 13 A0.7 0.7 0 0 1 7.3 13 Z '
+        'M10.3 8 A0.7 0.7 0 0 1 11.7 8 A0.7 0.7 0 0 1 10.3 8 Z '
+        'M10.3 10.5 A0.7 0.7 0 0 1 11.7 10.5 A0.7 0.7 0 0 1 10.3 10.5 Z '
+        'M10.3 13 A0.7 0.7 0 0 1 11.7 13 A0.7 0.7 0 0 1 10.3 13 Z',
+  ),
+  graph(stroke: 'M0.5 1.5 H15.5 V14.5 H0.5 Z M1 10 L4 9 L6 4 L9 12 L12 7 H15'),
+  play(stroke: 'M3 1 L14 8 L3 15 Z'),
+  pause(fill: 'M4 1 H6 V15 H4 Z M10 1 H12 V15 H10 Z'),
+  stop(fill: 'M2 2 H14 V14 H2 Z'),
+  favorite(stroke: 'M8 0.75 L10.3 5.5 L15.3 6.2 L11.6 10 L12.6 15 L8 12.5 L3.4 15 L4.4 10 L0.7 6.2 L5.7 5.5 Z'),
+  recent(stroke: 'M1 8 A7 7 0 0 1 15 8 A7 7 0 0 1 1 8 Z M8 3 V8.2 L11.3 10.4'),
+  laptop(stroke: 'M2.5 2.5 H13.5 V11.5 H2.5 Z M2.5 11.5 L0.5 13.5 H15.5 L13.5 11.5'),
+  devices(
+    stroke:
+        'M0.5 1.5 H5.5 V14.5 H0.5 Z M1.9 4.5 A1.1 1.1 0 0 1 4.1 4.5 A1.1 1.1 0 0 1 1.9 4.5 Z '
+        'M1.4 11 A1.6 1.6 0 0 1 4.6 11 A1.6 1.6 0 0 1 1.4 11 Z M7.5 8.5 H15.5 V14.5 H7.5 Z M9 10.5 H10 '
+        'M11 10.5 H12 M13 10.5 H14 M10 12.5 H13 M10.5 1.5 H13.5 V6.5 H10.5 Z M12 1.5 V3.5',
+  ),
+  personalize(
+    stroke:
+        'M4 10.5 H0.5 V0.5 H15.5 V10.5 H9 M8 11.5 V13.5 M6 13.5 H12.5 '
+        'M4.7 9.7 L11.8 3 L13.5 4.7 L6.5 11.4 Z',
+    fill: 'M4.7 11.5 C1 11.5 3 13 0.5 15.2 Q5 15.5 5 12.4 Z',
+  ),
+  apps(
+    stroke:
+        'M0.5 1.5 H3.5 V4.5 H0.5 Z M5.5 2.5 H15.5 M5.5 4.5 H12 M0.5 6.5 H3.5 V9.5 H0.5 Z '
+        'M5.5 7.5 H15.5 M5.5 9.5 H12 M0.5 11.5 H3.5 V14.5 H0.5 Z M5.5 12.5 H15.5 M5.5 14.5 H12',
+  ),
+  timeLanguage(
+    stroke:
+        'M0.7 5.5 A4.8 4.8 0 0 1 10.3 5.5 A4.8 4.8 0 0 1 0.7 5.5 Z M5.5 2 V5.5 H8 '
+        'M8.4 15.6 L12 6.5 L15.5 15.6 M9.5 12.5 H14.5',
+  ),
+  gaming(
+    stroke:
+        'M0.6 8 A7.4 7.4 0 0 1 15.4 8 A7.4 7.4 0 0 1 0.6 8 Z '
+        'M2.5 13 Q5.5 5 12.6 2.4 M13.5 13 Q10.5 5 3.4 2.4',
+  ),
+  easeOfAccess(
+    stroke:
+        'M2.7605 12.3345 A6.8 6.8 0 0 1 1.2837 9.0638 M1.2 8 A6.8 6.8 0 0 1 2.147 4.5385 '
+        'M2.7605 3.6655 A6.8 6.8 0 0 1 5.6966 1.602 M6.7258 1.3204 A6.8 6.8 0 0 1 10.3034 1.602 '
+        'M11.2759 2.0411 A6.8 6.8 0 0 1 13.853 4.5385 M14.3225 5.4968 A6.8 6.8 0 0 1 14.7163 9.0638 '
+        'M14.4672 10.1013 A6.8 6.8 0 0 1 12.4969 13.1008 M10 12.5 H13 V9.5 M12.5 12.1 L7.5 7.1 '
+        'M7.5 7.5 V12',
+    fill: 'M6.6 4 A0.9 0.9 0 0 1 8.4 4 A0.9 0.9 0 0 1 6.6 4 Z',
+  ),
+  tablet(
+    stroke: 'M0.5 2.5 H15.5 V13.5 H0.5 Z M2.5 3 V13',
+    fill: 'M13.45 8 A0.55 0.55 0 0 1 14.55 8 A0.55 0.55 0 0 1 13.45 8 Z',
+  ),
+  mouse(stroke: 'M3.5 5 A4.5 4.5 0 0 1 12.5 5 V11 A4.5 4.5 0 0 1 3.5 11 Z M8 3 V6 M3.5 7.5 H12.5'),
+  pointer(stroke: 'M2 0.8 L13 9.5 H8 L10.5 14.5 L8.3 15.5 L5.7 10.5 L2 14 Z'),
+  microphone(
+    stroke:
+        'M5.5 3 A2.5 2.5 0 0 1 10.5 3 V7 A2.5 2.5 0 0 1 5.5 7 Z M13.5 7 A5.5 5.5 0 0 1 2.5 7 '
+        'M8 12.5 V15.5 M4.5 15.5 H11.5',
+  ),
+  camera(
+    stroke:
+        'M0.5 4.5 H4 L5.5 2.5 H10.5 L12 4.5 H15.5 V13.5 H0.5 Z '
+        'M5 8.5 A3 3 0 0 1 11 8.5 A3 3 0 0 1 5 8.5 Z',
+    fill: 'M12.95 6.5 A0.65 0.65 0 0 1 14.25 6.5 A0.65 0.65 0 0 1 12.95 6.5 Z',
+  ),
+  projection(
+    stroke:
+        'M0.5 8 V1.5 H15.5 V12.5 H8.5 M0.5 13.5 A1.5 1.5 0 0 1 2 15 M0.5 11 A4 4 0 0 1 4.5 15 '
+        'M0.5 8.5 A6.5 6.5 0 0 1 7 15',
+  ),
+  remote(
+    stroke:
+        'M0.5 1.5 H15.5 V12.5 H0.5 Z M4.5 14.5 H11.5 M5.5 3 L3 5.5 L5.5 8 M3 5.5 H10 '
+        'M10.5 6 L13 8.5 L10.5 11 M13 8.5 H6',
+  ),
+  link(stroke: '$_plugs M5.1716 10.8284 L10.8284 5.1716'),
+  unplug(stroke: '$_plugs M3.7574 3.7574 L12.2426 12.2426'),
+  expand(stroke: 'M15.5 6.5 V0.5 H9.5 M9.5 6.5 L15.5 0.5 M0.5 9.5 V15.5 H6.5 M6.5 9.5 L0.5 15.5'),
+  contract(stroke: 'M9.5 0.5 V6.5 H15.5 M9.5 6.5 L15.5 0.5 M6.5 15.5 V9.5 H0.5 M6.5 9.5 L0.5 15.5'),
+  brightness(
+    stroke:
+        'M4 8 A4 4 0 0 1 12 8 A4 4 0 0 1 4 8 Z M8 0 V2.5 M13.6569 2.3431 L11.8891 4.1109 M16 8 H13.5 '
+        'M13.6569 13.6569 L11.8891 11.8891 M8 16 V13.5 M2.3431 13.6569 L4.1109 11.8891 M0 8 H2.5 '
+        'M2.3431 2.3431 L4.1109 4.1109',
+    fill: 'M8 8 L8 12 A4 4 0 0 1 8 4 Z',
+  ),
+  zoomIn(
+    stroke:
+        'M0.7 6.5 A5.8 5.8 0 0 1 12.3 6.5 A5.8 5.8 0 0 1 0.7 6.5 Z M10.5 10.5 L15.5 15.5 M3.5 6.5 H9.5 '
+        'M6.5 3.5 V9.5',
+  ),
+  zoomOut(stroke: 'M0.7 6.5 A5.8 5.8 0 0 1 12.3 6.5 A5.8 5.8 0 0 1 0.7 6.5 Z M10.5 10.5 L15.5 15.5 M3.5 6.5 H9.5'),
+  rotate(
+    stroke:
+        'M0.5 7.5 H8.5 V15.5 H0.5 Z M3.4743 3.0692 A6.7 6.7 0 0 1 13.794 11.6065 '
+        'M10.5 8 L14.3 11 L15.5 6',
+  ),
+  save(
+    stroke:
+        'M0.5 0.5 H12 L15.5 4 V15.5 H0.5 Z M3.5 8.5 H12.5 V15.5 H3.5 Z M3.5 0.5 H10.5 V5.5 H3.5 Z '
+        'M8.5 1 V5',
+  ),
+  saveAs(
+    stroke:
+        'M6 15.5 H0.5 V0.5 H12 L15.5 4 V5 M7.5 15.5 L8.2 12.7 L13.5 7.4 L15.5 9.5 L10.1 15 Z '
+        'M3.5 15 V8.5 H9 M3.5 0.5 H10.5 V5.5 H3.5 Z M8.5 1 V5',
+  ),
+  trash(
+    stroke:
+        'M2.5 3.5 L3.5 15.5 H12.5 L13.5 3.5 M1 3.5 H15 M5.5 0.5 H10.5 V3.5 H5.5 Z M6.5 6 V13 '
+        'M9.5 6 V13',
+  ),
+  desktop(stroke: 'M0.5 2.5 H15.5 V13.5 H0.5 Z M0.5 11.5 H15.5', fill: 'M2 4 H4 V6 H2 Z M2 7.5 H4 V9.5 H2 Z'),
+  sliders(
+    stroke:
+        'M2.5 0 V8.5 M2.5 11.5 V16 M1 10 A1.5 1.5 0 0 1 4 10 A1.5 1.5 0 0 1 1 10 Z M8.5 0 V3.5 '
+        'M8.5 6.5 V16 M7 5 A1.5 1.5 0 0 1 10 5 A1.5 1.5 0 0 1 7 5 Z M14.5 0 V6.5 M14.5 9.5 V16 '
+        'M13 8 A1.5 1.5 0 0 1 16 8 A1.5 1.5 0 0 1 13 8 Z',
+  ),
+  headset(stroke: 'M1.5 8 A6.5 6.5 0 0 1 14.5 8 M1.5 8 H4.5 V13.5 H1.5 Z M11.5 8 H14.5 V13.5 H11.5 Z M8 15.5 H13'),
+  speaker(
+    stroke:
+        'M2.5 0.5 H13.5 V15.5 H2.5 Z M6.5 4 A1.5 1.5 0 0 1 9.5 4 A1.5 1.5 0 0 1 6.5 4 Z '
+        'M4.7 10.5 A3.3 3.3 0 0 1 11.3 10.5 A3.3 3.3 0 0 1 4.7 10.5 Z',
+    fill: 'M6.7 10.5 A1.3 1.3 0 0 1 9.3 10.5 A1.3 1.3 0 0 1 6.7 10.5 Z',
+  ),
+  panorama(
+    stroke:
+        'M0.5 3.5 H15.5 V12.5 H0.5 Z M1 11 L5 7 L9 11 L12 8 L15 11 '
+        'M8.5 6 A1 1 0 0 1 10.5 6 A1 1 0 0 1 8.5 6 Z',
+  );
+
+  static const _plugs =
+      'M6.16152237 13.93969696 A2.9 2.9 0 0 1 2.06030304 9.83847763 M2.06030304 9.83847763 L4.5352 7.3636 L5.5251 8.3536 '
+      'M6.16152237 13.93969696 L8.6364 11.4648 L7.6464 10.4749 M9.83847763 2.06030304 A2.9 2.9 0 0 1 13.93969696 6.16152237 '
+      'M13.93969696 6.16152237 L11.4648 8.6364 L10.4749 7.6464 M9.83847763 2.06030304 L7.3636 4.5352 L8.3536 5.5251';
+
+  const WinSymbol({this._stroke, this._fill});
+  final String? _stroke, _fill;
 }
 
-/// 平台无关的 Windows 线性图标。默认继承 [IconTheme] 的颜色。
+/// 平台无关的 Windows 线性图标。默认继承所在行的图标色或文字前景。
 class const WinIcon(
   final WinSymbol symbol, {
   super.key,
@@ -160,691 +388,17 @@ class const _SymbolPainter(final WinSymbol symbol, final Color color) extends Cu
     if (d <= 0) return;
     canvas.translate((size.width - d) / 2, (size.height - d) / 2);
     canvas.scale(d / 16);
-    final ink = Paint()..color = color;
-    final stroke = Paint()
-      ..color = color
-      ..strokeWidth = d < 14 ? 1.2 : 1
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-    void line(double x, double y, double u, double v) => canvas.drawLine(Offset(x, y), Offset(u, v), stroke);
-    void rect(double x, double y, double w, double h, {bool fill = false}) =>
-        canvas.drawRect(Rect.fromLTWH(x, y, w, h), fill ? ink : stroke);
-    void circle(double x, double y, double r, {bool fill = false}) =>
-        canvas.drawCircle(Offset(x, y), r, fill ? ink : stroke);
-    void path(List<double> pts, {bool fill = false, bool close = false}) {
-      final p = Path()..moveTo(pts[0], pts[1]);
-      for (var i = 2; i < pts.length; i += 2) {
-        p.lineTo(pts[i], pts[i + 1]);
-      }
-      if (close) p.close();
-      canvas.drawPath(p, fill ? ink : stroke);
-    }
-
-    void arc(double x, double y, double r, double start, double sweep) => canvas.drawArc(
-      Rect.fromCircle(center: Offset(x, y), radius: r),
-      start * math.pi,
-      sweep * math.pi,
-      false,
-      stroke,
-    );
-    void rotate(double angle) {
-      canvas.translate(8, 8);
-      canvas.rotate(math.pi * angle);
-      canvas.translate(-8, -8);
-    }
-
-    void person(double x, double y, double radius) {
-      circle(x, y, radius);
-      arc(x, y + radius * 3.2, radius * 1.86, 1, 1);
-    }
-
-    void monitor() {
-      rect(.5, 1.5, 15, 10);
-      line(8, 12, 8, 14.5);
-      line(4, 14.5, 12, 14.5);
-    }
-
-    switch (symbol) {
-      case .laptop:
-        rect(2.5, 2.5, 11, 9);
-        path([2.5, 11.5, .5, 13.5, 15.5, 13.5, 13.5, 11.5]);
-      case .devices:
-        rect(.5, 1.5, 5, 13);
-        circle(3, 4.5, 1.1);
-        circle(3, 11, 1.6);
-        rect(7.5, 8.5, 8, 6);
-        for (final x in [9.0, 11.0, 13.0]) {
-          line(x, 10.5, x + 1, 10.5);
-        }
-        line(10, 12.5, 13, 12.5);
-        rect(10.5, 1.5, 3, 5);
-        line(12, 1.5, 12, 3.5);
-      case .personalize:
-        path([4, 10.5, .5, 10.5, .5, .5, 15.5, .5, 15.5, 10.5, 9, 10.5]);
-        line(8, 11.5, 8, 13.5);
-        line(6, 13.5, 12.5, 13.5);
-        path([4.7, 9.7, 11.8, 3, 13.5, 4.7, 6.5, 11.4], close: true);
-        canvas.drawPath(
-          Path()
-            ..moveTo(4.7, 11.5)
-            ..cubicTo(1, 11.5, 3, 13, .5, 15.2)
-            ..quadraticBezierTo(5, 15.5, 5, 12.4)
-            ..close(),
-          ink,
-        );
-      case .apps:
-        for (final y in [1.5, 6.5, 11.5]) {
-          rect(.5, y, 3, 3);
-          line(5.5, y + 1, 15.5, y + 1);
-          line(5.5, y + 3, 12, y + 3);
-        }
-      case .timeLanguage:
-        circle(5.5, 5.5, 4.8);
-        path([5.5, 2, 5.5, 5.5, 8, 5.5]);
-        path([8.4, 15.6, 12, 6.5, 15.5, 15.6]);
-        line(9.5, 12.5, 14.5, 12.5);
-      case .gaming:
-        circle(8, 8, 7.4);
-        canvas.drawPath(
-          Path()
-            ..moveTo(2.5, 13)
-            ..quadraticBezierTo(5.5, 5, 12.6, 2.4)
-            ..moveTo(13.5, 13)
-            ..quadraticBezierTo(10.5, 5, 3.4, 2.4),
-          stroke,
-        );
-      case .easeOfAccess:
-        for (var i = 0; i < 7; i++) {
-          arc(8, 8, 6.8, .78 + i * .22, .17);
-        }
-        path([10, 12.5, 13, 12.5, 13, 9.5]);
-        line(12.5, 12.1, 7.5, 7.1);
-        line(7.5, 7.5, 7.5, 12);
-        circle(7.5, 4, .9, fill: true);
-      case .tablet:
-        rect(.5, 2.5, 15, 11);
-        line(2.5, 3, 2.5, 13);
-        circle(14, 8, .55, fill: true);
-      case .mouse:
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(const Rect.fromLTRB(3.5, .5, 12.5, 15.5), const Radius.circular(4.5)),
-          stroke,
-        );
-        line(8, 3, 8, 6);
-        line(3.5, 7.5, 12.5, 7.5);
-      case .pointer:
-        path([2, .8, 13, 9.5, 8, 9.5, 10.5, 14.5, 8.3, 15.5, 5.7, 10.5, 2, 14], close: true);
-      case .microphone:
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(const Rect.fromLTRB(5.5, .5, 10.5, 9.5), const Radius.circular(3)),
-          stroke,
-        );
-        arc(8, 7, 5.5, 0, 1);
-        line(8, 12.5, 8, 15.5);
-        line(4.5, 15.5, 11.5, 15.5);
-      case .camera:
-        path([.5, 4.5, 4, 4.5, 5.5, 2.5, 10.5, 2.5, 12, 4.5, 15.5, 4.5, 15.5, 13.5, .5, 13.5], close: true);
-        circle(8, 8.5, 3);
-        circle(13.6, 6.5, .65, fill: true);
-      case .projection:
-        path([.5, 8, .5, 1.5, 15.5, 1.5, 15.5, 12.5, 8.5, 12.5]);
-        for (final r in [1.5, 4.0, 6.5]) {
-          arc(.5, 15, r, 1.5, .5);
-        }
-      case .remote:
-        rect(.5, 1.5, 15, 11);
-        line(4.5, 14.5, 11.5, 14.5);
-        path([5.5, 3, 3, 5.5, 5.5, 8]);
-        line(3, 5.5, 10, 5.5);
-        path([10.5, 6, 13, 8.5, 10.5, 11]);
-        line(13, 8.5, 6, 8.5);
-      case .link:
-      case .unplug:
-        rotate(-.25);
-        for (var i = 0; i < 2; i++) {
-          arc(2.5, 8, 2.9, .5, 1);
-          path([2.5, 5.1, 6, 5.1, 6, 6.5]);
-          path([2.5, 10.9, 6, 10.9, 6, 9.5]);
-          rotate(1);
-        }
-        if (symbol == .link) {
-          line(4, 8, 12, 8);
-        } else {
-          line(8, 2, 8, 14);
-        }
-      case .expand:
-      case .contract:
-        for (var i = 0; i < 2; i++) {
-          final edge = symbol == .expand ? 15.5 : 9.5;
-          final end = symbol == .expand ? 9.5 : 15.5;
-          path([edge, 16 - end, edge, 16 - edge, end, 16 - edge]);
-          line(9.5, 6.5, 15.5, .5);
-          rotate(1);
-        }
-      case .brightness:
-        circle(8, 8, 4);
-        canvas.drawArc(const Rect.fromLTRB(4, 4, 12, 12), math.pi / 2, math.pi, true, ink);
-        for (var i = 0; i < 8; i++) {
-          line(8, 0, 8, 2.5);
-          rotate(.25);
-        }
-      case .zoomIn:
-      case .zoomOut:
-        circle(6.5, 6.5, 5.8);
-        line(10.5, 10.5, 15.5, 15.5);
-        line(3.5, 6.5, 9.5, 6.5);
-        if (symbol == .zoomIn) line(6.5, 3.5, 6.5, 9.5);
-      case .rotate:
-        rect(.5, 7.5, 8, 8);
-        arc(8.5, 7.5, 6.7, 1.23, .98);
-        path([10.5, 8, 14.3, 11, 15.5, 6]);
-      case .save:
-      case .saveAs:
-        if (symbol == .save) {
-          path([.5, .5, 12, .5, 15.5, 4, 15.5, 15.5, .5, 15.5], close: true);
-          rect(3.5, 8.5, 9, 7);
-        } else {
-          path([6, 15.5, .5, 15.5, .5, .5, 12, .5, 15.5, 4, 15.5, 5]);
-          path([7.5, 15.5, 8.2, 12.7, 13.5, 7.4, 15.5, 9.5, 10.1, 15], close: true);
-          path([3.5, 15, 3.5, 8.5, 9, 8.5]);
-        }
-        rect(3.5, .5, 7, 5);
-        line(8.5, 1, 8.5, 5);
-      case .trash:
-        path([2.5, 3.5, 3.5, 15.5, 12.5, 15.5, 13.5, 3.5]);
-        line(1, 3.5, 15, 3.5);
-        rect(5.5, .5, 5, 3);
-        for (final x in [6.5, 9.5]) {
-          line(x, 6, x, 13);
-        }
-      case .desktop:
-        rect(.5, 2.5, 15, 11);
-        line(.5, 11.5, 15.5, 11.5);
-        rect(2, 4, 2, 2, fill: true);
-        rect(2, 7.5, 2, 2, fill: true);
-      case .sliders:
-        for (final (x, y) in const [(2.5, 10.0), (8.5, 5.0), (14.5, 8.0)]) {
-          line(x, 0, x, y - 1.5);
-          line(x, y + 1.5, x, 16);
-          circle(x, y, 1.5);
-        }
-      case .headset:
-        arc(8, 8, 6.5, 1, 1);
-        rect(1.5, 8, 3, 5.5);
-        rect(11.5, 8, 3, 5.5);
-        line(8, 15.5, 13, 15.5);
-      case .speaker:
-        rect(2.5, .5, 11, 15);
-        circle(8, 4, 1.5);
-        circle(8, 10.5, 3.3);
-        circle(8, 10.5, 1.3, fill: true);
-      case .panorama:
-        rect(.5, 3.5, 15, 9);
-        path([1, 11, 5, 7, 9, 11, 12, 8, 15, 11]);
-        circle(9.5, 6, 1);
-      case .windows:
-        for (final x in [0.0, 8.5]) {
-          for (final y in [0.0, 8.5]) {
-            rect(x, y, 7.5, 7.5, fill: true);
-          }
-        }
-      case .search:
-        circle(9.6, 6.4, 5.35);
-        line(.5, 15.5, 5.85, 10.15);
-      case .taskView:
-        rect(2.5, 3.5, 11, 9);
-        line(.5, 3, .5, 13);
-        line(15.5, 3, 15.5, 13);
-        line(3, 6.5, 13, 6.5);
-      case .menu:
-        for (final y in [3.5, 8.5, 13.5]) {
-          line(0, y, 16, y);
-        }
-      case .more:
-        for (final x in [2.5, 8.0, 13.5]) {
-          circle(x, 8, 1.1, fill: true);
-        }
-      case .settings:
-        final gear = Path();
-        for (var i = 0; i < 8; i++) {
-          for (final (a, r) in const [(-.5, 5.65), (-.255, 6.05), (-.18, 7.55), (.18, 7.55), (.255, 6.05)]) {
-            final angle = (i + a) * math.pi / 4;
-            final x = 8 + math.cos(angle) * r, y = 8 + math.sin(angle) * r;
-            if (i == 0 && a == -.5) {
-              gear.moveTo(x, y);
-            } else {
-              gear.lineTo(x, y);
-            }
-          }
-        }
-        gear.close();
-        canvas.drawPath(gear, stroke);
-        circle(8, 8, 2.6);
-      case .power:
-        arc(8, 9, 6.25, -.34, 1.68);
-        line(8, .25, 8, 8.5);
-      case .person:
-        person(8, 4.5, 3.3);
-      case .people:
-        person(5.6, 5.5, 2.55);
-        arc(10.3, 4, 2.6, 1.3, 1.23);
-        arc(10.3, 12, 4.7, 1.43, .57);
-      case .home:
-        path([.35, 8, 8, .5, 15.65, 8]);
-        path([2.5, 6, 2.5, 15.5, 6.5, 15.5, 6.5, 10, 9.5, 10, 9.5, 15.5, 13.5, 15.5, 13.5, 6]);
-      case .monitor:
-        monitor();
-      case .bell:
-        final bell = Path()
-          ..moveTo(1, 12.5)
-          ..quadraticBezierTo(3.5, 11, 3.5, 8)
-          ..lineTo(3.5, 6)
-          ..arcToPoint(const Offset(12.5, 6), radius: const Radius.circular(4.5))
-          ..lineTo(12.5, 8)
-          ..quadraticBezierTo(12.5, 11, 15, 12.5)
-          ..close();
-        canvas.drawPath(bell, stroke);
-        line(8, 0, 8, 1.5);
-        arc(8, 13, 2, 0, 1);
-      case .calendar:
-        rect(1.5, 2.5, 13, 13);
-        line(2, 5.5, 14, 5.5);
-        line(4.5, 0, 4.5, 4);
-        line(11.5, 0, 11.5, 4);
-        for (final x in [4.0, 7.25, 10.5]) {
-          rect(x, 8, 1.5, 1.5, fill: true);
-          rect(x, 11, 1.5, 1.5, fill: true);
-        }
-      case .clock:
-      case .recent:
-        circle(8, 8, 7);
-        path([8, 3, 8, 8.2, 11.3, 10.4]);
-      case .wifi:
-        for (final r in [4.0, 7.4, 10.8]) {
-          arc(8, 13.5, r, 1.25, .5);
-        }
-        circle(8, 13, 1.2, fill: true);
-      case .ethernet:
-        path([8, 11.5, .5, 11.5, .5, 1.5, 15.5, 1.5, 15.5, 8]);
-        path([5, 12, 5, 14.5, 8, 14.5]);
-        path([10, 9.5, 15, 9.5, 15, 12.7, 14, 12.7, 14, 14.5, 11, 14.5, 11, 12.7, 10, 12.7], close: true);
-      case .battery:
-        rect(.5, 4.5, 13, 7);
-        rect(2, 6, 9, 4, fill: true);
-        rect(14.5, 6.5, 1.5, 3, fill: true);
-      case .volume:
-      case .mute:
-        path([.5, 5.5, 3, 5.5, 7, .95, 7, 15.05, 3, 10.5, .5, 10.5], close: true);
-        if (symbol == .volume) {
-          for (final r in [3.0, 5.7, 8.4]) {
-            arc(7, 8, r, -.23, .46);
-          }
-        } else {
-          line(10, 5.5, 15.5, 11);
-          line(10, 11, 15.5, 5.5);
-        }
-      case .message:
-        path([.5, 1.5, 15.5, 1.5, 15.5, 12.5, 11, 12.5, 8, 15.5, 5, 12.5, .5, 12.5], close: true);
-      case .shield:
-        canvas.drawPath(
-          Path()
-            ..moveTo(8, .75)
-            ..lineTo(14.5, 3)
-            ..lineTo(14.5, 6)
-            ..quadraticBezierTo(14.5, 12, 8, 15.4)
-            ..quadraticBezierTo(1.5, 12, 1.5, 6)
-            ..lineTo(1.5, 3)
-            ..close(),
-          stroke,
-        );
-        path([4.5, 7.5, 7, 10, 11.5, 5.5]);
-      case .lock:
-        rect(2.5, 6.5, 11, 9);
-        arc(8, 4.2, 3.6, 1, 1);
-        line(4.4, 4.2, 4.4, 6.5);
-        line(11.6, 4.2, 11.6, 6.5);
-        line(8, 10, 8, 12.5);
-      case .eye:
-        canvas.drawPath(
-          Path()
-            ..moveTo(.4, 8)
-            ..quadraticBezierTo(8, -1, 15.6, 8)
-            ..quadraticBezierTo(8, 17, .4, 8),
-          stroke,
-        );
-        circle(8, 8, 2.5);
-      case .pin:
-      case .unpin:
-        path([5.8, 4.6, 11, .5, 15.5, 5, 11.3, 10.2, 11.4, 13.6, 2.4, 4.6], close: true);
-        line(6.9, 9.1, .6, 15.4);
-        if (symbol == .unpin) line(.5, .5, 15.5, 15.5);
-      case .left:
-      case .right:
-      case .up:
-      case .down:
-        rotate(switch (symbol) {
-          .right => 0,
-          .up => -.5,
-          .left => 1,
-          _ => .5,
-        });
-        path([5, 2, 11, 8, 5, 14]);
-      case .back:
-      case .forward:
-      case .parent:
-      case .download:
-      case .upload:
-        rotate(switch (symbol) {
-          .back => 1,
-          .parent || .upload => -.5,
-          .download => .5,
-          _ => 0,
-        });
-        line(1, 8.5, 14.5, 8.5);
-        path([8.25, 2.25, 14.5, 8.5, 8.25, 14.75]);
-        if (symbol == .download || symbol == .upload) line(15.5, .5, 15.5, 15.5);
-      case .refresh:
-        arc(8, 8, 6.7, -.06, 1.8);
-        path([8, 3.5, 13, 3.5, 13, .1]);
-      case .sync:
-      case .update:
-        for (var i = 0; i < 2; i++) {
-          arc(8, 8, 6.75, 1.01, .77);
-          path([8, 3.5, 13.5, 3.5, 13.5, .1]);
-          rotate(1);
-        }
-      case .close:
-        line(2, 2, 14, 14);
-        line(2, 14, 14, 2);
-      case .add:
-      case .remove:
-        line(1, 8, 15, 8);
-        if (symbol == .add) line(8, 1, 8, 15);
-      case .check:
-        path([.8, 8.5, 5.4, 13, 15.2, 3]);
-      case .maximize:
-        rect(1.5, 1.5, 13, 13);
-      case .restore:
-        rect(1.5, 4.5, 10, 10);
-        path([4.5, 4.5, 4.5, 1.5, 14.5, 1.5, 14.5, 11.5, 11.5, 11.5]);
-      case .document:
-        path([2.5, .5, 9.5, .5, 13.5, 4.5, 13.5, 15.5, 2.5, 15.5], close: true);
-        path([9.5, .5, 9.5, 4.5, 13.5, 4.5]);
-        line(5, 8.5, 11, 8.5);
-        line(5, 11.5, 10, 11.5);
-      case .folder:
-      case .newFolder:
-        path([.5, 14.5, .5, 2.5, 6, 2.5, 8, 4.5, 15.5, 4.5, 15.5, 14.5], close: true);
-        line(1, 6.5, 15, 6.5);
-        if (symbol == .newFolder) {
-          line(8, 8, 8, 13);
-          line(5.5, 10.5, 10.5, 10.5);
-        }
-      case .backspace:
-        path([.6, 8, 5.5, 2.8, 15.3, 2.8, 15.3, 13.2, 5.5, 13.2], close: true);
-        line(7.4, 5.8, 11.8, 10.2);
-        line(7.4, 10.2, 11.8, 5.8);
-      case .delete:
-        path([3, 3.5, 4, 15.5, 12, 15.5, 13, 3.5]);
-        line(1, 3.5, 15, 3.5);
-        path([6, 3, 6, 1, 10, 1, 10, 3]);
-        line(6.5, 6, 6.5, 13);
-        line(9.5, 6, 9.5, 13);
-      case .copy:
-        rect(5.5, 4.5, 9, 11);
-        path([3, 11.5, 1.5, 11.5, 1.5, .5, 10.5, .5, 10.5, 2.5]);
-      case .cut:
-        circle(4.3, 12.7, 2.55);
-        circle(11.7, 12.7, 2.55);
-        line(5.6, 10.5, 13, .6);
-        line(10.4, 10.5, 3, .6);
-      case .paste:
-        rect(5.5, .5, 5, 3);
-        path([5, 2, 2, 2, 2, 15.5, 14, 15.5, 14, 2, 11, 2]);
-        line(5, 7.5, 11, 7.5);
-        line(5, 10.5, 11, 10.5);
-      case .rename:
-        rect(.5, 4.5, 15, 7);
-        line(8.5, .5, 8.5, 15.5);
-        line(6, .5, 11, .5);
-        line(6, 15.5, 11, 15.5);
-      case .edit:
-        path([1, 15, 2, 11, 12, .9, 15.1, 4, 5, 14], close: true);
-        line(10, 3, 13, 6);
-      case .undo:
-      case .redo:
-        if (symbol == .redo) {
-          canvas.translate(16, 0);
-          canvas.scale(-1, 1);
-        }
-        path([6.5, 1.25, 1.25, 6.5, 6.5, 11.75]);
-        canvas.drawPath(
-          Path()
-            ..moveTo(1.5, 6.5)
-            ..lineTo(9, 6.5)
-            ..quadraticBezierTo(15, 6.5, 15, 14),
-          stroke,
-        );
-      case .share:
-        path([6, 2.5, .5, 2.5, .5, 15.5, 13.5, 15.5, 13.5, 10]);
-        path([9, .7, 15.3, .7, 15.3, 7]);
-        line(6, 10, 15, .9);
-      case .list:
-      case .details:
-        for (final y in [3.5, 8.0, 12.5]) {
-          line(.5, y, 3, y);
-          line(5, y, 15.5, y);
-          if (symbol == .details) line(10, y - .5, 10, y + .5);
-        }
-      case .tiles:
-        for (final x in [1.5, 9.5]) {
-          for (final y in [1.5, 9.5]) {
-            rect(x, y, 5, 5);
-          }
-        }
-      case .preview:
-        rect(.5, 2.5, 15, 11);
-        line(10.5, 3, 10.5, 13);
-        line(2, 5.5, 8.5, 5.5);
-        line(2, 8.5, 8.5, 8.5);
-      case .picture:
-        rect(.5, 1.5, 15, 13);
-        circle(5, 5.5, 1.7);
-        path([.5, 13, 5, 9, 8, 11, 12, 6.5, 15.5, 10]);
-      case .print:
-        rect(3.5, 9.5, 9, 6);
-        path([3.5, 12.5, .5, 12.5, .5, 5.5, 15.5, 5.5, 15.5, 12.5, 12.5, 12.5]);
-        path([3.5, 5.5, 3.5, .5, 12.5, .5, 12.5, 5.5]);
-      case .warning:
-        path([8, .9, 15.5, 14.6, .5, 14.6], close: true);
-        line(8, 5.6, 8, 9.7);
-        circle(8, 12.1, .77, fill: true);
-      case .success:
-        circle(8, 8, 7.35);
-        path([4, 8, 6.7, 10.8, 12.1, 5.3]);
-      case .error:
-        circle(8, 8, 7.35);
-        line(5.3, 5.3, 10.7, 10.7);
-        line(10.7, 5.3, 5.3, 10.7);
-      case .info:
-      case .help:
-        circle(8, 8, 7.3);
-        if (symbol == .info) {
-          circle(8, 4.5, .85, fill: true);
-          line(8, 7, 8, 12.5);
-        } else {
-          arc(8, 6, 2.2, 1, 1.9);
-          line(10, 6.6, 8, 9);
-          line(8, 9, 8, 10);
-          circle(8, 12, .7, fill: true);
-        }
-      case .globe:
-        circle(8, 8, 7.4);
-        canvas.drawOval(const Rect.fromLTRB(4.5, .6, 11.5, 15.4), stroke);
-        line(.5, 8, 15.5, 8);
-        line(2, 4.5, 14, 4.5);
-        line(2, 11.5, 14, 11.5);
-      case .mail:
-        rect(.5, 2.5, 15, 11);
-        path([1, 3, 8, 9, 15, 3]);
-      case .keyboard:
-        rect(.5, 3.5, 15, 9);
-        for (final y in [5.5, 8.0]) {
-          for (var x = 2.0; x <= 13; x += 2.6) {
-            line(x, y, x + 1.5, y);
-          }
-        }
-        line(4, 10.5, 12, 10.5);
-      case .bluetooth:
-        path([3, 3.5, 12.5, 12, 8.5, 15.5, 8.5, .5, 12.5, 4, 3, 12.5]);
-      case .airplane:
-        path([
-          7,
-          6,
-          7,
-          2,
-          8,
-          .5,
-          9,
-          2,
-          9,
-          6,
-          15.5,
-          10,
-          15.5,
-          11,
-          9,
-          9.5,
-          9,
-          13,
-          11,
-          15,
-          8,
-          14.5,
-          5,
-          15,
-          7,
-          13,
-          7,
-          9.5,
-          .5,
-          11,
-          .5,
-          10,
-        ], close: true);
-      case .moon:
-        canvas.drawPath(
-          Path()
-            ..moveTo(6, 1.4)
-            ..arcToPoint(const Offset(14.7, 10.5), radius: const Radius.circular(7.1), clockwise: false)
-            ..arcToPoint(const Offset(6, 1.4), radius: const Radius.circular(7.1), largeArc: true),
-          stroke,
-        );
-      case .sun:
-        circle(8, 8, 4);
-        for (var i = 0; i < 8; i++) {
-          line(8, 0, 8, 2);
-          rotate(.25);
-        }
-      case .phone:
-        rect(4, .5, 8, 15);
-        line(6, 13.5, 10, 13.5);
-      case .gamepad:
-        final body = Path()
-          ..moveTo(5, 3.5)
-          ..lineTo(11, 3.5)
-          ..quadraticBezierTo(14, 1.5, 15.5, 12)
-          ..quadraticBezierTo(15, 15, 11, 11)
-          ..lineTo(5, 11)
-          ..quadraticBezierTo(1, 15, .5, 12)
-          ..quadraticBezierTo(2, 1.5, 5, 3.5);
-        canvas.drawPath(body, stroke);
-        line(4.5, 5, 4.5, 9);
-        line(2.5, 7, 6.5, 7);
-        circle(10.5, 8, .8, fill: true);
-        circle(12.5, 6, .8, fill: true);
-      case .accessibility:
-        circle(8, 2.5, 1.8);
-        path([1, 5, 8, 6, 15, 5]);
-        line(8, 6, 8, 10);
-        path([4, 15.5, 8, 10, 12, 15.5]);
-      case .palette:
-        canvas.drawPath(
-          Path()
-            ..moveTo(8, .75)
-            ..cubicTo(-1, .75, -2, 13, 7, 15)
-            ..cubicTo(12, 16, 7, 10, 12, 10)
-            ..cubicTo(18, 10, 16, .75, 8, .75),
-          stroke,
-        );
-        for (final (x, y) in const [(4.0, 6.0), (7.5, 4.0), (11.5, 5.0), (4.0, 9.5)]) {
-          circle(x, y, 1, fill: true);
-        }
-      case .language:
-        path([7.5, 15, 11, 6, 14.5, 15]);
-        line(9, 12, 13, 12);
-        line(5, 0, 5, 3);
-        line(0, 3.5, 10, 3.5);
-        canvas.drawPath(
-          Path()
-            ..moveTo(8, 4)
-            ..quadraticBezierTo(7, 10, 1, 13)
-            ..moveTo(2, 5)
-            ..quadraticBezierTo(3, 9, 7, 11),
-          stroke,
-        );
-      case .drive:
-        path([.5, 10.5, 3.5, 3.5, 12.5, 3.5, 15.5, 10.5]);
-        rect(.5, 10.5, 15, 3);
-        line(11, 12, 14, 12);
-      case .terminal:
-        rect(.5, 2.5, 15, 11);
-        path([3, 5.5, 6, 8, 3, 10.5]);
-        line(7, 10.5, 12, 10.5);
-      case .calculator:
-        rect(2.5, .5, 11, 15);
-        rect(4.5, 2.5, 7, 3);
-        for (final x in [5.0, 8.0, 11.0]) {
-          for (final y in [8.0, 10.5, 13.0]) {
-            circle(x, y, .7, fill: true);
-          }
-        }
-      case .graph:
-        rect(.5, 1.5, 15, 13);
-        path([1, 10, 4, 9, 6, 4, 9, 12, 12, 7, 15, 7]);
-      case .play:
-        path([3, 1, 14, 8, 3, 15], close: true);
-      case .pause:
-        rect(4, 1, 2, 14, fill: true);
-        rect(10, 1, 2, 14, fill: true);
-      case .stop:
-        rect(2, 2, 12, 12, fill: true);
-      case .favorite:
-        path([
-          8,
-          .75,
-          10.3,
-          5.5,
-          15.3,
-          6.2,
-          11.6,
-          10,
-          12.6,
-          15,
-          8,
-          12.5,
-          3.4,
-          15,
-          4.4,
-          10,
-          .7,
-          6.2,
-          5.7,
-          5.5,
-        ], close: true);
+    final brush = Paint()..color = color;
+    if (symbol._fill case final fill?) canvas.drawPath(IconPath.parse(fill), brush);
+    if (symbol._stroke case final stroke?) {
+      brush
+        ..strokeWidth = d < 14 ? 1.2 : 1
+        ..strokeJoin = .round
+        ..style = .stroke;
+      canvas.drawPath(IconPath.parse(stroke), brush);
     }
   }
 
   @override
-  bool shouldRepaint(_SymbolPainter oldDelegate) => symbol != oldDelegate.symbol || color != oldDelegate.color;
+  bool shouldRepaint(_SymbolPainter old) => symbol != old.symbol || color != old.color;
 }

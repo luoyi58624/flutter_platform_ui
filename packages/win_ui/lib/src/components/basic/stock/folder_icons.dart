@@ -8,65 +8,23 @@ extension _KnownFolders on _StockInk {
     _box(0, 3, 32, 21, 0xff647582, 0xff39434a);
     _box(2, 5, 28, 17, 0xff58c4f6, 0xff0080da);
     if (small) return;
-    final reflection = Path()
-      ..moveTo(2, 5)
-      ..lineTo(24, 5)
-      ..lineTo(11, 22)
-      ..lineTo(2, 22)
-      ..close();
+    final reflection = IconPath.parse('M2 5 H24 L11 22 H2 Z');
     _fill(reflection, 0x44ffffff, 0x06ffffff);
     _box(26, 22.5, 2, 1, 0xff7deaff);
     _box(8, 27, 16, .6, 0xffe2e9ee);
   }
 
   void objects() {
-    final left = Path()
-      ..moveTo(2, 8)
-      ..lineTo(16, 14)
-      ..lineTo(16, 31)
-      ..lineTo(2, 24)
-      ..close();
-    final top = Path()
-      ..moveTo(2, 8)
-      ..lineTo(16, 1)
-      ..lineTo(30, 8)
-      ..lineTo(16, 15)
-      ..close();
-    final right = Path()
-      ..moveTo(16, 14)
-      ..lineTo(30, 8)
-      ..lineTo(30, 24)
-      ..lineTo(16, 31)
-      ..close();
+    final left = IconPath.parse('M2 8 L16 14 V31 L2 24 Z');
+    final top = IconPath.parse('M2 8 L16 1 L30 8 L16 15 Z');
+    final right = IconPath.parse('M16 14 L30 8 V24 L16 31 Z');
     _fill(left, 0xff03c8df, 0xff009aba);
     _fill(right, 0xff008cbe, 0xff005e96);
     _fill(top, 0xff8de9ee, 0xff22d2de);
     if (!small) {
-      c.drawPath(
-        Path()
-          ..moveTo(2, 8)
-          ..lineTo(16, 15)
-          ..lineTo(30, 8)
-          ..moveTo(16, 15)
-          ..lineTo(16, 31),
-        _stroke(0x99c6ffff, .85),
-      );
-      _fill(
-        Path()
-          ..moveTo(2, 8)
-          ..lineTo(16, 15)
-          ..lineTo(16, 31)
-          ..close(),
-        0x16ffffff,
-      );
-      _fill(
-        Path()
-          ..moveTo(16, 15)
-          ..lineTo(30, 8)
-          ..lineTo(30, 24)
-          ..close(),
-        0x16003079,
-      );
+      c.drawPath(IconPath.parse('M2 8 L16 15 L30 8 M16 15 V31'), _stroke(0x99c6ffff, .85));
+      _fill(IconPath.parse('M2 8 L16 15 V31 Z'), 0x16ffffff);
+      _fill(IconPath.parse('M16 15 L30 8 V24 Z'), 0x16003079);
     }
   }
 
@@ -83,15 +41,7 @@ extension _KnownFolders on _StockInk {
     }
     switch (symbol) {
       case .downloads:
-        final arrow = Path()
-          ..moveTo(10, 1)
-          ..lineTo(22, 1)
-          ..lineTo(22, 15)
-          ..lineTo(31, 15)
-          ..lineTo(16, 31)
-          ..lineTo(1, 15)
-          ..lineTo(10, 15)
-          ..close();
+        final arrow = IconPath.parse('M10 1 H22 V15 H31 L16 31 L1 15 H10 Z');
         _fill(arrow, 0xffa5e864, 0xff289321);
         c.drawPath(arrow, _stroke(0xff2c7f18, small ? 1.4 : .9));
         if (!small) _box(11, 2, 10, 1, 0xffe1ffab);
@@ -105,37 +55,10 @@ extension _KnownFolders on _StockInk {
         _box(1, 5, 30, 23, 0xffffffff);
         _box(3, 7, 26, 19, 0xff45adf2, 0xffd7f6ff);
         c.drawCircle(const Offset(22, 12), 3, _paint(0xfffff9b1));
-        _fill(
-          Path()
-            ..moveTo(3, 22)
-            ..lineTo(11, 13)
-            ..lineTo(21, 26)
-            ..lineTo(3, 26)
-            ..close(),
-          0xff84ce54,
-          0xff227a1f,
-        );
-        _fill(
-          Path()
-            ..moveTo(10, 26)
-            ..lineTo(21, 18)
-            ..lineTo(29, 23)
-            ..lineTo(29, 26)
-            ..close(),
-          0xff9adb55,
-          0xff39882b,
-        );
+        _fill(IconPath.parse('M3 22 L11 13 L21 26 H3 Z'), 0xff84ce54, 0xff227a1f);
+        _fill(IconPath.parse('M10 26 L21 18 L29 23 V26 Z'), 0xff9adb55, 0xff39882b);
       case .music:
-        final beam = Path()
-          ..moveTo(8, 6)
-          ..lineTo(29, 1)
-          ..lineTo(29, 22)
-          ..lineTo(25, 22)
-          ..lineTo(25, 8)
-          ..lineTo(12, 11)
-          ..lineTo(12, 25)
-          ..lineTo(8, 25)
-          ..close();
+        final beam = IconPath.parse('M8 6 L29 1 V22 H25 V8 L12 11 V25 H8 Z');
         _fill(beam, 0xff35bff1, 0xff0063af);
         for (final r in [const Rect.fromLTWH(.5, 20, 11.5, 10), const Rect.fromLTWH(17, 16, 12, 10)]) {
           c.drawOval(r, _shade(r, 0xff1aadee, 0xff0055a3));
@@ -147,14 +70,7 @@ extension _KnownFolders on _StockInk {
           _box(27, y, 3.5, 3.5, 0xffebf1f5);
         }
         _box(6, 5, 20, 22, 0xffb39bea, 0xff535393);
-        _fill(
-          Path()
-            ..moveTo(13, 9)
-            ..lineTo(22, 16)
-            ..lineTo(13, 23)
-            ..close(),
-          0xffffffff,
-        );
+        _fill(IconPath.parse('M13 9 L22 16 L13 23 Z'), 0xffffffff);
       default:
         throw ArgumentError.value(symbol);
     }
