@@ -28,7 +28,6 @@ class WinContextMenuState extends base.ContextMenuState {
 
   @override
   TransitionBuilder? get popupBuilder =>
-      widget.popupBuilder ??
       (context, child) => _WinCommandPanel(
         child: _MenuCues(enabled: _cues, shell: true, child: child!),
       );
@@ -60,7 +59,7 @@ class WinContextMenuState extends base.ContextMenuState {
   @override
   Widget build(BuildContext context) {
     final target = super.build(context);
-    if (widget.triggers?.isEmpty == true) return target;
+    if (widget.triggers.isEmpty) return target;
     return Focus(canRequestFocus: false, includeSemantics: false, onKeyEvent: _onKey, child: target);
   }
 }

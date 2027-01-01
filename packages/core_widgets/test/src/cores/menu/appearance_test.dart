@@ -11,12 +11,15 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/el_test_app.dart';
 
 /// 模拟品牌只提供样式与行装饰，不触碰菜单自己的状态或事件。
-class _Preset extends Components {
+class const _Preset({final bool desktop = true}) extends Components {
   @override
   MenuState createMenuState() => _MenuState();
 }
 
 class _MenuState extends MenuState {
+  @override
+  bool get desktop => (Components.instance as _Preset).desktop;
+
   @override
   Style buildItemStyle(BuildContext context, MenuItem item, MenuStyle style) => item.isGroup
       ? Style(minHeight: 32, padding: .symmetric(horizontal: 10), fontSize: 12)
@@ -50,21 +53,23 @@ void main() {
       )
       .first;
 
-  Widget host(List<MenuItem> items, {bool desktop = true, MenuStyle? style, VoidCallback? close}) => ElTestApp(
-    home: Center(
-      child: Menu(
-        desktop: desktop,
-        items: items,
-        onClose: close,
-        style:
-            style ??
-            MenuStyle(
-              style: Style(width: 224, padding: .symmetric(vertical: 8)),
-              itemStyle: Style(),
-            ),
+  Widget host(List<MenuItem> items, {bool desktop = true, MenuStyle? style, VoidCallback? close}) {
+    Components.instance = _Preset(desktop: desktop);
+    return ElTestApp(
+      home: Center(
+        child: Menu(
+          items: items,
+          onClose: close,
+          style:
+              style ??
+              MenuStyle(
+                style: Style(width: 224, padding: .symmetric(vertical: 8)),
+                itemStyle: Style(),
+              ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   testWidgets('分组和分隔不装饰，业务选中独立于展开；品牌、共享与实例样式按层覆盖', (tester) async {
     await tester.pumpWidget(

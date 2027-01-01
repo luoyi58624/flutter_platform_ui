@@ -9,7 +9,7 @@ void main() {
   final key = GlobalKey<PopupState>();
   const target = SizedBox(key: ValueKey('target'), width: 48, height: 48);
 
-  testWidgets('自定义数据面板仍通过空列表门禁，不建重复菜单；允许显式关闭默认动画', (tester) async {
+  testWidgets('自定义外壳不绕过空列表门禁，不建重复菜单；允许显式关闭默认动画', (tester) async {
     var entries = <MenuItem>[];
     var builds = 0;
     await tester.pumpWidget(
@@ -18,10 +18,9 @@ void main() {
           popupKey: key,
           transition: null,
           getMenus: () => entries,
-          menuBuilder: (context, items) {
+          popupBuilder: (context, child) {
             builds++;
-            expect(items.single.title, '导出');
-            return const SizedBox(width: 120, height: 48);
+            return SizedBox(width: 120, height: 48, child: child);
           },
           child: target,
         ),
@@ -36,7 +35,8 @@ void main() {
     key.currentState!.open();
     await tester.pumpAndSettle();
     expect(builds, greaterThan(0));
-    expect(find.byType(Menu), findsNothing);
+    expect(find.byType(Menu), findsOneWidget);
+    expect(tester.widget<Menu>(find.byType(Menu)).items.single.title, '导出');
     expect(key.currentState!.geometry!.panelRect.size, const Size(120, 48));
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();

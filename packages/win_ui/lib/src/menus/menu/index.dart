@@ -84,11 +84,11 @@ class WinMenuState extends MenuState {
   Object? buildItemTitle(MenuItem item) => _cues?.enabled == true ? _cue(item) : item.title;
 
   @override
-  Object get backIcon => widget.backIcon ?? _MenuSkin.backIcon;
+  Object get backIcon => _MenuSkin.backIcon;
 
   @override
-  bool get desktop => widget.desktop ?? (!_skin.inline && (_cues?.shell != true || super.desktop));
+  bool get desktop => !_skin.inline && (_cues?.shell != true || super.desktop);
 
   @override
-  String? Function(MenuItem) get accessKey => widget.accessKey ?? _accessKey;
+  String? Function(MenuItem) get accessKey => _accessKey;
 }

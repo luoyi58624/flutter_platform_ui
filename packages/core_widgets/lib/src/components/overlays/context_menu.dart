@@ -21,16 +21,13 @@ class const ContextMenu({
   final EdgeInsets? viewportPadding,
 
   /// 覆盖默认触发方式。传空集合时只响应手动打开。
-  final Set<PopupTrigger>? triggers,
+  final Set<PopupTrigger> triggers = const {.rightClick, .longPress},
 
   /// 当前菜单的过渡。
   final PopupTransition? transition = const MenuTransition(),
 
   /// 面板实际打开或关闭时通知，换坐标不重复通知。
   final ValueChanged<bool>? onOpenChanged,
-
-  /// 包裹内容的外壳，例如卡片。外壳不参与内容过渡。
-  final TransitionBuilder? popupBuilder,
 
   /// 自定义面板内容，优先于 [menus] 和 [getMenus]。可通过 [Popup.of] 关闭面板。
   final WidgetBuilder? builder,
@@ -44,9 +41,6 @@ class const ContextMenu({
 
   /// 传给此实例使用的面板样式。
   final MenuStyle? style,
-
-  /// 各层子菜单的悬停展开和失焦收起延迟，见 [Menu.hoverIntent]。不改变根菜单的触发方式。
-  final HoverIntent hoverIntent = Menu.defaultHoverIntent,
 
   /// 接收触发事件的区域。
   required final Widget child,
@@ -68,7 +62,7 @@ class ContextMenuState extends State<ContextMenu> {
   PopupTransition? get defaultTransition => null;
 
   @protected
-  TransitionBuilder? get popupBuilder => widget.popupBuilder;
+  TransitionBuilder? get popupBuilder => null;
 
   /// 在确定有可用内容后通知平台本次打开，空列表仍允许事件交给外层。
   @protected
@@ -85,7 +79,7 @@ class ContextMenuState extends State<ContextMenu> {
       offset: source.offset,
       viewportPadding: padding,
       preventBack: true,
-      triggers: source.triggers ?? const {.rightClick, .longPress},
+      triggers: source.triggers,
       onOpening: (_) {
         if (source.builder == null && items().isEmpty) return false;
         onOpening();
@@ -96,13 +90,7 @@ class ContextMenuState extends State<ContextMenu> {
       popupBuilder: popupBuilder,
       builder:
           source.builder ??
-          (context) => Menu.popup(
-            context,
-            items: items(),
-            style: source.style,
-            hoverIntent: source.hoverIntent,
-            viewportPadding: padding,
-          ),
+          (context) => Menu.popup(context, items: items(), style: source.style, viewportPadding: padding),
       child: source.child,
     );
   }

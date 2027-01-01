@@ -14,7 +14,7 @@ void main() {
   final panel = find.byType(Menu);
   Finder label(String title) => find.byWidgetPredicate((widget) => widget is Text && widget.data == title);
 
-  testWidgets('品牌数据构建器不绕过空菜单门禁，动态数据仍在打开时读取', (tester) async {
+  testWidgets('自定义外壳不绕过空菜单门禁，动态数据仍在打开时读取', (tester) async {
     var items = <MenuItem>[];
     final key = GlobalKey<PopupState>();
     var builds = 0;
@@ -24,9 +24,9 @@ void main() {
           child: PopupMenu(
             popupKey: key,
             getMenus: () => items,
-            menuBuilder: (context, data) {
+            popupBuilder: (context, child) {
               builds++;
-              return Menu(items: data, onClose: Popup.of(context).close);
+              return child;
             },
             child: target,
           ),
@@ -233,17 +233,23 @@ void main() {
     const content = SizedBox(width: 100, height: 50);
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: PopupMenu(
-            popupKey: key,
-            placement: .center,
-            triggers: const {},
-            transition: const .slide(),
-            getMenus: () => fail('自定义内容不应访问菜单项'),
-            popupBuilder: (_, child) => Padding(padding: const .all(10), child: child),
-            builder: (context) => Button(style: const .new(), onTap: (_) => Popup.of(context).close(), child: content),
-            child: target,
+      App(
+        child: ElTestApp(
+          home: Center(
+            child: PopupMenu(
+              popupKey: key,
+              placement: .center,
+              triggers: const {},
+              transition: const .slide(),
+              getMenus: () => fail('自定义内容不应访问菜单项'),
+              popupBuilder: (_, child) => Padding(padding: const .all(10), child: child),
+              builder: (context) => Button(
+                style: const .new(padding: .zero),
+                onTap: (_) => Popup.of(context).close(),
+                child: content,
+              ),
+              child: target,
+            ),
           ),
         ),
       ),

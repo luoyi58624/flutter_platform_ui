@@ -318,7 +318,6 @@ void main() {
         PopupMenu(
           popupKey: popup,
           menus: [MenuItem(title: '基础')],
-          menuBuilder: (context, items) => Menu.popup(context, items: items),
           child: SizedBox(width: 40, height: 40),
         ),
       ),

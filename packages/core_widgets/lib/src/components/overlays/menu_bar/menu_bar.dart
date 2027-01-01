@@ -1,5 +1,3 @@
-import 'dart:ui' show SemanticsRole;
-
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -31,15 +29,6 @@ class const MenuBar({
 
   /// 默认用 title（无标题时用数据对象）保持重排身份；标题重复或动态本地化时应提供稳定业务键。
   final Object Function(MenuItem item)? itemKey,
-
-  /// 弹出面板到视口边缘的最小距离。
-  final EdgeInsets? viewportPadding,
-
-  /// 级联菜单的悬停设备和展开、收起延时。
-  final HoverIntent hoverIntent = Menu.defaultHoverIntent,
-
-  /// 顶级分支面板的进退场动画，默认无过渡。
-  final PopupTransition? transition,
 }) extends StatefulWidget {
   @override
   // ignore: no_logic_in_create_state
@@ -114,7 +103,7 @@ class MenuBarState extends State<MenuBar> {
 
   /// 弹出面板和子菜单共用视口留白。
   @protected
-  EdgeInsets get viewportPadding => widget.viewportPadding ?? const .all(8);
+  EdgeInsets get viewportPadding => const .all(8);
 
   /// 仅替换标题的呈现，例如给助记字符加下划线。业务键、激活和焦点始终使用原始命令。
   @protected
@@ -279,10 +268,10 @@ class MenuBarState extends State<MenuBar> {
             },
           ),
         ),
-        semantics: Semantics(
+        semantics: .new(
           container: true,
           mergeDescendants: true,
-          role: SemanticsRole.menuItem,
+          role: .menuItem,
           enabled: !disabled,
           expanded: item.children.isNotEmpty ? expanded : null,
           onTap: disabled ? null : () => _activate(key),
@@ -295,7 +284,6 @@ class MenuBarState extends State<MenuBar> {
         placement: PopupPlacement.bottomLeading(context),
         viewportPadding: viewportPadding,
         dismissOn: {.outsidePress},
-        transition: widget.transition,
         onOpening: (_) => mounted && _available(key) && _items[key]!.children.isNotEmpty,
         onOpenChanged: (visible) {
           if (!visible && _active == key) {
@@ -311,7 +299,6 @@ class MenuBarState extends State<MenuBar> {
             style: (menu ?? const MenuStyle()).merge(item.submenuStyle),
             onClose: () => close(restoreFocus: scope.hasFocus),
             onUnhandledKey: _menuKey,
-            hoverIntent: widget.hoverIntent,
             viewportPadding: viewportPadding,
           ),
         ),
@@ -327,7 +314,7 @@ class MenuBarState extends State<MenuBar> {
                 ..remove(Tokens.menuBarItem)
                 ..remove(Tokens.menu),
             ),
-      semantics: Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.menuBar),
+      semantics: .new(container: true, explicitChildNodes: true, role: .menuBar),
       child: TapRegion(
         groupId: _anchors[_active]?.popup.currentState ?? this,
         child: Scroll(

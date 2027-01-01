@@ -59,7 +59,7 @@ class WinMenuBarState extends base.MenuBarState {
   bool get _active => openedKey != null || _root.hasFocus;
 
   @override
-  EdgeInsets get viewportPadding => widget.viewportPadding ?? const .symmetric(vertical: 4);
+  EdgeInsets get viewportPadding => const .symmetric(vertical: 4);
 
   @override
   Style buildItemStyle(MenuItem item, bool expanded) {

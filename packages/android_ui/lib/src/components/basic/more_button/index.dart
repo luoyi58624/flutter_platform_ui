@@ -45,7 +45,7 @@ class AndroidMoreButton extends StatelessWidget {
     popupBuilder: builder == null ? null : _buildPanel,
     builder: builder,
     menus: menus,
-    menuBuilder: _buildCommands,
+    style: menus == null ? null : _commands(context),
     // 默认按钮自身统一处理指针、键盘和读屏激活；自定义触发区域由 Popup 接管。
     triggers: child == null ? const {} : const {.click},
     child:
@@ -61,22 +61,17 @@ class AndroidMoreButton extends StatelessWidget {
   );
 
   /// 顶栏更多菜单与自定义内容使用同一张卡面。普通浮层的海拔提亮不叠加到这里。
-  static Widget _buildCommands(BuildContext context, List<MenuItem> items) {
+  static MenuStyle _commands(BuildContext context) {
     final vars = Div.of(context);
     final panel = vars.getVar<MenuStyle>(Tokens.menu)?.style?.resolveEnvironment(context);
     final card = !context.useM3 && vars.isDark && panel?.bgColor == null;
     // 长标题或放大文字也不要把顶栏菜单铺成整屏。宿主显式设置的宽度与自定义内容不受影响。
     final autoWidth = panel?.width == null && panel?.minWidth == null && panel?.maxWidth == null;
-    return Menu.popup(
-      context,
-      items: items,
-      viewportPadding: _edges,
+    return .new(
       style: .new(
-        style: .new(
-          maxWidth: autoWidth ? 280 : null,
-          bgColor: card ? vars.cardColor : null,
-          color: card ? panel?.color ?? vars.textColor : null,
-        ),
+        maxWidth: autoWidth ? 280 : null,
+        bgColor: card ? vars.cardColor : null,
+        color: card ? panel?.color ?? vars.textColor : null,
       ),
     );
   }

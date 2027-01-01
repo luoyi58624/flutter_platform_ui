@@ -7,6 +7,17 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
+class _Mnemonics extends Components {
+  @override
+  MenuState createMenuState() => _MnemonicMenu();
+}
+
+class _MnemonicMenu extends MenuState {
+  @override
+  String? Function(MenuItem) get accessKey =>
+      (item) => (item.title as String)[0];
+}
+
 void main() {
   Widget host(Widget child) => WidgetsApp(
     color: const Color(0xffffffff),
@@ -32,7 +43,6 @@ void main() {
       await tester.pumpWidget(
         host(
           Menu(
-            desktop: true,
             style: .new(
               style: .new(options: .new(pixelSnap: snap)),
               shortcutGap: .37,
@@ -51,17 +61,18 @@ void main() {
         expect(cell.size.width, closeTo((width * scale).ceil() / scale, .001));
       }
     }
-  });
+  }, variant: TargetPlatformVariant.only(.windows));
 
   for (final desktop in [true, false]) {
     testWidgets('助记键只在持焦层生效，分支使用同一激活入口，禁用项占位，显式快捷键优先 desktop=$desktop', (tester) async {
+      final previous = Components.instance;
+      addTearDown(() => Components.instance = previous);
+      Components.instance = _Mnemonics();
       final events = <String>[];
       await tester.pumpWidget(
         host(
           Menu(
-            desktop: desktop,
             onClose: () => events.add('关闭'),
-            accessKey: (item) => (item.title as String)[0],
             items: [
               const MenuItem.group(title: 'A 不可选'),
               const MenuItem.divider(),
@@ -97,7 +108,7 @@ void main() {
       await tester.sendKeyUpEvent(.keyT);
       await tester.pumpAndSettle();
       expect(events, ['子菜单', '关闭']);
-    });
+    }, variant: TargetPlatformVariant.only(desktop ? .windows : .android));
   }
 
   testWidgets('快捷键只弱化深色行文字，焦点移动时跟随高亮标题色', (tester) async {

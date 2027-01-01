@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
@@ -50,7 +51,6 @@ Widget _host({
     child: Div(
       style: Style(alignment: left ? Alignment.centerRight : Alignment.centerLeft),
       child: Menu(
-        desktop: true,
         items: items,
         hoverIntent: intent,
         style: MenuStyle(
@@ -82,8 +82,23 @@ extension on WidgetTester {
   Future<void> waitMs(int ms) => pump(Duration(milliseconds: ms));
 }
 
+class _Desktop extends Components {
+  @override
+  MenuState createMenuState() => _DesktopMenu();
+}
+
+class _DesktopMenu extends MenuState {
+  @override
+  bool get desktop => true;
+}
+
 void main() {
   _Binding();
+  setUp(() {
+    final previous = Components.instance;
+    addTearDown(() => Components.instance = previous);
+    Components.instance = _Desktop();
+  });
   testWidgets('RTL 悬停优先向左，贴边后继续沿实际展开方向级联，键盘逻辑不因翻转而改变', (tester) async {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
@@ -97,7 +112,6 @@ void main() {
               child: Div(
                 style: Style(alignment: edge ? Alignment.centerLeft : Alignment.center),
                 child: const Menu(
-                  desktop: true,
                   items: _items,
                   style: MenuStyle(style: Style(width: 140), submenuOffset: Offset(4, 0)),
                 ),

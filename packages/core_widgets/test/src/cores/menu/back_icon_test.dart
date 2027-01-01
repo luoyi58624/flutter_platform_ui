@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
@@ -42,8 +43,6 @@ void main() {
               textDirection: direction,
               child: Center(
                 child: Menu(
-                  desktop: true,
-                  backIcon: const IconData(0xe001),
                   style: .new(
                     style: const .new(width: 280),
                     leadingStyle: const .new(width: 24),
@@ -81,15 +80,15 @@ void main() {
       await mount(compact: true);
       expect(t.getRect(label('后')), icon);
       await mount(compact: false);
-      // 只有触屏返回首行才会切换前缀。桌面即使传了返回图标也不构建备用栈和隐藏分支。
+      // 只有触屏返回首行才会切换前缀。桌面不构建备用栈和隐藏分支。
       expect(find.descendant(of: panel, matching: find.byType(IndexedStack)), findsNothing);
       expect(find.descendant(of: panel, matching: find.byType(Offstage)), findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(.windows));
   }
 
   testWidgets('返回图标临时替换前缀并隐藏后缀，标题和两侧自定义槽位 State 始终只挂载一次', (tester) async {
     final mounts = [0, 0, 0];
-    const back = IconData(0xe001);
+    final back = Components.instance.icons.back;
     final title = _Kept('父项', () => mounts[0]++);
     final leading = _Kept('前', () => mounts[1]++);
     final trailing = _Kept('后', () => mounts[2]++);
@@ -97,8 +96,6 @@ void main() {
       ElTestApp(
         home: Center(
           child: Menu(
-            desktop: false,
-            backIcon: back,
             style: MenuStyle(style: Style(width: 220), itemStyle: Style(minHeight: 48)),
             items: [
               MenuItem(
@@ -128,5 +125,5 @@ void main() {
       expect(find.byWidgetPredicate((w) => w is Div && w.child == '后'), findsOneWidget);
       expect(mounts, [1, 1, 1]);
     }
-  });
+  }, variant: TargetPlatformVariant.only(.android));
 }

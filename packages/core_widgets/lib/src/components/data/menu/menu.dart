@@ -42,10 +42,7 @@ class Menu extends StatefulWidget {
     this.onClose,
     this.viewportPadding = EdgeInsets.zero,
     this.autofocus = true,
-    this.desktop,
-    this.backIcon,
     this.touchSelection = true,
-    this.accessKey,
     this.onUnhandledKey,
   }) : _parent = null,
        _incoming = null;
@@ -56,11 +53,9 @@ class Menu extends StatefulWidget {
     BuildContext context, {
     required List<MenuItem> items,
     MenuStyle? style,
-    HoverIntent hoverIntent = defaultHoverIntent,
     EdgeInsets viewportPadding = EdgeInsets.zero,
   }) => Menu(
     items: items,
-    hoverIntent: hoverIntent,
     viewportPadding: viewportPadding,
     style: style ?? const MenuStyle(),
     onClose: Popup.of(context).close,
@@ -74,25 +69,19 @@ class Menu extends StatefulWidget {
       onClose = parent.widget.onClose,
       viewportPadding = parent.widget.viewportPadding,
       autofocus = false,
-      desktop = parent.widget.desktop,
-      backIcon = parent.widget.backIcon,
       touchSelection = parent.widget.touchSelection,
-      accessKey = parent.widget.accessKey,
       onUnhandledKey = parent.widget.onUnhandledKey;
 
   /// 按显示顺序排列的菜单项，空列表不构建面板。
   final List<MenuItem> items;
-
-  /// 使用桌面级联或触屏返回式交互；未指定时按当前平台选择，子菜单沿用根菜单的选择。
-  final bool? desktop;
 
   /// 本层外观。子菜单默认继承，可通过 [MenuItem.submenuStyle] 覆盖。
   final MenuStyle style;
 
   /// 桌面默认连续悬停 400 毫秒展开，连续失焦 400 毫秒收起。
   static const defaultHoverIntent = HoverIntent(
-    openDelay: Duration(milliseconds: 400),
-    closeDelay: Duration(milliseconds: 400),
+    openDelay: .new(milliseconds: 400),
+    closeDelay: .new(milliseconds: 400),
   );
 
   /// 桌面各层共用的焦点策略。新行的 [HoverIntent.openDelay] 和旧分支的
@@ -113,16 +102,8 @@ class Menu extends StatefulWidget {
   /// 是否在首次展示时让菜单接收键盘导航。
   final bool autofocus;
 
-  /// 触屏返回首行的前缀。省略时使用当前平台的返回图标。
-  /// 替换可见图标时仍保留原槽位的元素与状态，不复制父行内容。
-  final Object? backIcon;
-
   /// 触屏是否支持按住滑选；关闭后仍可普通点击、滚动及使用键盘。
   final bool touchSelection;
-
-  /// 为本层每个命令或分支提供一个无修饰的单字符助记键，返回 null 跳过。
-  /// 省略时沿用平台默认策略。各层独立匹配，显式 [MenuItem.shortcut] 优先；同键取首项，禁用项只拦截。
-  final String? Function(MenuItem item)? accessKey;
 
   /// 本逻辑菜单及其级联层均未处理的按键。宿主可补充菜单栏切换/Tab 退出等行为，
   /// 已匹配的命令、子菜单收起和行内激活不重复通知。不传时保持原有焦点冒泡。
@@ -172,15 +153,15 @@ class MenuState extends State<Menu> {
 
   /// 默认按输入平台选择级联或触屏返回式菜单。
   @protected
-  bool get desktop => widget.desktop ?? defaultTargetPlatform.isDesktop;
+  bool get desktop => defaultTargetPlatform.isDesktop;
 
-  /// 触屏返回首行优先使用指定的图标。
+  /// 触屏首行使用当前设计的返回图标。
   @protected
-  Object? get backIcon => widget.backIcon ?? Components.instance.icons.back;
+  Object? get backIcon => Components.instance.icons.back;
 
-  /// 显式的助记规则优先于平台习惯。
+  /// 有助记键的平台从标题中解析；无此习惯的平台只处理显式快捷键。
   @protected
-  String? Function(MenuItem)? get accessKey => widget.accessKey;
+  String? Function(MenuItem)? get accessKey => null;
 
   void _syncPlatform(bool desktop) {
     if (_platform != null) {
@@ -285,7 +266,7 @@ class MenuState extends State<Menu> {
   Widget build(BuildContext context) {
     _syncPlatform(desktop);
     _style = widget._parent == null && !_system ? buildDefaultStyle() : widget.style;
-    if (widget.items.isEmpty) return const Div(style: Style(width: 0, height: 0));
+    if (widget.items.isEmpty) return const SizedBox.shrink();
     // 焦点域只包住本层列表，上下键不会走进其他面板。
     Widget panel = FocusScope(
       node: widget._parent?._nextScope,

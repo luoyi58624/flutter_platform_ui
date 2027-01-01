@@ -25,7 +25,7 @@ export 'src/components/forms/picker/picker.dart'
     show Picker, PickerThemeData, PickerState, PickerOption, PickerOptionState, PickerResolution;
 export 'src/components/forms/picker/picker_field.dart' show PickerField, PickerFieldState, PickerSession;
 export 'src/components/forms/picker/time_picker.dart' show TimePicker, TimePickerState, TimePickerResolution;
-export 'src/components/overlays/popup_menu.dart' show PopupMenu, PopupMenuState, PopupMenuItemsBuilder;
+export 'src/components/overlays/popup_menu.dart' show PopupMenu, PopupMenuState;
 export 'src/components/forms/radio/radio.dart' show Radio, RadioState, RadioThemeData, RadioGroup, RadioGroupScope;
 export 'src/components/forms/select/select.dart' show Select, SelectState, SelectOption, SelectOptionState;
 export 'src/components/forms/slider/slider.dart'

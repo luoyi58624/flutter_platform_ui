@@ -74,7 +74,7 @@ const _shadow = <BoxShadow>[.new(color: .new(0x28000000), blurRadius: 18, offset
 /// 标准和玻璃菜单共享命令、焦点与触屏返回行为。
 class IosMenuState extends MenuState {
   @override
-  Object get backIcon => widget.backIcon ?? _back;
+  Object get backIcon => _back;
 
   @override
   MenuStyle buildDefaultStyle() => styleOf(context).merge(super.buildDefaultStyle());

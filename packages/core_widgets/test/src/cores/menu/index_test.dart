@@ -7,17 +7,26 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
-class _Decorated extends Components {
+class const _Menus(final bool desktop, {final bool decorate = false}) extends Components {
   @override
-  MenuState createMenuState() => _DecoratedState();
+  MenuState createMenuState() => _TestMenuState();
 }
 
-class _DecoratedState extends MenuState {
+class _TestMenuState extends MenuState {
+  _Menus get _preset => Components.instance as _Menus;
+
   @override
-  Widget decorateItem(MenuItem item, Div row) => RepaintBoundary(child: row);
+  bool get desktop => _preset.desktop;
+
+  @override
+  Widget decorateItem(MenuItem item, Div row) => _preset.decorate ? RepaintBoundary(child: row) : row;
 }
 
 void main() {
+  setUp(() {
+    final original = Components.instance;
+    addTearDown(() => Components.instance = original);
+  });
   Widget host(Widget child) => WidgetsApp(
     color: Color(0xffffffff),
     builder: (_, _) => Overlay.wrap(
@@ -31,14 +40,11 @@ void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
 
   testWidgets('行外装饰可以添加渲染节点，语义激活仍使用行内真实焦点与锚点', (tester) async {
-    final original = Components.instance;
-    addTearDown(() => Components.instance = original);
-    Components.instance = _Decorated();
     for (final desktop in [true, false]) {
+      Components.instance = _Menus(desktop, decorate: true);
       await tester.pumpWidget(
         host(
           Menu(
-            desktop: desktop,
             items: [
               MenuItem(
                 title: '文件',
@@ -63,7 +69,6 @@ void main() {
     await tester.pumpWidget(
       host(
         Menu(
-          desktop: false,
           style: MenuStyle(
             style: Style(width: 120, padding: EdgeInsets.only(top: 4, bottom: 6)),
             itemStyle: Style(height: 42),
@@ -83,7 +88,7 @@ void main() {
     expect(lines, findsNWidgets(2));
     expect(tester.getRect(lines.first), Rect.fromLTWH(panel.left, panel.top + 4, 120, 1));
     expect(tester.getRect(lines.last), Rect.fromLTWH(panel.left, panel.bottom - 7, 120, 1));
-  });
+  }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('自动聚焦从指定项开始，方向键跳过禁用项', (tester) async {
     final calls = <String>[];
@@ -107,8 +112,7 @@ void main() {
   });
 
   testWidgets('切到触屏时取消桌面端尚未到期的悬停展开', (tester) async {
-    Menu menu(bool desktop) => Menu(
-      desktop: desktop,
+    Menu menu() => Menu(
       items: [
         MenuItem(
           title: '更多',
@@ -116,7 +120,11 @@ void main() {
         ),
       ],
     );
-    Widget page(bool desktop) => host(menu(desktop));
+    Widget page(bool desktop) {
+      Components.instance = _Menus(desktop);
+      return host(menu());
+    }
+
     await tester.pumpWidget(page(true));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
@@ -129,8 +137,7 @@ void main() {
 
   testWidgets('切换交互预设时卸载旧分支，级联与原位展开不会相互继承', (tester) async {
     final key = GlobalKey();
-    Menu menu(bool desktop) => Menu(
-      desktop: desktop,
+    Menu menu() => Menu(
       key: key,
       style: const MenuStyle(style: Style(width: 160), itemStyle: Style(height: 42)),
       items: const [
@@ -142,7 +149,8 @@ void main() {
     );
     final panels = find.byType(Menu);
     for (final desktop in [true, false, true]) {
-      await tester.pumpWidget(host(menu(desktop)));
+      Components.instance = _Menus(desktop);
+      await tester.pumpWidget(host(menu()));
       await tester.pumpAndSettle();
       expect(panels, findsOneWidget);
       final root = tester.getRect(panels);
@@ -241,13 +249,13 @@ void main() {
 
   testWidgets('最小宽度不截断被父级拉伸的菜单行、分隔线和边缘点击区', (tester) async {
     for (final desktop in [true, false]) {
+      Components.instance = _Menus(desktop);
       var taps = 0;
       await tester.pumpWidget(
         host(
           SizedBox(
             width: 328,
             child: Menu(
-              desktop: desktop,
               style: const .new(
                 style: .new(minWidth: 224, padding: .symmetric(horizontal: 8)),
                 itemStyle: .new(minHeight: 48),
@@ -300,11 +308,11 @@ void main() {
     const wide = SizedBox(width: 180, height: 20);
     const compact = SizedBox(width: 40, height: 20);
     for (final desktop in [true, false]) {
+      Components.instance = _Menus(desktop);
       for (final policy in const <MenuSlotPolicy>[.none, .auto, .none]) {
         await tester.pumpWidget(
           host(
             Menu(
-              desktop: desktop,
               style: MenuStyle(shortcutPolicy: policy, minShortcutWidth: 100),
               items: const [
                 MenuItem.group(title: SizedBox(width: 190, height: 20)),

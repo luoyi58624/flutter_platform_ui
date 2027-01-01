@@ -117,8 +117,7 @@ export 'package:core_widgets/base_widgets.dart'
         FormRule,
         RangeFormRule,
         RequiredFormRule,
-        FormLabelPosition,
-        PopupMenuItemsBuilder;
+        FormLabelPosition;
 export 'package:core_widgets/cores.dart'
     show
         AndroidScrollbar,

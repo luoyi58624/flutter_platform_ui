@@ -80,3 +80,4 @@
 - Windows 导航：WinNavigationView.items 使用 SelectOption，title / icon / badge 改 label / leading / trailing。移除 paneFooter、paneColor、WinNavigationTile.style。侧栏用 ButtonGroup 的焦点显露，WinNavigationTile 继承 WinCommandLink，不再复制整行激活与读屏。
 - iOS 展开行使用 Flutter 现成的 ExpansibleController，移除 IosExpansionTileController 和 additionalInfo（徽章直接组合到 title）。IosTabScaffold.controller 改用 ValueNotifier<int>，不再需要 IosTabController；通过 value 切换，负数、越界和禁用下标统一回到第一项可用页。骨架屏和标签正文用 Visibility 保留隐藏子树、停止动画并排除焦点。
 - Windows 列表、网格和拖动列表共用一套定高虚拟视口，恢复焦点时校验反查结果的业务值。WinListSource 的 itemCount、itemAt 仍是同名构造参数，读取统一用 length 和 [index]。搜索建议按行缓存内容，保留组字、历史回填和旧候选失效检查。
+- 菜单：Menu 不再传 desktop、accessKey、backIcon，由已有 MenuState 覆写决定交互和返回标记，Windows 顶层助记键仍可经 WinMenuBarThemeData 配置。去掉 PopupMenu.menuBuilder 和 PopupMenuItemsBuilder，外壳用 popupBuilder，数据走 menus / getMenus；Android 更多菜单直接提供 style。ContextMenu 去掉 popupBuilder，triggers 省略即右键/长按。MenuBar 移除 viewportPadding 和 transition；各菜单入口不再透传 hoverIntent，显式控制延迟仍可直接使用 Menu。
