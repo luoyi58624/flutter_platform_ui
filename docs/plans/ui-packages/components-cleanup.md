@@ -129,3 +129,4 @@
 - ListTile 删除逐行重复的 spacing、leadingWidth，按组间距和空前缀占位统一由 ListGroup 配置；刷新示例按组设置一次，Android 设置页说明修正为现有的方向内缩，iOS 导航箭头不另设 size。列表行焦点与读屏、尾部独立点击、折叠行和刷新取消/切换物理操作共 14 项通过。
 - TableController 不再并列提供完全相同的 clearSelection() 和 unselectAll()，统一使用后者。传 where 时只增减本页匹配行，不传条件取消时包括隐藏与跨页键。批量选择和展开行快照分别共用计算，查询计数只保留列规则和最近一次外部条件，不再不断累积旧闭包。12 项选择、受控撤销、翻页与编辑操作检查通过。
 - Notice 由已有 OverlayEntry 的挂载通知直接开始计时和清理，不用另挂 _NoticeHost 及其 State。删除没有调用方的内部 OverlayTransitions.forward，保留动画登记、退场完成和整棵浮层卸载等待。基础通知和 Android、iOS 的替换、关闭、键盘避让、动作失效等 20 项检查通过。
+- iOS 放大镜由 IosSelectionStyle.magnifierBuilder 直接绘制 RawMagnifier，移除 IosMagnifier Widget 与转发参数。选区宿主仍负责命中穿透、采样位置和松手退场；独立定制镜面内容或放大倍率可直接用 RawMagnifier。iOS 18/26 真实长按拖选、行尾采样、复制、受限输入等 6 项操作通过。

@@ -8,7 +8,7 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   final field = find.byType(Input);
   final bar = find.byType(FloatingToolbar);
-  final lens = find.byType(IosMagnifier);
+  final lens = find.byType(RawMagnifier);
   final menu = find.byType(Menu);
   const text = 'hello world again';
   const document = SelectionArea(
@@ -79,7 +79,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(lens, findsOneWidget);
       expect(bar, findsNothing);
-      final mirror = tester.widget<RawMagnifier>(find.byType(RawMagnifier));
+      final mirror = tester.widget<RawMagnifier>(lens);
       expect(mirror.size, const Size(80, 47.5));
       expect(mirror.focalPointOffset.dy, closeTo(49.75, 1));
       final first = tester.getCenter(lens);
@@ -121,8 +121,8 @@ void main() {
       final center = tester.getCenter(lens);
       expect(center.dx - first.dx, closeTo(24, .1));
       expect(center.dy - first.dy, inInclusiveRange(-.1, 5));
-      final glass = tester.widget<IosMagnifier>(lens);
-      expect(glass.opacity, 1);
+      final glass = tester.widget<RawMagnifier>(lens);
+      expect(glass.decoration.opacity, 1);
       expect((center + glass.focalPointOffset).dy, closeTo(start.dy, 1));
       expect(bar, findsNothing);
     }
@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(lens, findsOneWidget);
     expect(bar, findsNothing);
-    final sample = tester.getCenter(lens) + tester.widget<IosMagnifier>(lens).focalPointOffset;
+    final sample = tester.getCenter(lens) + tester.widget<RawMagnifier>(lens).focalPointOffset;
     expect(sample.dx, closeTo(start.dx + text.length * 18, 1));
     expect(sample.dy, closeTo(start.dy + 9, 1));
     await drag.up();

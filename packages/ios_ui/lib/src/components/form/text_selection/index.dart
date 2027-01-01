@@ -24,7 +24,32 @@ class const IosSelectionStyle({
   this : super(feedbackPlatform: .iOS);
 
   @override
-  SelectionMagnifierBuilder get magnifierBuilder => IosMagnifier._forSelection;
+  SelectionMagnifierBuilder get magnifierBuilder => _buildMagnifier;
+
+  /// 采样位置、显隐和命中避让由选区宿主处理，这里只设置镜框及反光。
+  static RawMagnifier _buildMagnifier(
+    BuildContext context, {
+    required Size size,
+    required Offset focalPointOffset,
+    required double opacity,
+  }) {
+    final contrast = MediaQuery.maybeHighContrastOf(context) == true;
+    final appearance = ControlSkin.of(context).liquid ? _lens26 : _lens18;
+    final reflection = contrast ? null : appearance.reflection;
+    return .new(
+      size: size,
+      focalPointOffset: focalPointOffset,
+      clipBehavior: .antiAlias,
+      decoration: .new(
+        opacity: opacity,
+        shape: StadiumBorder(
+          side: .new(color: Div.of(context).primary, width: contrast ? 3 : appearance.width),
+        ),
+        shadows: const [.new(color: .new(0x24001133), blurRadius: 11, offset: .new(0, 3), blurStyle: .outer)],
+      ),
+      child: reflection == null ? null : Div(style: reflection),
+    );
+  }
 
   @override
   SelectionMenuBuilder get floatingToolbarBuilder => _buildMenu;
@@ -91,64 +116,6 @@ class IosFloatingToolbarState extends FloatingToolbarState with GlassSurface {
         onTap: .new(bgColor: ink.withValues(alpha: .12)),
       ).merge(actionStyle),
       menu,
-    );
-  }
-}
-
-/// 采样下方真实内容的镜框。选区宿主负责跟手、边缘避让和淡入淡出，无需手动定位。
-/// 单独使用时将镜框置于要放大的内容上方，用 [focalPointOffset] 指向采样位置。
-///
-/// 默认平移显示文字。可通过 [magnificationScale] 放大。
-class const IosMagnifier({
-  super.key,
-
-  /// 镜框大小，与文字命中区域无关。
-  final Size size = const .new(80, 47.5),
-
-  /// 采样中心相对镜框中心的偏移。
-  final Offset focalPointOffset = .zero,
-
-  /// 放大倍数，默认显示原始字形。
-  final double magnificationScale = 1,
-
-  /// 镜框和采样结果的不透明度。
-  final double opacity = 1,
-
-  /// 叠在镜面上的辅助标记。
-  final Widget? child,
-}) extends StatelessWidget {
-  this : assert(magnificationScale > 0 && magnificationScale < double.infinity), assert(opacity >= 0 && opacity <= 1);
-
-  static Widget _forSelection(
-    BuildContext context, {
-    required Size size,
-    required Offset focalPointOffset,
-    required double opacity,
-  }) => IosMagnifier(size: size, focalPointOffset: focalPointOffset, opacity: opacity);
-
-  @override
-  Widget build(BuildContext context) {
-    final skin = ControlSkin.of(context);
-    final contrast = MediaQuery.maybeHighContrastOf(context) == true;
-    final tint = Div.of(context).primary;
-    final appearance = skin.liquid ? _lens26 : _lens18;
-    final reflection = contrast ? null : appearance.reflection;
-    final shape = StadiumBorder(
-      side: .new(color: tint, width: contrast ? 3 : appearance.width),
-    );
-    return IgnorePointer(
-      child: RawMagnifier(
-        size: size,
-        focalPointOffset: focalPointOffset,
-        magnificationScale: magnificationScale,
-        clipBehavior: .antiAlias,
-        decoration: .new(
-          opacity: opacity,
-          shape: shape,
-          shadows: const [.new(color: .new(0x24001133), blurRadius: 11, offset: .new(0, 3), blurStyle: .outer)],
-        ),
-        child: reflection == null ? child : Div(style: reflection, child: child),
-      ),
     );
   }
 }
