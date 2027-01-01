@@ -199,8 +199,8 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
   }
 
   @override
-  Widget _linear(ControlSkin s) {
-    final list = super._linear(s);
+  Widget _buildItems(ControlSkin s) {
+    final list = super._buildItems(s);
     final scale = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
       builder: (context, box) {

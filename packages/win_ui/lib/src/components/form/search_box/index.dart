@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption, Input;
 import 'package:core_widgets/cores.dart'
     show Div, Scroll, ScrollState, VirtualList, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
-import 'package:core_widgets/style.dart' as core show BoxShadow, Style;
+import 'package:core_widgets/style.dart' as core show Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -157,40 +157,33 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
       } finally {
         _filling = false;
       }
-      widget.onSelected?.call(option.value);
-      return;
+    } else if (widget.onSelected == null) {
+      return widget.onSubmitted?.call(option.text);
     }
-    if (widget.onSelected != null) {
-      widget.onSelected!(option.value);
-    } else {
-      widget.onSubmitted?.call(option.text);
-    }
+    widget.onSelected?.call(option.value);
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (_composing || widget.disabled || event is KeyUpEvent) return .ignored;
     final key = event.logicalKey;
-    if (widget.historyMode &&
-        event is KeyDownEvent &&
-        (key == LogicalKeyboardKey.f4 && !HardwareKeyboard.instance.isAltPressed ||
-            HardwareKeyboard.instance.isAltPressed &&
-                (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.arrowUp))) {
+    final mods = HardwareKeyboard.instance;
+    final history = mods.isAltPressed ? key == .arrowDown || key == .arrowUp : key == .f4;
+    if (widget.historyMode && event is KeyDownEvent && history) {
       _toggleHistory();
       return .handled;
     }
     // 物理键盘选择建议并未完成本轮编辑，不能让搜索动作再提交一次或结束输入会话。
-    if (isOpen && _index >= 0 && (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter)) {
+    if (isOpen && _index >= 0 && (key == .enter || key == .numpadEnter)) {
       if (event is KeyDownEvent) _submit();
       return .handled;
     }
-    if (key == LogicalKeyboardKey.escape && isOpen) {
+    if (key == .escape && isOpen) {
       close();
       return .handled;
     }
-    if (key == LogicalKeyboardKey.tab) close();
-    final forward = key == LogicalKeyboardKey.arrowDown;
-    if (!forward && key != LogicalKeyboardKey.arrowUp) return .ignored;
-    final mods = HardwareKeyboard.instance;
+    if (key == .tab) close();
+    final forward = key == .arrowDown;
+    if (!forward && key != .arrowUp) return .ignored;
     if (mods.isShiftPressed || mods.isControlPressed || mods.isAltPressed || mods.isMetaPressed) return .ignored;
     if (!isOpen) _show(text, all: widget.historyMode);
     if (!isOpen || _items.isEmpty) return .ignored;
@@ -201,8 +194,8 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
       if (option.disabled) continue;
       _highlight.value = (index: next, value: option.value);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !isOpen || _index < 0 || _scroll.currentState == null) return;
-        final p = _scroll.currentState!;
+        final p = _scroll.currentState;
+        if (!mounted || !isOpen || _index < 0 || p == null || !p.hasDimensions) return;
         final h = _extent(context);
         final start = _index * h;
         final last = start + h - p.viewportDimension;
@@ -223,93 +216,30 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
       final line = skin.lineExtent(context);
       final options = _items;
       return LayoutBuilder(
-        builder: (context, box) => SizedBox(
-          width: box.minWidth,
-          height: math.min(widget.maxHeight, extent * options.length + 2 * line),
+        builder: (_, box) => Div(
+          style: .new(
+            width: box.minWidth,
+            height: math.min(widget.maxHeight, extent * options.length + 2 * line),
+            bgColor: skin.paper,
+            boxShadow: const [.new(color: .new(0x26000000), blurRadius: 10, offset: .new(0, 4))],
+          ),
           child: Div(
             style: .new(
-              bgColor: skin.paper,
-              boxShadow: const [core.BoxShadow(color: .new(0x26000000), blurRadius: 10, offset: .new(0, 4))],
+              options: skin.lines,
+              border: .all(borderColor: skin.edge),
+              padding: .all(line),
             ),
-            child: Div(
-              style: .new(
-                options: skin.lines,
-                border: .all(borderColor: skin.edge),
-                padding: .all(line),
-              ),
-              child: ExcludeFocus(
-                child: Scroll(
-                  key: _scroll,
-                  children: [
-                    VirtualList.builder(
-                      itemExtent: extent,
-                      itemCount: options.length,
-                      itemBuilder: (context, i) {
-                        final option = options[i];
-                        final content = Div(
-                          style: core.Style(
-                            alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
-                            color: option.disabled ? skin.muted : skin.ink,
-                            fontSize: widget.historyMode ? 13 : 14,
-                            maxLines: 1,
-                            textOverflow: .ellipsis,
-                            padding: EdgeInsets.symmetric(horizontal: widget.historyMode ? 5 : 12),
-                          ),
-                          child: Row(
-                            children: [
-                              if (option.leading != null && box.minWidth >= 98) ...[
-                                SizedBox(
-                                  width: 22,
-                                  child: Center(child: Div(child: option.leading)),
-                                ),
-                                const SizedBox(width: 10),
-                              ],
-                              Expanded(
-                                child: Div(
-                                  style: const core.Style(maxLines: 1, textOverflow: .ellipsis),
-                                  child: option.label ?? option.text,
-                                ),
-                              ),
-                              if (option.trailing != null && box.minWidth >= 180) ...[
-                                const SizedBox(width: 8),
-                                // 让短说明紧贴尾端，不能平均分配剩余空间并把主标签提前截成省略号。
-                                Div(
-                                  style: .new(maxWidth: (box.minWidth - 56) / 3),
-                                  child: Div(
-                                    style: core.Style(
-                                      color: skin.muted,
-                                      fontSize: 12,
-                                      maxLines: 1,
-                                      textOverflow: .ellipsis,
-                                    ),
-                                    child: option.trailing,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                        if (option.disabled) return Div(semantics: .new(enabled: false), child: content);
-                        // 方向键只换高亮，不重新构建整个列表。非高亮行直接沿用原来的选择面。
-                        WinSelectionItem row(bool selected) => .new(
-                          key: ValueKey(option.value),
-                          semanticLabel: option.text,
-                          selected: selected,
-                          onSelect: () {
-                            // 换了查询或同一列表原地换序时，旧行不能提交现在占据该位置的项。
-                            if (identical(options, _items)) _choose(i, option.value);
-                          },
-                          child: content,
-                        );
-                        return ValueListenableBuilder(
-                          valueListenable: _highlight,
-                          child: row(false),
-                          builder: (_, active, child) => i == active?.index ? row(true) : child!,
-                        );
-                      },
-                    ),
-                  ],
-                ),
+            child: ExcludeFocus(
+              child: Scroll(
+                key: _scroll,
+                keepOffset: false,
+                children: [
+                  VirtualList.builder(
+                    itemExtent: extent,
+                    itemCount: options.length,
+                    itemBuilder: (_, i) => _suggestion(options, i, skin, box.minWidth),
+                  ),
+                ],
               ),
             ),
           ),
@@ -318,9 +248,67 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
     },
   );
 
+  /// 高亮仅切换选择面，惰性候选的文字和图标不随方向键反复求值。
+  Widget _suggestion(List<SelectOption<T>> options, int index, ControlSkin skin, double width) {
+    final item = options[index];
+    final content = Div(
+      style: .new(
+        alignment: AlignmentDirectional.centerStart,
+        color: item.disabled ? skin.muted : skin.ink,
+        fontSize: widget.historyMode ? 13 : 14,
+        padding: .symmetric(horizontal: widget.historyMode ? 5 : 12),
+      ),
+      child: Row(
+        spacing: 8,
+        children: [
+          if (item.leading != null && width >= 98)
+            Div(
+              style: const .new(width: 22, alignment: .center, margin: EdgeInsetsDirectional.only(end: 2)),
+              child: item.leading,
+            ),
+          Expanded(
+            child: Div(
+              style: const .new(maxLines: 1, textOverflow: .ellipsis),
+              child: item.label ?? item.text,
+            ),
+          ),
+          // 短说明使用自然宽度，不和主标签平分剩余空间。
+          if (item.trailing != null && width >= 180)
+            Div(
+              style: .new(
+                maxWidth: (width - 56) / 3,
+                color: skin.muted,
+                fontSize: 12,
+                maxLines: 1,
+                textOverflow: .ellipsis,
+              ),
+              child: item.trailing,
+            ),
+        ],
+      ),
+    );
+    if (item.disabled) return Div(semantics: const .new(enabled: false), child: content);
+    WinSelectionItem row(bool selected) => .new(
+      key: ValueKey(item.value),
+      semanticLabel: item.text,
+      selected: selected,
+      onSelect: () {
+        // 换查询时旧行作废；同一列表原地换序则由 _choose 再核对业务值。
+        if (identical(options, _items)) _choose(index, item.value);
+      },
+      child: content,
+    );
+    return ValueListenableBuilder(
+      valueListenable: _highlight,
+      child: row(false),
+      builder: (_, active, child) => index == active?.index ? row(true) : child!,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
+    final history = widget.historyMode;
     return KeepFocusScope(
       child: Builder(
         builder: (context) {
@@ -333,7 +321,6 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
               matchMinWidth: true,
               placement: PopupPlacement.bottomLeading(context),
               anchorPolicy: const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
-              onOpening: (_) => !widget.disabled && _focus.hasFocus && _items.isNotEmpty,
               onOpenChanged: (opened) {
                 if (!opened) _highlight.value = null;
               },
@@ -347,32 +334,28 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                 autofocus: widget.autofocus,
                 disabled: widget.disabled,
                 themeData: WinInputThemeData(
-                  clearable: !widget.historyMode,
+                  clearable: !history,
                   suffix: StopPropagation(
                     child: WinCommandButton(
-                      tooltip: widget.historyMode ? '显示历史记录' : widget.searchLabel,
+                      tooltip: history ? '显示历史记录' : widget.searchLabel,
                       style: const .new(width: 22, height: 22),
                       onPressed: widget.disabled
                           ? null
-                          : widget.historyMode
+                          : history
                           ? _toggleHistory
                           : () => _submit(raw: true),
-                      child: WinIcon(
-                        widget.historyMode ? .down : .search,
-                        size: widget.historyMode ? 11 : 14,
-                        color: skin.muted,
-                      ),
+                      child: WinIcon(history ? .down : .search, size: history ? 11 : 14, color: skin.muted),
                     ),
                   ),
                 ),
                 placeholder: widget.placeholder,
-                style: widget.historyMode
+                style: history
                     ? const core.Style(padding: EdgeInsetsDirectional.only(start: 5)).merge(widget.style)
                     : widget.style,
-                inputConfiguration: widget.historyMode ? null : const TextInputConfiguration(inputAction: .search),
+                inputConfiguration: history ? null : const .new(inputAction: .search),
                 onBlur: (_) => close(),
                 onPressed: (_) {
-                  if (!widget.historyMode && !isOpen && !_composing) _show(text);
+                  if (!history && !isOpen && !_composing) _show(text);
                 },
                 onKeyEvent: _key,
                 onChanged: (value) {
