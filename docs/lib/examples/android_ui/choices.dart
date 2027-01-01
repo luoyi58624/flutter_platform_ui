@@ -54,16 +54,16 @@ class AndroidChoicesExample extends HookWidget {
         ),
         // #endregion checks
         // #region tags
-        AndroidTagGroup<String>(
+        TagGroup<String>(
           value: days.value,
           max: 2,
           onChanged: (v) => days.value = v,
           child: const Wrap(
             spacing: 6,
             children: [
-              AndroidTag(label: 'Fri'),
-              AndroidTag(label: 'Sat'),
-              AndroidTag(label: 'Sun'),
+              Tag(label: 'Fri'),
+              Tag(label: 'Sat'),
+              Tag(label: 'Sun'),
             ],
           ),
         ),

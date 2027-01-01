@@ -116,9 +116,15 @@ class const AccentPicker({
     runSpacing: 4,
     children: [
       for (final name in options)
-        AndroidTag(
+        Tag(
           label: name,
-          variant: selected == name ? .flat : .outline,
+          style: .new(
+            vars: {
+              Tokens.tag: AndroidTagThemeData(
+                variant: selected == name ? .flat : .outline,
+              ),
+            },
+          ),
           onPressed: () => onChanged(name),
         ),
     ],

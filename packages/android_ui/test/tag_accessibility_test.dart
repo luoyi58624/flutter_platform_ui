@@ -18,15 +18,26 @@ void main() {
             children: [
               for (final variant in ComponentVariant.values)
                 for (final type in ThemeType.values) ...[
-                  AndroidTag(type: type, variant: variant, label: '待办'),
-                  AndroidTag.toggle(type: type, variant: variant, label: '选中', value: true),
+                  Tag(
+                    style: .new(
+                      vars: {Tokens.tag: AndroidTagThemeData(type: type, variant: variant)},
+                    ),
+                    label: '待办',
+                  ),
+                  Tag.toggle(
+                    style: .new(
+                      vars: {Tokens.tag: AndroidTagThemeData(type: type, variant: variant)},
+                    ),
+                    label: '选中',
+                    value: true,
+                  ),
                 ],
             ],
           ),
           brightness: mode,
         ),
       );
-      final tags = t.widgetList<AndroidTag>(find.byType(AndroidTag)).toList();
+      final tags = t.widgetList<Tag>(find.byType(Tag)).toList();
       expect(surface, findsNWidgets(tags.length));
       final bg = Div.of(t.element(surface.first)).currentBgColor;
       for (final (i, panel) in t.widgetList<Div>(surface).indexed) {
@@ -35,8 +46,9 @@ void main() {
         final b = Color.alphaBlend(panel.style!.color!, fill).computeLuminance();
         final ratio = a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
         if (ratio < 4.5) {
+          final theme = tags[i].style!.vars![Tokens.tag] as AndroidTagThemeData;
           unreadable.add(
-            '${mode.name} ${tags[i].variant.name} ${tags[i].type.name} ${tags[i].label}: ${ratio.toStringAsFixed(2)}',
+            '${mode.name} ${theme.variant!.name} ${theme.type!.name} ${tags[i].label}: ${ratio.toStringAsFixed(2)}',
           );
         }
       }
@@ -49,17 +61,17 @@ void main() {
       var removed = 0, pressed = 0;
       await t.pumpWidget(
         AndroidTestHost.build(
-          AndroidTag.toggle(
+          Tag.toggle(
             label: '草稿',
             closable: true,
-            closeSemanticLabel: '删除草稿',
+            style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除草稿')}),
             onPressed: () => pressed++,
             onClose: () => removed++,
           ),
           direction: direction,
         ),
       );
-      final panel = t.getRect(find.byType(AndroidTag));
+      final panel = t.getRect(find.byType(Tag));
       final x = t.getCenter(close).dx;
       await t.tapAt(Offset(x, panel.top + 1));
       await t.pumpAndSettle();
@@ -82,11 +94,11 @@ void main() {
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: SizedBox(
               width: width,
-              child: AndroidTag.toggle(
+              child: Tag.toggle(
                 value: true,
                 label: '草稿',
                 closable: true,
-                closeSemanticLabel: '删除草稿',
+                style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除草稿')}),
                 onClose: () => removed++,
               ),
             ),
@@ -95,7 +107,7 @@ void main() {
         ),
       );
       expect(t.takeException(), isNull);
-      final bounds = t.getRect(find.byType(AndroidTag));
+      final bounds = t.getRect(find.byType(Tag));
       expect(bounds.intersect(t.getRect(close)), t.getRect(close));
       await t.tap(close);
       await t.pumpAndSettle();
@@ -110,13 +122,13 @@ void main() {
       final calls = <String>[];
       await t.pumpWidget(
         AndroidTestHost.build(
-          AndroidTagGroup<String>.closable(
+          TagGroup<String>.closable(
             modelValue: model,
             spacing: 0,
             min: 1,
             children: [
               for (final city in ['杭州', '上海'])
-                AndroidTag(label: city, onPressed: () => calls.add(city), onClose: () => calls.add('删除$city')),
+                Tag(label: city, onPressed: () => calls.add(city), onClose: () => calls.add('删除$city')),
             ],
           ),
           direction: direction,
@@ -155,20 +167,28 @@ void main() {
   testWidgets('标签和关闭按钮显式尺寸优先，选中态按实际合成底色校正，指定前景色不变', (t) async {
     await t.pumpWidget(
       AndroidTestHost.build(
-        const AndroidTag.toggle(
+        const Tag.toggle(
           label: '草稿',
           value: true,
-          variant: .flat,
+          style: .new(
+            width: 128,
+            height: 28,
+            onSelected: .new(bgColor: .new(0xddffffff)),
+            vars: {
+              Tokens.tag: AndroidTagThemeData(
+                closeStyle: .new(width: 30, height: 24, iconColor: .new(0xff991144)),
+                variant: .flat,
+                closeSemanticLabel: '删除草稿',
+              ),
+            },
+          ),
           closable: true,
-          closeSemanticLabel: '删除草稿',
-          style: .new(width: 128, height: 28, onSelected: .new(bgColor: .new(0xddffffff))),
-          themeData: .new(closeStyle: .new(width: 30, height: 24, iconColor: .new(0xff991144))),
         ),
         direction: .rtl,
       ),
     );
     final panel = find.byWidgetPredicate((w) => w is Div && w.style?.height == 28);
-    expect(t.getSize(find.byType(AndroidTag)), const Size(128, 28));
+    expect(t.getSize(find.byType(Tag)), const Size(128, 28));
     expect(t.getSize(close), const Size(30, 24));
     expect(t.widget<Div>(close).style!.iconColor, const Color(0xff991144));
     expect(t.widget<Div>(panel).style!.color, const Color(0xff000000));
@@ -180,10 +200,10 @@ void main() {
     addTearDown(cities.dispose);
     await t.pumpWidget(
       AndroidTestHost.build(
-        AndroidTagGroup<String>.closable(
+        TagGroup<String>.closable(
           modelValue: cities,
           min: 1,
-          children: [for (final city in cities.value) AndroidTag(label: city)],
+          children: [for (final city in cities.value) Tag(label: city)],
         ),
       ),
     );
@@ -203,11 +223,11 @@ void main() {
     var removed = 0, pressed = 0;
     await t.pumpWidget(
       AndroidTestHost.build(
-        AndroidTag.toggle(
+        Tag.toggle(
           focusNode: node,
           label: '草稿',
           closable: true,
-          closeSemanticLabel: '删除草稿',
+          style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除草稿')}),
           onPressed: () => pressed++,
           onClose: () => removed++,
         ),

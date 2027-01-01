@@ -113,10 +113,10 @@ void main() {
     var pressed = 0;
     await tester.pumpWidget(
       host(
-        AndroidTag(
+        Tag(
           label: 'Favorite',
           closable: true,
-          closeSemanticLabel: '删除收藏',
+          style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除收藏')}),
           onClose: () => removed++,
           onPressed: () => pressed++,
         ),

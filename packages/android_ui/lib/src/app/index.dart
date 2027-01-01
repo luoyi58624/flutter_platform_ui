@@ -29,6 +29,7 @@ import '../components/basic/card/index.dart' show AndroidCardState;
 import '../components/basic/divider/index.dart' show AndroidDividerState;
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState, AndroidIconButtonThemeData;
 import '../components/data/list_tile/index.dart' show AndroidListTileState;
+import '../components/data/tag/index.dart' show AndroidTagState;
 import '../components/desktop/group_box/index.dart' show AndroidGroupBoxState;
 import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
 import '../components/form/date_picker/index.dart' show AndroidDatePickerState;
@@ -113,6 +114,9 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidTagState createTagState() => .new();
 
   @override
   AndroidCardState createCardState() => .new();

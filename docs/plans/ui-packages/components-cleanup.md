@@ -36,3 +36,4 @@
 - GroupBox 去掉重复的 themeData 参数，分区主题仍可用 Tokens.groupBox 覆盖。Windows 的 background、padding 使用标题的 bgColor 和正文的 padding 表达。
 - ListTile、ListGroup 统一所有平台。组间距未指定时由平台决定。原 itemBuilder 仅在平台内部挂载波纹，Windows compact 用行样式，iOS 的文字尾注用 trailing，复合内容直接组合标题与尾件。
 - Card 统一卡面焦点、禁用、选中和区域语义，取消 inheritTheme。原 AndroidCard 的点击使用 event.onTap，variant 和 loading 收到 Tokens.card 的 AndroidCardThemeData，普通 Style 覆盖仍然有效。顶栏和底栏不再借用卡片绘制。
+- Tag、Tag.toggle、TagGroup 和 TagGroup.closable 由同一套模型处理。移除 Tag.builder 和 AndroidTagGroup 别名；类型、变体、关闭按钮读屏名称移入 AndroidTagThemeData。各端都能用 closeIcon 指定关闭内容。

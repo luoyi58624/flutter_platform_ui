@@ -101,12 +101,17 @@ class _SelectExampleState extends State<SelectExample> {
             searchable: true,
           ),
           // 关闭标签和下拉勾选直接共享一个模型，窄屏无须看被截断的长摘要来移除某一项。
-          AndroidTagGroup<String>.closable(
+          TagGroup<String>.closable(
             modelValue: _partners,
             children: [
               for (final team in candidates)
                 if (!team.disabled)
-                  AndroidTag(label: team.value, type: .primary, closeSemanticLabel: '移除${team.value}'),
+                  Tag(
+                    label: team.value,
+                    style: .new(
+                      vars: {Tokens.tag: AndroidTagThemeData(type: .primary, closeSemanticLabel: '移除${team.value}')},
+                    ),
+                  ),
             ],
           ),
         ],

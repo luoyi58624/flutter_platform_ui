@@ -17,7 +17,7 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidTag.toggle(
+        Tag.toggle(
           modelValue: model,
           label: '热区',
           style: Style(
@@ -28,7 +28,7 @@ void main() {
         brightness: .dark,
       ),
     );
-    final rect = tester.getRect(find.byType(AndroidTag));
+    final rect = tester.getRect(find.byType(Tag));
     expect(rect.height, 48);
     expect(tester.getRect(surface()).height, 32);
     expect(tester.widget<Div>(surface()).style!.bgColor, Color(0xff102030));
@@ -52,18 +52,18 @@ void main() {
           data: const MediaQueryData(textScaler: TextScaler.linear(2)),
           child: SizedBox(
             width: 140,
-            child: AndroidTag(
+            child: Tag(
               label: '只显示本周已完成的任务',
               closable: true,
               onClose: () => closed++,
-              closeSemanticLabel: '清除筛选条件',
+              style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '清除筛选条件')}),
             ),
           ),
         ),
         direction: .rtl,
       ),
     );
-    final tag = tester.getRect(find.byType(AndroidTag));
+    final tag = tester.getRect(find.byType(Tag));
     expect(tag.height, closeTo(52, .01));
     final close = find.byElementPredicate(
       (e) => e is DivElement && e.renderObject.semantics?.properties.label == '清除筛选条件',
@@ -84,7 +84,11 @@ void main() {
           Wrap(
             spacing: 8,
             children: [
-              for (final variant in ComponentVariant.values) AndroidTag(label: variant.name, variant: variant),
+              for (final variant in ComponentVariant.values)
+                Tag(
+                  label: variant.name,
+                  style: .new(vars: {Tokens.tag: AndroidTagThemeData(variant: variant)}),
+                ),
             ],
           ),
           brightness: mode,
@@ -96,8 +100,8 @@ void main() {
       expect(panels[1].style!.bgColor, isNotNull);
       expect(panels[2].style!.border, isNotNull);
       expect(panels[3].style!.bgColor, isNull);
-      expect(tester.getSize(find.byType(AndroidTag).first).height, 32);
-      final press = await tester.startGesture(tester.getCenter(find.byType(AndroidTag).first));
+      expect(tester.getSize(find.byType(Tag).first).height, 32);
+      final press = await tester.startGesture(tester.getCenter(find.byType(Tag).first));
       await tester.pump();
       expect(waves, findsNothing);
       await press.up();
@@ -110,20 +114,20 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidTagGroup<String>(
+        TagGroup<String>(
           modelValue: model,
           max: 1,
           child: Wrap(
             spacing: 8,
             children: [
-              AndroidTag(label: '湖泊', value: 'lake'),
-              AndroidTag(label: '海岛', value: 'sea'),
+              Tag(label: '湖泊', value: 'lake'),
+              Tag(label: '海岛', value: 'sea'),
             ],
           ),
         ),
       ),
     );
-    expect(tester.getSize(find.byType(AndroidTag).first).height, 48);
+    expect(tester.getSize(find.byType(Tag).first).height, 48);
     final press = await tester.startGesture(tester.getCenter(label('湖泊')));
     await tester.pump();
     await tester.pump(Duration(milliseconds: 250));
@@ -150,11 +154,11 @@ void main() {
     var presses = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidTagGroup<String>.closable(
+        TagGroup<String>.closable(
           modelValue: visible,
           min: 1,
           children: [
-            for (final city in ['杭州', '上海']) AndroidTag(label: city, onPressed: () => presses++),
+            for (final city in ['杭州', '上海']) Tag(label: city, onPressed: () => presses++),
           ],
         ),
       ),
@@ -180,7 +184,7 @@ void main() {
     expect(presses, 1);
     visible.value = ['上海', '杭州'];
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidTag>(find.byType(AndroidTag).first).label, '杭州');
+    expect(tester.widget<Tag>(find.byType(Tag).first).label, '杭州');
   });
 
   testWidgets('独立布尔模式支持表单、键盘和默认动作取消，RTL 主题保留删除语义', (tester) async {
@@ -194,11 +198,11 @@ void main() {
           model: data,
           child: FormItem(
             prop: 'saved',
-            child: AndroidTag.toggle(
+            child: Tag.toggle(
               label: '收藏',
               focusNode: focus,
               closable: true,
-              closeSemanticLabel: '删除收藏',
+              style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除收藏')}),
               onPressed: () {},
               event: Event(
                 onTap: (event) {

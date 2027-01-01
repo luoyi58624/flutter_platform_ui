@@ -25,6 +25,8 @@ export 'package:core_widgets/base_widgets.dart'
         ListGroup,
         ListTile,
         Card,
+        Tag,
+        TagGroup,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -177,8 +179,7 @@ export 'src/components/data/menu/index.dart' show AndroidMenu;
 export 'src/components/data/menu_item/index.dart' show AndroidMenuItem;
 export 'src/components/data/progress/index.dart' show AndroidProgress;
 export 'src/components/data/table/index.dart' show AndroidTable;
-export 'src/components/data/tag/index.dart' show AndroidTag;
-export 'src/components/data/tag_group/index.dart' show AndroidTagGroup;
+export 'src/components/data/tag/index.dart' show AndroidTagThemeData;
 export 'src/components/data/tree/index.dart' show AndroidTree;
 export 'src/components/desktop/menu_bar/index.dart' show AndroidMenuBar;
 export 'src/components/feedback/dialog/index.dart' show AndroidDialog;

@@ -102,7 +102,7 @@ const Div(
 - 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
 - `RadioGroup<T>` 中用 `Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
 - 表单：Form、FormItem、Input、Input.textarea、InputNumber、Select / Select.multi、Picker、DatePicker、TimePicker、Slider、Radio、Checkbox、Switch。
-- 分组和数据：原来使用裸分组的地方改用 CheckboxGroup、RadioGroup、AndroidTagGroup、ListGroup。选项、列、节点等沿用 SelectOption、TableColumn、TreeItem 等模型。
+- 分组和数据：原来使用裸分组的地方改用 CheckboxGroup、RadioGroup、TagGroup、ListGroup。选项、列、节点等沿用 SelectOption、TableColumn、TreeItem 等模型。
 - [列表行](example/lib/src/examples/list_tile.dart)：`ListTile` 的单行、双行最小高度分别为 56、72。默认前缀给图标和头像预留 40，标题从起边 72 开始；没有前缀时从 16 开始。要让空前缀行也对齐，给 `ListGroup` 设置 `leadingWidth: 40`。默认带前缀的[缩进分隔线](example/lib/src/examples/list_settings.dart)用 `ListTile.titleInset`，自定义宽度或间距时按实际留白调整。
 - 行尾直接传时间、数量等短文本即可，超长会单行省略。独立操作传 `IconButton` 或 `Switch`，不会再次激活整行；整行控制同一个开关用 `Switch(label: '接收通知')`。
 - `AndroidTree` 默认文本过长时，鼠标[停在文件名上](example/screenshots/m2-tree-preview-hover.png)或用键盘定位（[浅色](example/screenshots/m2-tree-preview-wide.png)、[暗色 RTL](example/screenshots/m2-tree-preview-end.png)），停留半秒即可查看全名。鼠标移出或树持焦时按 Escape 收起，点击相邻文件仍然有效。自定义内容不自动添加提示。

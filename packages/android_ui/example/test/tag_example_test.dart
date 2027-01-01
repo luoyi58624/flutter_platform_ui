@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, AndroidTagGroup;
+import 'package:android_ui/android_ui.dart' show Scroll, TagGroup;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -24,8 +24,8 @@ void main() {
         scale: compact ? 1.5 : 1,
       );
       await t.pumpAndSettle();
-      final preferences = t.widget<AndroidTagGroup<String>>(filters).modelValue!;
-      final candidates = t.widget<AndroidTagGroup<String>>(cities).modelValue!;
+      final preferences = t.widget<TagGroup<String>>(filters).modelValue!;
+      final candidates = t.widget<TagGroup<String>>(cities).modelValue!;
       final original = t.widget(cities);
       final initial = GalleryFind.text('推荐：杭州、苏州、无锡');
       expect(initial, findsOneWidget);

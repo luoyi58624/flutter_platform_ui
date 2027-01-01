@@ -67,10 +67,17 @@ class const ColorTags({
     alignment: .center,
     children: [
       for (final color in ThemeType.types)
-        AndroidTag(
+        Tag(
           label: color.name,
-          type: color,
-          variant: color == selected ? .flat : .outline,
+          style: .new(
+            vars: {
+              Tokens.tag: AndroidTagThemeData(
+                type: color,
+                variant: color == selected ? .flat : .outline,
+              ),
+            },
+          ),
+
           onPressed: () => onChanged(color),
         ),
     ],

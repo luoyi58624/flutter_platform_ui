@@ -2,7 +2,6 @@ import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -91,6 +90,9 @@ void main() {
     final model = ValueNotifier<List<String>>([]);
     addTearDown(model.dispose);
     final builds = <String>[];
+    final saved = Components.instance;
+    addTearDown(() => Components.instance = saved);
+    Components.instance = _Tags(builds);
     await tester.pumpWidget(
       host(
         TagGroup<String>(
@@ -98,14 +100,7 @@ void main() {
           max: 2,
           child: Wrap(
             children: [
-              for (final label in ['甲', '乙', '丙'])
-                Tag(
-                  label: label,
-                  builder: (context, state) {
-                    builds.add(label);
-                    return state.buildItem(context, child: label);
-                  },
-                ),
+              for (final label in ['甲', '乙', '丙']) Tag(label: label),
             ],
           ),
         ),
@@ -150,6 +145,9 @@ void main() {
   testWidgets('自定义外观保留分组门禁、关闭按钮隔离和原始事件取消', (tester) async {
     final model = ValueNotifier<List<String>>(['甲']);
     addTearDown(model.dispose);
+    final saved = Components.instance;
+    addTearDown(() => Components.instance = saved);
+    Components.instance = const _Tags(null);
     var presses = 0;
     var prevent = true;
     await tester.pumpWidget(
@@ -164,17 +162,6 @@ void main() {
               onTap: (event) {
                 if (prevent) event.preventDefault();
               },
-            ),
-            builder: (context, state) => state.buildItem(
-              context,
-              style: Style(minHeight: 48),
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  Div(child: '内容'),
-                  state.buildCloseButton(child: '关', style: Style(width: 32, height: 32), semanticLabel: '删除'),
-                ],
-              ),
             ),
           ),
         ),
@@ -293,4 +280,29 @@ void main() {
     await tester.pump();
     expect(tester.widget<Tag>(tags.first).label, '甲');
   });
+}
+
+class const _Tags(final List<String>? builds) extends Components {
+  @override
+  TagState createTagState() => _TestTag(builds);
+}
+
+class _TestTag(final List<String>? builds) extends TagState {
+  @override
+  Widget buildTag() {
+    if (builds != null) {
+      builds!.add(widget.label as String);
+      return buildItem(child: widget.label);
+    }
+    return buildItem(
+      style: const .new(minHeight: 48),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          const Div(child: '内容'),
+          buildCloseButton(child: '关', style: const .new(width: 32, height: 32), semanticLabel: '删除'),
+        ],
+      ),
+    );
+  }
 }

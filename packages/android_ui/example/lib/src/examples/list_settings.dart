@@ -15,10 +15,13 @@ class ListSettingsExample extends StatelessWidget {
         const ListTile(
           leading: Icons.confirmation_number_outlined,
           title: '报名状态',
-          trailing: AndroidTag(
-            type: .success,
+          trailing: Tag(
+            style: .new(
+              padding: .symmetric(horizontal: 8),
+              fontSize: 12,
+              vars: {Tokens.tag: AndroidTagThemeData(type: .success)},
+            ),
             label: '已报名',
-            style: .new(padding: .symmetric(horizontal: 8), fontSize: 12),
           ),
         ),
         for (final (icon, title, description) in const [

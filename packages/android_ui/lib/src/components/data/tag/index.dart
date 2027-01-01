@@ -1,6 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Tag, TagBuilder, TagState;
-import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useEffect, useMemoized;
+import 'package:core_widgets/base_widgets.dart' show TagState;
 import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../../commons/contrast.dart';
@@ -8,81 +7,35 @@ import '../../../commons/ripple/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
+part 'theme.dart';
 
-/// Material Chip。分组、关闭、表单和键盘行为继承基础 [Tag]。
-/// 可直接放进 `AndroidTagGroup` 或 `AndroidTagGroup.closable`，不额外建立选择模型。
-class AndroidTag extends Tag {
-  const AndroidTag({
-    super.key,
-    super.value,
-    super.label,
-    super.closable,
-    super.onClose,
-    super.disabled,
-    super.focusNode,
-    super.onPressed,
-    super.event,
-    super.style,
-    this.type = .info,
-    this.variant = .base,
-    this.themeData,
-    this.closeSemanticLabel,
-  });
-
-  /// 不参与分组的独立布尔标签，未显式绑定时沿用基础表单字段。
-  const AndroidTag.toggle({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.label,
-    super.closable,
-    super.onClose,
-    super.disabled,
-    super.focusNode,
-    super.onPressed,
-    super.event,
-    super.style,
-    this.type = .info,
-    this.variant = .base,
-    this.themeData,
-    this.closeSemanticLabel,
-  }) : super.toggle();
-
-  /// 语义色；info 沿用所在表面的前景色。
-  final ThemeType type;
-
-  /// M2 默认浅底，M3 默认描边、选中后填充；flat 实心，outline 描边，text 无底色。
-  final ComponentVariant variant;
-
-  /// 局部主题，优先于 [Tokens.tag]。
-  final TagThemeData? themeData;
-
-  /// 删除按钮读屏名称，默认在本地化操作名后附带文字标签。
-  final String? closeSemanticLabel;
+/// Material 标签在视觉盒外保留独立操作热区，波纹随勾选标记调整尺寸。
+class AndroidTagState extends TagState {
+  AndroidRippleController? _ripple;
+  late AndroidTagThemeData _theme;
+  ThemeType get _type => _theme.type ?? .info;
+  ComponentVariant get _variant => _theme.variant ?? .base;
 
   @override
-  TagBuilder get builder => _buildMaterial;
+  void dispose() {
+    _ripple?.dispose();
+    super.dispose();
+  }
 
-  /// 基础状态只构建一次热区，品牌内容在该状态内按当前选择重建。
-  static Widget _buildMaterial(BuildContext context, TagState state) =>
-      _TagBody(state: state, tag: state.widget as AndroidTag);
-}
-
-/// 48 像素热区转发按压到 32 像素视觉盒；波纹随选中标记导致的宽度变化重新布局。
-class const _TagBody({required final TagState state, required final AndroidTag tag}) extends HookWidget {
   @override
-  Widget build(BuildContext context) {
-    final ripple = useMemoized(() => state.interactive ? AndroidRippleController() : null, [state.interactive]);
-    useEffect(() => ripple?.dispose, [ripple]);
+  Widget buildTag() {
+    final ripple = interactive ? _ripple ??= AndroidRippleController() : null;
     final vars = Div.of(context);
-    final config = (vars.getVar<TagThemeData>(Tokens.tag) ?? TagThemeData()).merge(tag.themeData);
-    final local = (config.style?.merge(tag.style) ?? tag.style)?.resolveEnvironment(
+    var style = widget.style;
+    final localTheme = style?.vars?[Tokens.tag] as TagThemeData?;
+    if (localTheme != null) style = style!.copyWith(vars: {...?style.vars}..remove(Tokens.tag));
+    _theme = const AndroidTagThemeData().merge(vars.getVar<TagThemeData>(Tokens.tag)).merge(localTheme);
+    final local = (_theme.style?.merge(style) ?? style)?.resolveEnvironment(
       context,
-      selected: state.selected,
-      disabled: state.disabled,
+      selected: selected,
+      disabled: disabled,
     );
-    final accent = tag.type == .info ? vars.currentColor : vars.getColor(tag.type);
+    final accent = _type == .info ? vars.currentColor : vars.getColor(_type);
     final backdrop = vars.currentBgColor;
     final m3 = context.useM3;
     final (fill, ink, edge) = m3 ? _m3Chip(vars, accent, local) : _m2Chip(vars, accent, local);
@@ -91,14 +44,12 @@ class const _TagBody({required final TagState state, required final AndroidTag t
     final lineHeight = scaler.scale(local?.fontSize ?? 14) * (local?.lineHeight ?? 20 / 14);
     final height = lineHeight > 20 ? lineHeight + 12 : 32.0;
     final hitHeight = local?.height ?? (height > 48 ? height : 48.0);
-    final closeStyle = state.closable
-        ? config.closeStyle?.resolveEnvironment(context, disabled: state.closeDisabled)
-        : null;
-    final end = state.closable ? Style.resolveLength(closeStyle?.width, 48) ?? 48.0 : 0.0;
+    final closeStyle = closable ? _theme.closeStyle?.resolveEnvironment(context, disabled: closeDisabled) : null;
+    final end = closable ? Style.resolveLength(closeStyle?.width, 48) ?? 48.0 : 0.0;
     final direction = local?.direction ?? Directionality.of(context);
     final surface = Style(
       height: height,
-      minWidth: state.interactive && local?.width == null ? 48 + end : null,
+      minWidth: interactive && local?.width == null ? 48 + end : null,
       direction: direction,
       widthFactor: 1,
       heightFactor: 1,
@@ -108,7 +59,7 @@ class const _TagBody({required final TagState state, required final AndroidTag t
       maxLines: 1,
       softWrap: false,
       textOverflow: .ellipsis,
-      padding: EdgeInsetsDirectional.only(start: state.selected ? 6 : 12, end: state.closable ? 0 : 12),
+      padding: EdgeInsetsDirectional.only(start: selected ? 6 : 12, end: closable ? 0 : 12),
       bgColor: fill,
       border: edge == null ? null : .all(borderColor: edge),
       fontWeight: m3 ? .w500 : null,
@@ -119,9 +70,9 @@ class const _TagBody({required final TagState state, required final AndroidTag t
       fontSize: 14,
       lineHeight: 20 / 14,
     ).merge(local);
-    final label = tag.label ?? (tag.isToggle ? null : tag.value);
+    final label = widget.label ?? (widget.isToggle ? null : widget.value);
     Widget content = Div(child: label);
-    if (state.selected) {
+    if (selected) {
       // 标签可被约束到比勾选图标更窄；Padding 先让文字省略，不让固定宽度的行挤出关闭列。
       content = Stack(
         alignment: AlignmentDirectional.centerStart,
@@ -134,42 +85,39 @@ class const _TagBody({required final TagState state, required final AndroidTag t
     }
     final visual = Div(
       style: surface,
-      disabled: state.disabled,
-      selected: state.selected,
-      child: state.closable
+      disabled: disabled,
+      selected: selected,
+      child: closable
           ? Padding(
               padding: EdgeInsetsDirectional.only(end: end).resolve(direction),
               child: content,
             )
           : content,
     );
-    Widget body = ripple == null
-        ? visual
-        : visual.withRipple(controller: ripple, hoverOpacity: state.closable ? 0 : null);
-    if (state.closable) {
+    Widget body = ripple == null ? visual : visual.withRipple(controller: ripple, hoverOpacity: closable ? 0 : null);
+    if (closable) {
       // 独立热区在卡面外，不经过卡面圆角裁剪。标签内预留等宽空列，两者没有重叠的文字。
       body = Stack(
         alignment: AlignmentDirectional.centerEnd,
         textDirection: direction,
-        children: [body, _close(context, label, surface.iconColor ?? ink, closeStyle, hitHeight)],
+        children: [body, _close(label, surface.iconColor ?? ink, closeStyle, hitHeight)],
       );
     }
-    final item = state.buildItem(
-      context,
+    final item = buildItem(
       style: .new(
-        minHeight: state.interactive || state.closable ? hitHeight : null,
+        minHeight: interactive || closable ? hitHeight : null,
         widthFactor: 1,
         heightFactor: 1,
         alignment: .center,
         userSelect: .none,
-        cursor: state.disabled
+        cursor: disabled
             ? SystemMouseCursors.forbidden
-            : state.interactive
+            : interactive
             ? SystemMouseCursors.click
             : null,
         onDisabled: .new(opacity: .38),
-        onFocusVisible: state.interactive
-            ? Style(
+        onFocusVisible: interactive
+            ? .new(
                 outline: .new(outlineWidth: 2, outlineColor: AndroidContrast.readableInk(accent, backdrop, minimum: 3)),
               )
             : null,
@@ -180,13 +128,13 @@ class const _TagBody({required final TagState state, required final AndroidTag t
   }
 
   /// 删除动作由基础标签统一处理，只有按钮自身显示中心波纹。
-  Widget _close(BuildContext context, Object? label, Color ink, Style? style, Object height) {
+  Widget _close(Object? label, Color ink, Style? style, Object height) {
     final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
     final action = labels?.deleteButtonTooltip ?? '移除标签';
     final icon = style?.iconColor ?? ink;
-    final glyph = context.useM3 ? Icons.close : Icons.cancel;
-    return state.buildCloseButton(
-      semanticLabel: tag.closeSemanticLabel ?? (label is String ? '$action $label' : action),
+    final glyph = widget.closeIcon ?? (context.useM3 ? Icons.close : Icons.cancel);
+    return buildCloseButton(
+      semanticLabel: _theme.closeSemanticLabel ?? (label is String ? '$action $label' : action),
       style: Style(
         width: 48,
         height: height,
@@ -195,9 +143,9 @@ class const _TagBody({required final TagState state, required final AndroidTag t
         iconSize: 18,
         iconColor: icon,
         borderRadius: .circular(24),
-        onDisabled: .new(opacity: state.disabled ? 1 : .38, cursor: SystemMouseCursors.forbidden),
+        onDisabled: .new(opacity: disabled ? 1 : .38, cursor: SystemMouseCursors.forbidden),
       ).merge(style),
-      itemBuilder: (button) => state.closeDisabled
+      itemBuilder: (button) => closeDisabled
           ? button
           : button.withRipple(
               center: true,
@@ -206,7 +154,7 @@ class const _TagBody({required final TagState state, required final AndroidTag t
               hoverOpacity: context.useM3 ? null : .06,
               color: icon,
             ),
-      child: state.closeDisabled
+      child: closeDisabled
           ? glyph
           : Builder(
               builder: (context) {

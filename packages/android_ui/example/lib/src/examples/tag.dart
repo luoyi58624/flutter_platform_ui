@@ -45,14 +45,27 @@ class _TagExampleState extends State<TagExample> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            AndroidTag(type: .primary, variant: .flat, label: '两天一晚'),
-            AndroidTag(type: .success, label: '高铁直达'),
-            AndroidTag(type: .warning, variant: .outline, label: '住宿待订'),
+            Tag(
+              style: .new(
+                vars: {Tokens.tag: AndroidTagThemeData(type: .primary, variant: .flat)},
+              ),
+              label: '两天一晚',
+            ),
+            Tag(
+              style: .new(vars: {Tokens.tag: AndroidTagThemeData(type: .success)}),
+              label: '高铁直达',
+            ),
+            Tag(
+              style: .new(
+                vars: {Tokens.tag: AndroidTagThemeData(type: .warning, variant: .outline)},
+              ),
+              label: '住宿待订',
+            ),
           ],
         ),
         const Divider(),
         const Text('旅行偏好（最多两项）'),
-        AndroidTagGroup<String>(
+        TagGroup<String>(
           key: const Key('travel-filters'),
           modelValue: _filters,
           max: 2,
@@ -60,16 +73,26 @@ class _TagExampleState extends State<TagExample> {
             spacing: 8,
             children: [
               for (final label in ['湖泊', '山林', '古镇', '海岛', '园林'])
-                AndroidTag(key: ValueKey(label), label: label, type: .primary),
+                Tag(
+                  key: ValueKey(label),
+                  label: label,
+                  style: .new(vars: {Tokens.tag: AndroidTagThemeData(type: .primary)}),
+                ),
             ],
           ),
         ),
         const Text('备选城市（至少一座）'),
-        AndroidTagGroup<String>.closable(
+        TagGroup<String>.closable(
           key: const Key('travel-cities'),
           modelValue: _visible,
           min: 1,
-          children: [for (final city in _cities) AndroidTag(label: city, closeSemanticLabel: '移除$city')],
+          children: [
+            for (final city in _cities)
+              Tag(
+                label: city,
+                style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '移除$city')}),
+              ),
+          ],
         ),
         const Divider(),
         Wrap(
@@ -95,10 +118,12 @@ class _TagExampleState extends State<TagExample> {
                 );
               },
             ),
-            AndroidTag(
+            Tag(
               key: const Key('travel-reset'),
-              type: .primary,
-              variant: .text,
+              style: .new(
+                vars: {Tokens.tag: AndroidTagThemeData(type: .primary, variant: .text)},
+              ),
+
               onPressed: _reset,
               label: const Row(
                 mainAxisSize: .min,

@@ -12,6 +12,7 @@ import '../basic/divider/divider.dart' show DividerState;
 import '../basic/group_box/group_box.dart' show GroupBoxState;
 import '../basic/icon_button/default.dart' show DefaultIconButtonState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonThemeData;
+import '../basic/tag/index.dart' show TagState;
 import '../data/list_tile/index.dart' show ListTileState;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
@@ -144,6 +145,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 标签的选择、关闭和键盘移焦由公共状态统一处理。
+  TagState createTagState() => .new();
 
   /// 创建卡面状态，保留独立的区域与正文语义。
   CardState createCardState() => .new();

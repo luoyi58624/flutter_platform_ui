@@ -125,7 +125,7 @@ class Exhibit {
       extra: (id: 'list_settings', title: '行程详情', page: ListSettingsExample()),
     ),
     Exhibit('数据展示', 'tabs', '标签页', 'AndroidTabs', Icons.tab, TabsExample()),
-    Exhibit('数据展示', 'tag', '标签', 'AndroidTag', Icons.label_outline, TagExample()),
+    Exhibit('数据展示', 'tag', '标签', 'Tag', Icons.label_outline, TagExample()),
     Exhibit('数据展示', 'table', '表格', 'AndroidTable', Icons.table_chart, TableExample()),
     Exhibit('数据展示', 'tree', '树形控件', 'AndroidTree', Icons.account_tree, TreeExample()),
     Exhibit('数据展示', 'progress', '进度条', 'AndroidProgress', Icons.donut_large, ProgressExample()),
