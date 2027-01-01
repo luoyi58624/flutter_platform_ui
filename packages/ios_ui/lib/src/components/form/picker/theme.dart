@@ -28,7 +28,7 @@ class const IosPickerThemeData({
   /// 时钟的列标题与半日文案。
   final IosTimePickerLabels? labels,
 
-  /// 自定义日期字段的文字。
+  /// 自定义日期字段和日期时间滚轮中日期列的文字。
   final String Function(DateTime value)? formatDate,
 }) extends PickerThemeData {
   this

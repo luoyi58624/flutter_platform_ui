@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart'
     show
+        Button,
+        PickerFieldState,
         DatePicker,
         FormModelValueMixin,
         PickerThemeData,
@@ -21,12 +23,13 @@ import 'package:core_widgets/widgets.dart';
 
 import '../../../app/index.dart';
 import '../../skin/index.dart';
-import '../picker_field/index.dart' show IosPickerSheet;
+import '../../../presentation/sheet/index.dart';
 
 part 'date_picker.dart';
 part 'multi_picker.dart';
 part 'time_picker.dart';
 part 'theme.dart';
+part 'sheet.dart';
 
 /// 单列滚轮。停稳时按中心行的业务值提交，点击、方向键和读屏调节使用同一选择逻辑。
 ///
@@ -102,21 +105,6 @@ class _PickerState<T extends Object> extends State<IosPicker<T>>
   }
 }
 
-/// 多列共用的默认选中带。自定义装饰使用 [IosPickerThemeData.selectionOverlay]。
-class const IosPickerDefaultSelectionOverlay({super.key}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final vars = Div.of(context);
-    return Div(
-      style: .new(
-        borderRadius: .circular(ControlSkin.of(context).pickerRadius),
-        bgColor: vars.textColor.withValues(alpha: vars.isDark ? .15 : .075),
-        border: MediaQuery.highContrastOf(context) ? .all(borderColor: vars.textColor) : null,
-      ),
-    );
-  }
-}
-
 /// 日期、时长和普通滚轮共用一条选中带；它不随滚动内容移动，也不参与命中。
 class const _WheelGroup({
   required final List<_Wheel> columns,
@@ -133,6 +121,32 @@ class const _WheelGroup({
     final min = height is num && height.isFinite ? height.toDouble() : 36.0;
     final fontSize = itemStyle?.fontSize ?? style?.fontSize ?? 21;
     final extent = math.max(min, MediaQuery.textScalerOf(context).scale(fontSize) * 1.25 + 6);
+    final overlay =
+        theme.selectionOverlay ??
+        Div(
+          style: .new(
+            borderRadius: .circular(ControlSkin.of(context).pickerRadius),
+            bgColor: vars.textColor.withValues(alpha: vars.isDark ? .15 : .075),
+            border: MediaQuery.highContrastOf(context) ? .all(borderColor: vars.textColor) : null,
+          ),
+        );
+
+    Widget wheel(_Wheel column) {
+      final view = _WheelView(column: column, extent: extent, itemStyle: itemStyle);
+      if (column.unit == null) return view;
+      return Row(
+        children: [
+          Expanded(child: view),
+          ExcludeSemantics(
+            child: Div(
+              style: const .new(maxWidth: 32, fontSize: 13, maxLines: 1, textOverflow: .ellipsis),
+              child: column.unit,
+            ),
+          ),
+        ],
+      );
+    }
+
     return Div(
       style: Style(fontSize: 21, color: vars.textColor, lineHeight: 1.15).merge(style),
       child: SizedBox(
@@ -142,34 +156,11 @@ class const _WheelGroup({
           children: [
             Center(
               child: IgnorePointer(
-                child: SizedBox(
-                  width: .infinity,
-                  height: extent,
-                  child: theme.selectionOverlay ?? const IosPickerDefaultSelectionOverlay(),
-                ),
+                child: SizedBox(width: .infinity, height: extent, child: overlay),
               ),
             ),
             Row(
-              children: [
-                for (final column in columns)
-                  Expanded(
-                    flex: column.flex,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _WheelView(column: column, extent: extent, itemStyle: itemStyle),
-                        ),
-                        if (column.unit case final unit?)
-                          ExcludeSemantics(
-                            child: Div(
-                              style: const .new(maxWidth: 32, fontSize: 13, maxLines: 1, textOverflow: .ellipsis),
-                              child: unit,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
+              children: [for (final column in columns) Expanded(flex: column.flex, child: wheel(column))],
             ),
           ],
         ),

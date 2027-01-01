@@ -247,7 +247,9 @@ void main() {
       host(
         Picker<String>(
           modelValue: model,
-          style: const .new(vars: {Tokens.picker: IosPickerThemeData(selectionOverlay: SizedBox.shrink())}),
+          style: const .new(
+            vars: {Tokens.picker: IosPickerThemeData(selectionOverlay: SizedBox.shrink(key: ValueKey('custom-band')))},
+          ),
           columns: const [
             [.new(value: 'AM'), .new(value: 'PM')],
             [.new(value: 'Oslo'), .new(value: 'Kyoto')],
@@ -256,7 +258,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(IosPickerDefaultSelectionOverlay), findsNothing);
+    expect(find.byKey(const ValueKey('custom-band')), findsOneWidget);
     await select(tester, 0, 'PM');
     expect(model.value, ['PM', 'Oslo']);
   });

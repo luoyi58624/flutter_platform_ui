@@ -27,6 +27,6 @@
 ## 绑定和确认
 
 - 内嵌面板支持 `value` 或 `modelValue: ValueNotifier<Color>`，不要同时传。颜色变化时触发 `onChanged`。使用 `initialMode` 设置打开时的入口。
-- 色井可以绑定 `ValueNotifier<Color?>`。空值展示 `defaultColor`，不会自动写进模型。它使用[底部面板](./sheet)和独立草稿，取消、下拉关闭，或外部值已被更新时，都不会用旧草稿覆盖外部颜色。
+- 色井可以绑定 `ValueNotifier<Color?>`。空值预览色取 `style.iconColor`，色环直径取 `style.iconSize`，不会自动写进模型。它使用[底部面板](./sheet)和独立草稿，取消、下拉关闭，或外部值已被更新时，都不会用旧草稿覆盖外部颜色。
 - `supportsOpacity: false` 会隐藏不透明度并输出不透明色。`IosColorPicker.hex(color)` 返回六位大写 RGB 字符，不包含井号和透明度。
 - 通过 `labels` 替换标题和读屏文字，默认中文；内置英文用 `const .english()`。色井的 `cancelText` 和 `confirmText` 分别指定操作文案。

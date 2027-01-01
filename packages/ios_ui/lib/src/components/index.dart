@@ -16,7 +16,6 @@ export 'form/picker/index.dart'
         IosDatePickerMode,
         IosPickerThemeData,
         IosPicker,
-        IosPickerDefaultSelectionOverlay,
         IosTimePicker,
         IosTimePickerLabels,
         IosTimerPicker,

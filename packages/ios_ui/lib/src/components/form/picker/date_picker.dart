@@ -25,14 +25,12 @@ class IosDatePicker({
   DateTime? minimumDate,
   DateTime? maximumDate,
 
-  /// 选择日期、时间、日期时间或年月。
+  /// 选择日期、时间、日期时间或年月。日期列可用 [IosPickerThemeData.formatDate] 格式化。
   final IosDatePickerMode mode = .date,
 
   /// 分钟步长，须整除 60。
   final int minuteInterval = 1,
 
-  /// 日期时间模式下的日期显示文本，默认按 MM-DD 展示。
-  final String Function(DateTime date)? dateLabelBuilder,
   final bool disabled = false,
   final bool autofocus = false,
 
@@ -165,7 +163,7 @@ class _DatePickerState extends State<IosDatePicker>
             autofocus: widget.autofocus,
             semanticLabel: widget.labels.day,
             textAt: (i) => calendar.format(dayAt(i)),
-            childAt: (i) => widget.dateLabelBuilder?.call(dayAt(i)) ?? calendar.format(dayAt(i)).substring(5),
+            childAt: (i) => theme.formatDate?.call(dayAt(i)) ?? calendar.format(dayAt(i)).substring(5),
             onSelected: (i) => commit(dayAt(i), wallTime(latest())),
           ),
         ...clock.columns,

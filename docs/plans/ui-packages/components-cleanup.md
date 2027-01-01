@@ -106,3 +106,4 @@
 - WinTeachingTip 直接使用 WinFlyout 的窗口和焦点域。原 flyoutKey 改用组件自己的 key，不再套一层 StatelessWidget 和手动释放 FocusScope 节点。WinDraggable 去掉未使用的 feedbackOffset 和重复的 onDragEnd 转发；成功、取消分别使用既有 onDragCompleted 和 onDraggableCanceled。
 - WinSimpleComboBox：高度交给外层约束，输入错误使用 Tokens.input 的 WinInputThemeData.error。列表回收或重排后旧行命令失效。
 - FormItem 的标签和错误文字只从 Tokens.formItem 所在的 FormItemThemeData 读取。原 labelStyle、errorStyle 从组件构造函数移除，整行的 style 和字段布局仍由 FormItem 指定。
+- iOS：普通滚轮不再为没有单位的列额外嵌套 Row。默认选中带由滚轮自己渲染，替换它用 IosPickerThemeData.selectionOverlay；日期时间的 dateLabelBuilder 改用已有的 formatDate。IosColorWell 的 defaultColor 和 diameter 分别用 style.iconColor、style.iconSize。

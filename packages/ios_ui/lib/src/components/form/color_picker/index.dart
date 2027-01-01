@@ -27,19 +27,19 @@ enum IosColorPickerMode {
 
 /// 取色器标题与读屏名称。
 @immutable
-class IosColorPickerLabels {
-  /// 默认中文。
-  const IosColorPickerLabels({
-    this.grid = '网格',
-    this.spectrum = '光谱',
-    this.sliders = '滑块',
-    this.hue = '色相',
-    this.opacity = '不透明度',
-    this.red = '红',
-    this.green = '绿',
-    this.blue = '蓝',
-  });
+class const IosColorPickerLabels({
+  /// 三个入口的标题，默认中文。
+  final String grid = '网格',
+  final String spectrum = '光谱',
+  final String sliders = '滑块',
 
+  /// 各通道的读屏名称。
+  final String hue = '色相',
+  final String opacity = '不透明度',
+  final String red = '红',
+  final String green = '绿',
+  final String blue = '蓝',
+}) {
   /// 英文版本。
   const IosColorPickerLabels.english()
     : this(
@@ -52,12 +52,6 @@ class IosColorPickerLabels {
         green: 'Green',
         blue: 'Blue',
       );
-
-  /// 三个入口的标题。
-  final String grid, spectrum, sliders;
-
-  /// 各通道的读屏名称。
-  final String hue, opacity, red, green, blue;
 }
 
 /// 内嵌取色面板。支持色块、二维光谱、RGB 滑块和六位十六进制输入。
@@ -294,6 +288,8 @@ class const ColorSample({
   required final double diameter,
   final bool ring = false,
 }) extends StatelessWidget {
+  this : assert(diameter > 0 && diameter < double.infinity);
+
   @override
   Widget build(BuildContext context) =>
       CustomPaint(size: .square(diameter), painter: _SamplePainter(color, ring, Div.of(context).bgColor));
