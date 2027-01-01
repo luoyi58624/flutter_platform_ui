@@ -113,14 +113,16 @@ class _Dates extends State<DateSample> {
     ]),
     DemoGroup('日期与时间', [
       const Text('会议日期'),
-      WinDatePicker(
+      DatePicker(
         value: _date,
-        today: _today,
-        firstWeekday: _first,
+        style: .new(
+          vars: {Tokens.picker: WinPickerThemeData(today: _today, firstWeekday: _first)},
+        ),
+
         onChanged: (v) => setState(() => _date = v ?? _date),
       ),
       const Text('开始时间'),
-      WinTimePicker(value: _time, minuteStep: 5, onChanged: (v) => setState(() => _time = v ?? _time)),
+      TimePicker(value: _time, minuteStep: 5, onChanged: (v) => setState(() => _time = v ?? _time)),
       WinInfoBar(
         '${_date.year} 年 ${_date.month} 月 ${_date.day} 日  ${_time.inHours}:${(_time.inMinutes % 60).toString().padLeft(2, '0')}',
       ),

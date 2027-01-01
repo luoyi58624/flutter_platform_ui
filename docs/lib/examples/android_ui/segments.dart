@@ -26,7 +26,7 @@ class const AndroidSegmentsExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 8,
       children: [
-        AndroidPicker<String>(
+        Picker<String>(
           visibleItemCount: 3,
           itemExtent: 42,
           value: slot.value,

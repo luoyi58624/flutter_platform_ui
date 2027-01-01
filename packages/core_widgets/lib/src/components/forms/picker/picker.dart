@@ -10,11 +10,11 @@ import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'column.dart';
-part 'style.dart';
+part 'default.dart';
 
 /// [Tokens.picker]：多列滚轮的标题与选项外观。
 @immutable
@@ -90,53 +90,39 @@ class const PickerOptionState<T extends Object>({
 
 /// 独立滚动的多列选择器。options 提供级联树，columns 提供互不关联的列，二选一。
 /// 未提供或无效的值仅在界面回退到首个启用项；用户选择后才提交完整有效路径。
-class Picker<T extends Object> extends ModelValue<List<T>> {
-  const Picker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    this.options,
-    this.columns,
-    this.columnLabels = const [],
-    this.disabled = false,
-    this.readOnly = false,
-    this.autofocus = false,
-    this.visibleItemCount = 5,
-    this.itemExtent = 48,
-    this.style,
-    this.labelStyle,
-    this.itemStyle,
-    this.themeData,
-  }) : assert((options == null) != (columns == null), 'options 与 columns 必须提供且只提供一个'),
-       assert(visibleItemCount > 0),
-       assert(itemExtent > 0 && itemExtent < double.infinity);
+class const Picker<T extends Object>({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
 
   /// 级联树或独立列；不要原地修改，重建时传入新快照。
-  final List<PickerOption<T>>? options;
-  final List<List<PickerOption<T>>>? columns;
+  final List<PickerOption<T>>? options,
+  final List<List<PickerOption<T>>>? columns,
 
   /// 按列显示的标题，自定义 Widget 可自行提供读屏名称。
-  final List<Object> columnLabels;
+  final List<Object> columnLabels = const [],
 
   /// 禁用不可聚焦；只读可阅读但不能修改。
-  final bool disabled, readOnly;
+  final bool disabled = false,
+  final bool readOnly = false,
 
   /// 初次挂载时请求第一列的焦点。
-  final bool autofocus;
+  final bool autofocus = false,
 
   /// 可视行数与最小行高；大字号至少保持 scale(24)+24。
-  final int visibleItemCount;
-  final double itemExtent;
+  final int visibleItemCount = 5,
+  final double? itemExtent,
 
   /// 容器、标题和行的局部外观，优先于品牌默认值。
-  final Style? style, labelStyle, itemStyle;
-
-  /// 标题和选项的局部配置。实例的 [labelStyle] 和 [itemStyle] 优先。
-  final PickerThemeData? themeData;
-
-  PickerThemeData? _theme(BuildContext context) =>
-      StyleContext(context).getVar<PickerThemeData>(Tokens.picker)?.merge(themeData) ?? themeData;
+  final Style? style,
+  final Style? labelStyle,
+  final Style? itemStyle,
+}) extends ModelValue<List<T>> {
+  this
+    : assert((options == null) != (columns == null), 'options 与 columns 必须提供且只提供一个'),
+      assert(visibleItemCount > 0),
+      assert(itemExtent == null || itemExtent > 0 && itemExtent < double.infinity);
 
   /// 解析合法路径，不写回传入集合或外部模型。
   PickerResolution<T> resolve(List<T> requested) {
@@ -169,40 +155,21 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
     return PickerResolution(columns: result, selected: selected);
   }
 
-  /// 标题的实例样式整份替换主题或默认外观。
-  Style buildLabelStyle(BuildContext context) {
-    if (labelStyle case final style?) return style;
-    final label = _theme(context)?.labelStyle;
-    return label?.copyWith(minHeight: label.minHeight ?? 32, alignment: label.alignment ?? Alignment.center) ??
-        _defaultLabelStyle;
-  }
-
-  /// 裸用时区分选中、键盘焦点与禁用；品牌自绘行只复用滚轮布局。
-  Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) {
-    if (itemStyle case final style?) return style;
-    final item = _theme(context)?.itemStyle;
-    if (item != null) {
-      return item.copyWith(
-        alignment: item.alignment ?? Alignment.center,
-        userSelect: item.userSelect ?? UserSelect.none,
-        textOverflow: item.textOverflow ?? TextOverflow.ellipsis,
-        maxLines: item.maxLines ?? 1,
-      );
-    }
-    return option._defaultStyle;
-  }
-
-  /// 装饰已有交互的选项，例如波纹，不建立第二个点击或焦点节点。
-  Widget decorateOption(BuildContext context, PickerOptionState<T> option, Div row) => row;
-
   @override
-  PickerState<T> createState() => PickerState<T>();
+  // ignore: no_logic_in_create_state
+  PickerState<T> createState() => Components.instance.createPickerState<T>();
 }
 
 /// 统一的值/表单与级联操作入口，供自定义外观和测试调用。
 class PickerState<T extends Object> extends State<Picker<T>>
     with ModelValueMixin<Picker<T>, List<T>>, FormModelValueMixin<Picker<T>, List<T>> {
-  final _focus = <int, FocusNode>{};
+  /// 每列维护一个焦点，选项移出可见区域后键盘仍可正常导航。
+  @protected
+  final focusNodes = <int, FocusNode>{};
+
+  /// 各列共用同一份配置，实例样式仍优先。
+  @protected
+  PickerThemeData? themeData;
 
   @override
   List<T> get defaultValue => <T>[];
@@ -227,7 +194,7 @@ class PickerState<T extends Object> extends State<Picker<T>>
 
   /// 聚焦指定可用列。每列只有一个键盘遍历入口，不因虚拟行回收而丢失焦点。
   void focusColumn(int column) {
-    final node = _focus[column];
+    final node = focusNodes[column];
     if (node != null) FocusUtil.requestFocus(node);
   }
 
@@ -281,9 +248,35 @@ class PickerState<T extends Object> extends State<Picker<T>>
     event.stopPropagation();
   }
 
+  /// 标题的实例样式整份替换主题或默认外观。
+  Style buildLabelStyle(BuildContext context) {
+    if (widget.labelStyle case final style?) return style;
+    final label = themeData?.labelStyle;
+    return label?.copyWith(minHeight: label.minHeight ?? 32, alignment: label.alignment ?? Alignment.center) ??
+        _defaultLabelStyle;
+  }
+
+  /// 裸用时区分选中、键盘焦点与禁用；品牌自绘行只复用滚轮布局。
+  Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) {
+    if (widget.itemStyle case final style?) return style;
+    final item = themeData?.itemStyle;
+    if (item != null) {
+      return item.copyWith(
+        alignment: item.alignment ?? Alignment.center,
+        userSelect: item.userSelect ?? UserSelect.none,
+        textOverflow: item.textOverflow ?? TextOverflow.ellipsis,
+        maxLines: item.maxLines ?? 1,
+      );
+    }
+    return option._defaultStyle;
+  }
+
+  /// 装饰已有交互的选项，例如波纹，不建立第二个点击或焦点节点。
+  Widget decorateOption(BuildContext context, PickerOptionState<T> option, Div row) => row;
+
   @override
   void dispose() {
-    for (final node in _focus.values) {
+    for (final node in focusNodes.values) {
       node.dispose();
     }
     super.dispose();
@@ -291,9 +284,11 @@ class PickerState<T extends Object> extends State<Picker<T>>
 
   @override
   Widget build(BuildContext context) {
+    final local = widget.style?.vars?[Tokens.picker] as PickerThemeData?;
+    themeData = StyleContext(context).getVar<PickerThemeData>(Tokens.picker)?.merge(local) ?? local;
     final data = resolved;
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
-    final extent = math.max(widget.itemExtent, scaler.scale(24) + 24);
+    final extent = math.max(widget.itemExtent ?? 48, scaler.scale(24) + 24);
     return Div(
       style: widget.style,
       semantics: Semantics(container: true, explicitChildNodes: true),
@@ -304,15 +299,14 @@ class PickerState<T extends Object> extends State<Picker<T>>
             Expanded(
               key: ValueKey(index),
               child: _PickerColumn<T>(
-                picker: widget,
+                owner: this,
+                visibleItemCount: widget.visibleItemCount,
                 column: index,
                 options: options,
                 path: data.selected,
                 enabled: !widget.disabled && !widget.readOnly && index < data.selected.length,
-                focusNode: _focus.putIfAbsent(index, () => FocusNode(debugLabel: 'Picker column $index')),
+                focusNode: focusNodes.putIfAbsent(index, () => FocusNode(debugLabel: 'Picker column $index')),
                 extent: extent,
-                choose: (value) => choose(index, value),
-                onKey: (e) => _key(e, index),
               ),
             ),
         ],

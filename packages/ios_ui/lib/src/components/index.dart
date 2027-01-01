@@ -16,14 +16,14 @@ export 'form/picker/index.dart'
     show
         IosDatePicker,
         IosDatePickerMode,
-        IosMultiPicker,
+        IosPickerThemeData,
         IosPicker,
         IosPickerDefaultSelectionOverlay,
         IosTimePicker,
         IosTimePickerLabels,
         IosTimerPicker,
         IosTimerPickerMode;
-export 'form/picker_field/index.dart' show IosColorWell, IosDatePickerField, IosPickerField, IosTimePickerField;
+export 'form/picker_field/index.dart' show IosColorWell, IosPickerField;
 export 'form/stepper/index.dart' show IosStepper;
 export 'form/text_field/index.dart' show IosSearchTextField, IosInputThemeData;
 export 'form/text_selection/index.dart'

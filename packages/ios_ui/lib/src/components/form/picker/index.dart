@@ -2,7 +2,17 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart'
-    show DatePicker, FormModelValueMixin, Picker, PickerOption, PickerState, TimePicker, TokenExt;
+    show
+        DatePicker,
+        FormModelValueMixin,
+        PickerThemeData,
+        PickerOption,
+        PickerState,
+        TimePicker,
+        PickerSession,
+        TimePickerState,
+        Tokens,
+        TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show TouchHaptics;
@@ -12,10 +22,12 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../../../app/index.dart';
 import '../../skin/index.dart';
+import '../picker_field/index.dart' show IosPickerSheet;
 
 part 'date_picker.dart';
 part 'multi_picker.dart';
 part 'time_picker.dart';
+part 'theme.dart';
 
 /// 单列滚轮。停稳时按中心行的业务值提交，点击、方向键和读屏调节使用同一选择逻辑。
 ///
@@ -146,21 +158,14 @@ class IosPickerDefaultSelectionOverlay extends StatelessWidget {
 }
 
 /// 日期、时长和普通滚轮共用一条选中带；它不随滚动内容移动，也不参与命中。
-class _WheelGroup extends StatelessWidget {
-  const _WheelGroup({
-    required this.itemExtent,
-    required this.visibleItemCount,
-    required this.columns,
-    this.style,
-    this.selectionOverlay = const IosPickerDefaultSelectionOverlay(),
-  });
-
-  final double itemExtent;
-  final int visibleItemCount;
-  final List<_Wheel> columns;
-  final Style? style;
-  final Widget? selectionOverlay;
-
+class const _WheelGroup({
+  required final double itemExtent,
+  required final int visibleItemCount,
+  required final List<_Wheel> columns,
+  final Style? style,
+  final Style? itemStyle,
+  final Widget? selectionOverlay = const IosPickerDefaultSelectionOverlay(),
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     IosComponents.of(context);
@@ -188,7 +193,7 @@ class _WheelGroup extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: _WheelView(column: column, extent: extent, contrast: contrast),
+                          child: _WheelView(column: column, extent: extent, contrast: contrast, itemStyle: itemStyle),
                         ),
                         if (column.unit case final unit?) _FixedUnit(text: unit),
                       ],
@@ -204,10 +209,7 @@ class _WheelGroup extends StatelessWidget {
 }
 
 /// 固定单位不跟随数字滚动。长名称在窄屏下让位于数值。
-class _FixedUnit extends StatelessWidget {
-  const _FixedUnit({required this.text});
-  final String text;
-
+class const _FixedUnit({required final String text}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Div(
@@ -218,33 +220,20 @@ class _FixedUnit extends StatelessWidget {
 }
 
 /// 用索引描述列，长年份区间仅按需构建可见行，不预分配整列 Widget。
-class _Wheel {
-  const _Wheel({
-    required this.index,
-    required this.count,
-    required this.textAt,
-    required this.onSelected,
-    required this.disabled,
-    this.disabledAt,
-    this.childAt,
-    this.autofocus = false,
-    this.focusNode,
-    this.semanticLabel,
-    this.flex = 1,
-    this.unit,
-  });
-
-  final int index, count;
-  final int flex;
-  final String? unit;
-  final bool disabled, autofocus;
-  final FocusNode? focusNode;
-  final String? semanticLabel;
-  final bool Function(int index)? disabledAt;
-  final String Function(int index) textAt;
-  final Object Function(int index)? childAt;
-  final ValueChanged<int> onSelected;
-
+class const _Wheel({
+  required final int index,
+  required final int count,
+  required final String Function(int index) textAt,
+  required final ValueChanged<int> onSelected,
+  required final bool disabled,
+  final bool Function(int index)? disabledAt,
+  final Object Function(int index)? childAt,
+  final bool autofocus = false,
+  final FocusNode? focusNode,
+  final String? semanticLabel,
+  final int flex = 1,
+  final String? unit,
+}) {
   /// 从指定行起查找可用项，不跨越首尾边界。
   int? find(int start, int step) {
     for (var i = start; i >= 0 && i < count; i += step) {
@@ -254,13 +243,12 @@ class _Wheel {
   }
 }
 
-class _WheelView extends StatefulWidget {
-  const _WheelView({required this.column, required this.extent, required this.contrast});
-
-  final _Wheel column;
-  final double extent;
-  final bool contrast;
-
+class const _WheelView({
+  required final _Wheel column,
+  required final double extent,
+  required final bool contrast,
+  final Style? itemStyle,
+}) extends StatefulWidget {
   @override
   State<_WheelView> createState() => _WheelViewState();
 }
@@ -459,8 +447,9 @@ class _WheelViewState extends State<_WheelView> {
                 final disabled = column.disabledAt?.call(index) == true;
                 return Div(
                   disabled: disabled,
+                  selected: index == current,
                   event: disabled ? null : .new(config: const .new(tapCancelDistance: 6), onTap: (_) => _select(index)),
-                  style: .new(
+                  style: Style(
                     alignment: .center,
                     maxLines: 1,
                     softWrap: false,
@@ -468,7 +457,7 @@ class _WheelViewState extends State<_WheelView> {
                     cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
                     // 非中心行已有透视淡化，禁用时不要再叠加一层很低的透明度。
                     onDisabled: .new(opacity: widget.contrast ? .8 : .62),
-                  ),
+                  ).merge(widget.itemStyle),
                   child: column.childAt?.call(index) ?? column.textAt(index),
                 );
               },

@@ -35,7 +35,7 @@ class WinAppointmentExample extends HookWidget {
           runSpacing: 8,
           children: [
             // #region date
-            WinDatePicker(
+            DatePicker(
               value: day.value,
               confirmText: 'OK',
               cancelText: 'Cancel',
@@ -47,7 +47,7 @@ class WinAppointmentExample extends HookWidget {
             ),
             // #endregion date
             // #region time
-            WinTimePicker(
+            TimePicker(
               value: time.value,
               confirmText: 'OK',
               cancelText: 'Cancel',

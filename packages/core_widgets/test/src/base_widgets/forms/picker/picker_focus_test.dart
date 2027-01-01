@@ -24,36 +24,38 @@ void main() {
         if (handoff) next.requestFocus();
       }
 
-      Widget app({bool disabled = false, bool readOnly = false}) => ElTestApp(
-        home: Center(
-          child: SizedBox(
-            width: 280,
-            child: Column(
-              mainAxisSize: .min,
-              children: [
-                SizedBox(
-                  height: 44,
-                  child: Input(key: input, focusNode: next),
-                ),
-                if (date)
-                  DatePicker(
-                    key: dt,
-                    onChanged: changed,
-                    focusNode: focus,
-                    value: DateTime(2026, 1, 1),
-                    disabled: disabled,
-                    readOnly: readOnly,
-                  )
-                else
-                  TimePicker(
-                    key: tm,
-                    onChanged: changed,
-                    focusNode: focus,
-                    value: const Duration(hours: 9, minutes: 30),
-                    disabled: disabled,
-                    readOnly: readOnly,
+      Widget app({bool disabled = false, bool readOnly = false}) => App(
+        child: ElTestApp(
+          home: Center(
+            child: SizedBox(
+              width: 280,
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  SizedBox(
+                    height: 44,
+                    child: Input(key: input, focusNode: next),
                   ),
-              ],
+                  if (date)
+                    DatePicker(
+                      key: dt,
+                      onChanged: changed,
+                      focusNode: focus,
+                      value: DateTime(2026, 1, 1),
+                      disabled: disabled,
+                      readOnly: readOnly,
+                    )
+                  else
+                    TimePicker(
+                      key: tm,
+                      onChanged: changed,
+                      focusNode: focus,
+                      value: const Duration(hours: 9, minutes: 30),
+                      disabled: disabled,
+                      readOnly: readOnly,
+                    ),
+                ],
+              ),
             ),
           ),
         ),

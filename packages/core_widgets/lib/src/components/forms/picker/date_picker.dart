@@ -1,5 +1,6 @@
 import 'package:core_widgets/flutter_widgets.dart';
 
+import '../../app/index.dart' show Components;
 import 'picker.dart';
 import 'picker_field.dart';
 
@@ -52,9 +53,19 @@ class DatePicker extends PickerField<DateTime> {
       '${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
 
   @override
+  // ignore: no_logic_in_create_state
+  DatePickerState createState() => Components.instance.createDatePickerState();
+}
+
+/// 日期字段只在用户确认后提交。各端复用同一份范围解析。
+class DatePickerState extends PickerFieldState<DateTime> {
+  @override
+  DatePicker get widget => super.widget as DatePicker;
+
+  @override
   Widget buildPanel(BuildContext context, PickerSession<DateTime> session) {
     final current = session.value;
-    final (:first, :last) = bounds(session.initial);
+    final (:first, :last) = widget.bounds(session.initial);
     final monthStart = current.year == first.year ? first.month : 1;
     final monthEnd = current.year == last.year ? last.month : 12;
     final dayStart = current.year == first.year && current.month == first.month ? first.day : 1;
@@ -75,10 +86,4 @@ class DatePicker extends PickerField<DateTime> {
       },
     );
   }
-
-  @override
-  DatePickerState createState() => DatePickerState();
 }
-
-/// 日期字段的值、表单和确认式会话入口。
-class DatePickerState extends PickerFieldState<DateTime> {}

@@ -19,7 +19,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidPicker(key: key, columns: [options], columnLabels: ['号码']),
+          child: Picker(key: key, columns: [options], columnLabels: ['号码']),
         ),
       ),
     );
@@ -60,11 +60,13 @@ void main() {
         data: MediaQueryData(size: Size(240, 800), textScaler: TextScaler.linear(2)),
         child: SizedBox(
           width: 240,
-          child: AndroidPicker(
+          child: Picker(
             key: key,
             columns: [options, options],
             columnLabels: ['很长的第一列标题', '第二列'],
-            themeData: .new(labelStyle: .new(maxLines: 1, textOverflow: .ellipsis)),
+            style: const .new(
+              vars: {Tokens.picker: PickerThemeData(labelStyle: .new(maxLines: 1, textOverflow: .ellipsis))},
+            ),
           ),
         ),
       ),
@@ -105,7 +107,7 @@ void main() {
     Widget scene({bool readOnly = false, bool disabled = false, int count = 100}) => AndroidTestHost.build(
       SizedBox(
         width: 200,
-        child: AndroidPicker(
+        child: Picker(
           key: key,
           modelValue: model,
           readOnly: readOnly,

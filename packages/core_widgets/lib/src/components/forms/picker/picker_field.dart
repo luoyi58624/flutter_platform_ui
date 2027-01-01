@@ -13,8 +13,9 @@ part 'picker_field_style.dart';
 
 /// 对话框内独立于业务值的选择草稿。只有基础字段收到确认结果后才提交。
 class PickerSession<T extends Object> extends ChangeNotifier implements ValueListenable<T> {
-  PickerSession._(this.initial, this._normalize) : _value = initial;
+  PickerSession._(this.initial, this._normalize, this._configuration) : _value = initial;
   final T? Function(T) _normalize;
+  final Object? _configuration;
   T _value;
   bool _active = true;
   ModalRoute<bool>? _route;
@@ -41,7 +42,12 @@ class PickerSession<T extends Object> extends ChangeNotifier implements ValueLis
   Widget build(Widget Function(BuildContext context, T value) builder) => Builder(
     builder: (context) {
       _route ??= ModalRoute.of<bool>(context);
-      return ValueListenableBuilder<T>(valueListenable: this, builder: (context, value, _) => builder(context, value));
+      // 原字段可能在面板首次构建前已经卸载；仍登记路由，不能再访问已释放的 State。
+      if (!active) return const SizedBox.shrink();
+      return ValueListenableBuilder<T>(
+        valueListenable: this,
+        builder: (context, value, _) => active ? builder(context, value) : const SizedBox.shrink(),
+      );
     },
   );
 
@@ -58,40 +64,31 @@ class PickerSession<T extends Object> extends ChangeNotifier implements ValueLis
 }
 
 /// 日期、时间等确认式选择字段的无品牌内核。值/表单、焦点、互斥打开与过期会话门禁共用。
-abstract class PickerField<T extends Object> extends ModelValue<T?> {
-  const PickerField({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    this.disabled = false,
-    this.readOnly = false,
-    this.autofocus = false,
-    this.focusNode,
-    this.placeholder = '',
-    this.semanticLabel,
-    this.confirmText = 'OK',
-    this.cancelText = 'Cancel',
-    this.style,
-  });
+abstract class const PickerField<T extends Object>({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
 
-  /// 禁用不获取焦点；只读可聚焦，但不打开或修改。
-  final bool disabled, readOnly;
+  /// 禁用不能获得焦点；只读仍可聚焦，但不打开面板。
+  final bool disabled = false,
+  final bool readOnly = false,
 
-  /// 初次挂载时是否请求焦点；外部节点由传入方释放。
-  final bool autofocus;
-  final FocusNode? focusNode;
+  /// 初次挂载请求焦点；外部节点由传入方释放。
+  final bool autofocus = false,
+  final FocusNode? focusNode,
 
-  /// 空值时显示的文字和触发器的读屏名称。
-  final String placeholder;
-  final String? semanticLabel;
+  /// 空值占位和触发器的读屏名称。
+  final String? placeholder,
+  final String? semanticLabel,
 
-  /// 默认面板的操作文案。自定义 [showPicker] 可改用品牌自己的本地化资源。
-  final String confirmText, cancelText;
+  /// 覆盖当前平台的确认、取消文案。
+  final String? confirmText,
+  final String? cancelText,
 
-  /// 字段触发器样式，不参与草稿对话框的布局。
-  final Style? style;
-
+  /// 字段触发器外观；日期和时间面板的端内配置使用 Tokens.picker。
+  final Style? style,
+}) extends ModelValue<T?> {
   /// 解析一个合法值；无候选时返回 null，不打开对话框。
   T? resolve(T? requested);
 
@@ -100,46 +97,52 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
 
   /// 默认触发器文字格式。
   String format(T value);
+}
+
+/// 确认式字段的统一操作入口。open 返回本次确认结果，取消或过期时返回 null。
+abstract class PickerFieldState<T extends Object> extends State<PickerField<T>>
+    with ModelValueMixin<PickerField<T>, T?>, FormModelValueMixin<PickerField<T>, T?> {
+  /// 解析打开面板的合法初始值。没有候选时不进入确认流程。
+  @protected
+  T? get resolved => widget.resolve(value);
+
+  /// 业务约束或当前面板的输入模式切换后，不再接受旧面板的草稿。
+  @protected
+  Object? get pickerConfiguration => widget.pickerConfiguration;
 
   /// 草稿面板。只能调用 session.select，不能直接修改业务值。
   Widget buildPanel(BuildContext context, PickerSession<T> session);
 
-  /// 品牌可替换触发器的内容与外观，交互仍使用 state.buildTrigger。
-  Widget buildTrigger(BuildContext context, PickerFieldState<T> state) =>
-      state.buildTrigger(context, style: style ?? _defaultTriggerStyle);
-
   /// 默认使用基础对话框。品牌只组合面板和确认操作，不复制路由/草稿生命周期。
-  Future<bool> showPicker(BuildContext context, PickerSession<T> session) async =>
-      await Dialog.show<bool>(
-        context,
-        constraints: BoxConstraints(maxWidth: 328),
-        builder: (context) => DialogActions(
-          builder: (context, actions) => Div(
-            style: const Style(padding: .all(16)),
-            child: Column(
-              mainAxisSize: .min,
-              spacing: 12,
-              children: [
-                session.build((context, _) => buildPanel(context, session)),
-                Row(
-                  mainAxisAlignment: .end,
-                  spacing: 8,
-                  children: [
-                    Button(onTap: (_) => actions.cancel(), child: cancelText),
-                    Button(onTap: (_) => actions.confirm(), child: confirmText),
-                  ],
-                ),
-              ],
+  Future<bool> showPicker(BuildContext context, PickerSession<T> session) async {
+    final field = widget;
+    return await Dialog.show<bool>(
+          context,
+          constraints: BoxConstraints(maxWidth: 328),
+          builder: (context) => DialogActions(
+            builder: (context, actions) => Div(
+              style: const Style(padding: .all(16)),
+              child: Column(
+                mainAxisSize: .min,
+                spacing: 12,
+                children: [
+                  session.build((context, _) => buildPanel(context, session)),
+                  Row(
+                    mainAxisAlignment: .end,
+                    spacing: 8,
+                    children: [
+                      Button(onTap: (_) => actions.cancel(), child: field.cancelText ?? 'Cancel'),
+                      Button(onTap: (_) => actions.confirm(), child: field.confirmText ?? 'OK'),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ) ==
-      true;
-}
+        ) ==
+        true;
+  }
 
-/// 确认式字段的统一操作入口。open 返回本次确认结果，取消或过期时返回 null。
-class PickerFieldState<T extends Object> extends State<PickerField<T>>
-    with ModelValueMixin<PickerField<T>, T?>, FormModelValueMixin<PickerField<T>, T?> {
   final _focus = FocusNode(debugLabel: 'PickerField');
   PickerSession<T>? _session;
 
@@ -147,21 +150,21 @@ class PickerFieldState<T extends Object> extends State<PickerField<T>>
   FocusNode get triggerFocusNode => widget.focusNode ?? _focus;
 
   /// 当前约束是否至少存在一个候选，空范围与显式禁用一样不建立激活入口。
-  bool get hasCandidates => widget.resolve(value) != null;
+  bool get hasCandidates => resolved != null;
   bool get enabled => !widget.disabled && !widget.readOnly && hasCandidates;
   bool get isOpen => _session?.active ?? false;
   String? get validationError => formError;
-  String get displayText => value == null ? widget.placeholder : widget.format(widget.resolve(value) ?? value!);
+  String get displayText => value == null ? widget.placeholder ?? '' : widget.format(resolved ?? value!);
 
   /// 防止重复打开；只有有效会话的确认才提交一次。外部改值、禁用和卸载均使结果失效。
   Future<T?> open() async {
     if (!mounted || !enabled || _session != null) return null;
-    final initial = widget.resolve(value);
+    final initial = resolved;
     if (initial == null) return null;
-    final session = PickerSession<T>._(initial, (value) => widget.resolve(value));
+    final session = PickerSession<T>._(initial, (value) => widget.resolve(value), pickerConfiguration);
     setState(() => _session = session);
     try {
-      final accepted = await widget.showPicker(context, session);
+      final accepted = await showPicker(context, session);
       if (!mounted || !enabled || !session.active || !accepted) return null;
       final next = widget.resolve(session.value);
       setState(() => _session = null);
@@ -180,12 +183,6 @@ class PickerFieldState<T extends Object> extends State<PickerField<T>>
     _session?._cancel();
   }
 
-  @override
-  void didUpdateWidget(covariant PickerField<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!enabled || oldWidget.pickerConfiguration != widget.pickerConfiguration) _session?._cancel();
-  }
-
   /// 触发器接住原输入框的焦点，避免关闭选择层时重新唤起旧输入法。
   /// 只在真实激活时交接，不在路由返回后抢焦，也不改变程序化 open 的焦点策略。
   void _activate() {
@@ -195,26 +192,35 @@ class PickerFieldState<T extends Object> extends State<PickerField<T>>
   }
 
   /// 建立默认按钮语义、Enter/空格激活和唯一焦点边界，品牌只提供 style/child。
-  Widget buildTrigger(BuildContext context, {Style? style, Object? child}) => Div(
-    focusNode: triggerFocusNode,
-    autofocus: widget.autofocus,
-    disabled: widget.disabled || !hasCandidates,
-    style: style ?? widget.style,
-    event: Button.wrapEvent(onTap: (_) => _activate()),
-    semantics: Semantics(
-      container: true,
-      mergeDescendants: true,
-      button: true,
-      enabled: !widget.disabled && hasCandidates,
-      label: widget.semanticLabel,
-      value: displayText,
-      onTap: enabled ? _activate : null,
-    ),
-    child: child ?? ExcludeSemantics(child: Div(child: displayText)),
-  );
+  Widget buildTrigger(BuildContext context, {Style? style, Object? child}) {
+    // 在平台读完本帧主题后比较。只改颜色不取消，范围或面板输入模式变化才作废草稿。
+    final session = _session;
+    final inactive = widget.disabled || !hasCandidates;
+    if (session != null && (inactive || widget.readOnly || session._configuration != pickerConfiguration)) {
+      session._cancel();
+    }
+    final text = displayText;
+    return Div(
+      focusNode: triggerFocusNode,
+      autofocus: widget.autofocus,
+      disabled: inactive,
+      style: style ?? widget.style,
+      event: Button.wrapEvent(onTap: (_) => _activate()),
+      semantics: Semantics(
+        container: true,
+        mergeDescendants: true,
+        button: true,
+        enabled: !inactive,
+        label: widget.semanticLabel,
+        value: text,
+        onTap: enabled ? _activate : null,
+      ),
+      child: child ?? ExcludeSemantics(child: Div(child: text)),
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => widget.buildTrigger(context, this);
+  Widget build(BuildContext context) => buildTrigger(context, style: widget.style ?? _defaultTriggerStyle);
 
   @override
   void dispose() {

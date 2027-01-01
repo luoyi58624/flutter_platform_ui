@@ -20,13 +20,9 @@ void main() {
                 crossAxisAlignment: .stretch,
                 mainAxisSize: .min,
                 children: [
-                  AndroidDatePicker(key: date, value: DateTime(2024, 2, 29)),
-                  AndroidTimePicker(
-                    key: time,
-                    value: const Duration(hours: 17, minutes: 35, seconds: 55),
-                    showSeconds: true,
-                  ),
-                  AndroidDatePicker(placeholder: '当前排期还没有选择'),
+                  DatePicker(key: date, value: DateTime(2024, 2, 29)),
+                  TimePicker(key: time, value: const Duration(hours: 17, minutes: 35, seconds: 55), showSeconds: true),
+                  DatePicker(placeholder: '当前排期还没有选择'),
                 ],
               ),
             ),

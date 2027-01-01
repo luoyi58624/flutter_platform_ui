@@ -66,12 +66,19 @@ extension _Time on _Page {
           child: group([
             note('日期', bottom: 6),
             block(
-              WinDatePicker(
+              DatePicker(
                 value: day,
-                today: now,
+                style: .new(
+                  vars: {
+                    Tokens.picker: WinPickerThemeData(
+                      today: now,
+                      firstWeekday: prefs.firstDayMonday ? DateTime.monday : DateTime.sunday,
+                    ),
+                  },
+                ),
                 min: DateTime(1900),
                 max: DateTime(2099, 12, 31),
-                firstWeekday: prefs.firstDayMonday ? DateTime.monday : DateTime.sunday,
+
                 onChanged: (v) {
                   if (v != null) day = v;
                 },
@@ -79,7 +86,7 @@ extension _Time on _Page {
             ),
             note('时间（24 小时制）', bottom: 6),
             block(
-              WinTimePicker(
+              TimePicker(
                 value: time,
                 showSeconds: true,
                 onChanged: (v) {

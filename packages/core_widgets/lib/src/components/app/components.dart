@@ -12,6 +12,9 @@ import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
 import '../forms/form/form.dart' show DefaultFormItemState, FormItemState, FormState;
 import '../forms/input/index.dart' show InputNumberState, InputState;
+import '../forms/picker/date_picker.dart' show DatePickerState;
+import '../forms/picker/picker.dart' show PickerState;
+import '../forms/picker/time_picker.dart' show TimePickerState;
 import '../forms/radio/radio.dart' show RadioState, RadioThemeData;
 import '../forms/radio/default.dart' show DefaultRadioState;
 import '../forms/select/select.dart' show SelectState;
@@ -136,6 +139,15 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 按当前设计展示时间草稿，字段本身负责确认与取消。
+  TimePickerState createTimePickerState() => .new();
+
+  /// 按当前设计展示日期草稿，字段本身负责确认与取消。
+  DatePickerState createDatePickerState() => .new();
+
+  /// 各端共用级联解析与值模型，滚轮的表现由当前平台决定。
+  PickerState<T> createPickerState<T extends Object>() => .new();
 
   /// 各端共用数值草稿、校验、步进和表单提交。
   InputNumberState createInputNumberState() => InputNumberState();

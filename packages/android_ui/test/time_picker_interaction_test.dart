@@ -47,7 +47,7 @@ void main() {
             children: [
               Input(key: input, themeData: AndroidInputThemeData(error: true), placeholder: '活动名称'),
               const SizedBox(height: 16),
-              AndroidTimePicker(
+              TimePicker(
                 key: key,
                 value: const Duration(hours: 9, minutes: 30),
                 showSeconds: true,
@@ -122,12 +122,12 @@ void main() {
     final key = GlobalKey<TimePickerState>();
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidTimePicker(key: key, value: const Duration(hours: 9, minutes: 30), showSeconds: true, minuteStep: 5),
+        TimePicker(key: key, value: const Duration(hours: 9, minutes: 30), showSeconds: true, minuteStep: 5),
         direction: .rtl,
         brightness: .dark,
       ),
     );
-    await tester.tap(find.byType(AndroidTimePicker));
+    await tester.tap(find.byType(TimePicker));
     await tester.pumpAndSettle();
     expect(tester.widget<Div>(dial).focusNode!.hasPrimaryFocus, isFalse);
     final box = tester.getRect(dial);
@@ -186,7 +186,7 @@ void main() {
   testWidgets('从禁用内圈划入外圈不激活；切换标题后可直接用键盘调节分钟', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidTimePicker(
+        TimePicker(
           value: const Duration(hours: 9, minutes: 30),
           min: const Duration(hours: 9),
           max: const Duration(hours: 9, minutes: 50),
@@ -194,7 +194,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byType(AndroidTimePicker));
+    await tester.tap(find.byType(TimePicker));
     await tester.pumpAndSettle();
     final box = tester.getRect(dial);
     await tester.dragFrom(box.center - Offset(box.width * .25, 0), Offset(-box.width * .16, 0));

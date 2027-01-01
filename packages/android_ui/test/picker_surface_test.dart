@@ -64,7 +64,7 @@ void main() {
     ]) {
       final frame = GlobalKey();
       final key = GlobalKey<TimePickerState>();
-      await tester.pumpWidget(host(frame, AndroidTimePicker(key: key, value: const Duration(hours: 9)), mode, primary));
+      await tester.pumpWidget(host(frame, TimePicker(key: key, value: const Duration(hours: 9)), mode, primary));
       final pending = key.currentState!.open();
       await tester.pumpAndSettle();
       final clock = tester.getRect(dial);
@@ -102,7 +102,7 @@ void main() {
     await tester.pumpWidget(
       host(
         frame,
-        AndroidTimePicker(key: key, value: const Duration(hours: 9), max: const Duration(hours: 10)),
+        TimePicker(key: key, value: const Duration(hours: 9), max: const Duration(hours: 10)),
         .light,
         const Color(0x646200ee),
       ),
@@ -142,7 +142,7 @@ void main() {
     await tester.pumpWidget(
       host(
         frame,
-        AndroidTimePicker(
+        TimePicker(
           key: key,
           value: const Duration(hours: 9),
           min: const Duration(hours: 8),
@@ -202,7 +202,7 @@ void main() {
     await tester.pumpWidget(
       host(
         frame,
-        AndroidDatePicker(key: key, value: DateTime(2028, 2, 26), min: DateTime(2027), max: DateTime(2029, 12, 31)),
+        DatePicker(key: key, value: DateTime(2028, 2, 26), min: DateTime(2027), max: DateTime(2029, 12, 31)),
         .light,
         const Color(0x646200ee),
       ),

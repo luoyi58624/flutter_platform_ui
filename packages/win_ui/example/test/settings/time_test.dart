@@ -31,11 +31,11 @@ void main() {
     await d.click(d.key('clock-auto'));
     await d.click(d.key('clock-change'));
     await d.save('settings-clock-change');
-    await d.click(find.byType(WinDatePicker));
+    await d.click(find.byType(DatePicker));
     await d.save('settings-clock-date');
     await d.click(d.key('2026年12月23日'));
     await d.click(d.command('确定'));
-    await d.click(find.byType(WinTimePicker));
+    await d.click(find.byType(TimePicker));
     await d.save('settings-clock-time');
     await d.press(.arrowDown);
     await d.click(d.command('确定'));
@@ -84,7 +84,7 @@ void main() {
       if (page == .date) {
         await d.hit(d.key('clock-auto'));
         await d.hit(d.key('clock-change'));
-        await d.hit(find.byType(WinTimePicker));
+        await d.hit(find.byType(TimePicker));
         await d.save('settings-time-small');
         await d.click(find.descendant(of: find.byType(WinDialog).last, matching: d.command('取消')));
         await d.press(.escape);

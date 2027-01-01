@@ -124,16 +124,16 @@ void main() {
       WinStage.build(
         Column(
           children: [
-            WinDatePicker(disabled: true, value: DateTime(2026, 5, 3)),
-            WinTimePicker(min: const .new(minutes: 12), max: const .new(minutes: 14), minuteStep: 5),
-            WinDatePicker(readOnly: true, value: DateTime(2026, 5, 4)),
+            DatePicker(disabled: true, value: DateTime(2026, 5, 3)),
+            TimePicker(min: const .new(minutes: 12), max: const .new(minutes: 14), minuteStep: 5),
+            DatePicker(readOnly: true, value: DateTime(2026, 5, 4)),
           ],
         ),
       ),
     );
     await t.pumpAndSettle();
     const ink = Color(0xff6d6d6d);
-    for (final target in [find.byType(WinDatePicker).first, find.byType(WinTimePicker)]) {
+    for (final target in [find.byType(DatePicker).first, find.byType(TimePicker)]) {
       final title = t.widget<Text>(find.descendant(of: target, matching: find.byType(Text)));
       final icon = t.widget<WinIcon>(find.descendant(of: target, matching: find.byType(WinIcon)));
       expect(title.style!.color, ink);
@@ -141,9 +141,9 @@ void main() {
       expect(title.style!.fontFamilyFallback, isNull);
       expect(icon.color, ink);
     }
-    final active = t.widget<Text>(find.descendant(of: find.byType(WinDatePicker).last, matching: find.byType(Text)));
+    final active = t.widget<Text>(find.descendant(of: find.byType(DatePicker).last, matching: find.byType(Text)));
     expect(active.style!.color, const Color(0xff000000));
-    await t.tap(find.byType(WinDatePicker).last);
+    await t.tap(find.byType(DatePicker).last);
     await t.pumpAndSettle();
     expect(find.byType(WinDialog), findsNothing);
   });

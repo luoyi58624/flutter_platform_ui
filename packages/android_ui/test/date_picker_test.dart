@@ -19,11 +19,11 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            AndroidDatePicker(key: date, style: .new(minHeight: 64)),
+            DatePicker(key: date, style: .new(minHeight: 64)),
             SizedBox(
               height: 200,
               child: Center(
-                child: AndroidTimePicker(
+                child: TimePicker(
                   key: time,
                   style: .new(minHeight: '50%'),
                 ),
@@ -55,7 +55,7 @@ void main() {
               PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
           builder: (context, child) => child!,
           home: Center(
-            child: AndroidDatePicker(key: key, value: DateTime(2026, 2, 6)),
+            child: DatePicker(key: key, value: DateTime(2026, 2, 6)),
           ),
         ),
       ),
@@ -74,7 +74,7 @@ void main() {
     final changes = <DateTime?>[];
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDatePicker(
+        DatePicker(
           key: key,
           value: DateTime(2026, 2, 6),
           min: DateTime(2026, 2, 3),
@@ -134,12 +134,12 @@ void main() {
         },
         child: FormItem(
           prop: 'date',
-          child: AndroidDatePicker(
+          child: DatePicker(
             key: key,
             placeholder: '选择日期',
             readOnly: readOnly,
             disabled: disabled,
-            themeData: AndroidInputThemeData(filled: true),
+            style: .new(vars: {Tokens.input: AndroidInputThemeData(filled: true)}),
           ),
         ),
       ),
@@ -177,7 +177,7 @@ void main() {
     final changes = <DateTime?>[];
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDatePicker(
+        DatePicker(
           key: key,
           value: DateTime(2024, 2, 28),
           min: DateTime(2024, 2, 28, 8),
@@ -219,7 +219,7 @@ void main() {
     final changes = <DateTime?>[];
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDatePicker(
+        DatePicker(
           key: key,
           value: DateTime(2024, 2, 29),
           min: DateTime(2024, 2, 28),

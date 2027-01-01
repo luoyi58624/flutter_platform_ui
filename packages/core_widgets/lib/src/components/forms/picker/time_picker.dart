@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/flutter_widgets.dart';
 
+import '../../app/index.dart' show Components;
 import 'picker.dart';
 import 'picker_field.dart';
 
@@ -147,20 +148,24 @@ class TimePicker extends PickerField<Duration> {
   ].map((part) => part.toString().padLeft(2, '0')).join(':');
 
   @override
+  // ignore: no_logic_in_create_state
+  TimePickerState createState() => Components.instance.createTimePickerState();
+}
+
+/// 时间字段只在用户确认后提交。各端复用同一份范围解析。
+class TimePickerState extends PickerFieldState<Duration> {
+  @override
+  TimePicker get widget => super.widget as TimePicker;
+
+  @override
   Widget buildPanel(BuildContext context, PickerSession<Duration> session) {
-    final resolution = resolveParts(session.value)!;
+    final resolution = widget.resolveParts(session.value)!;
     return Picker<int>(
       value: resolution.selected,
       columns: resolution.columns
           .map((c) => c.map((n) => PickerOption(value: n, label: n.toString().padLeft(2, '0'))).toList())
           .toList(),
-      onChanged: (parts) => session.select(duration(parts)),
+      onChanged: (parts) => session.select(TimePicker.duration(parts)),
     );
   }
-
-  @override
-  TimePickerState createState() => TimePickerState();
 }
-
-/// 时间字段的值、表单与确认式会话入口。
-class TimePickerState extends PickerFieldState<Duration> {}

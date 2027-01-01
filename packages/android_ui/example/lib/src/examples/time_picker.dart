@@ -18,7 +18,7 @@ class _TimePickerExampleState extends State<TimePickerExample> {
       crossAxisAlignment: .start,
       spacing: 12,
       children: [
-        AndroidTimePicker(
+        TimePicker(
           value: _time,
           min: Duration(hours: 8),
           max: Duration(hours: 18),

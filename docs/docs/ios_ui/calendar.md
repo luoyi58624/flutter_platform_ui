@@ -19,4 +19,4 @@
 - `minimumDate` 和 `maximumDate` 包含两端，比较本地日历日期。用 `selectableDayPredicate` 设置额外限制，例如跳过休息日。
 - 星期标签按周日至周六提供，`weekStart` 决定排版从哪一天开始。月份标题、前后翻月的读屏名称也可以自定义。
 - 方向键移动光标，Page Up / Page Down 翻月，Enter 或空格确认。年份网格支持跳转和虚拟滚动。
-- 希望确认后再提交？使用 [IosDatePickerField](./picker_field) 的 `calendar: true`。
+- 希望确认后再提交？使用 [DatePicker](./picker_field) 的 `calendar: true`。

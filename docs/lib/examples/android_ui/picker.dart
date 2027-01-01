@@ -23,7 +23,7 @@ class AndroidPickerExample extends HookWidget {
       spacing: 10,
       children: [
         // #region usage
-        AndroidPicker<String>(
+        Picker<String>(
           columnLabels: const ['Region', 'City'],
           options: const [
             .new(

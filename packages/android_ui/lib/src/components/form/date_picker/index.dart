@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Calendar, DatePicker, PickerFieldState, PickerSession;
+import 'package:core_widgets/base_widgets.dart' show Calendar, DatePicker, DatePickerState, PickerSession;
 import 'package:material_ui/material_ui.dart' as material show Icons, MaterialLocalizations;
 
 import '../../../commons/contrast.dart';
@@ -12,40 +12,9 @@ part 'm2.dart';
 part 'm3.dart';
 
 /// Material 日期字段。版本只改变标题、日期格和输入外观，确认才写回业务值。
-class AndroidDatePicker extends DatePicker {
-  AndroidDatePicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.min,
-    super.max,
-    super.disabled,
-    super.readOnly,
-    super.autofocus,
-    super.focusNode,
-    super.placeholder,
-    super.semanticLabel,
-    super.style,
-    this.themeData,
-    this.error = false,
-  });
-
-  /// 与文本、数值及其他选择字段共用填充/描边配置。
-  final InputThemeData? themeData;
-
-  /// 外部错误只改变描边，不创建额外的错误文案。
-  final bool error;
-
+class AndroidDatePickerState extends DatePickerState {
   @override
-  Widget buildTrigger(BuildContext context, PickerFieldState<DateTime> state) => PickerAppearance.build(
-    context,
-    state,
-    icon: material.Icons.date_range,
-    style: style,
-    themeData: themeData,
-    error: error,
-  );
+  Widget build(BuildContext context) => PickerAppearance.build(context, this, icon: material.Icons.date_range);
 
   @override
   Future<bool> showPicker(BuildContext context, PickerSession<DateTime> session) =>
@@ -69,7 +38,7 @@ class AndroidDatePicker extends DatePicker {
         ? primary
         : AndroidContrast.readableInk(primary, Color.alphaBlend(ink.withValues(alpha: .12), surface));
     final onAccent = m3 ? vars.onFill(accent) : PickerAppearance.onColor(accent);
-    final (:first, :last) = bounds(session.initial);
+    final (:first, :last) = widget.bounds(session.initial);
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,

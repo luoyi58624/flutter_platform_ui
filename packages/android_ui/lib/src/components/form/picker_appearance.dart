@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show PickerField, PickerFieldState, PickerSession;
+import 'package:core_widgets/base_widgets.dart' show PickerFieldState, PickerSession;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../../commons/contrast.dart';
@@ -24,10 +24,11 @@ abstract final class PickerAppearance {
   /// 日期与时间共用确认栏、路由与滚动区；横屏放得下时才把日期标题移到侧边。
   static Future<bool> show<T extends Object>(
     BuildContext context,
-    PickerField<T> field,
+    PickerFieldState<T> field,
     PickerSession<T> session, {
     Widget Function(BuildContext, T)? sideHeader,
   }) async {
+    final widget = field.widget;
     final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
     final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
     final body = Scroll(
@@ -64,8 +65,8 @@ abstract final class PickerAppearance {
                     ? 360
                     : 328,
               ),
-              cancelText: labels?.cancelButtonLabel ?? (zh ? '取消' : 'CANCEL'),
-              confirmText: labels?.okButtonLabel ?? (zh ? '确定' : 'OK'),
+              cancelText: widget.cancelText ?? labels?.cancelButtonLabel ?? (zh ? '取消' : 'CANCEL'),
+              confirmText: widget.confirmText ?? labels?.okButtonLabel ?? (zh ? '确定' : 'OK'),
               child: body,
             );
           },
@@ -73,18 +74,13 @@ abstract final class PickerAppearance {
         true;
   }
 
-  static Widget build<T extends Object>(
-    BuildContext context,
-    PickerFieldState<T> state, {
-    required Object icon,
-    Style? style,
-    InputThemeData? themeData,
-    bool error = false,
-  }) {
+  static Widget build<T extends Object>(BuildContext context, PickerFieldState<T> state, {required Object icon}) {
+    final style = state.widget.style;
+    final themeData = style?.vars?[Tokens.input] as InputThemeData?;
     final appearance = InputAppearance.of(context, themeData).resolve(
       context,
       style: style,
-      error: error || InputAppearance.hasError(context, state.validationError),
+      error: InputAppearance.hasError(context, state.validationError),
       disabled: state.widget.disabled || !state.hasCandidates,
     );
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;

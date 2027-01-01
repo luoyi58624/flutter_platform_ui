@@ -137,7 +137,7 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
-        IosMultiPicker<String>(
+        Picker<String>(
           modelValue: model,
           options: const [
             .new(
@@ -163,9 +163,9 @@ void main() {
     expect(row(1, 'Kyoto'), findsNothing);
     await tester.pumpWidget(
       host(
-        IosMultiPicker<String>(
+        Picker<String>(
           modelValue: model,
-          selectionOverlay: null,
+          style: const .new(vars: {Tokens.picker: IosPickerThemeData(selectionOverlay: SizedBox.shrink())}),
           columns: const [
             [.new(value: 'AM'), .new(value: 'PM')],
             [.new(value: 'Oslo'), .new(value: 'Kyoto')],

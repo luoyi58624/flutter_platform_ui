@@ -1,52 +1,13 @@
 part of 'index.dart';
 
 /// 多列滚轮。columns 为互不影响的列，options 为级联选项，两种方式只传一种。
-class IosMultiPicker<T extends Object> extends Picker<T> {
-  /// 提交的是完整业务值路径。切换父项时根据新分支重新解析后续列。
-  const IosMultiPicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.columns,
-    super.options,
-    super.disabled,
-    super.readOnly,
-    super.autofocus,
-    super.visibleItemCount = 5,
-    super.itemExtent = 36,
-    super.style,
-    this.semanticLabels = const [],
-    this.selectionOverlay = const IosPickerDefaultSelectionOverlay(),
-  }) : assert(visibleItemCount % 2 == 1);
-
-  /// 按列排列的读屏标签。
-  final List<String> semanticLabels;
-
-  /// 跨列共享的选中装饰。
-  final Widget? selectionOverlay;
-
-  @override
-  PickerState<T> createState() => _MultiPickerState<T>();
-}
-
-class _MultiPickerState<T extends Object> extends PickerState<T> {
-  final _nodes = <int, FocusNode>{};
-
-  @override
-  void focusColumn(int column) => _nodes[column]?.requestFocus();
-
-  @override
-  void dispose() {
-    for (final node in _nodes.values) {
-      node.dispose();
-    }
-    super.dispose();
-  }
-
+class IosPickerState<T extends Object> extends PickerState<T> {
   @override
   Widget build(BuildContext context) {
-    final config = widget as IosMultiPicker<T>;
+    final theme = const IosPickerThemeData()
+        .merge(StyleContext(context).getVar<PickerThemeData>(Tokens.picker))
+        .merge(widget.style?.vars?[Tokens.picker] as PickerThemeData?);
+    themeData = theme;
     final snapshot = resolved;
     if (snapshot.columns.isEmpty) return const SizedBox.shrink();
 
@@ -57,10 +18,13 @@ class _MultiPickerState<T extends Object> extends PickerState<T> {
       return .new(
         index: index,
         count: math.max(1, options.length),
-        autofocus: column == 0 && config.autofocus,
-        focusNode: _nodes.putIfAbsent(column, FocusNode.new),
-        semanticLabel: config.semanticLabels.elementAtOrNull(column),
-        disabled: !active || config.disabled || config.readOnly,
+        autofocus: column == 0 && widget.autofocus,
+        focusNode: focusNodes.putIfAbsent(column, FocusNode.new),
+        semanticLabel: switch (widget.columnLabels.elementAtOrNull(column)) {
+          String text => text,
+          _ => null,
+        },
+        disabled: !active || widget.disabled || widget.readOnly,
         disabledAt: (i) => options.isEmpty || options[i].disabled,
         textAt: (i) => options.isEmpty ? '—' : options[i].text,
         childAt: (i) => options.isEmpty ? '—' : options[i].label ?? options[i].value.toString(),
@@ -68,12 +32,28 @@ class _MultiPickerState<T extends Object> extends PickerState<T> {
       );
     }
 
-    return _WheelGroup(
-      itemExtent: config.itemExtent,
-      visibleItemCount: config.visibleItemCount,
-      style: config.style,
-      selectionOverlay: config.selectionOverlay,
+    final wheels = _WheelGroup(
+      itemExtent: widget.itemExtent ?? 36,
+      visibleItemCount: widget.visibleItemCount,
+      style: widget.style,
+      selectionOverlay: theme.selectionOverlay ?? const IosPickerDefaultSelectionOverlay(),
+      itemStyle: widget.itemStyle ?? theme.itemStyle,
       columns: [for (var i = 0; i < snapshot.columns.length; i++) wheel(i)],
+    );
+    if (widget.columnLabels.isEmpty) return wheels;
+    return Column(
+      mainAxisSize: .min,
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < snapshot.columns.length; i++)
+              Expanded(
+                child: Div(style: buildLabelStyle(context), child: widget.columnLabels.elementAtOrNull(i)),
+              ),
+          ],
+        ),
+        wheels,
+      ],
     );
   }
 }

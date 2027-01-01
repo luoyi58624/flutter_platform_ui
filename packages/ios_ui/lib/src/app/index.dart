@@ -8,6 +8,8 @@ import '../components/basic/button_group/index.dart' show IosButtonGroupState;
 import '../components/basic/icon_button/index.dart' show IosIconButtonState;
 import '../components/form/choice/index.dart' show IosCheckboxState, IosRadioState;
 import '../components/form/form/index.dart' show IosFormItemState, IosFormState;
+import '../components/form/picker/index.dart' show IosPickerState, IosPickerThemeData, IosTimePickerState;
+import '../components/form/picker_field/index.dart' show IosDatePickerState;
 import '../components/form/text_field/index.dart' show IosInputState, IosInputThemeData;
 import '../components/form/slider/index.dart' show IosSliderState;
 import '../components/form/switch/index.dart' show IosSwitchState;
@@ -59,6 +61,15 @@ class IosComponents extends Components {
 
   @override
   IosInputState createInputState() => .new();
+
+  @override
+  IosTimePickerState createTimePickerState() => .new();
+
+  @override
+  IosDatePickerState createDatePickerState() => .new();
+
+  @override
+  IosPickerState<T> createPickerState<T extends Object>() => .new();
 
   @override
   IosSliderState<D> createSliderState<D>() => .new();
@@ -133,6 +144,7 @@ class IosComponents extends Components {
         ),
         Tokens.iconButton: const IconButtonThemeData(size: 44, iconSize: 22, rounded: 22),
         Tokens.input: const IosInputThemeData(),
+        Tokens.picker: const IosPickerThemeData(),
         Tokens.radio: const RadioThemeData(
           size: 23,
           style: .new(minWidth: 44, minHeight: 44, alignment: .center, widthFactor: 1, heightFactor: 1),

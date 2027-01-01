@@ -126,11 +126,15 @@ class _AppointmentState extends State<_Appointment> {
           children: [
             SizedBox(
               width: 196,
-              child: WinDatePicker(
+              child: DatePicker(
                 key: const ValueKey('event-date'),
                 value: date,
-                today: s.localNow,
-                firstWeekday: s.prefs.firstDayMonday ? 1 : 7,
+                style: .new(
+                  vars: {
+                    Tokens.picker: WinPickerThemeData(today: s.localNow, firstWeekday: s.prefs.firstDayMonday ? 1 : 7),
+                  },
+                ),
+
                 onChanged: (v) {
                   if (v != null) setState(() => date = v);
                 },
@@ -152,7 +156,7 @@ class _AppointmentState extends State<_Appointment> {
             children: [
               SizedBox(
                 width: 144,
-                child: WinTimePicker(
+                child: TimePicker(
                   key: const ValueKey('event-time'),
                   showSeconds: false,
                   value: time,

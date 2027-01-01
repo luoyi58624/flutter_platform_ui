@@ -26,7 +26,7 @@ class AndroidScheduleExample extends HookWidget {
       children: [
         const Text('Visit time'),
         // #region usage
-        AndroidDatePicker(
+        DatePicker(
           value: day.value,
           onChanged: (v) {
             if (v != null) day.value = v;
@@ -34,7 +34,7 @@ class AndroidScheduleExample extends HookWidget {
         ),
         // #endregion usage
         // #region time
-        AndroidTimePicker(
+        TimePicker(
           value: time.value,
           min: const .new(hours: 9),
           max: const .new(hours: 18),

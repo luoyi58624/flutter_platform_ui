@@ -30,3 +30,5 @@
 - Input、InputNumber 取代 AndroidInput、AndroidInputNumber、IosTextField、WinInput、WinNumberBox。原有输入框的局部附件使用 themeData 传平台主题，公共 InputThemeData 只负责输入、占位和光标样式。Android 的 filled、compact 移到 AndroidInputThemeData。Android 密码显隐必须显式设置 obscureText，切换实现后也不会变成普通明文输入框。
 - 多行编辑只用 minLine 和 maxLine：固定三行写 Input.textarea(minLine: 3, maxLine: 3)，仅传下限则自动增高。去掉 rows、autosize 和输入框上重复转发的 onTapDown、onDoubleTap、onLongPress；底层 Editable 不变。
 - Select 取代 AndroidSelect 与 WinComboBox。单选、多选都走同一个 SelectState，平台负责默认触发器、候选外观和快捷键。Android 的局部紧凑和错误状态用 Tokens.input，Windows 单选的前导图形用原有 style.iconSize，不再单独传 selectedLeadingWidth。
+- Picker 取代 AndroidPicker、IosMultiPicker，保留独立列和级联两种数据源。标题统一传 columnLabels，滚轮的局部主题用 Tokens.picker，不再重复传 Picker.themeData。iOS 仍使用停稳提交的滚轮；多列选中带由 IosPickerThemeData.selectionOverlay 控制。
+- DatePicker、TimePicker 统一确认式字段；保留内嵌的 IosDatePicker、IosTimePicker 及倒计时滚轮。iOS 面板使用 IosPickerThemeData，Windows 的 today、firstWeekday 使用 WinPickerThemeData。原 minuteInterval、secondInterval 改用现有 minuteStep、secondStep。确认、取消文字由实例优先，未传时使用各端默认值。

@@ -18,7 +18,7 @@ class _DatePickerExampleState extends State<DatePickerExample> {
       crossAxisAlignment: .start,
       spacing: 12,
       children: [
-        AndroidDatePicker(
+        DatePicker(
           value: _day,
           min: DateTime(2026, 12, 24),
           max: DateTime(2027, 1, 10),

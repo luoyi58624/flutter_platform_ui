@@ -122,8 +122,15 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            IosDatePickerField(calendar: true, modelValue: date),
-            IosTimePickerField(modelValue: time, use24hFormat: false, minuteInterval: 15),
+            DatePicker(
+              style: .new(vars: {Tokens.picker: IosPickerThemeData(calendar: true)}),
+              modelValue: date,
+            ),
+            TimePicker(
+              modelValue: time,
+              style: .new(vars: {Tokens.picker: IosPickerThemeData(use24hFormat: false)}),
+              minuteStep: 15,
+            ),
           ],
         ),
       ),

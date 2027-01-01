@@ -27,6 +27,7 @@ import '../components/basic/button/index.dart' show AndroidButtonState;
 import '../components/basic/button_group/index.dart' show AndroidButtonGroupState;
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState, AndroidIconButtonThemeData;
 import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
+import '../components/form/date_picker/index.dart' show AndroidDatePickerState;
 import '../components/form/form_item/index.dart' show AndroidFormItemState;
 import '../components/form/radio/index.dart' show AndroidRadioState;
 import '../components/form/input/index.dart' show AndroidInputState, AndroidInputThemeData;
@@ -36,6 +37,8 @@ import '../components/form/slider/index.dart' show AndroidSliderState;
 import '../components/form/switch/index.dart' show AndroidSwitchState;
 import '../commons/color.dart';
 import '../commons/shadow.dart';
+import '../components/form/time_picker/index.dart' show AndroidTimePickerState;
+import '../components/mobile/picker/index.dart' show AndroidPickerState;
 import '../components/basic/icon/index.dart';
 import '../selection/menus.dart';
 
@@ -106,6 +109,15 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidTimePickerState createTimePickerState() => .new();
+
+  @override
+  AndroidDatePickerState createDatePickerState() => .new();
+
+  @override
+  AndroidPickerState<T> createPickerState<T extends Object>() => .new();
 
   @override
   AndroidInputNumberState createInputNumberState() => .new();

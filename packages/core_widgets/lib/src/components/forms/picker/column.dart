@@ -1,27 +1,21 @@
 part of 'picker.dart';
 
 /// 一个独立焦点和滚动视口的选择列。
-class _PickerColumn<T extends Object> extends StatefulWidget {
-  const _PickerColumn({
-    required this.picker,
-    required this.column,
-    required this.options,
-    required this.path,
-    required this.enabled,
-    required this.focusNode,
-    required this.extent,
-    required this.choose,
-    required this.onKey,
-  });
-  final Picker<T> picker;
-  final int column;
-  final List<PickerOption<T>> options;
-  final List<T> path;
-  T? get selected => column < path.length ? path[column] : null;
+class const _PickerColumn<T extends Object>({
+  required final PickerState<T> owner,
+  required final int column,
+  required final List<PickerOption<T>> options,
+  required final List<T> path,
+  required final int visibleItemCount,
+  required final bool enabled,
+  required final FocusNode focusNode,
+  required final double extent,
+}) extends StatefulWidget {
+  T? get selected => path.elementAtOrNull(column);
 
   /// 同值选项可出现在不同分支。不能让旧的回调选中新路径中的同名项。
   bool sameBranch(List<T> previous) {
-    if (picker.options == null || identical(previous, path)) return true;
+    if (owner.widget.options == null || identical(previous, path)) return true;
     if (previous.length < column) return false;
     for (var i = 0; i < column; i++) {
       if (previous[i] != path[i]) return false;
@@ -29,11 +23,6 @@ class _PickerColumn<T extends Object> extends StatefulWidget {
     return true;
   }
 
-  final bool enabled;
-  final FocusNode focusNode;
-  final double extent;
-  final ValueChanged<T> choose;
-  final ValueChanged<KeyEventDetails> onKey;
   @override
   State<_PickerColumn<T>> createState() => _PickerColumnState<T>();
 }
@@ -42,10 +31,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
   int _findIndex() => widget.options.indexWhere((o) => o.value == widget.selected && !o.disabled);
   late int _index = _findIndex();
   double get _offset =>
-      math.max(
-        0,
-        math.min(_index - widget.picker.visibleItemCount ~/ 2, widget.options.length - widget.picker.visibleItemCount),
-      ) *
+      math.max(0, math.min(_index - widget.visibleItemCount ~/ 2, widget.options.length - widget.visibleItemCount)) *
       widget.extent;
   final _scroll = GlobalKey<ScrollState>();
   bool _refreshQueued = false;
@@ -76,20 +62,15 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
     if (previous != _index ||
         oldWidget.selected != widget.selected ||
         oldWidget.extent != widget.extent ||
-        oldWidget.picker.visibleItemCount != widget.picker.visibleItemCount ||
+        oldWidget.visibleItemCount != widget.visibleItemCount ||
         !widget.sameBranch(oldWidget.path)) {
       _refresh();
     }
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
   /// 虚拟行只消费当前列的快照。点击前复核最新候选，避免级联切换后提交旧行。
   Widget _buildOption(BuildContext context, int index, bool focusVisible) {
-    final picker = widget.picker;
+    final picker = widget.owner;
     final option = widget.options[index];
     final path = widget.path;
     final selected = option.value == widget.selected;
@@ -113,7 +94,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
         return;
       }
       FocusUtil.requestFocus(widget.focusNode, reason: reason);
-      widget.choose(option.value);
+      picker.choose(widget.column, option.value);
     }
 
     final style = picker.buildOptionStyle(context, state);
@@ -149,19 +130,19 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final picker = widget.picker;
+    final picker = widget.owner.widget;
     return Column(
       mainAxisSize: .min,
       children: [
         if (widget.column < picker.columnLabels.length)
-          Div(style: picker.buildLabelStyle(context), child: picker.columnLabels[widget.column]),
+          Div(style: widget.owner.buildLabelStyle(context), child: picker.columnLabels[widget.column]),
         Div(
           focusNode: widget.focusNode,
           autofocus: picker.autofocus && widget.column == 0,
           disabled: picker.disabled || widget.selected == null,
           event: Event(
-            onKeyDown: widget.onKey,
-            onKeyRepeat: widget.onKey,
+            onKeyDown: _key,
+            onKeyRepeat: _key,
             onFocus: (event) {
               if (event.focusReason != .pointer) _refresh();
             },
@@ -174,10 +155,12 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
     );
   }
 
+  void _key(KeyEventDetails event) => widget.owner._key(event, widget.column);
+
   Widget _buildOptions(BuildContext context) {
     final visible = Div.of(context).hasFocusVisible;
     return SizedBox(
-      height: widget.extent * widget.picker.visibleItemCount,
+      height: widget.extent * widget.visibleItemCount,
       child: ExcludeFocus(
         child: Scroll(
           primary: false,

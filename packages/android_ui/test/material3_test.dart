@@ -277,8 +277,8 @@ void main() {
     tester.view.physicalSize = const .new(412, 820);
     addTearDown(tester.view.reset);
     final changes = <DateTime?>[];
-    await tester.pumpWidget(scene(AndroidDatePicker(value: DateTime(2026, 3, 12), onChanged: changes.add)));
-    await tester.tap(find.byType(AndroidDatePicker));
+    await tester.pumpWidget(scene(DatePicker(value: DateTime(2026, 3, 12), onChanged: changes.add)));
+    await tester.tap(find.byType(DatePicker));
     await tester.pumpAndSettle();
     final dialog = tester.widget<base.Dialog>(find.byType(base.Dialog));
     expect(dialog.style!.bgColor, const Color(0xffece6f0));
@@ -303,12 +303,12 @@ void main() {
     final changes = <Duration?>[];
     await tester.pumpWidget(
       scene(
-        AndroidTimePicker(value: const .new(hours: 10, minutes: 35), showSeconds: true, onChanged: changes.add),
+        TimePicker(value: const .new(hours: 10, minutes: 35), showSeconds: true, onChanged: changes.add),
         brightness: .dark,
         direction: .rtl,
       ),
     );
-    await tester.tap(find.byType(AndroidTimePicker));
+    await tester.tap(find.byType(TimePicker));
     await tester.pumpAndSettle();
     Finder part(int index) => find.byKey(ValueKey('time-part-$index'));
     Color? fill(int index) => tester.widget<Div>(part(index)).style!.bgColor;

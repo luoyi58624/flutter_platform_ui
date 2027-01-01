@@ -15,15 +15,14 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final key = GlobalKey<TimePickerState>();
     Widget scene({bool disabled = false, bool readOnly = false, bool empty = false}) => AndroidTestHost.build(
-      AndroidTimePicker(
+      TimePicker(
         key: key,
         value: Duration(hours: 9, minutes: 30),
         min: empty ? Duration(hours: 9, seconds: 1) : null,
         max: empty ? Duration(hours: 9, seconds: 2) : null,
         disabled: disabled,
         readOnly: readOnly,
-        error: true,
-        themeData: AndroidInputThemeData(filled: true),
+        style: .new(vars: {Tokens.input: AndroidInputThemeData(error: true, filled: true)}),
       ),
       brightness: .dark,
       direction: .rtl,

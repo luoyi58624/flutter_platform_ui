@@ -41,7 +41,7 @@ class _PickerExampleState extends State<PickerExample> {
       crossAxisAlignment: .stretch,
       spacing: 8,
       children: [
-        AndroidPicker<String>(
+        Picker<String>(
           columnLabels: ['省份', '目的地'],
           options: _options,
           onChanged: (values) => setState(() => _path = values.join(' / ')),

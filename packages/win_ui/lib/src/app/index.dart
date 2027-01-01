@@ -8,6 +8,7 @@ import '../components/basic/button/index.dart' show WinButtonState;
 import '../components/basic/button_group/index.dart' show WinButtonGroupState;
 import '../components/basic/icon_button/index.dart' show WinIconButtonState;
 import '../components/form/combo_box/index.dart' show WinSelectState;
+import '../components/form/date_time_picker/index.dart' show WinDatePickerState, WinTimePickerState, WinPickerThemeData;
 import '../components/form/input/index.dart' show WinInputState, WinInputThemeData;
 import '../components/form/number_box/index.dart' show WinInputNumberState;
 import '../components/form/slider/index.dart' show WinSliderState;
@@ -116,6 +117,12 @@ class WinComponents extends Components {
 
   @override
   WinInputState createInputState() => .new();
+
+  @override
+  WinTimePickerState createTimePickerState() => .new();
+
+  @override
+  WinDatePickerState createDatePickerState() => .new();
 
   @override
   WinInputNumberState createInputNumberState() => .new();
@@ -250,6 +257,7 @@ class WinComponents extends Components {
       Tokens.button: _button,
       Tokens.iconButton: _iconButton,
       Tokens.input: const WinInputThemeData(),
+      Tokens.picker: const WinPickerThemeData(),
       Tokens.radio: _radio,
     },
     onDark: .new(

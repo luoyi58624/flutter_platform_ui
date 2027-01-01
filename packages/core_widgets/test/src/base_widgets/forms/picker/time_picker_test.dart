@@ -66,23 +66,25 @@ void main() {
     final form = GlobalKey<FormState>();
     final data = <String, dynamic>{'time': null};
     final changes = <Duration?>[];
-    Widget host({bool empty = false}) => ElTestApp(
-      home: Center(
-        child: SizedBox(
-          width: 320,
-          child: Form(
-            key: form,
-            model: data,
-            child: FormItem(
-              prop: 'time',
-              child: TimePicker(
-                key: key,
-                min: Duration(hours: 9, minutes: 10, seconds: 5),
-                max: empty ? Duration(hours: 9, minutes: 10, seconds: 6) : Duration(hours: 10, minutes: 30),
-                minuteStep: 10,
-                secondStep: 5,
-                showSeconds: !empty,
-                onChanged: changes.add,
+    Widget host({bool empty = false}) => App(
+      child: ElTestApp(
+        home: Center(
+          child: SizedBox(
+            width: 320,
+            child: Form(
+              key: form,
+              model: data,
+              child: FormItem(
+                prop: 'time',
+                child: TimePicker(
+                  key: key,
+                  min: Duration(hours: 9, minutes: 10, seconds: 5),
+                  max: empty ? Duration(hours: 9, minutes: 10, seconds: 6) : Duration(hours: 10, minutes: 30),
+                  minuteStep: 10,
+                  secondStep: 5,
+                  showSeconds: !empty,
+                  onChanged: changes.add,
+                ),
               ),
             ),
           ),

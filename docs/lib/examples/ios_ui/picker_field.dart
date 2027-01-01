@@ -45,19 +45,25 @@ class _Route extends HookWidget {
             ),
             FormItem(
               label: 'Departure',
-              child: IosTimePickerField(
+              child: TimePicker(
                 value: const .new(hours: 9, minutes: 15),
                 cancelText: 'Cancel',
                 confirmText: 'Done',
-                minuteInterval: 15,
-                labels: const .new(hour: 'Hour', minute: 'Minute'),
+                minuteStep: 15,
+                style: .new(
+                  vars: {
+                    Tokens.picker: IosPickerThemeData(
+                      labels: const .new(hour: 'Hour', minute: 'Minute'),
+                    ),
+                  },
+                ),
               ),
             ),
           ],
         ),
-        IosMultiPicker<String>(
+        Picker<String>(
           modelValue: stops,
-          semanticLabels: const ['Country', 'City'],
+          columnLabels: const ['Country', 'City'],
           visibleItemCount: 3,
           options: const [
             .new(

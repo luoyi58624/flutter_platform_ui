@@ -19,7 +19,7 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDatePicker(key: key, modelValue: model),
+        DatePicker(key: key, modelValue: model),
         brightness: .dark,
         direction: .rtl,
       ),

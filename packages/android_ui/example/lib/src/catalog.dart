@@ -110,9 +110,9 @@ class Exhibit {
     Exhibit('表单', 'slider', '滑块', 'Slider', Icons.tune, SliderExample()),
     Exhibit('表单', 'form', '表单', 'Form', Icons.assignment, FormExample()),
     Exhibit('表单', 'form_item', '表单项', 'FormItem', Icons.edit_note, FormItemExample()),
-    Exhibit('表单', 'picker', '滚轮选择', 'AndroidPicker', Icons.view_carousel, PickerExample()),
-    Exhibit('表单', 'date_picker', '日期选择', 'AndroidDatePicker', Icons.event, DatePickerExample()),
-    Exhibit('表单', 'time_picker', '时间选择', 'AndroidTimePicker', Icons.access_time, TimePickerExample()),
+    Exhibit('表单', 'picker', '滚轮选择', 'Picker', Icons.view_carousel, PickerExample()),
+    Exhibit('表单', 'date_picker', '日期选择', 'DatePicker', Icons.event, DatePickerExample()),
+    Exhibit('表单', 'time_picker', '时间选择', 'TimePicker', Icons.access_time, TimePickerExample()),
     Exhibit('数据展示', 'card', '卡片', 'AndroidCard', Icons.crop_landscape, CardExample()),
     Exhibit(
       '数据展示',

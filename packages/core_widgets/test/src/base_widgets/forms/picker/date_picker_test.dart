@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/el_test_app.dart';
 
 void main() {
-  Widget host(Widget child) => ElTestApp(
-    home: Center(child: SizedBox(width: 320, child: child)),
+  Widget host(Widget child) => App(
+    child: ElTestApp(
+      home: Center(child: SizedBox(width: 320, child: child)),
+    ),
   );
   Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
 

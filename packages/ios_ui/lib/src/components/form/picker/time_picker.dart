@@ -20,6 +20,36 @@ class IosTimePickerLabels {
   final String period, am, pm;
 }
 
+/// 确认式时间字段的滚轮直接读取基础步长和草稿，不创建另一个模型。
+class IosTimePickerState extends TimePickerState with IosPickerSheet<Duration> {
+  @override
+  Object get pickerConfiguration => (super.pickerConfiguration, themeData.use24hFormat);
+
+  @override
+  String get displayText {
+    if (value == null) return widget.placeholder ?? '选择时间';
+    final theme = themeData;
+    if (theme.use24hFormat != false) return super.displayText;
+    final hour = (resolved ?? value!).inHours;
+    final labels = theme.labels ?? const IosTimePickerLabels();
+    return '${hour % 12 == 0 ? 12 : hour % 12}${super.displayText.substring(2)} ${hour < 12 ? labels.am : labels.pm}';
+  }
+
+  @override
+  Widget buildPanel(BuildContext context, PickerSession<Duration> session) {
+    final theme = themeData;
+    final clock = _Clock(
+      source: () => (picker: widget, time: session.value),
+      onChanged: session.select,
+      disabled: false,
+      autofocus: false,
+      use24hFormat: theme.use24hFormat ?? true,
+      labels: theme.labels ?? const .new(),
+    );
+    return _WheelGroup(columns: clock.columns, itemExtent: 36, visibleItemCount: 5, itemStyle: theme.itemStyle);
+  }
+}
+
 /// 一天之内的时间，使用距零点的 Duration 表达。支持时段、秒列和有效范围。
 class IosTimePicker extends ModelValue<Duration> {
   /// 未提供初值时从第一个合法刻度开始，分钟与秒间隔需整除 60。

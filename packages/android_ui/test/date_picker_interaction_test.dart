@@ -34,7 +34,7 @@ void main() {
     final key = GlobalKey<DatePickerState>();
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDatePicker(
+        DatePicker(
           key: key,
           value: DateTime(2024, 2, 29),
           min: limited ? DateTime(2024, 2, 28, 15) : DateTime(2024),
@@ -120,7 +120,7 @@ void main() {
     final changes = <DateTime?>[];
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDatePicker(
+        DatePicker(
           value: DateTime(2024, 2, 29),
           min: DateTime(2024, 2, 28),
           max: DateTime(2024, 3, 1),
@@ -130,7 +130,7 @@ void main() {
         brightness: .dark,
       ),
     );
-    await tester.tap(find.byType(AndroidDatePicker));
+    await tester.tap(find.byType(DatePicker));
     await tester.pumpAndSettle();
     rotate(tester);
     await tester.pumpAndSettle();
@@ -190,7 +190,7 @@ void main() {
       final changes = <DateTime?>[];
       await tester.pumpWidget(
         AndroidTestHost.build(
-          AndroidDatePicker(
+          DatePicker(
             key: key,
             value: .new(2024, 1, 31),
             min: .new(2024),
@@ -229,9 +229,7 @@ void main() {
   testWidgets('键盘跨过年份网格视口后可激活年份，Home / End 限制在目标月，Esc 不提交', (tester) async {
     final key = GlobalKey<DatePickerState>();
     await tester.pumpWidget(
-      AndroidTestHost.build(
-        AndroidDatePicker(key: key, value: .new(2024, 2, 29), min: .new(1995), max: .new(2050, 2, 26)),
-      ),
+      AndroidTestHost.build(DatePicker(key: key, value: .new(2024, 2, 29), min: .new(1995), max: .new(2050, 2, 26))),
     );
     key.currentState!.open();
     await tester.pumpAndSettle();

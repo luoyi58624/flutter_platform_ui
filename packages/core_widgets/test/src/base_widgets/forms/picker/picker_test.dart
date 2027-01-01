@@ -11,6 +11,11 @@ class _FocusPicker extends Picker<int> {
   const _FocusPicker({required super.options});
 
   @override
+  PickerState<int> createState() => _FocusPickerState();
+}
+
+class _FocusPickerState extends PickerState<int> {
+  @override
   Widget decorateOption(BuildContext context, PickerOptionState<int> option, Div row) =>
       option.focused ? KeyedSubtree(key: ValueKey('lit-${option.column}'), child: row) : row;
 }
@@ -47,9 +52,13 @@ void main() {
     final custom = Picker(
       options: options,
       columnLabels: const ['分类'],
-      themeData: const .new(
-        labelStyle: .new(fontSize: 18),
-        itemStyle: .new(padding: .all(6)),
+      style: const .new(
+        vars: {
+          Tokens.picker: PickerThemeData(
+            labelStyle: .new(fontSize: 18),
+            itemStyle: .new(padding: .all(6)),
+          ),
+        },
       ),
       labelStyle: const .new(fontWeight: .w600),
       itemStyle: const .new(fontSize: 15),

@@ -25,10 +25,10 @@ void main() {
     var commits = 0;
     await t.pumpWidget(
       WinStage.build(
-        WinDatePicker(
+        DatePicker(
           modelValue: value,
           onChanged: (_) => commits++,
-          today: DateTime(2024, 1, 24),
+          style: .new(vars: {Tokens.picker: WinPickerThemeData(today: DateTime(2024, 1, 24))}),
           min: DateTime(2023, 12, 15),
           max: DateTime(2024, 3, 1),
         ),
@@ -36,7 +36,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    final field = find.byType(WinDatePicker);
+    final field = find.byType(DatePicker);
     expect(t.getSize(field).height, 32);
     await click(t, field);
     await press(t, .pageUp);
@@ -63,9 +63,17 @@ void main() {
   testWidgets('逐层选择年、月不写回，外部模型更新令旧日期会话失效', (t) async {
     final value = ValueNotifier<DateTime?>(null);
     addTearDown(value.dispose);
-    await t.pumpWidget(WinStage.build(WinDatePicker(modelValue: value, today: DateTime(2026, 12, 23)), dark: true));
+    await t.pumpWidget(
+      WinStage.build(
+        DatePicker(
+          modelValue: value,
+          style: .new(vars: {Tokens.picker: WinPickerThemeData(today: DateTime(2026, 12, 23))}),
+        ),
+        dark: true,
+      ),
+    );
     await t.pumpAndSettle();
-    await click(t, find.byType(WinDatePicker));
+    await click(t, find.byType(DatePicker));
     await click(t, day('calendar-period'));
     await click(t, day('calendar-period'));
     await click(t, day('2024'));
@@ -85,7 +93,7 @@ void main() {
     addTearDown(value.dispose);
     await t.pumpWidget(
       WinStage.build(
-        WinTimePicker(
+        TimePicker(
           modelValue: value,
           min: const Duration(hours: 9, minutes: 30),
           max: const Duration(hours: 11, minutes: 12, seconds: 30),
@@ -97,7 +105,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    final field = find.byType(WinTimePicker);
+    final field = find.byType(TimePicker);
     await click(t, field);
     await press(t, .arrowDown);
     await press(t, .arrowRight);
@@ -124,8 +132,8 @@ void main() {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                WinTimePicker(min: const Duration(minutes: 12), max: const Duration(minutes: 14), minuteStep: step),
-                WinDatePicker(readOnly: true),
+                TimePicker(min: const Duration(minutes: 12), max: const Duration(minutes: 14), minuteStep: step),
+                DatePicker(readOnly: true),
               ],
             );
           },
@@ -135,13 +143,13 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await click(t, find.byType(WinTimePicker));
+    await click(t, find.byType(TimePicker));
     expect(find.byType(WinDialog), findsOne);
     update(() => step = 5);
     await t.pumpAndSettle();
     expect(find.byType(WinDialog), findsNothing);
-    await click(t, find.byType(WinTimePicker));
-    await click(t, find.byType(WinDatePicker));
+    await click(t, find.byType(TimePicker));
+    await click(t, find.byType(DatePicker));
     expect(find.byType(WinDialog), findsNothing);
   });
 }

@@ -1,5 +1,14 @@
 import 'package:core_widgets/base_widgets.dart'
-    show Button, DatePicker, PickerField, PickerFieldState, PickerOption, PickerSession, TimePicker, TokenExt;
+    show
+        Button,
+        DatePickerState,
+        PickerField,
+        PickerFieldState,
+        PickerOption,
+        PickerSession,
+        PickerThemeData,
+        Tokens,
+        TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
@@ -11,7 +20,7 @@ import '../color_picker/index.dart';
 import '../picker/index.dart';
 
 /// 确认式单选字段。只有点完成才把滚轮草稿写入模型；取消、下拉和外部改值不提交。
-class IosPickerField<T extends Object> extends PickerField<T> with _SheetField<T> {
+class IosPickerField<T extends Object> extends PickerField<T> {
   /// 候选全部禁用或为空时字段不可打开。已绑定的无效值仅回退显示，不触发写入。
   const IosPickerField({
     super.key,
@@ -43,66 +52,42 @@ class IosPickerField<T extends Object> extends PickerField<T> with _SheetField<T
   Object get pickerConfiguration => items;
 
   @override
-  String format(T value) => items.where((item) => item.value == value).firstOrNull?.text ?? placeholder;
+  String format(T value) => items.where((item) => item.value == value).firstOrNull?.text ?? placeholder ?? '';
 
   @override
-  Widget buildPanel(BuildContext context, PickerSession<T> session) =>
-      IosPicker<T>(items: items, value: session.value, onChanged: session.select, semanticLabel: semanticLabel);
-
-  @override
-  PickerFieldState<T> createState() => PickerFieldState<T>();
+  PickerFieldState<T> createState() => _IosPickerFieldState<T>();
 }
 
-/// 可使用日期滚轮或内嵌月历的确认式日期字段。
-class IosDatePickerField extends DatePicker with _SheetField<DateTime> {
-  /// 选择结果为本地零点。外部日期范围变化会使正在编辑的旧草稿失效。
-  IosDatePickerField({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.min,
-    super.max,
-    super.disabled,
-    super.readOnly,
-    super.autofocus,
-    super.focusNode,
-    super.placeholder = '选择日期',
-    super.semanticLabel,
-    super.confirmText = '完成',
-    super.cancelText = '取消',
-    super.style,
-    this.calendar = false,
-    this.weekStart = 0,
-    this.formatDate,
-  }) : assert(weekStart >= 0 && weekStart <= 6);
+class _IosPickerFieldState<T extends Object> extends PickerFieldState<T> with IosPickerSheet<T> {
+  @override
+  Widget buildPanel(BuildContext context, PickerSession<T> session) => IosPicker<T>(
+    items: (widget as IosPickerField<T>).items,
+    value: session.value,
+    onChanged: session.select,
+    semanticLabel: widget.semanticLabel,
+  );
+}
 
-  /// 以月历替代年月日滚轮，打开时直接展开全高。
-  final bool calendar;
-
-  /// 月历的起始星期，0 表示周日。
-  final int weekStart;
-
-  /// 自定义字段文本，默认按 YYYY-MM-DD 显示。
-  final String Function(DateTime value)? formatDate;
+/// 同一日期字段可在 iOS 主题中选择月历或滚轮。
+class IosDatePickerState extends DatePickerState with IosPickerSheet<DateTime> {
+  @override
+  String get displayText =>
+      value == null ? widget.placeholder ?? '选择日期' : themeData.formatDate?.call(resolved!) ?? super.displayText;
 
   @override
-  String format(DateTime value) => formatDate?.call(value) ?? super.format(value);
+  Object get pickerConfiguration => (super.pickerConfiguration, openLarge, themeData.weekStart);
 
   @override
-  Object get pickerConfiguration => (super.pickerConfiguration, calendar, weekStart);
-
-  @override
-  bool get _openLarge => calendar;
+  bool get openLarge => themeData.calendar == true;
 
   @override
   Widget buildPanel(BuildContext context, PickerSession<DateTime> session) {
-    final (:first, :last) = bounds(session.initial);
-    if (calendar) {
+    final (:first, :last) = widget.bounds(session.initial);
+    if (openLarge) {
       return IosCalendar(
         minimumDate: first,
         maximumDate: last,
-        weekStart: weekStart,
+        weekStart: themeData.weekStart ?? 0,
         value: session.value,
         onChanged: session.select,
       );
@@ -111,64 +96,8 @@ class IosDatePickerField extends DatePicker with _SheetField<DateTime> {
   }
 }
 
-/// 当天时间的确认式字段。合法刻度由基础时间解析器和滚轮共用。
-class IosTimePickerField extends TimePicker with _SheetField<Duration> {
-  /// 以距零点的 Duration 表示。若范围内没有合法刻度，字段会自动禁用。
-  IosTimePickerField({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.min,
-    super.max,
-    super.showSeconds,
-    super.disabled,
-    super.readOnly,
-    super.autofocus,
-    super.focusNode,
-    super.placeholder = '选择时间',
-    super.semanticLabel,
-    super.confirmText = '完成',
-    super.cancelText = '取消',
-    super.style,
-    int minuteInterval = 1,
-    int secondInterval = 1,
-    this.use24hFormat = true,
-    this.labels = const .new(),
-  }) : super(minuteStep: minuteInterval, secondStep: secondInterval) {
-    if (60 % minuteInterval != 0 || 60 % secondInterval != 0) throw ArgumentError('时间步长须整除 60。');
-  }
-
-  /// 是否使用 24 小时制和列名称。
-  final bool use24hFormat;
-  final IosTimePickerLabels labels;
-
-  @override
-  String format(Duration value) {
-    if (use24hFormat) return super.format(value);
-    final hour = value.inHours % 12;
-    return '${hour == 0 ? 12 : hour}${super.format(value).substring(2)} ${value.inHours < 12 ? labels.am : labels.pm}';
-  }
-
-  @override
-  Object get pickerConfiguration => (super.pickerConfiguration, use24hFormat);
-
-  @override
-  Widget buildPanel(BuildContext context, PickerSession<Duration> session) => IosTimePicker(
-    minimumTime: min,
-    maximumTime: max,
-    minuteInterval: minuteStep,
-    secondInterval: secondStep,
-    showSeconds: showSeconds,
-    use24hFormat: use24hFormat,
-    labels: labels,
-    value: session.value,
-    onChanged: session.select,
-  );
-}
-
 /// 颜色选择按钮。点击打开带临时草稿的 Sheet，只有点确认才更新模型或表单。
-class IosColorWell extends PickerField<Color> with _SheetField<Color> {
+class IosColorWell extends PickerField<Color> {
   /// [value] 与 [modelValue] 二选一。未选颜色时使用 [defaultColor] 预览。
   const IosColorWell({
     super.key,
@@ -219,10 +148,18 @@ class IosColorWell extends PickerField<Color> with _SheetField<Color> {
   String format(Color value) => '#${IosColorPicker.hex(value)}${value.a < 1 ? ' ${(value.a * 100).round()}%' : ''}';
 
   @override
-  bool get _openLarge => true;
+  PickerFieldState<Color> createState() => _ColorWellState();
+}
+
+class _ColorWellState extends PickerFieldState<Color> with IosPickerSheet<Color> {
+  @override
+  IosColorWell get widget => super.widget as IosColorWell;
 
   @override
-  Widget buildTrigger(BuildContext context, PickerFieldState<Color> state) => state.buildTrigger(
+  bool get openLarge => true;
+
+  @override
+  Widget build(BuildContext context) => buildTrigger(
     context,
     style: Style(
       alignment: .center,
@@ -231,12 +168,12 @@ class IosColorWell extends PickerField<Color> with _SheetField<Color> {
       minWidth: 44,
       minHeight: 44,
       borderRadius: .circular(999),
-      cursor: state.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
       onTap: const .new(opacity: .68),
       onDisabled: const .new(opacity: .4),
       onFocusVisible: .new(outline: .new(outlineColor: Div.of(context).primary, outlineWidth: 2)),
-    ).merge(style),
-    child: ColorSample(color: resolve(state.value), diameter: diameter, ring: true),
+    ).merge(widget.style),
+    child: ColorSample(color: widget.resolve(value), diameter: widget.diameter, ring: true),
   );
 
   @override
@@ -248,27 +185,32 @@ class IosColorWell extends PickerField<Color> with _SheetField<Color> {
         child: IosColorPicker(
           value: session.value,
           onChanged: session.select,
-          supportsOpacity: supportsOpacity,
-          initialMode: initialMode,
-          labels: labels,
+          supportsOpacity: widget.supportsOpacity,
+          initialMode: widget.initialMode,
+          labels: widget.labels,
         ),
       ),
     ),
   );
-
-  @override
-  PickerFieldState<Color> createState() => .new();
 }
 
 /// 确认式字段复用基础层的会话失效、焦点和输入法交接；不额外缓存一份业务值。
-mixin _SheetField<T extends Object> on PickerField<T> {
-  bool get _openLarge => false;
+mixin IosPickerSheet<T extends Object> on PickerFieldState<T> {
+  /// 日历与调色器需要完整的打开高度。
+  bool get openLarge => false;
+
+  /// 业务仅提供通用标题或选项外观时，不丢失平台面板设置。
+  late IosPickerThemeData themeData;
 
   @override
-  Widget buildTrigger(BuildContext context, PickerFieldState<T> state) {
+  Widget build(BuildContext context) {
+    // Sheet 可以在字段退场后重建，不能在面板里重新查找字段的祖先。
+    themeData = const IosPickerThemeData()
+        .merge(StyleContext(context).getVar<PickerThemeData>(Tokens.picker))
+        .merge(widget.style?.vars?[Tokens.picker] as PickerThemeData?);
     final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    return state.buildTrigger(
+    return buildTrigger(
       context,
       style: Style(
         minHeight: 42,
@@ -276,25 +218,27 @@ mixin _SheetField<T extends Object> on PickerField<T> {
         borderRadius: .circular(skin.fieldRadius),
         bgColor: vars.textColor.withValues(alpha: .065),
         fontSize: 17,
-        color: state.value == null ? vars.textColor.withValues(alpha: .6) : vars.primary,
+        color: value == null ? vars.textColor.withValues(alpha: .6) : vars.primary,
         maxLines: 1,
         textOverflow: .ellipsis,
         alignment: .center,
         userSelect: .none,
-        cursor: state.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
         onDisabled: const .new(opacity: .4),
         onTap: const .new(opacity: .62),
         onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2)),
-      ).merge(style),
+      ).merge(widget.style),
     );
   }
 
   @override
   Future<bool> showPicker(BuildContext context, PickerSession<T> session) async {
+    final cancelText = widget.cancelText ?? '取消';
+    final confirmText = widget.confirmText ?? '完成';
     final accepted = await IosSheet.show<bool>(
       context,
       detents: const {.medium, .large},
-      initialDetent: _openLarge ? .large : .medium,
+      initialDetent: openLarge ? .large : .medium,
       barrierLabel: cancelText,
       builder: (context) => Column(
         children: [
@@ -318,7 +262,7 @@ mixin _SheetField<T extends Object> on PickerField<T> {
               child: session.build((context, _) {
                 final content = buildPanel(context, session);
                 // 月历保留完整网格；滚轮由实际可用高度决定中心线，不能先按五行布局再裁掉下半部。
-                return _openLarge ? Scroll(primary: false, children: [content]) : Center(child: content);
+                return openLarge ? Scroll(primary: false, children: [content]) : Center(child: content);
               }),
             ),
           ),

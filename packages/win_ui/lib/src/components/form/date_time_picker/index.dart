@@ -1,6 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' as base;
-import 'package:core_widgets/base_widgets.dart' show Button, Components;
-import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/base_widgets.dart' show Button, Components, PickerThemeData, Tokens;
+import 'package:core_widgets/cores.dart' show Div, Text, StyleContext;
 import 'package:core_widgets/style.dart' as core show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -11,53 +11,41 @@ import '../input_frame/index.dart';
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
 
+part 'theme.dart';
+
 /// 带月历的日期输入。日期上下界都含端点；翻月、年、选择日期只改变草稿。
 /// 确认后才通过 [onChanged] 提交，Esc、取消、外部改值或更改边界均丢弃草稿。
-class WinDatePicker extends base.DatePicker with _WindowsPicker<DateTime> {
-  WinDatePicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.min,
-    super.max,
-    super.disabled,
-    super.readOnly,
-    super.focusNode,
-    super.autofocus,
-    super.placeholder = '选择日期',
-    super.semanticLabel,
-    super.confirmText = '确定',
-    super.cancelText = '取消',
-    super.style,
-    this.today,
-    this.firstWeekday = DateTime.monday,
-  }) : assert(firstWeekday >= 1 && firstWeekday <= 7);
-
-  /// 用于“今天”的标记以及空值打开时的初选位置。默认取本地时钟。
-  final DateTime? today;
-  final int firstWeekday;
+class WinDatePickerState extends base.DatePickerState with _WindowsPicker<DateTime> {
+  late WinPickerThemeData _theme;
+  @override
+  Widget build(BuildContext context) {
+    _theme = const WinPickerThemeData()
+        .merge(StyleContext(context).getVar<PickerThemeData>(Tokens.picker))
+        .merge(widget.style?.vars?[Tokens.picker] as PickerThemeData?);
+    return super.build(context);
+  }
 
   @override
   WinSymbol get _icon => .calendar;
   @override
   String get _title => '选择日期';
   @override
-  DateTime resolve(DateTime? requested) => super.resolve(requested ?? today);
+  DateTime get resolved => widget.resolve(value ?? _theme.today);
   @override
-  String format(DateTime value) => super.format(value).replaceAll('-', '/');
+  String get displayText => value == null ? super.displayText : widget.format(resolved).replaceAll('-', '/');
 
   @override
   Widget buildPanel(BuildContext context, base.PickerSession<DateTime> session) {
-    final range = bounds(session.initial);
+    final range = widget.bounds(session.initial);
+    final theme = _theme;
     return WinCalendar(
       autofocus: true,
       min: range.first,
       max: range.last,
-      today: today,
+      today: theme.today,
       value: session.value,
       onChanged: session.select,
-      firstWeekday: firstWeekday,
+      firstWeekday: theme.firstWeekday ?? DateTime.monday,
       rowHeight: MediaQuery.sizeOf(context).height < 485 ? 30 : 38,
     );
   }
@@ -65,29 +53,7 @@ class WinDatePicker extends base.DatePicker with _WindowsPicker<DateTime> {
 
 /// 当日时间选择框。使用 Duration 表示从当日零点开始的时间，避免混入时区。
 /// 步长、合法组合与空范围来自基础字段，预览和最终提交使用同一套边界解析。
-class WinTimePicker extends base.TimePicker with _WindowsPicker<Duration> {
-  WinTimePicker({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.min,
-    super.max,
-    super.hourStep,
-    super.minuteStep,
-    super.secondStep,
-    super.showSeconds,
-    super.disabled,
-    super.readOnly,
-    super.focusNode,
-    super.autofocus,
-    super.placeholder = '选择时间',
-    super.semanticLabel,
-    super.confirmText = '确定',
-    super.cancelText = '取消',
-    super.style,
-  });
-
+class WinTimePickerState extends base.TimePickerState with _WindowsPicker<Duration> {
   @override
   WinSymbol get _icon => .clock;
   @override
@@ -95,14 +61,14 @@ class WinTimePicker extends base.TimePicker with _WindowsPicker<Duration> {
 
   @override
   Widget buildPanel(BuildContext context, base.PickerSession<Duration> session) {
-    final data = resolveParts(session.value)!;
+    final data = widget.resolveParts(session.value)!;
     final skin = ControlSkin.of(context);
     final short = MediaQuery.sizeOf(context).height < 510 || MediaQuery.textScalerOf(context).scale(14) > 21;
     return base.Picker<int>(
       value: data.selected,
       columnLabels: (Components.instance as WinComponents).labels == .english
-          ? ['Hour', 'Min', if (showSeconds) 'Sec']
-          : ['时', '分', if (showSeconds) '秒'],
+          ? ['Hour', 'Min', if (widget.showSeconds) 'Sec']
+          : ['时', '分', if (widget.showSeconds) '秒'],
       columns: [
         for (final choices in data.columns)
           [for (final value in choices) base.PickerOption(value: value, label: value.toString().padLeft(2, '0'))],
@@ -124,14 +90,17 @@ class WinTimePicker extends base.TimePicker with _WindowsPicker<Duration> {
 }
 
 /// 共用输入框轮廓与确认路由，字段仍只有基础层的一个焦点和一次会话。
-mixin _WindowsPicker<T extends Object> on base.PickerField<T> {
+mixin _WindowsPicker<T extends Object> on base.PickerFieldState<T> {
   WinSymbol get _icon;
   String get _title;
 
   @override
-  Widget buildTrigger(BuildContext context, base.PickerFieldState<T> state) {
-    final frame = InputFrame(context, style, error: state.validationError != null, readOnly: readOnly);
-    return state.buildTrigger(
+  String get displayText => value == null ? widget.placeholder ?? _title : super.displayText;
+
+  @override
+  Widget build(BuildContext context) {
+    final frame = InputFrame(context, widget.style, error: validationError != null, readOnly: widget.readOnly);
+    return buildTrigger(
       context,
       style: frame.frame.merge(core.Style(cursor: SystemMouseCursors.basic, userSelect: .none)),
       child: ExcludeSemantics(
@@ -140,12 +109,12 @@ mixin _WindowsPicker<T extends Object> on base.PickerField<T> {
             // 禁用也可能来自无可选日期。读取触发器已经解析的文字色，不再求一次候选范围。
             final face = Div.of(context);
             final text = face.textStyle;
-            final hint = state.value == null && !face.isDisabled;
+            final hint = value == null && !face.isDisabled;
             return Row(
               children: [
                 Expanded(
                   child: Text(
-                    state.displayText,
+                    displayText,
                     style: .new(color: hint ? frame.hint : text.color, maxLines: 1, textOverflow: .ellipsis),
                   ),
                 ),
@@ -161,17 +130,18 @@ mixin _WindowsPicker<T extends Object> on base.PickerField<T> {
   @override
   Future<bool> showPicker(BuildContext context, base.PickerSession<T> session) async {
     final fluent = WinFluent.of(context);
+    final field = widget;
     return await WinDialog.show<bool>(
           context,
           width: 378,
           builder: (dialog) => WinFluent(
             enabled: fluent,
             child: WinDialog(
-              title: semanticLabel ?? _title,
+              title: field.semanticLabel ?? _title,
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 14),
               actions: [
-                Button(type: .primary, onTap: (_) => Navigator.pop(dialog, true), child: confirmText),
-                Button(onTap: (_) => Navigator.pop(dialog, false), child: cancelText),
+                Button(type: .primary, onTap: (_) => Navigator.pop(dialog, true), child: field.confirmText ?? '确定'),
+                Button(onTap: (_) => Navigator.pop(dialog, false), child: field.cancelText ?? '取消'),
               ],
               child: session.build((context, _) => buildPanel(context, session)),
             ),

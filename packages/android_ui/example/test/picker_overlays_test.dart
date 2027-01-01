@@ -2,7 +2,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Button, IconButton, AndroidDatePicker, AndroidTimePicker;
+import 'package:android_ui/android_ui.dart' show Button, IconButton, DatePicker, TimePicker;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -26,7 +26,7 @@ void main() {
   }
 
   testWidgets('M3 中文弹层：默认色阶与暗色 RTL 大字下都能点到取消和确定', (tester) async {
-    for (final (id, type) in [('date_picker', AndroidDatePicker), ('time_picker', AndroidTimePicker)]) {
+    for (final (id, type) in [('date_picker', DatePicker), ('time_picker', TimePicker)]) {
       for (final compact in [false, true]) {
         final key = await Evidence.mount(
           tester,
@@ -46,31 +46,28 @@ void main() {
   });
 
   testWidgets('中文月历在窄屏翻年选元旦，确认前后字段值相互隔离', (tester) async {
-    final key = await open(tester, 'date_picker', AndroidDatePicker);
-    final field = find.byType(AndroidDatePicker);
+    final key = await open(tester, 'date_picker', DatePicker);
+    final field = find.byType(DatePicker);
     await Evidence.save(tester, key, 'm2-calendar-large');
     await tester.tap(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '下个月'));
     await tester.pumpAndSettle();
     await tester.tap(GalleryFind.text('1').last);
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidDatePicker>(field).value, DateTime(2026, 12, 26));
+    expect(tester.widget<DatePicker>(field).value, DateTime(2026, 12, 26));
     await Evidence.save(tester, key, 'm2-new-year-large');
     await tester.tap(action('确定'));
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidDatePicker>(field).value, DateTime(2027, 1, 1));
+    expect(tester.widget<DatePicker>(field).value, DateTime(2027, 1, 1));
   });
 
   testWidgets('切换时分表盘后按中文取消，保留原会议时间', (tester) async {
-    final key = await open(tester, 'time_picker', AndroidTimePicker);
+    final key = await open(tester, 'time_picker', TimePicker);
     await Evidence.save(tester, key, 'm2-clock-large');
     await tester.tap(find.byKey(const ValueKey('time-part-1')));
     await tester.pumpAndSettle();
     await Evidence.save(tester, key, 'm2-minutes-large');
     await tester.tap(action('取消'));
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<AndroidTimePicker>(find.byType(AndroidTimePicker)).value,
-      const Duration(hours: 9, minutes: 30),
-    );
+    expect(tester.widget<TimePicker>(find.byType(TimePicker)).value, const Duration(hours: 9, minutes: 30));
   });
 }

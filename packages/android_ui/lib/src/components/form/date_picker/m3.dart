@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on AndroidDatePicker {
+extension on AndroidDatePickerState {
   /// M3 标题和日历共用弹窗表面，分隔线随横屏标题换到侧边。
   Widget _m3Header(BuildContext context, DateTime day, {required bool side}) {
     final vars = Div.of(context);
@@ -34,7 +34,7 @@ extension on AndroidDatePicker {
             fit: .scaleDown,
             child: Div(
               style: .new(fontSize: side ? 24 : 32, lineHeight: 40 / 32, color: vars.textColor, softWrap: false),
-              child: labels?.formatMediumDate(day) ?? format(day),
+              child: labels?.formatMediumDate(day) ?? widget.format(day),
             ),
           ),
         ],
