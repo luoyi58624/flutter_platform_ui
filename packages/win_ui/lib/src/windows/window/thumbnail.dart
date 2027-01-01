@@ -38,14 +38,14 @@ class const WinWindowPreview({
     end: 0,
     top: 0,
     child: WinCommandButton(
-      width: 34,
-      height: height,
       tooltip: '关闭窗口',
       onPressed: onClose ?? window.close,
-      style: core.Style(
+      style: .new(
+        width: 34,
+        height: height,
         color: ink,
-        onHover: const core.Style(bgColor: Color(0xffe81123), color: Color(0xffffffff)),
-        onTap: const core.Style(bgColor: Color(0xffb50d1c), color: Color(0xffffffff)),
+        onHover: const .new(bgColor: .new(0xffe81123), color: .new(0xffffffff)),
+        onTap: const .new(bgColor: .new(0xffb50d1c), color: .new(0xffffffff)),
       ),
       child: Builder(builder: (context) => WinIcon(.close, size: 13, color: Div.of(context).textStyle.color)),
     ),
@@ -64,15 +64,15 @@ class const WinWindowPreview({
           Div(
             semantics: .new(selected: selected),
             child: WinCommandButton(
-              width: width,
-              height: height,
               semanticLabel: '切换到 ${window.title}',
               focusNode: focusNode,
               onPressed: onPressed ?? window.activate,
-              style: core.Style(
+              style: .new(
+                width: width,
+                height: height,
                 bgColor: ink.withValues(alpha: selected ? .12 : .025),
-                onHover: core.Style(bgColor: ink.withValues(alpha: .17)),
-                onTap: core.Style(bgColor: ink.withValues(alpha: .24)),
+                onHover: .new(bgColor: ink.withValues(alpha: .17)),
+                onTap: .new(bgColor: ink.withValues(alpha: .24)),
               ),
               child: SizedBox.expand(
                 child: Column(

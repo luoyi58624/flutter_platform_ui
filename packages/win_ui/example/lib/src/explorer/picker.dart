@@ -303,8 +303,7 @@ class const _PickCommands({required final _ExplorerState owner}) extends Statele
         children: [
           const SizedBox(width: 6),
           WinMenuButton(
-            height: 26,
-            width: 65,
+            style: const .new(height: 26, width: 65),
             chevron: true,
             child: const Text('组织'),
             getItems: () => [
@@ -330,15 +329,13 @@ class const _PickCommands({required final _ExplorerState owner}) extends Statele
           ),
           WinCommandButton(
             key: const ValueKey('picker-new-folder'),
-            height: 26,
-            width: 94,
+            style: const .new(height: 26, width: 94),
             onPressed: owner.model.folder.writable ? owner.commands.create : null,
             child: const Text('新建文件夹'),
           ),
           const Spacer(),
           WinMenuButton(
-            height: 26,
-            width: 48,
+            style: const .new(height: 26, width: 48),
             chevron: true,
             tooltip: '更改视图',
             getItems: () => owner.viewItems,
@@ -346,8 +343,7 @@ class const _PickCommands({required final _ExplorerState owner}) extends Statele
           ),
           if (MediaQuery.sizeOf(context).width >= 560)
             WinCommandButton(
-              height: 26,
-              width: 32,
+              style: const .new(height: 26, width: 32),
               tooltip: '切换预览窗格',
               selected: owner.secondary == .preview,
               onPressed: () => owner.setPane(.preview),

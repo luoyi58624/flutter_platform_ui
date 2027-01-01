@@ -358,11 +358,11 @@ class _WinDialogState extends State<WinDialog> {
                       ),
                     ),
                     WinCommandButton(
-                      width: 46,
-                      height: 30,
                       onPressed: widget.closeEnabled ? _close : null,
                       tooltip: (Components.instance as WinComponents).labels == .english ? 'Close' : '关闭',
                       style: const .new(
+                        width: 46,
+                        height: 30,
                         onHover: .new(bgColor: .new(0xffe81123), color: .new(0xffffffff)),
                         onTap: .new(bgColor: .new(0xffc50f1f), color: .new(0xffffffff)),
                       ),

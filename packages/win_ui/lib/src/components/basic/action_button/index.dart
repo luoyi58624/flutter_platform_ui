@@ -115,25 +115,35 @@ class const WinDropDownButton({
   State<WinDropDownButton> createState() => _DropDownState();
 }
 
+/// 工具栏中的平面菜单按钮。与普通下拉按钮共享键盘、动态菜单和展开状态。
+class const WinMenuButton({
+  super.key,
+  required Widget child,
+  super.items,
+  super.getItems,
+  super.disabled,
+  super.semanticLabel,
+  final String? tooltip,
+  final bool chevron = false,
+  final Style? style,
+}) extends WinDropDownButton {
+  this : super(child: child);
+}
+
 /// 主操作和展开区共享一个外框。主操作不可用时仍可从右侧选择其他命令。
 class const WinSplitButton({
   super.key,
   required super.child,
-  required VoidCallback? onPressed,
+
+  /// Enter、空格和主区域点击只执行该命令，不打开菜单。
+  required final VoidCallback? onPressed,
   super.items,
   super.getItems,
   super.focusNode,
   super.disabled,
   super.semanticLabel,
   final String menuLabel = '更多选项',
-}) extends WinDropDownButton {
-  this : _action = onPressed;
-
-  final VoidCallback? _action;
-
-  /// Enter、空格和主区域点击只执行该命令，不打开菜单。
-  VoidCallback? get onPressed => _action;
-}
+}) extends WinDropDownButton;
 
 /// 带菜单的开关按钮。点击左侧切换状态，另一侧独立弹出选项。
 /// [onChanged] 为空时仍可从菜单选择预设；要禁止两侧操作请设置 [disabled]。
@@ -179,8 +189,22 @@ class _DropDownState extends State<WinDropDownButton> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final s = ControlSkin.of(context);
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    onKeyEvent: _key,
+    child: PopupMenu(
+      popupKey: _popup,
+      triggers: const {},
+      onOpenChanged: (v) {
+        if (mounted && _open != v) setState(() => _open = v);
+      },
+      menus: _enabled ? widget.items : const [],
+      getMenus: _enabled ? widget.getItems : null,
+      child: _body(ControlSkin.of(context)),
+    ),
+  );
+
+  Widget _body(ControlSkin s) {
     final split = widget is WinSplitButton ? widget as WinSplitButton : null;
     final action = widget.disabled ? null : split?.onPressed;
     final enabled = _enabled || action != null;
@@ -189,7 +213,29 @@ class _DropDownState extends State<WinDropDownButton> {
       final Widget content => content,
       _ => throw ArgumentError.value(widget.child, 'child', '需要文字或组件'),
     };
-    final arrow = WinIcon(.down, size: s.fluent ? 12 : 10);
+    final menu = widget is WinMenuButton ? widget as WinMenuButton : null;
+    final arrow = WinIcon(.down, size: menu == null && s.fluent ? 12 : 10);
+    Widget withArrow(double spacing) => Row(
+      mainAxisSize: .min,
+      spacing: spacing,
+      children: [
+        Flexible(child: body),
+        arrow,
+      ],
+    );
+    if (menu != null) {
+      return Div(
+        semantics: .new(expanded: _open),
+        child: WinCommandButton(
+          selected: _open,
+          style: menu.style,
+          tooltip: menu.tooltip,
+          semanticLabel: menu.semanticLabel,
+          onPressed: _enabled ? _toggle : null,
+          child: menu.chevron ? withArrow(6) : body,
+        ),
+      );
+    }
     final surface = Style(
       fontSize: s.controlFontSize,
       lineHeight: 1.25,
@@ -233,75 +279,53 @@ class _DropDownState extends State<WinDropDownButton> {
       );
     }
 
-    return Focus(
-      canRequestFocus: false,
-      onKeyEvent: _key,
-      child: PopupMenu(
-        popupKey: _popup,
-        triggers: const {},
-        onOpenChanged: (v) {
-          if (mounted && _open != v) setState(() => _open = v);
-        },
-        menus: _enabled ? widget.items : const [],
-        getMenus: _enabled ? widget.getItems : null,
-        child: Div(
-          semantics: .new(expanded: _open),
-          style: .new(
-            options: ControlSkin.nativeEdges,
-            bgColor: enabled ? s.pushSurface.bgColor : s.pushSurface.onDisabled?.bgColor,
-            border: .all(borderColor: _open ? s.hotEdge : (enabled ? s.edge : s.editDisabled)),
-            borderRadius: s.edges.control,
-            onHover: enabled ? .new(border: .all(borderColor: s.hotEdge)) : null,
-          ),
-          child: LayoutBuilder(
-            builder: (context, bounds) {
-              final width = math.min(bounds.maxWidth, s.fluent ? 32.0 : 22.0);
-              final height = math.max(
-                s.controlHeight,
-                MediaQuery.textScalerOf(context).scale(s.controlFontSize) * 1.25 + 4,
-              );
-              return SizedBox(
-                height: height,
-                child: split == null
-                    ? command(
-                        Row(
-                          mainAxisSize: .min,
-                          children: [
-                            Flexible(child: body),
-                            const SizedBox(width: 8),
-                            arrow,
-                          ],
-                        ),
-                      )
-                    : Row(
-                        mainAxisSize: .min,
-                        crossAxisAlignment: .stretch,
-                        children: [
-                          Flexible(child: command(body)),
-                          SizedBox(
-                            width: width,
-                            child: WinCommandButton(
-                              semanticLabel: split.menuLabel,
-                              onPressed: _enabled ? _toggle : null,
-                              selected: _open,
-                              style: surface.merge(
-                                .new(
-                                  options: ControlSkin.nativeEdges,
-                                  padding: .zero,
-                                  border: Directionality.of(context) == .ltr
-                                      ? .only(borderLeft: .new(borderColor: s.edge))
-                                      : .only(borderRight: .new(borderColor: s.edge)),
-                                ),
-                              ),
-                              child: arrow,
+    return Div(
+      semantics: .new(expanded: _open),
+      style: .new(
+        options: ControlSkin.nativeEdges,
+        bgColor: enabled ? s.pushSurface.bgColor : s.pushSurface.onDisabled?.bgColor,
+        border: .all(borderColor: _open ? s.hotEdge : (enabled ? s.edge : s.editDisabled)),
+        borderRadius: s.edges.control,
+        onHover: enabled ? .new(border: .all(borderColor: s.hotEdge)) : null,
+      ),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          final width = math.min(bounds.maxWidth, s.fluent ? 32.0 : 22.0);
+          final height = math.max(
+            s.controlHeight,
+            MediaQuery.textScalerOf(context).scale(s.controlFontSize) * 1.25 + 4,
+          );
+          return SizedBox(
+            height: height,
+            child: split == null
+                ? command(withArrow(8))
+                : Row(
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      Flexible(child: command(body)),
+                      SizedBox(
+                        width: width,
+                        child: WinCommandButton(
+                          semanticLabel: split.menuLabel,
+                          onPressed: _enabled ? _toggle : null,
+                          selected: _open,
+                          style: surface.merge(
+                            .new(
+                              options: ControlSkin.nativeEdges,
+                              padding: .zero,
+                              border: Directionality.of(context) == .ltr
+                                  ? .only(borderLeft: .new(borderColor: s.edge))
+                                  : .only(borderRight: .new(borderColor: s.edge)),
                             ),
                           ),
-                        ],
+                          child: arrow,
+                        ),
                       ),
-              );
-            },
-          ),
-        ),
+                    ],
+                  ),
+          );
+        },
       ),
     );
   }

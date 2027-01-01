@@ -21,20 +21,20 @@ class const ShellButton({
       builder: (context, box) {
         final extent = width ?? (box.hasBoundedWidth ? box.maxWidth : null);
         return WinCommandButton(
-          width: extent,
-          height: height,
           onPressed: onPressed,
           semanticLabel: label,
           tooltip: tooltip,
           selected: selected,
-          style: Style(
+          style: .new(
+            width: extent,
+            height: height,
             color: ink,
             iconColor: ink,
-            bgColor: fill ?? (selected ? tint.withValues(alpha: .21) : const Color(0x00000000)),
-            onHover: Style(
+            bgColor: fill ?? (selected ? tint.withValues(alpha: .21) : const .new(0x00000000)),
+            onHover: .new(
               bgColor: fill == null ? tint.withValues(alpha: selected ? .25 : .13) : Color.lerp(fill, tint, .11),
             ),
-            onTap: Style(bgColor: tint.withValues(alpha: .26)),
+            onTap: .new(bgColor: tint.withValues(alpha: .26)),
           ),
           child: SizedBox(
             width: extent,

@@ -210,8 +210,7 @@ class _HomeState extends State<_Home> {
       crossAxisAlignment: .stretch,
       children: [
         WinCommandButton(
-          height: 22 * scale + 10,
-          style: const .new(width: '100%', padding: .zero),
+          style: .new(height: 22 * scale + 10, width: '100%', padding: .zero),
           onPressed: () => setState(() {
             if (!_folded.remove(drive)) _folded.add(drive);
           }),

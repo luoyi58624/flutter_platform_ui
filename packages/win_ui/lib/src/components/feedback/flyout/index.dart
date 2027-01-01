@@ -176,8 +176,7 @@ class const WinTeachingTip({
                     child: Text(title, style: const .new(fontSize: 15, fontWeight: .w600)),
                   ),
                   WinCommandButton(
-                    width: 30,
-                    height: 30,
+                    style: const .new(width: 30, height: 30),
                     tooltip: closeLabel,
                     onPressed: flyout.close,
                     child: const WinIcon(.close, size: 12),

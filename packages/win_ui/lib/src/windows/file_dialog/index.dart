@@ -146,8 +146,7 @@ class _FileDialogState extends State<WinFileDialog> {
               children: [
                 if (!compact && widget.onToggleNavigation != null)
                   WinCommandButton(
-                    height: 26,
-                    width: 98,
+                    style: const .new(height: 26, width: 98),
                     onPressed: widget.onToggleNavigation,
                     child: const Text('导航窗格', style: .new(fontSize: 12)),
                   ),

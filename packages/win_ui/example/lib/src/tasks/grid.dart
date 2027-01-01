@@ -247,8 +247,7 @@ class _GridState extends State<_TaskGrid> {
           if (arrow)
             WinCommandButton(
               key: ValueKey('task-expand-$idText'),
-              width: 20,
-              height: 24,
+              style: const .new(width: 20, height: 24),
               semanticLabel: '${_isOpen(line) ? "折叠" : "展开"}${line.name}',
               onPressed: () {
                 _focus.requestFocus();

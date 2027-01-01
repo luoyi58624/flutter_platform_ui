@@ -106,9 +106,9 @@ extension _Pages on _Edge {
                         if (s.prefs.installed(app))
                           WinCommandButton(
                             key: ValueKey('help-${app.name}'),
-                            width: size,
-                            style: const .new(
-                              borderRadius: .all(Radius.circular(5)),
+                            style: .new(
+                              width: size,
+                              borderRadius: .all(const Radius.circular(5)),
                               onHover: .new(bgColor: .new(0x35000000)),
                             ),
                             onPressed: () => model.go(model.app(app)),
@@ -167,8 +167,7 @@ extension _Pages on _Edge {
   Widget _homeCommand(String label, WinSymbol icon, String page) => WinCommandButton(
     key: ValueKey('goto-$page'),
     tooltip: label,
-    width: 40,
-    height: 38,
+    style: const .new(width: 40, height: 38),
     onPressed: () => model.go(page),
     child: WinIcon(icon, size: 19, color: const Color(0xffffffff)),
   );

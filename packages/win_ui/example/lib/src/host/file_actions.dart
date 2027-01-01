@@ -243,8 +243,7 @@ extension _FileActions on _ExplorerState {
     final height = math.max(30.0, 20 * scale + 8);
     Widget button(WinSymbol glyph, String text, String key, VoidCallback? run) => WinCommandButton(
       tooltip: '$text ($key)',
-      height: height,
-      width: labels ? null : 32,
+      style: .new(height: height, width: labels ? null : 32),
       onPressed: run,
       child: Row(
         mainAxisSize: .min,

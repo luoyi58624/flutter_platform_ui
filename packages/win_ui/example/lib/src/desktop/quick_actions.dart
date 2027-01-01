@@ -312,12 +312,12 @@ class _ActionsState extends State<DesktopQuickActions> {
               end: 1,
               child: WinCommandButton(
                 key: ValueKey('unpin-${item.name}'),
-                width: 25,
-                height: 25,
                 tooltip: '取消固定${item.title}',
-                style: const Style(
-                  bgColor: Color(0x99000000),
-                  onHover: Style(bgColor: Color(0xff333333)),
+                style: const .new(
+                  width: 25,
+                  height: 25,
+                  bgColor: .new(0x99000000),
+                  onHover: .new(bgColor: .new(0xff333333)),
                 ),
                 onPressed: () => _remove(item),
                 child: const WinIcon(.unpin, size: 14, color: Color(0xffffffff)),
@@ -388,8 +388,7 @@ class _ActionsState extends State<DesktopQuickActions> {
         Expanded(
           child: WinMenuButton(
             key: const ValueKey('actions-add'),
-            width: 76,
-            height: 33,
+            style: const .new(width: 76, height: 33),
             disabled: available.isEmpty,
             semanticLabel: '添加快速操作',
             items: [

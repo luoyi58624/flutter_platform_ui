@@ -187,16 +187,16 @@ class const WinTaskButton({
             children: [
               WinCommandButton(
                 onPressed: onPressed,
-                width: cellWidth,
-                height: height,
                 tooltip: tooltip ? label : null,
                 semanticLabel: label,
                 selected: active,
-                style: core.Style(
+                style: .new(
+                  width: cellWidth,
+                  height: height,
                   color: ink,
-                  bgColor: active ? fill.withValues(alpha: .19) : const Color(0x00000000),
-                  onHover: core.Style(bgColor: fill.withValues(alpha: active ? .25 : .12)),
-                  onTap: core.Style(bgColor: fill.withValues(alpha: .24)),
+                  bgColor: active ? fill.withValues(alpha: .19) : const .new(0x00000000),
+                  onHover: .new(bgColor: fill.withValues(alpha: active ? .25 : .12)),
+                  onTap: .new(bgColor: fill.withValues(alpha: .24)),
                 ),
                 child: child,
               ),

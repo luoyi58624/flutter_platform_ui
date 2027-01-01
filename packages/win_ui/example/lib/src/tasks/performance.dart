@@ -197,7 +197,7 @@ class _PerformanceState extends State<_Performance> {
 
   Widget _picker() => WinMenuButton(
     key: const ValueKey('choose-device'),
-    height: 34 * scale,
+    style: .new(height: 34 * scale),
     semanticLabel: '切换设备',
     items: [
       for (final id in Resource.values)
@@ -580,8 +580,7 @@ class _PerformanceState extends State<_Performance> {
                       children: [
                         Expanded(child: _text('${resource.label}    ${_subtitles(resource).join("  ")}', size: 14)),
                         WinCommandButton(
-                          width: 27,
-                          height: 24,
+                          style: const .new(width: 27, height: 24),
                           onPressed: _summary,
                           tooltip: '退出摘要视图',
                           child: WinIcon(.restore, size: 12, color: ink),

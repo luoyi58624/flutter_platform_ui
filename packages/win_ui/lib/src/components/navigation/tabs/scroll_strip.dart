@@ -107,9 +107,9 @@ class _OverflowStripState extends State<_OverflowStrip> {
     Widget arrow(bool next, bool enabled) {
       return WinCommandButton(
         semanticLabel: '${_vertical ? (next ? '向下' : '向上') : (next ? '向后' : '向前')}滚动${widget.label ?? '页签'}',
-        width: _width / 2,
-        height: _vertical ? _reserved : widget.height - 3,
         style: .new(
+          width: _width / 2,
+          height: _vertical ? _reserved : widget.height - 3,
           bgColor: widget.flat ? null : .new(skin.dark ? 0xff383838 : 0xfff0f0f0),
           border: widget.flat ? null : .all(borderColor: skin.edge),
         ),

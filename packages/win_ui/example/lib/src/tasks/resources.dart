@@ -501,8 +501,7 @@ class _ResourcesState extends State<ResourcesApp> {
         ),
         const SizedBox(width: 4),
         WinCommandButton(
-          height: height,
-          width: 23,
+          style: .new(height: height, width: 23),
           tooltip: '刷新句柄',
           onPressed: _sample,
           child: const Center(child: WinIcon(.refresh, size: 14)),

@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart' show Div, Text;
-import 'package:core_widgets/style.dart' as core show Outline, Style;
+import 'package:core_widgets/style.dart' as core show Outline;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../basic/command/index.dart';
@@ -37,22 +37,22 @@ class const WinQuickAction({
         final compact = width < 48 || height < 52;
         final iconView = WinIcon(icon, size: 17, color: ink);
         final button = WinCommandButton(
-          width: width,
-          height: height,
           semanticLabel: label,
           tooltip: tooltip ?? (compact ? label : null),
           onPressed: onPressed,
           focusNode: focusNode,
-          style: core.Style(
+          style: .new(
+            width: width,
+            height: height,
             color: ink,
             bgColor: fill,
             outline: skin.contrast ? edge : null,
-            onHover: core.Style(
+            onHover: .new(
               outline: edge.copyWith(outlineColor: ink.withValues(alpha: skin.contrast ? 1 : .48)),
               bgColor: Color.lerp(fill, ink, .07),
             ),
-            onTap: core.Style(outline: edge, bgColor: Color.lerp(fill, ink, .17)),
-            onFocusVisible: core.Style(outline: edge),
+            onTap: .new(outline: edge, bgColor: Color.lerp(fill, ink, .17)),
+            onFocusVisible: .new(outline: edge),
           ),
           child: ExcludeSemantics(
             child: compact

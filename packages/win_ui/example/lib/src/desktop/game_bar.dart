@@ -33,8 +33,7 @@ class _GameBarState extends State<GameBar> {
 
   Widget _toggle(WinSymbol glyph, String title) => WinCommandButton(
     key: ValueKey('bar-${glyph.name}'),
-    width: 43,
-    height: 46,
+    style: const .new(width: 43, height: 46),
     tooltip: title,
     selected: _visible.contains(glyph),
     onPressed: () => setState(() {
@@ -72,15 +71,13 @@ class _GameBarState extends State<GameBar> {
               child: ShellClock(builder: (now) => Text(ShellClock.time(now), style: .new(fontSize: 16))),
             ),
           WinCommandButton(
-            width: 42,
-            height: 46,
+            style: const .new(width: 42, height: 46),
             tooltip: '游戏栏设置',
             onPressed: () => s.launch(.settings, page: 'gamebar'),
             child: const WinIcon(.settings, size: 18),
           ),
           WinCommandButton(
-            width: 42,
-            height: 46,
+            style: const .new(width: 42, height: 46),
             tooltip: '关闭游戏栏 (Esc)',
             onPressed: s.dismiss,
             child: const WinIcon(.close, size: 16),
@@ -105,8 +102,7 @@ class _GameBarState extends State<GameBar> {
                 child: Text(title, style: .new(fontSize: 14, fontWeight: .w600)),
               ),
               WinCommandButton(
-                width: 34,
-                height: 36,
+                style: const .new(width: 34, height: 36),
                 tooltip: '隐藏$title',
                 onPressed: () => setState(() => _visible.remove(id)),
                 child: const WinIcon(.close, size: 12),
@@ -139,9 +135,7 @@ class _GameBarState extends State<GameBar> {
             children: [
               WinCommandButton(
                 key: const ValueKey('capture-now'),
-                width: 46,
-                height: 46,
-                style: const Style(bgColor: Color(0xff3e3e3e)),
+                style: const .new(width: 46, height: 46, bgColor: .new(0xff3e3e3e)),
                 tooltip: '获取屏幕截图 (Ctrl+Shift+F12)',
                 onPressed: capture.busy || !canCapture ? null : () => capture.save(s),
                 child: const WinIcon(.camera, size: 24),
@@ -209,8 +203,7 @@ class _GameBarState extends State<GameBar> {
         Row(
           children: [
             WinCommandButton(
-              width: 32,
-              height: 32,
+              style: const .new(width: 32, height: 32),
               tooltip: quiet ? '取消静音' : '静音',
               key: const ValueKey('game-mute'),
               onPressed: () => p.update((p) {
@@ -378,9 +371,8 @@ class _PerformanceState extends State<_Performance> {
                   child: WinCommandButton(
                     key: ValueKey('game-${item.name}'),
                     selected: _current == item,
-                    height: 62,
                     onPressed: () => setState(() => _current = item),
-                    style: const Style(padding: EdgeInsets.symmetric(horizontal: 4, vertical: 3)),
+                    style: const .new(height: 62, padding: .symmetric(horizontal: 4, vertical: 3)),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Column(

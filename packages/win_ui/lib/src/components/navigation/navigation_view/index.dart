@@ -260,8 +260,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
                           children: [
                             if (!_wide)
                               WinCommandButton(
-                                width: 48,
-                                height: 48,
+                                style: const .new(width: 48, height: 48),
                                 focusNode: _menu,
                                 tooltip: widget.openLabel,
                                 onPressed: openPane,

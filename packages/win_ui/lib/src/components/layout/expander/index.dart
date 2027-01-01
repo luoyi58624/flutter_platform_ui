@@ -162,10 +162,8 @@ class WinExpander extends StatelessWidget {
                   WinCommandButton(
                     semanticLabel: title,
                     focusNode: focusNode,
-                    height: extent,
-                    width: box.maxWidth,
                     onPressed: onChanged == null ? null : () => onChanged!(!expanded),
-                    style: const Style(padding: EdgeInsets.symmetric(horizontal: 6)),
+                    style: .new(height: extent, width: box.maxWidth, padding: const .symmetric(horizontal: 6)),
                     child: ExcludeSemantics(
                       child: Row(
                         children: [

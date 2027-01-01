@@ -208,8 +208,7 @@ class _CalcState extends State<CalculatorApp> {
       children: [
         WinMenuButton(
           key: const ValueKey('calc-modes'),
-          width: 44,
-          height: 36,
+          style: const .new(width: 44, height: 36),
           tooltip: '打开导航',
           items: [
             MenuItem(
@@ -242,8 +241,7 @@ class _CalcState extends State<CalculatorApp> {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 8),
             child: WinCommandButton(
-              width: 34,
-              height: 32,
+              style: const .new(width: 34, height: 32),
               tooltip: window.alwaysOnTop ? '取消置顶' : '置于顶层',
               onPressed: () => window.alwaysOnTop = !window.alwaysOnTop,
               selected: window.alwaysOnTop,
@@ -254,8 +252,7 @@ class _CalcState extends State<CalculatorApp> {
         if (!docked)
           WinCommandButton(
             key: const ValueKey('calc-history'),
-            width: 44,
-            height: 36,
+            style: const .new(width: 44, height: 36),
             tooltip: '历史记录',
             onPressed: () => _panel(false),
             child: const WinIcon(.recent, size: 18),
@@ -316,11 +313,9 @@ class _CalcState extends State<CalculatorApp> {
 
   Widget _command(String label, VoidCallback? action, {double? width, bool selected = false}) => WinCommandButton(
     key: ValueKey('calc-command-$label'),
-    height: 34,
-    width: width,
     onPressed: action,
     selected: selected,
-    style: const Style(padding: EdgeInsets.symmetric(horizontal: 3)),
+    style: .new(height: 34, width: width, padding: const .symmetric(horizontal: 3)),
     child: _text(label, size: 12),
   );
 
@@ -348,8 +343,7 @@ class _CalcState extends State<CalculatorApp> {
           Flexible(
             child: WinMenuButton(
               key: ValueKey('calc-$name'),
-              width: 102,
-              height: 36,
+              style: const .new(width: 102, height: 36),
               chevron: true,
               items: [
                 for (final key
@@ -539,8 +533,7 @@ class _CalcState extends State<CalculatorApp> {
     final current = mem == memory;
     return WinCommandButton(
       key: ValueKey(memory ? 'calc-memory-tab' : 'calc-history-tab'),
-      height: 40,
-      style: const Style(padding: EdgeInsets.symmetric(horizontal: 10)),
+      style: const .new(height: 40, padding: .symmetric(horizontal: 10)),
       onPressed: () => _panel(memory),
       child: Stack(
         alignment: Alignment.center,
@@ -607,8 +600,7 @@ class _CalcState extends State<CalculatorApp> {
                 for (final op in ['remove', 'M+', 'M−'])
                   WinCommandButton(
                     key: ValueKey('calc-memory-$op-$i'),
-                    width: 44,
-                    height: 30,
+                    style: const .new(width: 44, height: 30),
                     onPressed: () => _tap(op, index: i),
                     child: _text(op == 'remove' ? 'MC' : op, size: 12),
                   ),
@@ -635,8 +627,7 @@ class _CalcState extends State<CalculatorApp> {
               if (!docked)
                 WinCommandButton(
                   key: const ValueKey('calc-dismiss'),
-                  height: 40,
-                  width: 40,
+                  style: const .new(height: 40, width: 40),
                   tooltip: '关闭记录',
                   onPressed: () => _panel(mem, visible: false),
                   child: const WinIcon(.down, size: 13),
@@ -663,8 +654,7 @@ class _CalcState extends State<CalculatorApp> {
               style: .new(alignment: .centerRight, width: '100%'),
               child: WinCommandButton(
                 key: const ValueKey('calc-clear-records'),
-                width: 46,
-                height: 40,
+                style: const .new(width: 46, height: 40),
                 tooltip: mem ? '清除记忆' : '清除历史记录',
                 onPressed: mem ? () => _tap('MC') : model.clearHistory,
                 child: const WinIcon(.trash, size: 16),

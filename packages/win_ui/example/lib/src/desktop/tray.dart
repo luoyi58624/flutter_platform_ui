@@ -90,8 +90,7 @@ class _TrayState extends State<TrayPanel> {
             children: [
               WinCommandButton(
                 key: const ValueKey('mute'),
-                width: 40,
-                height: 38,
+                style: const .new(width: 40, height: 38),
                 tooltip: off ? '取消静音' : '静音',
                 onPressed: () => prefs.update((p) {
                   if (p.volume == 0) {
@@ -283,8 +282,7 @@ class _TrayState extends State<TrayPanel> {
                 ),
               ),
               WinCommandButton(
-                width: 32,
-                height: 32,
+                style: const .new(width: 32, height: 32),
                 tooltip: '添加事件',
                 onPressed: () => setState(() => _creating = !_creating),
                 child: WinIcon(_creating ? .close : .add, size: 15),
@@ -302,8 +300,7 @@ class _TrayState extends State<TrayPanel> {
               onSubmitted: (_) => add(),
               themeData: WinInputThemeData(
                 suffix: WinCommandButton(
-                  width: 26,
-                  height: 22,
+                  style: const .new(width: 26, height: 22),
                   tooltip: '保存',
                   onPressed: add,
                   child: const WinIcon(.check),
@@ -340,8 +337,7 @@ class _TrayState extends State<TrayPanel> {
           (DeskApp.notepad, 'notepad', null, '记事本'),
         ])
           WinCommandButton(
-            width: 39,
-            height: 39,
+            style: const .new(width: 39, height: 39),
             tooltip: label,
             onPressed: () => session.launch(app, page: page),
             child: ShellIcon(asset, size: 18),
@@ -462,8 +458,7 @@ class _TrayState extends State<TrayPanel> {
                                     child: Text(item.title, style: .new(fontWeight: .w600)),
                                   ),
                                   WinCommandButton(
-                                    width: 32,
-                                    height: 28,
+                                    style: const .new(width: 32, height: 28),
                                     tooltip: '删除通知',
                                     onPressed: () => session.alerts.value = [...items]..remove(item),
                                     child: const WinIcon(.close, size: 12),

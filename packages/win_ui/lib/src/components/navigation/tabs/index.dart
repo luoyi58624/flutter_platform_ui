@@ -10,7 +10,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import '../../../app/index.dart' show FrameScope;
 import '../../basic/command/index.dart';
 import '../../layout/draggable/index.dart';
-import '../../basic/menu_button/index.dart';
+import '../../basic/action_button/index.dart' show WinMenuButton;
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
 

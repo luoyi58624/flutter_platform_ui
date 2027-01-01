@@ -180,8 +180,7 @@ extension _ResourceCharts on _ResourcesState {
 
   Widget _graphToggle(bool narrow, bool visible) => WinCommandButton(
     key: const ValueKey('res-charts-toggle'),
-    width: 27,
-    height: 27,
+    style: const .new(width: 27, height: 27),
     tooltip: visible ? '隐藏图表' : '显示图表',
     onPressed: () => _toggleCharts(narrow),
     child: Center(
@@ -230,7 +229,7 @@ extension _ResourceCharts on _ResourcesState {
                   child: WinMenuButton(
                     key: const ValueKey('res-chart-size'),
                     chevron: true,
-                    height: math.max(27, font * 1.4 + 6),
+                    style: .new(height: math.max(27, font * 1.4 + 6)),
                     items: [
                       for (final size in _ChartSize.values)
                         MenuItem(title: size.title, selected: size == _size, onPressed: () => _setChartSize(size)),

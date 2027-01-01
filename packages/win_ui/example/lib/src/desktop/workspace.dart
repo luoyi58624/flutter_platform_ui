@@ -447,8 +447,7 @@ class _NotificationState extends State<_Notification> {
                 ),
                 WinCommandButton(
                   tooltip: '关闭通知',
-                  width: 32,
-                  height: 30,
+                  style: const .new(width: 32, height: 30),
                   onPressed: () => s.toast.value = null,
                   child: const WinIcon(.close, size: 14),
                 ),

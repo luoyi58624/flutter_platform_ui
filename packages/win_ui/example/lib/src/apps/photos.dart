@@ -356,16 +356,16 @@ class _Photos extends State<PhotosApp> {
   }) => WinCommandButton(
     key: ValueKey('photo-$name'),
     tooltip: label,
-    width: 42,
-    height: 44,
     selected: selected,
     onPressed: action,
     style: white
-        ? const Style(
-            bgColor: Color(0x76000000),
-            onHover: Style(bgColor: Color(0xb8000000)),
+        ? const .new(
+            width: 42,
+            height: 44,
+            bgColor: .new(0x76000000),
+            onHover: .new(bgColor: .new(0xb8000000)),
           )
-        : null,
+        : const .new(width: 42, height: 44),
     child: WinIcon(
       symbol,
       size: 18,

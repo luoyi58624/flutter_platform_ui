@@ -14,8 +14,6 @@ class const WinRepeatButton({
   final String? semanticLabel,
   final FocusNode? focusNode,
   final Style? style,
-  final Duration delay = const Duration(milliseconds: 420),
-  final Duration interval = const Duration(milliseconds: 75),
 }) extends StatefulWidget {
   @override
   State<WinRepeatButton> createState() => _RepeatState();
@@ -26,11 +24,10 @@ class _RepeatState extends State<WinRepeatButton> {
   bool _fired = false;
   void _begin() {
     _stop();
-    assert(!widget.delay.isNegative && widget.interval > Duration.zero);
     _fired = false;
-    _timer = Timer(widget.delay, () {
+    _timer = Timer(const Duration(milliseconds: 420), () {
       _fired = true;
-      _timer = Timer.periodic(widget.interval, (_) => widget.onPressed?.call());
+      _timer = Timer.periodic(const Duration(milliseconds: 75), (_) => widget.onPressed?.call());
       widget.onPressed?.call();
     });
   }

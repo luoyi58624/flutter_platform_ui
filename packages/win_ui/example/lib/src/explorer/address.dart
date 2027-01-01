@@ -177,8 +177,7 @@ class _AddressState extends State<_Address> {
             ),
           ),
           WinMenuButton(
-            width: 20,
-            height: height,
+            style: .new(width: 20, height: height),
             getItems: () => [
               for (final item in {
                 ...model.history.reversed.map((v) => v.folder),
@@ -194,12 +193,12 @@ class _AddressState extends State<_Address> {
           WinCommandButton(
             key: const ValueKey('explorer-refresh'),
             style: .new(
+              width: 26,
+              height: height,
               options: WinComponents.nativeLines,
               border: .only(borderLeft: .new(borderColor: border)),
             ),
             tooltip: '刷新 (F5)',
-            width: 26,
-            height: height,
             onPressed: model.refresh,
             child: WinIcon(.refresh, size: 14, color: owner.ink),
           ),
@@ -212,8 +211,7 @@ class _AddressState extends State<_Address> {
     key: ValueKey('explorer-$key'),
     tooltip: tooltip,
     onPressed: onPressed,
-    width: 30,
-    height: 26,
+    style: const .new(width: 30, height: 26),
     child: WinIcon(icon, size: 17, color: owner.ink),
   );
 
@@ -243,8 +241,7 @@ class _AddressState extends State<_Address> {
                   model.canForward ? model.forward : null,
                 ),
                 WinMenuButton(
-                  width: 16,
-                  height: 25,
+                  style: const .new(width: 16, height: 25),
                   tooltip: '最近访问的位置',
                   disabled: model.history.length <= 1,
                   getItems: () => _history,

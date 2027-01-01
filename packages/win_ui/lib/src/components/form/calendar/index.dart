@@ -1,6 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' show Components;
 import 'package:core_widgets/cores.dart' show Div, PointerEventDetails, Positioned, Stack, Text;
-import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -256,8 +255,8 @@ class _CalendarState extends State<WinCalendar> {
             key: ValueKey(label),
             semanticLabel: label,
             selected: selected,
-            height: range == null ? height - 3 : height,
             style: .new(
+              height: range == null ? height - 3 : height,
               options: range == null ? null : const .new(pixelSnap: true, isAntiAlias: false, physicalPixels: true),
               width: '100%',
               padding: .zero,
@@ -319,13 +318,13 @@ class _CalendarState extends State<WinCalendar> {
       return Expanded(
         child: WinCommandButton(
           key: ValueKey(text),
-          height: height * 2,
           selected: current,
-          style: Style(
+          style: .new(
+            height: height * 2,
             width: '100%',
-            padding: EdgeInsets.zero,
-            bgColor: current ? tint.withValues(alpha: .36) : const Color(0x00000000),
-            onHover: Style(bgColor: fill),
+            padding: .zero,
+            bgColor: current ? tint.withValues(alpha: .36) : const .new(0x00000000),
+            onHover: .new(bgColor: fill),
           ),
           onPressed: enabled ? () => _choose(target) : null,
           child: FittedBox(
@@ -351,8 +350,7 @@ class _CalendarState extends State<WinCalendar> {
                 style: .new(alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context))),
                 child: WinCommandButton(
                   key: const ValueKey('calendar-period'),
-                  height: 38,
-                  style: Style(onHover: Style(bgColor: fill)),
+                  style: .new(height: 38, onHover: .new(bgColor: fill)),
                   onPressed: () {
                     focus.requestFocus();
                     _show(
@@ -373,10 +371,8 @@ class _CalendarState extends State<WinCalendar> {
             ),
             for (final step in [-1, 1])
               WinCommandButton(
-                width: 40,
-                height: 38,
                 tooltip: step < 0 ? (english ? 'Previous' : '上一页') : (english ? 'Next' : '下一页'),
-                style: Style(onHover: Style(bgColor: fill)),
+                style: .new(width: 40, height: 38, onHover: .new(bgColor: fill)),
                 onPressed: _canMove(step)
                     ? () {
                         focus.requestFocus();

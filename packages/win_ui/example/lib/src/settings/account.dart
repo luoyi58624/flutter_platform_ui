@@ -26,8 +26,7 @@ extension _Account on _Page {
           for (final picture in AccountPicture.values)
             WinCommandButton(
               key: ValueKey(picture),
-              width: 68,
-              height: 68,
+              style: const .new(width: 68, height: 68),
               selected: prefs.accountPicture == picture,
               tooltip: switch (picture) {
                 .silhouette => '默认头像',

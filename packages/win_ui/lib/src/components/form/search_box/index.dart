@@ -351,8 +351,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                   suffix: StopPropagation(
                     child: WinCommandButton(
                       tooltip: widget.historyMode ? '显示历史记录' : widget.searchLabel,
-                      width: 22,
-                      height: 22,
+                      style: const .new(width: 22, height: 22),
                       onPressed: widget.disabled
                           ? null
                           : widget.historyMode

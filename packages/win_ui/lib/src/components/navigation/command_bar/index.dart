@@ -5,7 +5,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart';
 
 import '../../basic/command/index.dart';
-import '../../basic/menu_button/index.dart';
+import '../../basic/action_button/index.dart' show WinMenuButton;
 import '../../basic/symbol/index.dart';
 
 /// 工具栏中的单个动作。宽度不足时同一动作进入“更多”，不需要维护第二份菜单。
@@ -68,8 +68,7 @@ class const WinCommandBar({
               for (final command in commands.take(count))
                 WinCommandButton(
                   key: command.key,
-                  width: extent,
-                  height: extent,
+                  style: .new(width: extent, height: extent),
                   selected: command.selected,
                   tooltip: command.label,
                   onPressed: command.onPressed,
@@ -78,8 +77,7 @@ class const WinCommandBar({
               if (more)
                 WinMenuButton(
                   tooltip: moreLabel,
-                  width: math.min(bounds.maxWidth, extent),
-                  height: extent,
+                  style: .new(width: math.min(bounds.maxWidth, extent), height: extent),
                   getItems: () => [
                     for (final command in commands.skip(count)) command._toMenu(),
                     if (count < commands.length && secondary.isNotEmpty) const .divider(),

@@ -23,23 +23,20 @@ class const _QuickCommands({required final ExplorerModel model, required final G
         children: [
           divider(),
           WinCommandButton(
-            height: 24,
-            width: 22,
+            style: const .new(height: 24, width: 22),
             tooltip: '属性 (Alt+Enter)',
             onPressed: () => owner.currentState?.commands.properties(),
             child: const WinStockIcon(.properties),
           ),
           WinCommandButton(
             key: const ValueKey('quick-new-folder'),
-            height: 24,
-            width: 22,
+            style: const .new(height: 24, width: 22),
             tooltip: '新建文件夹 (Ctrl+Shift+N)',
             onPressed: model.folder.writable ? () => owner.currentState?.commands.create() : null,
             child: const ShellIcon('folder', size: 16),
           ),
           WinMenuButton(
-            width: 20,
-            height: 24,
+            style: const .new(width: 20, height: 24),
             tooltip: '快速访问工具栏',
             items: [
               MenuItem(title: fs.undoLabel, disabled: !fs.canUndo, onPressed: fs.undo, shortcut: Shortcut.undo),
@@ -58,9 +55,11 @@ class const _QuickCommands({required final ExplorerModel model, required final G
               child: WinCommandButton(
                 key: ValueKey('ribbon-context-${tools.name}'),
                 onPressed: () => owner.currentState?._ribbon.currentState?.show(tools),
-                height: 28,
-                width: tools == .archive ? 142 : 100,
-                style: Style(bgColor: tools.contextColor(model.prefs.dark)),
+                style: .new(
+                  height: 28,
+                  width: tools == .archive ? 142 : 100,
+                  bgColor: tools.contextColor(model.prefs.dark),
+                ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(switch (tools) {
@@ -337,8 +336,7 @@ class _RibbonState extends State<_Ribbon> {
     if (items != null) {
       return WinMenuButton(
         key: ValueKey('ribbon-$label'),
-        height: 67,
-        width: width,
+        style: .new(height: 67, width: width),
         tooltip: tooltip,
         items: items,
         disabled: onPressed == null && items.isEmpty,
@@ -348,8 +346,7 @@ class _RibbonState extends State<_Ribbon> {
     }
     return WinCommandButton(
       key: ValueKey('ribbon-$label'),
-      height: 67,
-      width: width,
+      style: .new(height: 67, width: width),
       tooltip: tooltip,
       selected: selected,
       onPressed: _invoke(onPressed),
@@ -360,8 +357,7 @@ class _RibbonState extends State<_Ribbon> {
   Widget _small(String label, WinSymbol icon, VoidCallback? action, {bool selected = false, double width = 104}) =>
       WinCommandButton(
         key: ValueKey('ribbon-$label'),
-        width: width,
-        height: 22,
+        style: .new(width: width, height: 22),
         selected: selected,
         onPressed: _invoke(action),
         child: Row(
@@ -413,8 +409,7 @@ class _RibbonState extends State<_Ribbon> {
             child: WinCommandButton(
               key: const ValueKey('ribbon-clipboard-history'),
               tooltip: '剪贴板历史记录 (Ctrl+Alt+V)',
-              width: 20,
-              height: 18,
+              style: const .new(width: 20, height: 18),
               onPressed: _invoke(() => owner.session.show(.clipboard)),
               child: WinIcon(.paste, size: 12, color: owner.muted),
             ),
@@ -613,11 +608,11 @@ class _RibbonState extends State<_Ribbon> {
     final width = item == _Tab.pc ? 68.0 : 56.0;
     return WinCommandButton(
       key: ValueKey('ribbon-tab-${item.name}'),
-      height: 23,
-      width: width,
-      style: Style(
+      style: .new(
+        height: 23,
+        width: width,
         bgColor: selected ? _surface : item.contextColor(owner.dark),
-        onHover: Style(bgColor: Color(owner.dark ? 0xff354755 : 0xffe5f3ff)),
+        onHover: .new(bgColor: .new(owner.dark ? 0xff354755 : 0xffe5f3ff)),
       ),
       onPressed: () => setState(() => _tab = selected && !_pinned ? null : item),
       child: Text(item.text, style: .new(fontSize: 12, color: ink)),
@@ -649,13 +644,13 @@ class _RibbonState extends State<_Ribbon> {
                 children: [
                   WinMenuButton(
                     key: const ValueKey('explorer-file-menu'),
-                    width: 56,
-                    height: 23,
                     getItems: _fileMenu,
-                    style: const Style(
-                      bgColor: Color(0xff0067b9),
-                      onHover: Style(bgColor: Color(0xff1878cc)),
-                      onTap: Style(bgColor: Color(0xff005a9f)),
+                    style: const .new(
+                      width: 56,
+                      height: 23,
+                      bgColor: .new(0xff0067b9),
+                      onHover: .new(bgColor: .new(0xff1878cc)),
+                      onTap: .new(bgColor: .new(0xff005a9f)),
                     ),
                     child: const Text('文件', style: .new(fontSize: 12, color: .new(0xffffffff))),
                   ),
@@ -669,15 +664,13 @@ class _RibbonState extends State<_Ribbon> {
                   ),
                   WinCommandButton(
                     key: const ValueKey('ribbon-pin'),
-                    height: 23,
-                    width: 25,
+                    style: const .new(height: 23, width: 25),
                     tooltip: _pinned ? '最小化功能区 (Ctrl+F1)' : '展开功能区 (Ctrl+F1)',
                     onPressed: toggle,
                     child: WinIcon(_pinned ? .up : .down, size: 13, color: owner.muted),
                   ),
                   WinCommandButton(
-                    height: 23,
-                    width: 26,
+                    style: const .new(height: 23, width: 26),
                     onPressed: _help,
                     tooltip: '帮助 (F1)',
                     child: WinIcon(.help, size: 16, color: _blue),

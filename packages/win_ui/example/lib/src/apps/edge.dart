@@ -266,11 +266,9 @@ class _Edge extends State<EdgeApp> {
   Widget _tool(String key, String label, WinSymbol glyph, VoidCallback? onPressed, {bool selected = false}) =>
       WinCommandButton(
         key: ValueKey('edge-$key'),
-        width: 36,
-        height: 34,
         selected: selected,
         tooltip: label,
-        style: const Style(borderRadius: BorderRadius.all(Radius.circular(4))),
+        style: const .new(width: 36, height: 34, borderRadius: .all(Radius.circular(4))),
         onPressed: onPressed,
         child: WinIcon(glyph, size: 17, color: selected ? s.prefs.accent : ink),
       );
@@ -319,7 +317,7 @@ class _Edge extends State<EdgeApp> {
             ),
             if (model.current.zoom != 1 && width >= 650)
               WinCommandButton(
-                height: 30,
+                style: const .new(height: 30),
                 tooltip: '重置缩放',
                 onPressed: () => model.zoom(0),
                 child: '${(model.current.zoom * 100).round()}%',
@@ -335,8 +333,7 @@ class _Edge extends State<EdgeApp> {
             if (width >= 710) _tool('permission', '站点权限', .shield, () => model.go(LocalBrowser.permissions)),
             WinMenuButton(
               key: const ValueKey('edge-menu'),
-              width: 36,
-              height: 34,
+              style: const .new(width: 36, height: 34),
               tooltip: '设置及其他',
               getItems: _menu,
               child: const WinIcon(.more, size: 18),

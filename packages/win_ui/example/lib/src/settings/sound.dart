@@ -11,8 +11,7 @@ extension _AudioSettings on _Page {
             WinCommandButton(
               tooltip: off ? '取消静音' : '静音',
               key: const ValueKey('master-mute'),
-              width: 32,
-              height: 32,
+              style: const .new(width: 32, height: 32),
               onPressed: () => change(() {
                 prefs.muted = !off;
                 if (prefs.volume == 0) prefs.volume = 30;

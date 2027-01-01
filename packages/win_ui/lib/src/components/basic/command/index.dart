@@ -36,8 +36,6 @@ class const WinCommandButton({
   final String? semanticLabel,
   final bool selected = false,
   final FocusNode? focusNode,
-  final double? width,
-  final double? height,
   final core.Style? style,
 }) extends StatelessWidget {
   @override
@@ -51,9 +49,7 @@ class const WinCommandButton({
       alignment: .center,
       widthFactor: 1,
       heightFactor: 1,
-      width: width,
-      height: height,
-      padding: width == null ? const .symmetric(horizontal: 8) : .zero,
+      padding: style?.width == null ? const .symmetric(horizontal: 8) : .zero,
       color: skin.ink,
       iconColor: skin.ink,
       iconSize: 16,
@@ -74,25 +70,22 @@ class const WinCommandButton({
       onFocusVisible: .new(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
     ).merge(style);
     // 与普通按钮共用 Enter / Space 约定，把选中位和语义放在同一个稳定的渲染节点上。
-    Widget button = Div(
+    final event = base.Button.wrapEvent(onTap: activate == null ? null : (_) => activate());
+    final button = Div(
       selected: selected,
       disabled: activate == null,
-      event: base.Button.wrapEvent(onTap: activate == null ? null : (_) => activate()),
-      semantics: .new(
-        container: true,
-        mergeDescendants: true,
-        button: true,
-        enabled: activate != null,
+      event: event,
+      semantics: base.Button.wrapSemantics(
+        disabled: activate == null,
         label: semanticLabel ?? (child is! String ? tooltip : null),
         selected: selected ? true : null,
-        onTap: activate,
+        onTap: event?.onTap,
       ),
       focusNode: focusNode,
       style: appearance,
       child: child,
     );
-    if (tooltip != null) button = base.Tooltip(message: tooltip!, child: button);
-    return button;
+    return tooltip == null ? button : base.Tooltip(message: tooltip!, child: button);
   }
 }
 
@@ -113,7 +106,7 @@ class const WinCommandLink({
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final classic = skin.classic;
-    final normal = classic && !skin.dark ? const Color(0xff0078d7) : skin.link;
+    final normal = !skin.dark ? const Color(0xff0078d7) : skin.link;
     final titleColor = skin.contrast
         ? skin.ink
         : classic
@@ -122,7 +115,6 @@ class const WinCommandLink({
     final frame = core.Border.all(borderColor: skin.contrast ? skin.ink : Color(skin.dark ? 0xff607a8c : 0xffb9d7fc));
     // 原生命令链接的边框按物理像素绘制；高分屏使用小号箭头，正文跟随系统字号。
     final dense = classic && MediaQuery.devicePixelRatioOf(context) >= 1.5;
-    final arrowSize = dense ? 15.0 : 20.0;
     final activation = base.Button.wrapEvent(onTap: onPressed == null ? null : (_) => onPressed!());
     return Div(
       autofocus: autofocus,
@@ -134,7 +126,7 @@ class const WinCommandLink({
         label: note == null ? title : '$title，$note',
         onTap: activation?.onTap,
       ),
-      style: core.Style(
+      style: .new(
         width: '100%',
         heightFactor: 1,
         alignment: .centerLeft,
@@ -143,42 +135,39 @@ class const WinCommandLink({
         padding: classic
             ? .symmetric(horizontal: dense ? 5 : 6, vertical: dense ? 5 : 10)
             : const .symmetric(horizontal: 10, vertical: 8),
-        border: core.Border.all(borderColor: const Color(0x00000000)),
+        border: const .all(borderColor: .new(0x00000000)),
         borderRadius: skin.aero ? skin._win7Link : skin._win10Link,
         cursor: SystemMouseCursors.basic,
         userSelect: .none,
-        onHover: core.Style(border: frame, bgColor: Color(skin.dark ? 0xff354857 : 0xffedf7ff)),
-        onTap: core.Style(border: frame, bgColor: Color(skin.dark ? 0xff25435b : 0xffcce8ff)),
+        onHover: .new(border: frame, bgColor: .new(skin.dark ? 0xff354857 : 0xffedf7ff)),
+        onTap: .new(border: frame, bgColor: .new(skin.dark ? 0xff25435b : 0xffcce8ff)),
         onFocus: classic ? .new(border: frame) : null,
         onFocusVisible: skin.focus,
-        onDisabled: const core.Style(opacity: .5),
+        onDisabled: const .new(opacity: .5),
       ),
       child: ExcludeSemantics(
         child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
           children: [
             Padding(
-              padding: EdgeInsetsDirectional.only(
-                top: dense ? 3 : 1,
-                end: classic
-                    ? dense
-                          ? 4
-                          : 6
-                    : 10,
-              ),
+              padding: EdgeInsetsDirectional.only(top: dense ? 3 : 1, end: classic ? (dense ? 4 : 6) : 10),
               child:
                   leading ??
                   WinIcon(
                     Directionality.of(context) == .rtl ? .back : .forward,
-                    size: classic ? arrowSize : 18,
+                    size: !classic
+                        ? 18
+                        : dense
+                        ? 15
+                        : 20,
                     color: classic || skin.contrast ? titleColor : .new(skin.dark ? 0xff8fdf91 : 0xff378432),
                   ),
             ),
             Flexible(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: .min,
+                crossAxisAlignment: .start,
                 children: [
                   Text(title, style: .new(color: titleColor, fontSize: 16, lineHeight: 1.35)),
                   if (note != null) ...[

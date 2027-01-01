@@ -142,8 +142,7 @@ void main() {
       position: const Offset(5, 10),
       caption: WinCommandButton(
         key: const Key('previous'),
-        width: 40,
-        height: 32,
+        style: const .new(width: 40, height: 32),
         onPressed: () => count++,
         child: const WinIcon(.back),
       ),

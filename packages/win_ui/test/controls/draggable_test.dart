@@ -29,8 +29,7 @@ void main() {
                     child: WinCommandButton(
                       key: button,
                       onPressed: () => events.add('点击'),
-                      width: 112,
-                      height: 54,
+                      style: const .new(width: 112, height: 54),
                       child: '命令按钮',
                     ),
                   ),

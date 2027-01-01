@@ -72,3 +72,4 @@
 - iOS 标签页使用 IosTabController 作为唯一索引来源，保留重选、禁用回退和独立路由，去掉重复初值、页面与底栏样式及透传的 Navigator 参数。分页视口用 PageDriver 指定首屏，圆点继承前景色；精简两种滚动视图与 RawScrollbar 的 SDK 转发，保留实际的吸顶、刷新、拖动和控制器。
 - 输入框的占位与光标样式不再同时从构造参数和主题读取，统一写入 themeData。数字框只保留与数值编辑相关的事件，方向键仍交给 onKeyEvent，使用数字键盘。Windows 文档编辑器不再转发单行表单的限制与回调；换行使用 style.softWrap，默认纯文本关闭、富文本开启。
 - Select 的面板宽度、最大高度、候选行高不再单列参数，改读 panelStyle.width、panelStyle.maxHeight、optionStyle.minHeight。删除 icons 和 triggerBuilder：由当前 Components 选图标，平台 State 的 buildDefaultTrigger 负责触发器。Android 搜索示例用已有输入主题配置前缀，键盘和组字仍交给选择器。
+- Windows 命令按钮和菜单按钮的尺寸只由 style 决定，命令语义复用 Button.wrapSemantics。WinMenuButton 与 WinDropDownButton、两种分割按钮共用同一弹层和键盘状态，不再另挂一套开合逻辑。去掉没有调用点的单独定位及按住连发计时参数，保留短按、长按、取消的时序。

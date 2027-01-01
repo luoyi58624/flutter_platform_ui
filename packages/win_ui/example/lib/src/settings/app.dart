@@ -43,8 +43,7 @@ class const SettingsApp({super.key, required final SettingsModel model}) extends
             ? WinCommandButton(
                 key: const ValueKey('settings-back'),
                 tooltip: '后退',
-                width: 40,
-                height: 32,
+                style: const .new(width: 40, height: 32),
                 onPressed: model.back,
                 child: const WinIcon(.back),
               )

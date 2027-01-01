@@ -31,8 +31,7 @@ extension _Picture on _Photos {
             if (full)
               WinCommandButton(
                 key: const ValueKey('photo-back'),
-                height: 48,
-                style: const Style(padding: EdgeInsets.symmetric(horizontal: 14)),
+                style: const .new(height: 48, padding: .symmetric(horizontal: 14)),
                 onPressed: () => _show(null),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -62,8 +61,7 @@ extension _Picture on _Photos {
             if (width > 500) _tool('play', '幻灯片放映 (F5)', .play, () => _present(true)),
             WinMenuButton(
               key: const ValueKey('photo-more'),
-              width: 42,
-              height: 44,
+              style: const .new(width: 42, height: 44),
               tooltip: '更多操作',
               getItems: () => _more(item),
               child: const WinIcon(.more, size: 18),

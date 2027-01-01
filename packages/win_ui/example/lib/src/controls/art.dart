@@ -146,15 +146,13 @@ class _Zoom extends State<ZoomSample> {
       DemoCommands([
         WinCommandButton(
           tooltip: '缩小',
-          width: 33,
-          height: 30,
+          style: const .new(width: 33, height: 30),
           onPressed: () => _view.currentState?.zoomTo(_zoom.value / 1.5),
           child: const WinIcon(.zoomOut),
         ),
         WinCommandButton(
           tooltip: '放大',
-          width: 33,
-          height: 30,
+          style: const .new(width: 33, height: 30),
           onPressed: () => _view.currentState?.zoomTo(_zoom.value * 1.5),
           child: const WinIcon(.zoomIn),
         ),

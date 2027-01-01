@@ -90,8 +90,7 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
               end: 4,
               top: (height - 22) / 2,
               child: WinCommandButton(
-                width: 22,
-                height: 22,
+                style: const .new(width: 22, height: 22),
                 tooltip: '关闭标签页',
                 semanticLabel: '关闭 $label',
                 onPressed: () => _document.onClose?.call(item.value),
@@ -157,8 +156,7 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
             ),
             if (add > 0)
               WinCommandButton(
-                width: add,
-                height: height,
+                style: .new(width: add, height: height),
                 tooltip: _document.addLabel,
                 onPressed: _document.onAdd,
                 child: WinIcon(.add, size: 15, color: skin.ink),
@@ -177,12 +175,15 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
     final current = index < 0 ? null : items[index];
     final title = current == null ? '标签页' : _label(current, index);
     return WinMenuButton(
-      width: width,
-      height: height,
       chevron: width >= 65,
       tooltip: '选择标签页',
       semanticLabel: title,
-      style: core.Style(bgColor: skin.paper, padding: width >= 65 ? const .symmetric(horizontal: 6) : null),
+      style: .new(
+        width: width,
+        height: height,
+        bgColor: skin.paper,
+        padding: width >= 65 ? const .symmetric(horizontal: 6) : null,
+      ),
       items: [
         for (final (i, item) in items.indexed)
           MenuItem(

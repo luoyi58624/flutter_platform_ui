@@ -167,8 +167,7 @@ class _SearchState extends State<DesktopSearch> {
           ),
           if (detail)
             WinCommandButton(
-              width: 34,
-              height: 50,
+              style: const .new(width: 34, height: 50),
               tooltip: '查看详细信息',
               onPressed: () {
                 setState(() => _current = i);
@@ -292,8 +291,7 @@ class _SearchState extends State<DesktopSearch> {
                         ),
                       const Spacer(),
                       WinCommandButton(
-                        width: 44,
-                        height: 42,
+                        style: const .new(width: 44, height: 42),
                         tooltip: '关闭搜索',
                         onPressed: session.dismiss,
                         child: const WinIcon(.close),

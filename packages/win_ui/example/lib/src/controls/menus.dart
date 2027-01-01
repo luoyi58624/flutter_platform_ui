@@ -122,7 +122,7 @@ class _Menus extends State<MenuSample> {
             WinMenuButton(
               key: const ValueKey('menu-new'),
               chevron: true,
-              height: 28,
+              style: const .new(height: 28),
               getItems: _newItems,
               child: const Row(mainAxisSize: .min, spacing: 6, children: [WinIcon(.add), Text('新建')]),
             ),

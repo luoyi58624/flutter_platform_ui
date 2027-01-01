@@ -143,8 +143,7 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
                   WinMenuButton(
                     key: ValueKey('clip-options-${clip.id}'),
                     tooltip: '查看更多',
-                    width: 36,
-                    height: 32,
+                    style: const .new(width: 36, height: 32),
                     getItems: () => _commands(clip),
                     child: const WinIcon(.more),
                   ),

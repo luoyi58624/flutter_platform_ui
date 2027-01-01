@@ -70,8 +70,7 @@ class const _Frame({
                             children: [
                               if (icon)
                                 WinCommandButton(
-                                  width: 30,
-                                  height: barHeight,
+                                  style: .new(width: 30, height: barHeight),
                                   semanticLabel: '窗口菜单',
                                   onPressed: openMenu,
                                   child: SizedBox.square(dimension: 16, child: window.icon),
@@ -166,10 +165,11 @@ class const _Frame({
 
     return WinCommandButton(
       tooltip: type.label,
-      width: aero ? _win7Width(close, width) : width,
-      height: height,
       onPressed: onPressed,
-      style: aero ? _win7Caption(close, ink) : _plainCaption(close, ink),
+      style: (aero ? _win7Caption(close, ink) : _plainCaption(close, ink)).copyWith(
+        width: aero ? _win7Width(close, width) : width,
+        height: height,
+      ),
       child: Builder(
         builder: (context) => CustomPaint(
           size: const Size.square(12),

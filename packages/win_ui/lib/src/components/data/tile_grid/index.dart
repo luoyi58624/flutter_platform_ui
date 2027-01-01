@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
-import 'package:core_widgets/style.dart' as core show LinearGradient, Outline, Style;
+import 'package:core_widgets/style.dart' as core show LinearGradient, Outline;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../basic/command/index.dart';
@@ -117,23 +117,23 @@ class const WinTileButton({
         final compact = w < 74 || h < 74;
         final marker = core.Outline(outlineWidth: 2, outlineColor: ink, outlineOffset: -2);
         return WinCommandButton(
-          width: w,
-          height: h,
           semanticLabel: label,
           tooltip: compact ? label : null,
           focusNode: focusNode,
           onPressed: onPressed,
-          style: core.Style(
+          style: .new(
+            width: w,
+            height: h,
             color: ink,
             iconColor: ink,
             fontSize: 12,
             bgColor: base,
-            onHover: core.Style(
+            onHover: .new(
               bgColor: Color.lerp(base, ink, .07),
               outline: marker.copyWith(outlineColor: ink.withValues(alpha: .48)),
             ),
-            onTap: core.Style(bgColor: Color.lerp(base, ink, .23), outline: marker),
-            onFocusVisible: core.Style(outline: marker),
+            onTap: .new(bgColor: Color.lerp(base, ink, .23), outline: marker),
+            onFocusVisible: .new(outline: marker),
           ),
           child: SizedBox.expand(
             child: Stack(

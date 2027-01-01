@@ -1,7 +1,8 @@
 /// 成品控件入口，不转导 core_widgets 基础实现。
 library;
 
-export 'basic/action_button/index.dart' show WinToggleButton, WinDropDownButton, WinSplitButton, WinToggleSplitButton;
+export 'basic/action_button/index.dart'
+    show WinToggleButton, WinDropDownButton, WinMenuButton, WinSplitButton, WinToggleSplitButton;
 export 'navigation/breadcrumb/index.dart' show WinBreadcrumb, WinBreadcrumbItem;
 export 'form/calendar/index.dart' show WinCalendar, WinRangeCalendar, WinDateRange;
 export 'form/color_palette/index.dart' show WinColorPalette;
@@ -25,7 +26,6 @@ export 'basic/keycap/index.dart' show WinKeycap, WinKeyTone;
 export 'data/list_box/index.dart'
     show WinListBox, WinListMode, WinGridView, WinListSource, WinSimpleComboBox, WinDragListBox;
 export 'layout/magnifier/index.dart' show WinMagnifier;
-export 'basic/menu_button/index.dart' show WinMenuButton;
 export 'navigation/navigation_view/index.dart' show WinNavigationView, WinNavigationViewState, WinNavigationItem;
 export 'navigation/navigation_tile/index.dart' show WinNavigationTile;
 export 'data/page_preview/index.dart' show WinPaperSize, WinPageSettings, WinPagePreview;

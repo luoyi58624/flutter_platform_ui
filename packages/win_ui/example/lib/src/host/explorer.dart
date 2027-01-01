@@ -180,8 +180,7 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
           WinCommandButton(
             key: const ValueKey('host-refresh'),
             tooltip: '刷新 (F5)',
-            width: 26,
-            height: height,
+            style: .new(width: 26, height: height),
             onPressed: model.refresh,
             child: WinIcon(.refresh, size: 14, color: ink),
           ),
@@ -195,8 +194,7 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
     final narrow = width < 510;
     Widget action(String name, WinSymbol symbol, VoidCallback? run) => WinCommandButton(
       tooltip: name,
-      width: 30,
-      height: height,
+      style: .new(width: 30, height: height),
       onPressed: run,
       child: WinIcon(symbol, size: 17, color: ink),
     );

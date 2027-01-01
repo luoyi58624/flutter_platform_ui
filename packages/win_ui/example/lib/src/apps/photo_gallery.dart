@@ -131,8 +131,7 @@ extension _Gallery on _Photos {
               ] else if (short) ...[
                 WinMenuButton(
                   key: const ValueKey('photo-sections'),
-                  width: 42,
-                  height: 44,
+                  style: const .new(width: 42, height: 44),
                   tooltip: '导航',
                   items: [
                     for (final tab in _Section.values)
@@ -147,7 +146,7 @@ extension _Gallery on _Photos {
                 for (final tab in _Section.values)
                   WinCommandButton(
                     key: ValueKey('photo-${tab.name}'),
-                    height: 48,
+                    style: const .new(height: 48),
                     onPressed: () => _select(tab),
                     child: Div(
                       style: .new(
@@ -178,8 +177,7 @@ extension _Gallery on _Photos {
               if (width >= 425) _tool('play', '幻灯片放映 (F5)', .play, items.isEmpty ? null : () => _present(true)),
               WinMenuButton(
                 key: const ValueKey('photo-options'),
-                width: 42,
-                height: 44,
+                style: const .new(width: 42, height: 44),
                 tooltip: '更多选项',
                 items: [
                   MenuItem(title: '打开文件…', onPressed: _open, shortcut: const Shortcut(.keyO, primary: true)),

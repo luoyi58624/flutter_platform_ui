@@ -461,8 +461,7 @@ extension _TaskCommands on _TaskState {
           style: .new(alignment: .centerLeft, width: '100%'),
           child: WinCommandButton(
             key: const ValueKey('task-history-clear'),
-            height: 25,
-            style: Style(color: link, fontSize: 12),
+            style: .new(height: 25, color: link, fontSize: 12),
             onPressed: _clearHistory,
             child: '删除使用历史记录',
           ),
@@ -603,8 +602,7 @@ extension _TaskCommands on _TaskState {
                   child: WinCommandButton(
                     key: const ValueKey('tasks-compact'),
                     semanticLabel: label,
-                    height: height - 8,
-                    style: const Style(padding: EdgeInsets.symmetric(horizontal: 3)),
+                    style: .new(height: height - 8, padding: const .symmetric(horizontal: 3)),
                     onPressed: _switchCompact,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -633,8 +631,7 @@ extension _TaskCommands on _TaskState {
                   Flexible(
                     child: WinCommandButton(
                       key: const ValueKey('tasks-resource-monitor'),
-                      height: 27,
-                      style: Style(color: link, fontSize: 12),
+                      style: .new(height: 27, color: link, fontSize: 12),
                       onPressed: _openResources,
                       child: '打开资源监视器',
                     ),
@@ -643,8 +640,7 @@ extension _TaskCommands on _TaskState {
                   Flexible(
                     child: WinCommandButton(
                       key: const ValueKey('tasks-resource-details'),
-                      height: 27,
-                      style: Style(color: link, fontSize: 12),
+                      style: .new(height: 27, color: link, fontSize: 12),
                       onPressed: _resourceDetails,
                       child: '查看资源使用详情',
                     ),

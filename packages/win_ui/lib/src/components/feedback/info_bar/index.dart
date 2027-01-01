@@ -88,8 +88,7 @@ class const WinInfoBar(
               : WinCommandButton(
                   semanticLabel: closeLabel,
                   tooltip: closeLabel,
-                  width: 32,
-                  height: 32,
+                  style: const .new(width: 32, height: 32),
                   onPressed: onClose,
                   child: const WinIcon(.close, size: 12),
                 );

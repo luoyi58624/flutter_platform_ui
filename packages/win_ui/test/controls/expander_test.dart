@@ -24,7 +24,7 @@ void main() {
               focusNode: focus,
               expanded: value,
               onChanged: (v) => open.value = v,
-              tools: WinCommandButton(height: 24, onPressed: () => count++, child: const Text('搜索')),
+              tools: WinCommandButton(style: const .new(height: 24), onPressed: () => count++, child: const Text('搜索')),
               child: const Text('进程列表'),
             ),
           ),

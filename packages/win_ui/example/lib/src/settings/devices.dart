@@ -272,8 +272,7 @@ extension _Devices on _Page {
                         .where((i) => i.kind == .image && Wallpaper.fromFile(i.target) != null)
                         .take(3))
                   WinCommandButton(
-                    width: 118,
-                    height: 84,
+                    style: const .new(width: 118, height: 84),
                     semanticLabel: image.name,
                     onPressed: () => session.openEntry(image),
                     child: SizedBox.expand(child: WallpaperPicture.file(image.target, fit: BoxFit.cover)),

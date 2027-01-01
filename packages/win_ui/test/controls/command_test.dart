@@ -26,8 +26,7 @@ void main() {
         selected: selected,
         onPressed: disabled ? null : () => calls.add(selected),
         tooltip: '查看',
-        width: 32,
-        height: 28,
+        style: const .new(width: 32, height: 28),
         child: icon,
       ),
     );
@@ -64,8 +63,9 @@ void main() {
   });
 
   testWidgets('命令选中与悬停叠加不丢底色；按下、移出和松手只改变绘制', (t) async {
-    Widget command(bool selected) =>
-        WinStage.build(WinCommandButton(width: 52, height: 28, selected: selected, onPressed: () {}, child: '表格'));
+    Widget command(bool selected) => WinStage.build(
+      WinCommandButton(style: const .new(width: 52, height: 28), selected: selected, onPressed: () {}, child: '表格'),
+    );
     await t.pumpWidget(command(false));
     await t.pumpAndSettle();
     final mouse = await t.createGesture(kind: .mouse);
@@ -98,10 +98,10 @@ void main() {
     await t.pumpWidget(
       WinStage.build(
         WinCommandButton(
-          width: 32,
-          height: 28,
           selected: true,
           style: const .new(
+            width: 32,
+            height: 28,
             bgColor: normal,
             onHover: .new(bgColor: hover),
           ),

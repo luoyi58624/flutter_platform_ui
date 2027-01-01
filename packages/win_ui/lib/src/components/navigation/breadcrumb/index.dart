@@ -5,7 +5,7 @@ import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../basic/command/index.dart';
-import '../../basic/menu_button/index.dart';
+import '../../basic/action_button/index.dart' show WinMenuButton;
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
 
@@ -126,10 +126,8 @@ class const WinBreadcrumb({
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   WinCommandButton(
-                    width: labelWidth,
-                    height: rowHeight,
                     tooltip: labelWidth < textWidth ? item.label : null,
-                    style: labelStyle,
+                    style: labelStyle.copyWith(width: labelWidth, height: rowHeight),
                     onPressed: item.onPressed,
                     child: Padding(
                       padding: const .symmetric(horizontal: _inset),
@@ -139,9 +137,7 @@ class const WinBreadcrumb({
                   if (hasChildren)
                     WinMenuButton(
                       items: item.children,
-                      width: arrow,
-                      height: rowHeight,
-                      style: buttonStyle,
+                      style: buttonStyle.copyWith(width: arrow, height: rowHeight),
                       semanticLabel: '展开${item.label}',
                       child: chevron(),
                     )
@@ -171,9 +167,7 @@ class const WinBreadcrumb({
               if (first > 0 && remaining > 0)
                 WinMenuButton(
                   semanticLabel: overflowLabel,
-                  width: math.min(25, remaining),
-                  height: rowHeight,
-                  style: buttonStyle,
+                  style: buttonStyle.copyWith(width: math.min(25, remaining), height: rowHeight),
                   items: [
                     for (final item in items.take(first).toList().reversed)
                       MenuItem(title: item.label, leading: item.icon, onPressed: item.onPressed),

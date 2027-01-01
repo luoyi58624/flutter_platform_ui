@@ -205,7 +205,8 @@ class const _Secondary({required final _ExplorerState owner}) extends StatelessW
                   row('属性', '${entry.readOnly ? "只读 " : ""}${entry.hidden ? "隐藏" : ""}'),
               ],
               if (model.count > 1) row('总大小', FileStore.formatBytes(model.selected.fold(0, (n, e) => n + e.bytes))),
-              if (model.count > 0) WinCommandButton(height: 26, onPressed: owner.commands.properties, child: '属性'),
+              if (model.count > 0)
+                WinCommandButton(style: const .new(height: 26), onPressed: owner.commands.properties, child: '属性'),
             ],
           ),
         ),
@@ -225,8 +226,7 @@ class const _Status({required final _ExplorerState owner}) extends StatelessWidg
     final color = Color(owner.dark ? 0xffe5e5e5 : 0xff222222);
     Widget button(String text, WinSymbol symbol, ExplorerLayout layout) => WinCommandButton(
       key: ValueKey('view-${layout.name}'),
-      width: 25,
-      height: 22,
+      style: const .new(width: 25, height: 22),
       selected: mode == layout && !model.grouped,
       tooltip: text,
       onPressed: () => owner.changeView(layout),

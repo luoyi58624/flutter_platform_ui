@@ -195,7 +195,7 @@ class const _Performance({
                 for (final id in _Resource.values)
                   Expanded(
                     child: WinCommandButton(
-                      height: 20 * scale + 8,
+                      style: .new(height: 20 * scale + 8),
                       selected: resource == id,
                       onPressed: () => onChanged(id),
                       child: _label(id.title),

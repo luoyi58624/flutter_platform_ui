@@ -124,9 +124,9 @@ class _FlipState extends State<WinFlipView> {
               child: ExcludeFocus(
                 child: WinCommandButton(
                   semanticLabel: next ? '下一页' : '上一页',
-                  width: vertical ? 48 : 32,
-                  height: vertical ? 32 : 48,
                   style: .new(
+                    width: vertical ? 48 : 32,
+                    height: vertical ? 32 : 48,
                     bgColor: s.contrast ? s.paper : const .new(0x79000000),
                     onHover: .new(bgColor: s.contrast ? s.hotFill : const .new(0xb9000000)),
                     onTap: .new(bgColor: s.contrast ? s.downFill : const .new(0xe0000000)),

@@ -176,8 +176,7 @@ class _Schedule extends State<CalendarApp> {
     key: ValueKey('agenda-$id'),
     tooltip: label,
     onPressed: action,
-    width: 40,
-    height: 40,
+    style: const .new(width: 40, height: 40),
     child: WinIcon(symbol, size: 17, color: ink),
   );
 
@@ -290,7 +289,7 @@ class _Schedule extends State<CalendarApp> {
           WinCommandButton(
             key: const ValueKey('agenda-today'),
             onPressed: () => _select(today),
-            height: 38,
+            style: const .new(height: 38),
             child: const Text('今天'),
           ),
         _tool('prev', '上一个', .left, () => _page(-1)),
@@ -312,8 +311,7 @@ class _Schedule extends State<CalendarApp> {
           WinMenuButton(
             key: const ValueKey('agenda-views'),
             tooltip: '切换视图',
-            width: 54,
-            height: 40,
+            style: const .new(width: 54, height: 40),
             items: [
               MenuItem(title: '今天', onPressed: () => _select(today)),
               for (final item in _View.values)
@@ -329,8 +327,7 @@ class _Schedule extends State<CalendarApp> {
           for (final item in _View.values)
             WinCommandButton(
               key: ValueKey('agenda-${item.name}'),
-              width: 58,
-              height: 40,
+              style: const .new(width: 58, height: 40),
               onPressed: () => _select(chosen, mode: item),
               child: Div(
                 style: .new(
@@ -429,10 +426,9 @@ class _Schedule extends State<CalendarApp> {
                       for (final item in items.take(count)) _tag(item),
                       if (items.length > limit)
                         WinCommandButton(
-                          height: 20,
                           onPressed: () => _select(date, mode: _View.agenda),
                           semanticLabel: '显示当天所有事件',
-                          style: const Style(padding: EdgeInsets.zero),
+                          style: const .new(height: 20, padding: .zero),
                           child: _text('+${items.length - count}', 12),
                         ),
                     ],
@@ -457,14 +453,14 @@ class _Schedule extends State<CalendarApp> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 1),
       child: WinCommandButton(
-        height: 20,
         key: ValueKey('agenda-tag-${e.id}'),
         semanticLabel: e.summary,
-        style: Style(
-          padding: EdgeInsets.zero,
+        style: .new(
+          height: 20,
+          padding: .zero,
           alignment: Alignment.centerLeft,
           bgColor: e.allDay ? color : color.withValues(alpha: .14),
-          onHover: Style(bgColor: e.allDay ? Color.lerp(color, ink, .12) : color.withValues(alpha: .32)),
+          onHover: .new(bgColor: e.allDay ? Color.lerp(color, ink, .12) : color.withValues(alpha: .32)),
         ),
         onPressed: () => _edit(event: e),
         child: Padding(
@@ -766,7 +762,7 @@ class _Schedule extends State<CalendarApp> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         WinCommandButton(
-                          height: 38,
+                          style: const .new(height: 38),
                           onPressed: () => _select(day, mode: _View.agenda),
                           selected: chosen == day,
                           child: _text('${day.day} ${ShellClock.days[day.weekday - 1].substring(2)}', 15),
@@ -862,10 +858,9 @@ class _Schedule extends State<CalendarApp> {
                         ),
                         if (view == _View.month && !searching && box.maxHeight >= 288)
                           WinCommandButton(
-                            height: 40,
                             onPressed: () => _select(chosen, mode: _View.agenda),
                             key: const ValueKey('agenda-selection'),
-                            style: const Style(padding: EdgeInsets.symmetric(horizontal: 13)),
+                            style: const .new(height: 40, padding: .symmetric(horizontal: 13)),
                             child: Row(
                               children: [
                                 Expanded(

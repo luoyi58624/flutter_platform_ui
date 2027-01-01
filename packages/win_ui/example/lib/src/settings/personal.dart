@@ -43,8 +43,7 @@ extension _PersonalSettings on _Page {
   Widget _pictureButton(Wallpaper image, bool selected, VoidCallback onTap) => WinCommandButton(
     key: ValueKey(image),
     tooltip: image.title,
-    width: 80,
-    height: 80,
+    style: const .new(width: 80, height: 80),
     onPressed: onTap,
     selected: selected,
     child: Padding(
@@ -250,8 +249,7 @@ extension _PersonalSettings on _Page {
           for (final theme in WindowsTheme.values)
             WinCommandButton(
               key: ValueKey(theme),
-              width: 150,
-              height: math.max(124, 104 + scale * 22),
+              style: .new(width: 150, height: math.max(124, 104 + scale * 22)),
               semanticLabel: theme.title,
               selected: prefs.theme == theme.title,
               onPressed: () => prefs.applyTheme(theme),
