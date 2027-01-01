@@ -334,53 +334,44 @@ class _TableGrid {
     if (!_widthsDirty && width == viewportWidth) return;
     _widthsDirty = false;
     _lastPan = .nan;
-    final count = _columns.length;
-    final widths = Float64List(count);
-    if (!width.isFinite || naturalWidth >= width) {
-      for (var index = 0; index < count; index++) {
-        widths[index] = liveWidths[index] ?? _columns[index].width ?? _columns[index].minWidth;
-      }
-    } else {
-      var pool = width;
-      var poolFlex = 0.0;
-      final pending = <int>[];
-      for (var index = 0; index < count; index++) {
-        final fixed = liveWidths[index] ?? _columns[index].width;
-        if (fixed != null) {
-          widths[index] = fixed;
-          pool -= fixed;
-        } else {
-          pending.add(index);
-          poolFlex += _columns[index].flex;
-        }
-      }
-      var changed = true;
-      while (changed && pending.isNotEmpty) {
-        changed = false;
-        for (var cursor = pending.length - 1; cursor >= 0; cursor--) {
-          final column = _columns[pending[cursor]];
-          if (pool * column.flex / poolFlex >= column.minWidth) continue;
-          widths[pending[cursor]] = column.minWidth;
-          pool = math.max(pool - column.minWidth, 0);
-          poolFlex -= column.flex;
-          pending.removeAt(cursor);
-          changed = true;
-        }
-      }
-      for (final index in pending) {
-        widths[index] = pool * _columns[index].flex / poolFlex;
-      }
+    final unit = width.isFinite && width > naturalWidth ? _flexUnit(width) : 0.0;
+    var changed = width != viewportWidth;
+    for (final (i, column) in _columns.indexed) {
+      final w = liveWidths[i] ?? column.width ?? math.max(column.minWidth, unit * column.flex);
+      final end = _prefixes[i] + w;
+      if (end != _prefixes[i + 1]) changed = true;
+      _prefixes[i + 1] = end;
     }
-    final prefixes = Float64List(count + 1);
-    var same = viewportWidth == width && prefixes.length == _prefixes.length;
-    for (var index = 0; index < count; index++) {
-      prefixes[index + 1] = prefixes[index] + widths[index];
-      if (same && prefixes[index + 1] != _prefixes[index + 1]) same = false;
-    }
-    if (same) return;
     viewportWidth = width;
-    _prefixes = prefixes;
-    generation++;
+    if (changed) generation++;
+  }
+
+  /// 每份 flex 可分到的宽度。最小宽度约束生效时，先固定每份要求最高的列；
+  /// 剩余份额只会变小，不必反复扫描并从列表中间删除已经固定的列。
+  double _flexUnit(double available) {
+    final flexible = <_TableColumnSpec>[];
+    var weight = 0.0;
+    for (final (i, column) in _columns.indexed) {
+      final fixed = liveWidths[i] ?? column.width;
+      if (fixed == null) {
+        flexible.add(column);
+        weight += column.flex;
+      } else {
+        available -= fixed;
+      }
+    }
+    if (flexible.isEmpty) return 0;
+    var unit = available / weight;
+    if (flexible.every((c) => c.minWidth <= unit * c.flex)) return unit;
+    flexible.sort((a, b) => (b.minWidth / b.flex).compareTo(a.minWidth / a.flex));
+    for (final column in flexible) {
+      if (unit * column.flex >= column.minWidth) break;
+      available -= column.minWidth;
+      weight -= column.flex;
+      if (weight <= 0) return 0;
+      unit = available / weight;
+    }
+    return unit;
   }
 
   /// 开始拖拽调宽，返回该列当前宽度。
@@ -419,29 +410,23 @@ class _TableGrid {
     _lastPan = x;
     final x0 = x + leftWidth;
     final x1 = x + rightBandX;
-    var low = leftCount;
-    var high = middleEnd;
-    while (low < high) {
-      final middle = (low + high) >> 1;
-      if (_prefixes[middle + 1] > x0) {
-        high = middle;
-      } else {
-        low = middle + 1;
-      }
-    }
-    final start = low;
-    high = middleEnd;
-    while (low < high) {
-      final middle = (low + high) >> 1;
-      if (_prefixes[middle] >= x1) {
-        high = middle;
-      } else {
-        low = middle + 1;
-      }
-    }
-    final next = (start, low);
+    final start = _first(leftCount, middleEnd, (i) => _prefixes[i + 1] > x0);
+    final next = (start, _first(start, middleEnd, (i) => _prefixes[i] >= x1));
     if (_middle != next) _visibleColumns = null;
     return _middle = next;
+  }
+
+  /// 在有序半开区间中查找首个满足条件的位置；无匹配时返回 end。
+  static int _first(int start, int end, bool Function(int) matches) {
+    while (start < end) {
+      final mid = (start + end) >> 1;
+      if (matches(mid)) {
+        end = mid;
+      } else {
+        start = mid + 1;
+      }
+    }
+    return start;
   }
 
   /// 横向偏移变化：可见列变了的行线重新布局，其余只重绘。
@@ -692,11 +677,14 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
     } else if (_line.spans == null) {
       syncSlots(grid.visibleColumns(middle));
     } else {
-      // 固定列和当前可见列组成至多三个连续区间；不遍历中间被裁掉的列。
+      // 分组跨度有序且不重叠，只挂载与三个可见区间相交的表头。
+      final spans = _line.spans!;
+      int from(int column) => _TableGrid._first(0, cells, (i) => spans[i].end > column);
+      int until(int column) => _TableGrid._first(0, cells, (i) => spans[i].start >= column);
       syncSlots({
-        for (var cell = 0, end = _until(grid.leftCount, cells); cell < end; cell++) cell,
-        for (var cell = _from(middle.$1, cells), end = _until(middle.$2, cells); cell < end; cell++) cell,
-        for (var cell = _from(grid.middleEnd, cells); cell < cells; cell++) cell,
+        for (var i = 0, end = until(grid.leftCount); i < end; i++) i,
+        for (var i = from(middle.$1), end = until(middle.$2); i < end; i++) i,
+        for (var i = from(grid.middleEnd); i < cells; i++) i,
       });
     }
     _laidGeneration = grid.generation;
@@ -718,24 +706,6 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
       entry.value.layout(BoxConstraints.tightFor(width: grid.widthOf(start, end), height: height));
     }
     size = constraints.constrain(.new(grid.viewportWidth, height));
-  }
-
-  // 普通单元格与列一一对应；只有多级表头需要在有序、互不相交的跨列范围里找边界。
-  int _from(int column, int count) => _bound(column, count, true);
-  int _until(int column, int count) => _bound(column, count, false);
-  int _bound(int column, int count, bool first) {
-    final spans = _line.spans;
-    if (spans == null) return math.min(column, count);
-    var low = 0, high = count;
-    while (low < high) {
-      final mid = (low + high) >> 1;
-      if (first ? spans[mid].end <= column : spans[mid].start < column) {
-        low = mid + 1;
-      } else {
-        high = mid;
-      }
-    }
-    return low;
   }
 
   @override
