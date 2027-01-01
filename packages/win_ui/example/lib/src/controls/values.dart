@@ -74,8 +74,10 @@ class _Levels extends State<LevelSample> {
         Row(
           spacing: 16,
           children: [
-            WinProgressRing(size: 42, value: _busy ? null : _value / 100),
-            Expanded(child: WinProgressBar(value: _busy ? null : _value / 100, height: 15)),
+            Progress.circle(max: 1, value: _busy ? null : _value / 100, style: .new(width: 42, height: 42)),
+            Expanded(
+              child: Progress(max: 1, value: _busy ? null : _value / 100, style: .new(height: 15)),
+            ),
             Text(_busy ? '等待…' : '${_value.round()}%'),
           ],
         ),
@@ -174,10 +176,15 @@ class _Palette extends State<PaletteSample> {
           children: [
             Div(style: .new(width: 56, height: 32, bgColor: _value)),
             Expanded(child: DemoLine('#${_value.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}')),
-            WinProgressRing(value: .8, color: _value),
+            Progress.circle(max: 1, value: .8, color: _value),
           ],
         ),
-        WinProgressBar(value: .72, height: 10, color: _value, outlined: false),
+        Progress(
+          max: 1,
+          value: .72,
+          color: _value,
+          style: .new(height: 10, border: .all(borderWidth: 0)),
+        ),
       ]),
     ],
   );

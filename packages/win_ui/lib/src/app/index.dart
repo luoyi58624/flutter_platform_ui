@@ -12,6 +12,7 @@ import '../components/basic/icon_button/index.dart' show WinIconButtonState;
 import '../components/data/details/index.dart' show WinTableState;
 import '../components/data/list_item/index.dart' show WinListTileState;
 import '../components/data/person_picture/index.dart' show WinBadgeState;
+import '../components/data/progress/index.dart' show WinProgressState;
 import '../components/data/tree/index.dart' show WinTreeState;
 import '../components/form/combo_box/index.dart' show WinSelectState;
 import '../components/form/date_time_picker/index.dart' show WinDatePickerState, WinTimePickerState, WinPickerThemeData;
@@ -128,6 +129,9 @@ class WinComponents extends Components {
 
   @override
   WinMenuBarState createMenuBarState() => .new();
+
+  @override
+  WinProgressState createProgressState() => .new();
 
   @override
   WinContextMenuState createContextMenuState() => .new();

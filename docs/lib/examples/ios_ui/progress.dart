@@ -26,21 +26,21 @@ class _Transfer extends HookWidget {
     final unknown = useState(false);
     final current = unknown.value ? null : files.value;
     final count = current == null ? '...' : '${current.toInt()}/5';
-    final ring = IosProgressView.circular(
-      value: current,
-      total: 5,
-      diameter: 88,
-      semanticLabel: 'Transfer',
-      child: Div(
-        style: const .new(fontSize: 17, fontWeight: .w600),
-        child: count,
+    final ring = Div(
+      semantics: .new(mergeDescendants: true, label: 'Transfer'),
+      child: Progress.circle(
+        value: current,
+        max: 5,
+        contentBuilder: (_, _) => Div(
+          style: const .new(fontSize: 17, fontWeight: .w600),
+          child: count,
+        ),
+        style: .new(width: 88, height: 88),
       ),
     );
-    final line = IosProgressView(
-      value: current,
-      total: 5,
-      buffer: 4,
-      semanticLabel: 'Files',
+    final line = Div(
+      semantics: .new(mergeDescendants: true, label: 'Files'),
+      child: Progress(value: current, max: 5, buffer: 4),
     );
     // #endregion usage
     return Padding(

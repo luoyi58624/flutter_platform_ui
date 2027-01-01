@@ -133,7 +133,7 @@ void main() {
     await mount(t, drive: true);
     final drive = fs.system;
     await show(drive);
-    final ring = t.widget<WinProgressRing>(find.byType(WinProgressRing));
+    final ring = t.widget<Progress>(find.byType(Progress));
     expect(ring.value, (drive.driveBytes - drive.freeBytes) / drive.driveBytes);
     await d.save('explorer-drive-properties');
     await d.click(d.key('properties-storage'));

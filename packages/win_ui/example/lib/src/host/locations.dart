@@ -179,12 +179,15 @@ class _HomeState extends State<_Home> {
                     _label(location.name),
                     if (used != null) ...[
                       const SizedBox(height: 3),
-                      WinProgressBar(
-                        value: used,
-                        height: 14,
-                        semanticLabel: '已用空间',
-                        color: .new(used >= .9 ? 0xffc7221b : 0xff26a0da),
-                        background: .new(owner.dark ? 0xff484848 : 0xffe6e6e6),
+                      Div(
+                        semantics: .new(mergeDescendants: true, label: '已用空间'),
+                        child: Progress(
+                          max: 1,
+                          value: used,
+                          color: .new(used >= .9 ? 0xffc7221b : 0xff26a0da),
+                          trackColor: .new(owner.dark ? 0xff484848 : 0xffe6e6e6),
+                          style: .new(height: 14),
+                        ),
                       ),
                       const SizedBox(height: 2),
                       _label('${HostFormat.bytes(free)} 可用，共 ${HostFormat.bytes(total)}', detail: true),

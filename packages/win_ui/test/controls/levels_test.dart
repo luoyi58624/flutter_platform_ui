@@ -73,7 +73,7 @@ void main() {
     }, variant: windows);
 
     testWidgets('经典进度条 ${dpr}x 始终保留单物理像素边线；只有带框经典样式使用系统绿色', (t) async {
-      await mount(t, const WinProgressBar(value: .5), dpr: dpr);
+      await mount(t, const Progress(max: 1, value: .5), dpr: dpr);
       await t.pumpAndSettle();
       final pixels = await Pixels.read(t, key);
       final last = (160 * dpr).round() - 1;
@@ -84,9 +84,13 @@ void main() {
       pixels.check(last - 1, 6, 0xe6e6e6);
       pixels.check(last, 6, 0xbcbcbc);
       expect(t.hasRunningAnimations, isFalse);
-      await mount(t, const WinProgressBar(value: 1, outlined: false), dpr: dpr);
+      await mount(
+        t,
+        const Progress(max: 1, value: 1, style: .new(border: .all(borderWidth: 0))),
+        dpr: dpr,
+      );
       (await Pixels.read(t, key)).check(0, 6, 0x0078d4);
-      await mount(t, const WinProgressBar(value: 1), dpr: dpr, fluent: true);
+      await mount(t, const Progress(max: 1, value: 1), dpr: dpr, fluent: true);
       (await Pixels.read(t, key)).check(12, 6, 0x0078d4);
     }, variant: windows);
     testWidgets('滑块移动到 ${dpr}x 正中时，两侧不混入半列背景色', (t) async {
@@ -125,7 +129,13 @@ void main() {
   testWidgets('进度强对比覆盖同色业务前景和底色，反向确定进度从右侧开始', (t) async {
     await mount(
       t,
-      const WinProgressBar(value: .25, outlined: false, color: .new(0xff888888), background: .new(0xff888888)),
+      const Progress(
+        max: 1,
+        value: .25,
+        color: .new(0xff888888),
+        trackColor: .new(0xff888888),
+        style: .new(border: .all(borderWidth: 0)),
+      ),
       contrast: true,
       rtl: true,
     );
@@ -133,11 +143,11 @@ void main() {
     pixels.check(0, 5, 0x000000);
     pixels.check(42, 5, 0xffffff);
     pixels.check(149, 5, 0x000000);
-    expect(t.getSemantics(find.byType(WinProgressBar)).value, '25%');
+    expect(t.getSemantics(find.byType(Progress)).value, '25%');
   }, variant: windows);
 
   testWidgets('不定进度在 RTL 中从右侧进入，改回定量时停止动画并且无界场景不溢出', (t) async {
-    await mount(t, const WinProgressBar(), rtl: true);
+    await mount(t, const Progress(), rtl: true);
     await t.pump(const .new(milliseconds: 270));
     final pixels = await Pixels.read(t, key);
     pixels.check(14, 6, 0xe6e6e6);
@@ -146,8 +156,8 @@ void main() {
       t,
       const Row(
         children: [
-          WinProgressBar(value: 0),
-          SizedBox(width: 1, child: WinProgressBar(value: 1, height: 1)),
+          Progress(max: 1, value: 0),
+          SizedBox(width: 1, child: Progress(max: 1, value: 1, style: .new(height: 1))),
         ],
       ),
     );

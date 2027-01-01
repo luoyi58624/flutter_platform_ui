@@ -70,6 +70,7 @@ class IconButtonState extends State<IconButton> {
             Positioned.fill(
               child: Center(
                 child: Progress.circle(
+                  trackColor: const .new(0),
                   strokeWidth: 2,
                   color: style.iconColor ?? style.color ?? StyleContext(context).iconColor,
                   style: .new(width: style.iconSize, height: style.iconSize),

@@ -2,7 +2,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Div, Input, AndroidProgress;
+import 'package:android_ui/android_ui.dart' show Div, Input, Progress;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -30,7 +30,7 @@ void main() {
     await tester.tap(find.byKey(const Key('scan')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byType(AndroidProgress), findsNWidgets(4));
+    expect(find.byType(Progress), findsNWidgets(4));
     await Evidence.save(tester, key, 'm2-progress-running');
     await tester.tap(transfer);
     await tester.pump();

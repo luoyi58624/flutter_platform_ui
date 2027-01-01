@@ -13,8 +13,8 @@ void main() {
   Finder row(String text) =>
       find.byWidgetPredicate((w) => w is Div && w.child == text && w.semantics?.properties.role == SemanticsRole.tab);
   final tabs = [
-    TabItem(value: 1, label: 'A', child: AndroidProgress(value: 42)),
-    TabItem(value: 2, label: 'B', child: AndroidProgress(value: 2)),
+    TabItem(value: 1, label: 'A', child: Progress(value: 42)),
+    TabItem(value: 2, label: 'B', child: Progress(value: 2)),
     TabItem(value: 3, label: 'C', disabled: true),
   ];
 
@@ -27,10 +27,10 @@ void main() {
     expect(style.padding, EdgeInsets.symmetric(horizontal: 16));
     expect(style.color, vars.primary);
     expect(style.border, isNull, reason: '指示线由整栏共享，不再给选中项单独画边框');
-    expect(tester.widget<AndroidProgress>(find.byType(AndroidProgress)).value, 42);
+    expect(tester.widget<Progress>(find.byType(Progress)).value, 42);
     await tester.tap(label('B'));
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidProgress>(find.byType(AndroidProgress)).value, 2);
+    expect(tester.widget<Progress>(find.byType(Progress)).value, 2);
     expect(tester.widget<Div>(row('A')).selected, isFalse);
     expect(tester.widget<Div>(row('B')).selected, true);
   });

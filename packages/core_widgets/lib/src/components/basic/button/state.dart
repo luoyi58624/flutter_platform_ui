@@ -63,6 +63,7 @@ class ButtonState extends State<Button> {
         Positioned.fill(
           child: Center(
             child: Progress.circle(
+              trackColor: const .new(0),
               color: style.color ?? StyleContext(context).textStyle.color ?? const .new(0xff808080),
               style: const .new(width: 18, height: 18),
             ),

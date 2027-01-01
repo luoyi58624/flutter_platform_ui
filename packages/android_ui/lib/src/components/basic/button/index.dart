@@ -31,7 +31,12 @@ class AndroidButtonState extends ButtonState {
     return button.withRipple(
       color: busy.wave,
       followColor: true,
-      foreground: Progress.circle(strokeWidth: 2, color: busy.ring, style: const .new(width: 23, height: 23)),
+      foreground: Progress.circle(
+        trackColor: const .new(0),
+        strokeWidth: 2,
+        color: busy.ring,
+        style: const .new(width: 23, height: 23),
+      ),
     );
   }
 

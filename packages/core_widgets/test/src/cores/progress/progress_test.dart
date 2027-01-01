@@ -52,7 +52,6 @@ void main() {
           Progress(
             value: 20,
             buffer: 60,
-            fillEndOffset: 5,
             reverse: reverse,
             color: red,
             bufferColor: green,

@@ -183,12 +183,15 @@ class _IconsState extends State<_Icons> {
         children: [
           _name(e),
           const SizedBox(height: 3),
-          WinProgressBar(
-            value: ratio,
-            height: 14,
-            semanticLabel: '已用空间',
-            color: Color(ratio >= .9 ? 0xffc7221b : 0xff26a0da),
-            background: Color(owner.dark ? 0xff484848 : 0xffe6e6e6),
+          Div(
+            semantics: .new(mergeDescendants: true, label: '已用空间'),
+            child: Progress(
+              max: 1,
+              value: ratio,
+              color: Color(ratio >= .9 ? 0xffc7221b : 0xff26a0da),
+              trackColor: Color(owner.dark ? 0xff484848 : 0xffe6e6e6),
+              style: .new(height: 14),
+            ),
           ),
           const SizedBox(height: 2),
           _info('${FileStore.formatBytes(e.freeBytes)} 可用，共 ${FileStore.formatBytes(e.driveBytes)}'),

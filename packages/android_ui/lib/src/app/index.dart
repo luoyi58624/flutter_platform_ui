@@ -36,6 +36,7 @@ import '../components/basic/icon/index.dart';
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState, AndroidIconButtonThemeData;
 import '../components/data/list_tile/index.dart' show AndroidListTileState;
 import '../components/data/menu/index.dart' show AndroidMenuState;
+import '../components/data/progress/index.dart' show AndroidProgressState;
 import '../components/data/table/index.dart' show AndroidTableState;
 import '../components/data/tag/index.dart' show AndroidTagState;
 import '../components/data/tree/index.dart' show AndroidTreeState;
@@ -136,6 +137,9 @@ class AndroidComponents extends Components {
 
   @override
   AndroidMenuBarState createMenuBarState() => .new();
+
+  @override
+  AndroidProgressState createProgressState() => .new();
 
   @override
   AndroidContextMenuState createContextMenuState() => .new();

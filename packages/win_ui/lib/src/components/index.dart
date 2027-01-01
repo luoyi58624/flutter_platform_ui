@@ -31,7 +31,6 @@ export 'navigation/navigation_tile/index.dart' show WinNavigationTile;
 export 'data/page_preview/index.dart' show WinPaperSize, WinPageSettings, WinPagePreview;
 export 'navigation/pager/index.dart' show WinFlipView, WinPagerControl, WinPipsPager;
 export 'data/person_picture/index.dart' show WinPersonPicture;
-export 'data/progress/index.dart' show WinProgressBar, WinProgressRing;
 export 'navigation/quick_action/index.dart' show WinQuickAction;
 export 'form/rating/index.dart' show WinRatingControl;
 export 'navigation/rebar/index.dart' show WinRebar, WinRebarBand;

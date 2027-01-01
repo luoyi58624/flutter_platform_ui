@@ -51,10 +51,12 @@ class _ProgressExampleState extends State<ProgressExample> {
         children: [
           Row(
             children: [
-              AndroidProgress.circle(
-                value: _sent.toDouble(),
-                semanticLabel: '传输进度',
-                contentBuilder: (_, _) => Icon(finished ? Icons.check : Icons.file_upload, size: 20),
+              Div(
+                semantics: .new(mergeDescendants: true, label: '传输进度'),
+                child: Progress.circle(
+                  value: _sent.toDouble(),
+                  contentBuilder: (_, _) => Icon(finished ? Icons.check : Icons.file_upload, size: 20),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -89,7 +91,7 @@ class _ProgressExampleState extends State<ProgressExample> {
               ),
             ],
           ),
-          AndroidProgress(
+          Progress(
             value: _sent.toDouble(),
             buffer: (_sent + 20).toDouble(),
             contentBuilder: (_, data) => Text('${data.percentage.round()}%', style: .new(direction: .ltr)),
@@ -107,8 +109,11 @@ class _ProgressExampleState extends State<ProgressExample> {
             const Row(
               spacing: 16,
               children: [
-                AndroidProgress.circle(semanticLabel: '扫描中'),
-                Expanded(child: AndroidProgress()),
+                Div(
+                  semantics: .new(mergeDescendants: true, label: '扫描中'),
+                  child: Progress.circle(),
+                ),
+                Expanded(child: Progress()),
               ],
             ),
         ],

@@ -7,7 +7,6 @@ export 'data/list_section/index.dart' show IosListSection, IosListTileChevron;
 export 'data/swipe_actions/index.dart' show IosSwipeActions, IosSwipeAction, IosSwipeActionsController, IosSwipeSide;
 export 'feedback/activity_indicator/index.dart' show IosActivityIndicator;
 export 'feedback/notice/index.dart' show IosBanner, IosToast;
-export 'feedback/progress/index.dart' show IosProgressView;
 export 'form/calendar/index.dart' show IosCalendar;
 export 'form/color_picker/index.dart' show IosColorPicker, IosColorPickerMode, IosColorPickerLabels;
 export 'form/form/index.dart' show IosFormSection;

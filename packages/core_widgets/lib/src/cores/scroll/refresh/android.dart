@@ -133,14 +133,17 @@ class _AndroidRefreshSpinnerState extends State<_AndroidRefreshSpinner> {
     final value = progress == null ? null : _kMaxProgressAngle * progress;
     return Div(
       style: .new(transform: .rotate((turns + .25) * 2 * math.pi)),
-      child: Progress.circle(
-        color: widget.color,
-        value: value,
-        max: 1,
-        duration: .zero,
-        strokeWidth: _kStrokeWidth,
-        style: const .new(width: 20, height: 20, borderRadius: .zero),
+      child: CustomPaint(
         foregroundPainter: arrowScale > 0 ? _Arrow(widget.color, value!, arrowScale) : null,
+        child: Progress.circle(
+          color: widget.color,
+          trackColor: const .new(0),
+          value: value,
+          max: 1,
+          duration: .zero,
+          strokeWidth: _kStrokeWidth,
+          style: const .new(width: 20, height: 20, borderRadius: .zero),
+        ),
       ),
     );
   }

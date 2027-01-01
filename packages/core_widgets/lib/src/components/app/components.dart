@@ -178,6 +178,9 @@ class Components {
   @internal
   PopupTransition? get dropdownTransition => null;
 
+  /// 确定进度、缓冲和等待模式共用同一时钟。
+  ProgressState createProgressState() => .new();
+
   /// 菜单共用层级、焦点与命令分发，各端只提供呈现和输入习惯。
   MenuState createMenuState() => .new();
 

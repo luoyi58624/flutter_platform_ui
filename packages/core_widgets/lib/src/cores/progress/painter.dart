@@ -1,15 +1,26 @@
 part of 'progress.dart';
 
 /// 根据动画时钟绘制条形或圆环，逐帧重绘不触发组件重建。
-class _ProgressPainter extends CustomPainter {
-  _ProgressPainter(this.view, this.clock, this.fill, this.buffer, this.indeterminate, this.borderRadius)
-    : super(repaint: clock);
+class _ProgressPainter(
+  final Animation<double> clock,
+  final Tween<double> fill,
+  final Tween<double> buffer,
+  final ({
+    bool circle,
+    bool waiting,
+    bool reverse,
+    ProgressMotion motion,
+    double? stroke,
+    Color color,
+    Color trackColor,
+    Color bufferColor,
+    Gradient? fillGradient,
+    BorderRadius? borderRadius,
+  })
+  view,
+) extends CustomPainter {
+  this : super(repaint: clock);
 
-  final Progress view;
-  final Animation<double> clock;
-  final Tween<double> fill, buffer;
-  final bool indeterminate;
-  final BorderRadius? borderRadius;
   final _paint = Paint();
 
   // Material 圆弧伸缩与旋转各自循环，使用公共周期避免弧长归零时旋转角度跳回起点。
@@ -27,14 +38,14 @@ class _ProgressPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = indeterminate ? 0.0 : Curves.ease.transform(clock.value);
+    final t = view.waiting ? 0.0 : Curves.ease.transform(clock.value);
     final ratio = fill.transform(t), buffered = buffer.transform(t);
-    final hasBuffer = !indeterminate && view.buffer?.isFinite == true;
-    if (view.shape == .circle) {
+    final hasBuffer = !identical(fill, buffer);
+    if (view.circle) {
       final extent = math.min(size.width, size.height);
       if (extent <= 0) return;
-      final stroke = math.min(view.strokeWidth ?? extent * .06, extent / 2);
-      final radius = view.strokeWidth == null ? extent * .44 : (extent - stroke) / 2;
+      final stroke = math.min(view.stroke ?? extent * .06, extent / 2);
+      final radius = view.stroke == null ? extent * .44 : (extent - stroke) / 2;
       final center = size.center(Offset.zero);
       final rect = Rect.fromCircle(center: center, radius: radius);
       _paint
@@ -43,16 +54,16 @@ class _ProgressPainter extends CustomPainter {
         ..strokeCap = StrokeCap.butt
         ..color = view.trackColor;
       canvas.drawCircle(center, radius, _paint);
-      _paint.strokeCap = borderRadius == BorderRadius.zero ? StrokeCap.square : StrokeCap.round;
+      _paint.strokeCap = view.borderRadius == BorderRadius.zero ? StrokeCap.square : StrokeCap.round;
       if (hasBuffer && buffered > 0) {
         _paint.color = view.bufferColor;
         canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * buffered, false, _paint);
       }
-      if (indeterminate || ratio > 0) {
+      if (view.waiting || ratio > 0) {
         _setFill(rect, view.color, view.fillGradient);
         var start = -math.pi / 2;
-        var sweep = math.pi * 2 * (indeterminate ? .28 : ratio);
-        if (indeterminate) {
+        var sweep = math.pi * 2 * (view.waiting ? .28 : ratio);
+        if (view.waiting) {
           final elapsed = clock.value * _circlePeriod.inMilliseconds;
           final phase = (elapsed / _arcMs) % 1;
           final rotation = (elapsed / _rotationMs) % 1;
@@ -70,7 +81,7 @@ class _ProgressPainter extends CustomPainter {
       final bounds = _shape(Offset.zero & size);
       canvas.drawRRect(bounds, _paint);
       if (hasBuffer) _line(canvas, size, 0, buffered, view.bufferColor);
-      if (indeterminate) {
+      if (view.waiting) {
         canvas.save();
         canvas.clipRRect(bounds);
         if (view.motion == .bounce) {
@@ -91,19 +102,12 @@ class _ProgressPainter extends CustomPainter {
 
   void _line(Canvas canvas, Size size, double start, double length, Color color, {bool fill = false}) {
     if (length <= 0) return;
-    final width = indeterminate
-        ? length * size.width
-        : (length * size.width + view.fillEndOffset).clamp(0.0, size.width);
-    if (width <= 0) return;
+    final width = length * size.width;
     final offset = start * size.width;
     final rect = Rect.fromLTWH(view.reverse ? size.width - offset - width : offset, 0, width, size.height);
     _setFill(rect, color, fill ? view.fillGradient : null);
     canvas.drawRRect(_shape(rect), _paint);
     _paint.shader = null;
-    final border = fill ? view.fillBorder : null;
-    if (border != null) {
-      DivBorderPainter.paint(canvas, rect: rect, border: border, borderRadius: _radius(rect));
-    }
   }
 
   /// Paint 的透明度会乘到着色器上。使用渐变时只保留渐变自身的透明度。
@@ -113,25 +117,10 @@ class _ProgressPainter extends CustomPainter {
       ..shader = gradient?.createShader(rect);
   }
 
-  BorderRadius _radius(Rect rect) => borderRadius ?? BorderRadius.circular(rect.height / 2);
+  BorderRadius _radius(Rect rect) => view.borderRadius ?? BorderRadius.circular(rect.height / 2);
 
   RRect _shape(Rect rect) => _radius(rect).toRRect(rect);
 
   @override
-  bool shouldRepaint(_ProgressPainter old) =>
-      fill != old.fill ||
-      buffer != old.buffer ||
-      indeterminate != old.indeterminate ||
-      borderRadius != old.borderRadius ||
-      view.fillEndOffset != old.view.fillEndOffset ||
-      view.fillGradient != old.view.fillGradient ||
-      view.fillBorder != old.view.fillBorder ||
-      view.reverse != old.view.reverse ||
-      view.motion != old.view.motion ||
-      view.shape != old.view.shape ||
-      view.strokeWidth != old.view.strokeWidth ||
-      view.color != old.view.color ||
-      view.trackColor != old.view.trackColor ||
-      view.bufferColor != old.view.bufferColor ||
-      view.buffer?.isFinite != old.view.buffer?.isFinite;
+  bool shouldRepaint(_ProgressPainter old) => fill != old.fill || buffer != old.buffer || view != old.view;
 }

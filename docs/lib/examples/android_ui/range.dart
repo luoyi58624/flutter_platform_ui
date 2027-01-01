@@ -40,7 +40,7 @@ class const AndroidRangeExample({super.key}) extends HookWidget {
           ),
           // #endregion usage
           // #region progress
-          AndroidProgress(
+          Progress(
             value: slice.value.first,
             buffer: slice.value.last,
             color: const .new(0xff16886d),

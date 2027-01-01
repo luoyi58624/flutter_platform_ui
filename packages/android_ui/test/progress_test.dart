@@ -1,6 +1,6 @@
+import 'package:android_ui/src/components/data/progress/index.dart' show AndroidProgressState;
 import 'package:android_ui/src/core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:android_ui/android_ui.dart';
 
 import 'support/host.dart';
 
@@ -11,42 +11,44 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 200,
-          child: AndroidProgress(
-            value: 3,
-            max: 4,
-            buffer: 3.5,
-            semanticLabel: '上传',
-            contentBuilder: (_, value) {
-              read = value;
-              return SizedBox();
-            },
+          child: Div(
+            semantics: .new(mergeDescendants: true, label: '上传'),
+            child: Progress(
+              value: 3,
+              max: 4,
+              buffer: 3.5,
+              contentBuilder: (_, value) {
+                read = value;
+                return SizedBox();
+              },
+            ),
           ),
         ),
       ),
     );
-    final base = tester.widget<Progress>(find.byType(Progress));
-    expect(base.color, Color(0xff6200ee));
-    expect(base.trackColor.a, closeTo(.24, .001));
+    final (color, track, _) = tester.state<AndroidProgressState>(find.byType(Progress)).colors;
+    expect(color, const Color(0xff6200ee));
+    expect(track.a, closeTo(.24, .001));
     expect(read!.percentage, 75);
     expect(find.bySemanticsLabel('上传'), findsOneWidget);
-    expect(tester.getSemantics(find.byType(AndroidProgress)).value, '75%');
+    expect(tester.getSemantics(find.byType(Progress)).getSemanticsData().value, '75%');
   });
 
   testWidgets('仅 RTL 条形采用反向轨道，尾部内容仍按布局方向排版，圆环不反转', (tester) async {
     const label = ValueKey('readout');
     final bar = SizedBox(
       width: 200,
-      child: AndroidProgress(value: 35, buffer: 50, contentBuilder: (_, _) => SizedBox(key: label, width: 24)),
+      child: Progress(value: 35, buffer: 50, contentBuilder: (_, _) => SizedBox(key: label, width: 24)),
     );
     final progress = find.byType(Progress);
     for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
       await tester.pumpWidget(AndroidTestHost.build(Directionality(textDirection: direction, child: bar)));
-      expect(tester.widget<Progress>(progress).reverse, direction == .rtl);
+      expect(tester.widget<Progress>(progress).reverse, isNull);
       final track = tester.getRect(progress);
       final readout = tester.getRect(find.byKey(label));
       expect(direction == .rtl ? readout.left - track.left : track.right - readout.right, 0);
     }
-    await tester.pumpWidget(AndroidTestHost.build(AndroidProgress.circle(value: 35), direction: .rtl));
+    await tester.pumpWidget(AndroidTestHost.build(Progress.circle(value: 35), direction: .rtl));
     expect(tester.widget<Progress>(progress).reverse, isFalse);
   });
 
@@ -54,7 +56,7 @@ void main() {
     var builds = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidProgress.circle(
+        Progress.circle(
           contentBuilder: (_, _) {
             builds++;
             return SizedBox();
@@ -68,12 +70,10 @@ void main() {
     await tester.pump(Duration(milliseconds: 800));
     expect(builds, 1);
     await tester.pumpWidget(
-      AndroidTestHost.build(
-        AndroidProgress.circle(value: 120, style: Style(width: 64, height: 64), color: Color(0xff123456)),
-      ),
+      AndroidTestHost.build(Progress.circle(value: 120, style: Style(width: 64, height: 64), color: Color(0xff123456))),
     );
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(Progress)), Size(64, 64));
-    expect(tester.getSemantics(find.byType(AndroidProgress)).value, '100%');
+    expect(tester.getSemantics(find.byType(Progress)).value, '100%');
   });
 }

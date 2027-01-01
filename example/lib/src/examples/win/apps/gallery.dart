@@ -39,13 +39,7 @@ class _GalleryState extends State<_Gallery> {
           ],
         ),
         _label('Progress   进度', bold: true),
-        Progress(
-          value: _progress.toDouble(),
-          color: color,
-          trackColor: _paper,
-          strokeWidth: 6,
-          style: const Style(height: 8),
-        ),
+        Progress(value: _progress.toDouble(), color: color, trackColor: _paper, style: const Style(height: 8)),
         Row(
           spacing: 10,
           children: [

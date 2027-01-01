@@ -24,9 +24,9 @@ class AndroidProgressExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        AndroidProgress.circle(value: progress.value),
+        Progress.circle(value: progress.value),
         Text('Done: ${progress.value.round()}%'),
-        AndroidProgress(value: progress.value),
+        Progress(value: progress.value),
         Slider<double>(
           value: progress.value,
           min: 0,

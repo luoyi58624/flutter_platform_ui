@@ -157,6 +157,7 @@ export 'package:core_widgets/cores.dart'
         Kbd,
         Icon,
         DragEventDetails,
+        Progress,
         ProgressValue,
         ProgressShape,
         PlatformIcons,
@@ -187,7 +188,6 @@ export 'src/components/basic/card/index.dart' show AndroidCardThemeData;
 export 'src/components/basic/icon/index.dart' show AndroidPlatformIcons;
 export 'src/components/basic/icon_button/index.dart' show AndroidIconButtonThemeData;
 export 'src/components/basic/more_button/index.dart' show AndroidMoreButton;
-export 'src/components/data/progress/index.dart' show AndroidProgress;
 export 'src/components/data/table/index.dart' show AndroidTableThemeData;
 export 'src/components/data/tag/index.dart' show AndroidTagThemeData;
 export 'src/components/feedback/dialog_confirm/index.dart' show AndroidDialogConfirm;

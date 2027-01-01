@@ -128,7 +128,7 @@ class Exhibit {
     Exhibit('数据展示', 'tag', '标签', 'Tag', Icons.label_outline, TagExample()),
     Exhibit('数据展示', 'table', '表格', 'Table', Icons.table_chart, TableExample()),
     Exhibit('数据展示', 'tree', '树形控件', 'Tree', Icons.account_tree, TreeExample()),
-    Exhibit('数据展示', 'progress', '进度条', 'AndroidProgress', Icons.donut_large, ProgressExample()),
+    Exhibit('数据展示', 'progress', '进度条', 'Progress', Icons.donut_large, ProgressExample()),
     Exhibit('布局与反馈', 'navigation', '导航栏', 'BottomTabBar', Icons.view_carousel, NavigationExample(), maxWidth: 440),
     Exhibit('布局与反馈', 'scroll', '滚动', 'Scroll', Icons.swap_vert, ScrollExample(), maxWidth: 600),
     Exhibit('布局与反馈', 'group_box', '分组框', 'GroupBox', Icons.select_all, GroupBoxExample()),

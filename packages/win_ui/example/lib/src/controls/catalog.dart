@@ -98,7 +98,7 @@ class const ControlSample(
       '数值和进度',
       .sliders,
       '数字框、滑块和进度环',
-      ['InputNumber', 'Slider<double>', 'WinProgressBar', 'WinProgressRing'],
+      ['InputNumber', 'Slider<double>', 'Progress', 'Progress'],
       LevelSample(),
       size: .new(532, 425),
     ),

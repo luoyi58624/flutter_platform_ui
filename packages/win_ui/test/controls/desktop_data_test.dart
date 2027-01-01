@@ -490,16 +490,17 @@ void main() {
   testWidgets('四分之一的容量圆环从上方顺时针填充，内部、外侧和四个角保持透明', (t) async {
     await t.pumpWidget(
       host(
-        const WinProgressRing(
+        const Progress.circle(
+          max: 1,
           value: .25,
-          size: 80,
           strokeWidth: 10,
           color: Color(0xff225588),
-          background: Color(0xffdddddd),
+          trackColor: Color(0xffdddddd),
+          style: .new(width: 80, height: 80),
         ),
       ),
     );
-    final target = find.descendant(of: find.byType(WinProgressRing), matching: find.byType(CustomPaint));
+    final target = find.descendant(of: find.byType(Progress), matching: find.byType(CustomPaint));
     final picture = ui.PictureRecorder();
     final canvas = Canvas(picture)..translate(4, 4);
     t.widget<CustomPaint>(target).painter!.paint(canvas, t.getSize(target));
@@ -529,25 +530,29 @@ void main() {
     Widget ring(double? value, {bool disable = false}) => host(
       MediaQuery(
         data: MediaQueryData(disableAnimations: disable),
-        child: WinProgressRing(value: value, size: 60, strokeWidth: 7, semanticLabel: '已用空间'),
+        child: core.Div(
+          semantics: .new(mergeDescendants: true, label: '已用空间'),
+          child: Progress.circle(max: 1, value: value, strokeWidth: 7, style: .new(width: 60, height: 60)),
+        ),
       ),
     );
     await t.pumpWidget(ring(.378));
     await t.pumpAndSettle();
-    final target = find.byType(WinProgressRing);
-    expect(t.getSemantics(target).value, '38%');
+    final target = find.byType(Progress);
+    expect(t.getSemantics(target).getSemanticsData().label, '已用空间');
+    expect(t.getSemantics(target).getSemanticsData().value, '38%');
     expect(t.getSize(target), const Size.square(60));
     expect(t.hasRunningAnimations, isFalse);
     await t.pumpWidget(ring(null));
     await t.pump(const Duration(milliseconds: 240));
     expect(t.hasRunningAnimations, isTrue);
-    expect(t.getSemantics(target).value, '进行中');
+    expect(t.getSemantics(target).getSemanticsData().value, '进行中');
     await t.pumpWidget(ring(null, disable: true));
     await t.pumpAndSettle();
     expect(t.hasRunningAnimations, isFalse);
     await t.pumpWidget(ring(1));
     await t.pumpAndSettle();
-    expect(t.getSemantics(target).value, '100%');
+    expect(t.getSemantics(target).getSemanticsData().value, '100%');
     expect(t.takeException(), isNull);
   });
 
@@ -565,7 +570,10 @@ void main() {
             key: key,
             child: SizedBox(
               width: 202,
-              child: WinProgressBar(value: value, color: const .new(0xff395ea4), semanticLabel: '本地磁盘'),
+              child: core.Div(
+                semantics: .new(mergeDescendants: true, label: '本地磁盘'),
+                child: Progress(max: 1, value: value, color: const .new(0xff395ea4)),
+              ),
             ),
           ),
         ),

@@ -89,6 +89,7 @@ class AndroidIconButtonState extends IconButtonState {
       foreground: busy == null
           ? null
           : Progress.circle(
+              trackColor: const .new(0),
               strokeWidth: 2,
               color: busy.ring,
               style: .new(width: local.iconSize, height: local.iconSize),

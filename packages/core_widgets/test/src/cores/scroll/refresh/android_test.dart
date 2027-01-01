@@ -53,6 +53,10 @@ void main() {
 
   Progress ring(WidgetTester tester) => tester.widget<Progress>(find.byType(Progress));
 
+  CustomPainter? arrow(WidgetTester tester) => tester
+      .widget<CustomPaint>(find.ancestor(of: find.byType(Progress), matching: find.byType(CustomPaint)).first)
+      .foregroundPainter;
+
   double startTurns(WidgetTester tester) {
     final transform = tester.renderObject(find.byType(Progress)).getTransformTo(null);
     return (math.atan2(transform.entry(1, 0), transform.entry(0, 0)) / (2 * math.pi) - .25) % 1;
@@ -97,7 +101,7 @@ void main() {
     expect(topLeft.dy, closeTo(-20.0, 2.0));
     expect(topLeft.dx, closeTo((viewportWidth - 40) / 2, 1.0));
     expect(ring(tester).value, 0);
-    expect(ring(tester).foregroundPainter, isNull);
+    expect(arrow(tester), isNull);
 
     // 原始拉距 90 → 阻尼后 45 → travel = 5；adjusted = (0.703-0.4)*5/3 ≈ 0.505
     // → 弧 0.404 圈、箭头 0.505 倍；未达阈值 → 30% 透明度包装层在场。
@@ -106,7 +110,7 @@ void main() {
     expect(tester.getTopLeft(spinnerFinder).dy, closeTo(5.0, 2.0));
     expect(ring(tester).value, closeTo(0.404, 0.015));
     expect(ring(tester).style?.borderRadius, BorderRadius.zero);
-    expect(ring(tester).foregroundPainter, isNotNull);
+    expect(arrow(tester), isNotNull);
     expect(find.byWidgetPredicate((w) => w is Div && w.style?.opacity == 0.3), findsOneWidget);
 
     // 原始拉距 240 → 阻尼后 120：dragPercent=1，extraOS=56 → tension 段
@@ -132,7 +136,7 @@ void main() {
     await tester.pump(const .new(milliseconds: 400));
     expect(ring(tester).shape, ProgressShape.circle);
     expect(ring(tester).value, isNull);
-    expect(ring(tester).foregroundPainter, isNull);
+    expect(arrow(tester), isNull);
     expect(ring(tester).strokeWidth, 2.5);
     expect(ring(tester).style?.borderRadius, BorderRadius.zero);
     expect(tester.getSize(find.byType(Progress)), const Size.square(20));
@@ -234,7 +238,7 @@ void main() {
     await gesture.moveBy(const .new(0, 100));
     await tester.pump(const .new(milliseconds: 16));
     expect(ring(tester).value, greaterThan(0.0));
-    expect(ring(tester).foregroundPainter, isNotNull);
+    expect(arrow(tester), isNotNull);
 
     await gesture.up();
     await tester.pump();
@@ -243,7 +247,7 @@ void main() {
     // 弧与箭头即清空，空指示器仍在场（滑回中）且保持 30% 透明。
     expect(spinnerFinder, findsOneWidget);
     expect(ring(tester).value, 0);
-    expect(ring(tester).foregroundPainter, isNull);
+    expect(arrow(tester), isNull);
     expect(find.byWidgetPredicate((w) => w is Div && w.style?.opacity == 0.3), findsOneWidget);
 
     await tester.pump(const .new(milliseconds: 300));
@@ -268,23 +272,23 @@ void main() {
     final gesture = await startPull(tester);
     await gesture.moveBy(const .new(0, 240));
     await tester.pump(const .new(milliseconds: 16));
-    expect(ring(tester).foregroundPainter, isNotNull);
+    expect(arrow(tester), isNotNull);
 
     await gesture.up();
     await tester.pump();
     // 前 166ms 收起箭头，此时停靠动画仍在进行。
     await tester.pump(const .new(milliseconds: 100));
     expect(ring(tester).value, closeTo(.68, .01));
-    expect(ring(tester).foregroundPainter, isNotNull);
+    expect(arrow(tester), isNotNull);
     await tester.pump(const .new(milliseconds: 100));
-    expect(ring(tester).foregroundPainter, isNull);
+    expect(arrow(tester), isNull);
 
     await tester.pump(const .new(milliseconds: 465));
     expect(startTurns(tester), closeTo(.75, .005));
     expect(ring(tester).value, closeTo(0, .005));
     await tester.pump(const .new(milliseconds: 50));
     expect(ring(tester).value, isNull);
-    expect(ring(tester).foregroundPainter, isNull);
+    expect(arrow(tester), isNull);
 
     completeRefresh();
     await tester.pump();

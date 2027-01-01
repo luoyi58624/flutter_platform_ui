@@ -27,11 +27,15 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              const IosProgressView(value: 15, total: 12, buffer: 16, semanticLabel: 'Downloading'),
-              IosProgressView.circular(
+              const Div(
+                semantics: .new(mergeDescendants: true, label: 'Downloading'),
+                child: Progress(value: 15, max: 12, buffer: 16),
+              ),
+              Progress.circle(
+                max: 1,
                 value: .5,
-                diameter: 82,
-                child: Button(onTap: (_) => tapped = true, child: 'II'),
+                contentBuilder: (_, _) => Button(onTap: (_) => tapped = true, child: 'II'),
+                style: .new(width: 82, height: 82),
               ),
             ],
           ),
@@ -40,20 +44,20 @@ void main() {
     );
     await tester.pumpAndSettle();
     final progress = tester.widgetList<Progress>(find.byType(Progress)).toList();
-    expect(progress.first.value, 12);
-    expect(progress.first.reverse, isTrue);
+    expect(progress.first.max, 12);
+    expect(progress.first.reverse, isNull);
     expect(progress.first.buffer, 16);
     expect(progress.last.shape, ProgressShape.circle);
     final semantics = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == 'Downloading');
-    expect(tester.widget<Div>(semantics).semantics!.properties.value, '100%');
+    final data = tester.getSemantics(semantics).getSemanticsData();
+    expect(data.label, 'Downloading');
+    expect(data.value, '100%');
     await tester.tap(label('II'));
     expect(tapped, isTrue);
   });
 
   testWidgets('未知进度遵守减少动态效果，不持续请求帧', (tester) async {
-    await tester.pumpWidget(
-      host(const Column(children: [IosProgressView(), IosProgressView.circular()]), reduced: true),
-    );
+    await tester.pumpWidget(host(const Column(children: [Progress(), Progress.circle()]), reduced: true));
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
   });

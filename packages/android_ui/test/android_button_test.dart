@@ -477,7 +477,7 @@ void main() {
       final progress = find.byType(Progress);
       final canvas = find.descendant(of: progress, matching: find.byType(CustomPaint));
       expect(tester.getSize(canvas), const Size.square(23));
-      final ring = tester.widget<Progress>(progress).color;
+      final ring = tester.widget<Progress>(progress).color!;
       if (style == null) {
         final disabled = tester.widget<Div>(_button).style!.onDisabled!;
         final original = mode == .light ? const Color(0xffa6a6a6) : const Color(0xff8a8a8a);

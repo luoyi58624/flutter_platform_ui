@@ -51,7 +51,7 @@ void main() {
   testWidgets('此电脑分组、容量与父级导航；折叠分组不切换路径', (t) async {
     await setup(t, location: '此电脑');
     expect(model.computer, isTrue);
-    expect(find.byType(WinProgressBar), findsNWidgets(2));
+    expect(find.byType(Progress), findsNWidgets(2));
     expect(file(fs.objects), findsOne);
     await d.save('explorer-pc');
     await d.click(file(fs.objects), twice: true);

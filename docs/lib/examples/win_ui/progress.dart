@@ -43,9 +43,9 @@ class WinProgressExample extends HookWidget {
         ),
         Row(
           children: [
-            WinProgressRing(value: percent / 100),
+            Progress.circle(max: 1, value: percent / 100),
             const SizedBox(width: 12),
-            Expanded(child: WinProgressBar(value: percent / 100)),
+            Expanded(child: Progress(max: 1, value: percent / 100)),
           ],
         ),
         Slider<double>(value: percent, step: 1, onChanged: update),

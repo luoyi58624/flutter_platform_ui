@@ -160,13 +160,16 @@ class _FilePropertiesState extends State<_FileProperties> {
         Row(
           children: [
             const SizedBox(width: 8),
-            WinProgressRing(
-              value: used / total,
-              size: 92,
-              strokeWidth: 17,
-              color: usedColor,
-              background: freeColor,
-              semanticLabel: '已用空间',
+            Div(
+              semantics: .new(mergeDescendants: true, label: '已用空间'),
+              child: Progress.circle(
+                max: 1,
+                value: used / total,
+                strokeWidth: 17,
+                color: usedColor,
+                trackColor: freeColor,
+                style: .new(width: 92, height: 92),
+              ),
             ),
             const SizedBox(width: 22),
             Expanded(

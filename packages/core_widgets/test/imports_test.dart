@@ -71,7 +71,7 @@ void main() {
     const item = core.MenuItem(title: '复制', shortcut: foundation.Shortcut.copy);
     expect(item.shortcut, same(foundation.Shortcut.copy));
     const view = style.Style(opacity: 0.5);
-    const progress = core.Progress(color: flutter.Color(0xff123456), style: view);
+    const progress = core.Progress(color: flutter.Color(0xff123456), style: view, motion: .sweep);
     expect(progress.style, same(view));
     expect(progress.shape, core.ProgressShape.line);
     expect(progress.motion, core.ProgressMotion.sweep);

@@ -228,7 +228,14 @@ extension _Internet on _Page {
       if (!prefs.trackUsage) ...[note('已关闭应用使用历史记录。'), to(.privacy, label: '管理使用历史记录')],
       note('WLAN  ·  ${FileStore.formatBytes(total)}', emphasis: true, bottom: 6),
       note('按流量计费：${FileStore.formatBytes(cost)}', weak: true),
-      block(WinProgressBar(value: total == 0 ? 0 : cost / total, height: 6, color: accent, outlined: false)),
+      block(
+        Progress(
+          max: 1,
+          value: total == 0 ? 0 : cost / total,
+          color: accent,
+          style: .new(height: 6, border: .all(borderWidth: 0)),
+        ),
+      ),
       note('统计起点：${FileStore.formatTime(prefs.localTime(wlan.resetAt ?? session.started))}', weak: true),
       for (final (app, data) in entries)
         if (data.bytes > 0)

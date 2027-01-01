@@ -71,7 +71,13 @@ extension _Maintenance on _Page {
           _ => .info,
         },
       ),
-      if (device.updating) block(WinProgressBar(height: 4, outlined: false, semanticLabel: status)),
+      if (device.updating)
+        block(
+          Div(
+            semantics: .new(mergeDescendants: true, label: status),
+            child: Progress(style: .new(height: 4, border: .all(borderWidth: 0))),
+          ),
+        ),
       if (phase == .offline) ...[note('请检查网络连接，然后重试。'), to(.network, label: '检查网络状态')],
       if (phase == .available || phase == .installing || phase == .ready) ...[
         note('适用于基于 x64 的系统的 Windows 10 版本 22H2 累积更新', emphasis: true, bottom: 6),
@@ -149,7 +155,12 @@ extension _Maintenance on _Page {
       note('仅检查示例磁盘中未登记的程序和失效的快捷方式，不扫描本机，也不提供防病毒保护。', weak: true),
       if (device.scanning) ...[
         note('正在扫描示例文件…'),
-        block(const WinProgressBar(height: 4, outlined: false, semanticLabel: '快速扫描')),
+        block(
+          const Div(
+            semantics: .new(mergeDescendants: true, label: '快速扫描'),
+            child: Progress(style: .new(height: 4, border: .all(borderWidth: 0))),
+          ),
+        ),
         button('取消扫描', device.stopScan, id: 'stop-scan'),
       ] else ...[
         if (last != null) ...[

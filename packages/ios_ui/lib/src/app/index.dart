@@ -10,6 +10,7 @@ import '../components/basic/button/index.dart' show IosButtonState;
 import '../components/basic/button_group/index.dart' show IosButtonGroupState;
 import '../components/basic/icon_button/index.dart' show IosIconButtonState;
 import '../components/data/list_section/index.dart' show IosListTileState;
+import '../components/feedback/progress/index.dart' show IosProgressState;
 import '../components/form/choice/index.dart' show IosCheckboxState, IosRadioState;
 import '../components/form/form/index.dart' show IosFormItemState, IosFormState;
 import '../components/form/picker/index.dart' show IosPickerState, IosPickerThemeData, IosTimePickerState;
@@ -68,6 +69,9 @@ class IosComponents extends Components {
 
   @override
   IosInputState createInputState() => .new();
+
+  @override
+  IosProgressState createProgressState() => .new();
 
   @override
   IosContextMenuState createContextMenuState() => .new();

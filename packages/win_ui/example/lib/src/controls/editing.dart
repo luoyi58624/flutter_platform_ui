@@ -76,7 +76,7 @@ class _AppearanceState extends State<AppearanceSample> {
               disabled: _mute,
               onChanged: (v) => setState(() => _level = v),
             ),
-            WinProgressBar(value: _mute ? 0 : _level / 100, height: 14),
+            Progress(max: 1, value: _mute ? 0 : _level / 100, style: .new(height: 14)),
             Checkbox.toggle(
               key: ValueKey('$id-mute'),
               label: '静音',

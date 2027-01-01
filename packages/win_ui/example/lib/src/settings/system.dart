@@ -49,7 +49,14 @@ extension _SystemSettings on _Page {
 
   List<Widget> battery() => [
     row(WinIcon(.battery, size: 54, color: accent), const Text('86%', style: .new(fontSize: 36, fontWeight: .w300))),
-    block(WinProgressBar(value: .86, height: 6, color: accent, outlined: false)),
+    block(
+      Progress(
+        max: 1,
+        value: .86,
+        color: accent,
+        style: .new(height: 6, border: .all(borderWidth: 0)),
+      ),
+    ),
     note('已接通电源，正在充电', weak: true),
     heading('节电模式'),
     note('如果电池电量不足，可以通过限制部分通知和降低屏幕亮度来延长电池使用时间。'),
@@ -66,11 +73,11 @@ extension _SystemSettings on _Page {
     return block(
       group([
         note(entry.name, emphasis: true, bottom: 9),
-        WinProgressBar(
+        Progress(
+          max: 1,
           value: used / entry.driveBytes,
           color: entry.freeBytes < entry.driveBytes * .1 ? const Color(0xffcc271c) : accent,
-          height: 10,
-          outlined: false,
+          style: .new(height: 10, border: .all(borderWidth: 0)),
         ),
         const SizedBox(height: 6),
         Row(

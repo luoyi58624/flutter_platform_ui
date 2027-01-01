@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/cores.dart' show Progress;
 import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
