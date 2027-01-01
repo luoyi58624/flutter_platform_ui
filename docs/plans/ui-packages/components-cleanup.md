@@ -111,3 +111,4 @@
 - iOS 的居中弹窗、轻量底部弹窗和 Sheet 由各自的 show 捕获发起位置的主题、方向与减少动画设置。直接 push 路由不再手工传入 themes、textDirection 和 reduceMotion。
 - IosPageRoute 直接使用路由的两条动画，移除仅转发进度的 IosPageTransition、IosFullscreenDialogTransition 和未消费的 allowSnapshotting 构造参数。普通与全屏的切换仍由 fullscreenDialog 决定，同键 IosPage 被替换时标题、保活、全屏和侧滑都跟随新的页面。
 - Windows 单条提示使用已有的 WinMessageBox.show（默认只有确定），移除 WinDialog.alert。确认和输入仍走各自的返回类型。复用 Dialog.show 捕获的主题和路由的关闭规则，退场期间不再把重复的确认、取消或关闭操作交给下层路由。
+- IosStepper 的两侧操作复用 Button.wrapEvent 和现有语义字段。长按只从上一次确认写入的值继续；替换模型、外部回填或表单 reset 后，定时器和松手事件都不能覆盖新值。

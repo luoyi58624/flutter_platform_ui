@@ -62,7 +62,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(form.submit(), isTrue);
     expect(fields, {'guest': 'Ada', 'optIn': true, 'adults': 2.0});
+    final press = await tester.startGesture(tester.getCenter(find.byType(IosStepper)).translate(22, 0));
+    await tester.pump(const .new(milliseconds: 460));
+    expect(fields['adults'], 3.0);
     form.reset();
+    // 计时器可能先于依赖重建到达，不能把上一轮连发写回重置后的表单。
+    await tester.pump(const .new(milliseconds: 200));
+    await press.up();
     await tester.pumpAndSettle();
     expect(fields, {'guest': '', 'optIn': false, 'adults': 1});
     expect(tester.state(find.byType(Input)), same(editor));

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:core_widgets/base_widgets.dart' show FormModelValueMixin, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show Button, FormModelValueMixin, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
@@ -51,7 +51,9 @@ class _StepperState extends State<IosStepper>
     with ModelValueMixin<IosStepper, double>, FormModelValueMixin<IosStepper, double>, GlassSurface {
   Timer? _repeat;
   int _side = 0;
-  bool _repeated = false;
+  // 只有自己刚写入的值才可继续连发，外部重置、回填时结束这次按压。
+  double? _expected;
+  bool _consumeTap = false;
 
   @override
   double get defaultValue => widget.min;
@@ -62,19 +64,15 @@ class _StepperState extends State<IosStepper>
   @override
   bool get needsLens => !widget.disabled;
 
-  double _next(int direction) {
+  double? _next(int direction) {
+    if (!mounted || widget.disabled || widget.max <= widget.min) return null;
     final current = value.clamp(widget.min, widget.max);
     if (widget.wraps && direction < 0 && current <= widget.min) return widget.max;
     if (widget.wraps && direction > 0 && current >= widget.max) return widget.min;
     // 连续十进制小步长不应在上限前额外出现一次 0.9999999999999999。
     final raw = current + direction * widget.step;
-    return double.parse(raw.toStringAsPrecision(14)).clamp(widget.min, widget.max);
-  }
-
-  bool _can(int direction) => !widget.disabled && widget.max > widget.min && _next(direction) != value;
-
-  void _advance(int direction) {
-    if (_can(direction)) setValue(_next(direction));
+    final next = double.parse(raw.toStringAsPrecision(14)).clamp(widget.min, widget.max);
+    return next == value ? null : next;
   }
 
   /// TouchAction 负责命中、取消和松手激活；这里只在保持按住同一半边时安排连发。
@@ -82,29 +80,32 @@ class _StepperState extends State<IosStepper>
   void _track(Offset? position) {
     if (position == null) {
       _stop();
-      scheduleMicrotask(() => _repeated = false);
+      _consumeTap |= _expected != null && _expected != value;
+      _expected = null;
+      scheduleMicrotask(() => _consumeTap = false);
       return;
     }
-    if (!widget.autorepeat || widget.disabled) return;
+    if (_expected == null && _consumeTap) return;
+    _expected ??= value;
+    if (!widget.autorepeat || widget.disabled || _expected != value) return;
     final box = context.findRenderObject()! as RenderBox;
     final local = box.globalToLocal(position);
     final rtl = Directionality.of(context) == .rtl;
     final side = !box.size.contains(local) ? 0 : ((local.dx < box.size.width / 2) != rtl ? -1 : 1);
     if (side == _side) return;
     _stop();
-    if (side == 0 || !_can(side)) return;
+    if (side == 0 || _next(side) == null) return;
     _side = side;
     _repeat = .new(const .new(milliseconds: 450), _tick);
   }
 
   void _tick() {
-    if (_side == 0 || !mounted || !_can(_side)) {
-      _stop();
-      return;
-    }
-    _repeated = true;
-    _advance(_side);
+    _consumeTap = true;
+    final next = _next(_side);
+    if (next == null || value != _expected || formBound && !hasCurrentFormValue) return _stop();
+    _expected = next;
     _repeat = .new(const .new(milliseconds: 110), _tick);
+    setValue(next);
   }
 
   void _stop() {
@@ -114,9 +115,13 @@ class _StepperState extends State<IosStepper>
   }
 
   @override
-  void didUpdateWidget(IosStepper oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.disabled || !widget.autorepeat || widget.modelValue != oldWidget.modelValue) _stop();
+  void didUpdateWidget(IosStepper old) {
+    super.didUpdateWidget(old);
+    if (widget.disabled || widget.autorepeat != old.autorepeat || widget.modelValue != old.modelValue) {
+      _consumeTap |= _expected != null;
+      _expected = null;
+      _stop();
+    }
   }
 
   @override
@@ -132,31 +137,25 @@ class _StepperState extends State<IosStepper>
     final appearance = skin.liquid ? _ios26(vars, glass: skin.canUseGlass(context)) : _ios18(vars);
     final ink = vars.textColor;
     Widget action(int direction) {
-      final enabled = _can(direction);
-      void step() => _advance(direction);
+      final enabled = _next(direction) != null;
+      void step() {
+        if (_consumeTap || !mounted || formBound && !hasCurrentFormValue) return;
+        if (_next(direction) case final next?) setValue(next);
+      }
+
       return Expanded(
         child: TouchAction(
           enabled: enabled,
           child: Div(
             disabled: !enabled,
-            event: enabled
-                ? .new(
-                    config: const .new(keyboardActivation: .button),
-                    behavior: .opaque,
-                    onTap: (_) {
-                      if (!_repeated) step();
-                    },
-                  )
-                : null,
+            event: enabled ? Button.wrapEvent(onTap: (_) => step()) : null,
             semantics: .new(
               container: true,
-              properties: .new(
-                button: true,
-                label: direction < 0 ? widget.decreaseLabel : widget.increaseLabel,
-                value: value.toString(),
-                enabled: enabled,
-                onTap: enabled ? step : null,
-              ),
+              button: true,
+              label: direction < 0 ? widget.decreaseLabel : widget.increaseLabel,
+              value: value.toString(),
+              enabled: enabled,
+              onTap: enabled ? step : null,
             ),
             style: .new(
               height: 40,

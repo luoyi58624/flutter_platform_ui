@@ -141,6 +141,32 @@ void main() {
     expect(changes.length, 10);
   });
 
+  testWidgets('步进器连发期间外部改值或替换模型，旧手势不能再写入', (tester) async {
+    final a = ValueNotifier(1.0);
+    final b = ValueNotifier(5.0);
+    addTearDown(a.dispose);
+    addTearDown(b.dispose);
+    Widget stepper(ValueNotifier<double> model) => app(Center(child: IosStepper(modelValue: model)));
+    await tester.pumpWidget(stepper(a));
+    final plus = tester.getCenter(find.byType(IosStepper)).translate(23, 0);
+    final hold = await tester.startGesture(plus);
+    await tester.pump(const .new(milliseconds: 460));
+    expect(a.value, 2);
+    a.value = 12;
+    await tester.pump(const .new(milliseconds: 250));
+    await hold.up();
+    expect(a.value, 12);
+
+    final first = await tester.startGesture(plus);
+    await tester.pumpWidget(stepper(b));
+    await tester.pump(const .new(milliseconds: 500));
+    await first.up();
+    expect(b.value, 5);
+    await tester.tapAt(plus);
+    await tester.pumpAndSettle();
+    expect(b.value, 6);
+  });
+
   testWidgets('步进器按下后滑到另一侧才松手，边界环绕；移出取消且卸载不留定时器', (tester) async {
     final value = ValueNotifier(0.0);
     addTearDown(value.dispose);
