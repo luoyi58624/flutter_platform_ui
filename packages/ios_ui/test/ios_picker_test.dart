@@ -58,7 +58,7 @@ void main() {
     model.value = 1;
     await tester.pumpAndSettle();
     expect(controller(tester, 0).selectedItem, 0);
-    semantics.onIncrease!();
+    tester.semantics.increase(find.semantics.byLabel('人数'));
     await tester.pumpAndSettle();
     expect(model.value, 3);
     await tester.pumpWidget(host(picker(disabled: true), version: .ios18));

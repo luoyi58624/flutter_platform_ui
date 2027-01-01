@@ -238,6 +238,8 @@ void main() {
     }
 
     await press(LogicalKeyboardKey.enter);
+    final leap = tester.widget<Div>(CalendarProbe.cell('29')).semantics!.properties;
+    expect(find.semantics.byPredicate((node) => node.label == leap.label && node.flagsCollection.isButton), findsOne);
     final selected = Focus.of(tester.element(CalendarProbe.text('29').last));
     for (var i = 0; i < 6 && !selected.hasFocus; i++) {
       await press(LogicalKeyboardKey.tab);

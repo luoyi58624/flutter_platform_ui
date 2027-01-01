@@ -85,42 +85,43 @@ class _PlaneState extends State<_ColorPlane> {
     return .new((local.dx / box.size.width).clamp(0, 1), (local.dy / box.size.height).clamp(0, 1));
   }
 
+  HSVColor _hsv(Offset point) => widget.hsv.withSaturation(point.dx).withValue(1 - point.dy);
+
   void _apply(Offset? point) {
     if (point == null || widget.disabled) return;
     if (widget.grid) {
       widget.onColor(_Swatches.at(point).withValues(alpha: widget.color.a));
     } else {
-      widget.onHsv(widget.hsv.withSaturation(point.dx).withValue(1 - point.dy));
+      widget.onHsv(_hsv(point));
     }
   }
 
-  void _adjust(int dx, int dy) {
-    if (widget.disabled) return;
+  /// 键盘和读屏使用相同的下一点；到达边界时不再向读屏提供无效动作。
+  Offset? _step(int dx, int dy) {
+    if (widget.disabled) return null;
     if (widget.grid) {
       final index = _Swatches.index(widget.color);
       final delta = dx + dy * _Swatches.cols;
       final last = _Swatches.colors.length - 1;
       final next = index < 0 ? (delta < 0 ? last : 0) : (index + delta).clamp(0, last);
-      _apply(_Swatches.center(next));
-    } else {
-      _apply(.new((widget.hsv.saturation + dx * .02).clamp(0, 1), (1 - widget.hsv.value + dy * .02).clamp(0, 1)));
+      return index == next ? null : _Swatches.center(next);
     }
+    final point = Offset(widget.hsv.saturation, 1 - widget.hsv.value);
+    final next = Offset((point.dx + dx * .02).clamp(0, 1), (point.dy + dy * .02).clamp(0, 1));
+    return point == next ? null : next;
   }
 
   void _key(KeyEventDetails event) {
     if (widget.disabled || event.defaultPrevented) return;
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowLeft) {
-      _adjust(-1, 0);
-    } else if (key == LogicalKeyboardKey.arrowRight) {
-      _adjust(1, 0);
-    } else if (key == LogicalKeyboardKey.arrowUp) {
-      _adjust(0, -1);
-    } else if (key == LogicalKeyboardKey.arrowDown) {
-      _adjust(0, 1);
-    } else {
-      return;
-    }
+    final delta = switch (event.logicalKey) {
+      .arrowLeft => (-1, 0),
+      .arrowRight => (1, 0),
+      .arrowUp => (0, -1),
+      .arrowDown => (0, 1),
+      _ => null,
+    };
+    if (delta == null) return;
+    _apply(_step(delta.$1, delta.$2));
     event.preventDefault();
   }
 
@@ -139,6 +140,9 @@ class _PlaneState extends State<_ColorPlane> {
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
+    final next = _step(1, 0), previous = _step(-1, 0);
+    String? label(Offset? at) =>
+        at == null ? null : '#${IosColorPicker.hex(widget.grid ? _Swatches.at(at) : _hsv(at).toColor())}';
     return TouchActionScope(
       followAxis: .horizontal,
       allowMouseDrag: true,
@@ -151,14 +155,15 @@ class _PlaneState extends State<_ColorPlane> {
           disabled: widget.disabled,
           semantics: .new(
             container: true,
-            exclude: true,
             properties: .new(
               slider: true,
               label: widget.label,
               enabled: !widget.disabled,
               value: '#${IosColorPicker.hex(widget.color)}',
-              onIncrease: widget.disabled ? null : () => _adjust(1, 0),
-              onDecrease: widget.disabled ? null : () => _adjust(-1, 0),
+              increasedValue: label(next),
+              decreasedValue: label(previous),
+              onIncrease: next == null ? null : () => _apply(next),
+              onDecrease: previous == null ? null : () => _apply(previous),
             ),
           ),
           event: .new(

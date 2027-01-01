@@ -134,7 +134,7 @@ void main() {
     final semantics = item.semantics!.properties;
     expect(semantics.value, '1 of 4');
     expect(semantics.onDecrease, isNull);
-    semantics.onIncrease!();
+    tester.semantics.increase(find.semantics.byLabel('Images'));
     expect(values, [3, 1, 3, 1]);
     for (final n in [1, 0]) {
       await tester.pumpWidget(app(n));

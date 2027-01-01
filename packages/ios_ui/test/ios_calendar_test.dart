@@ -43,7 +43,8 @@ void main() {
     expect(tester.getTopLeft(label('一')).dx, lessThan(tester.getTopLeft(label('日')).dx));
     await tap(tester, '27');
     expect(date.value, DateTime(2024, 2, 28));
-    await tap(tester, '29');
+    tester.semantics.tap(find.semantics.byLabel('2024-02-29'));
+    await tester.pumpAndSettle();
     expect(date.value, DateTime(2024, 2, 29));
     await tester.tapAt(tester.getCenter(find.byType(Button).last));
     await tester.pumpAndSettle();

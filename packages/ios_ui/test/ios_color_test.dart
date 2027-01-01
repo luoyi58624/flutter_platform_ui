@@ -68,6 +68,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(model.value.toARGB32(), x < 0 ? 0xffffffff : 0xff00ff00);
     }
+    final spectrum = find.semantics.byPredicate((node) => node.label == '光谱' && node.flagsCollection.isSlider);
+    expect(spectrum.evaluate().single.increasedValue, isEmpty);
+    final next = spectrum.evaluate().single.decreasedValue;
+    tester.semantics.decrease(spectrum);
+    await tester.pumpAndSettle();
+    expect(next, '#${IosColorPicker.hex(model.value)}');
     await tap(tester, field);
     tester.testTextInput.enterText('#c01e74');
     await tester.pump();
@@ -107,10 +113,13 @@ void main() {
     final grid = plane('网格');
     final swatch = model.value;
     expect(swatch.r, greaterThan(swatch.g));
-    tester.widget<Div>(grid).semantics!.properties.onIncrease!();
+    final palette = find.semantics.byPredicate((node) => node.label == '网格' && node.flagsCollection.isSlider);
+    final announced = palette.evaluate().single.increasedValue;
+    tester.semantics.increase(palette);
     await tester.pumpAndSettle();
     expect(model.value.g, greaterThan(swatch.g));
-    tester.widget<Div>(grid).semantics!.properties.onDecrease!();
+    expect(announced, '#${IosColorPicker.hex(model.value)}');
+    tester.semantics.decrease(palette);
     await tester.pumpAndSettle();
     expect(model.value, swatch);
     final opacity = tester.getRect(find.byType(Slider<double>));

@@ -142,7 +142,6 @@ class _Calendar extends Calendar {
       event: activate == null ? null : .new(onTap: (_) => activate()),
       semantics: .new(
         container: true,
-        exclude: true,
         properties: .new(
           focused: enabled ? focused : null,
           label: label,
@@ -152,9 +151,11 @@ class _Calendar extends Calendar {
           onTap: activate,
         ),
       ),
-      child: Text(
-        text,
-        style: .new(fontSize: year ? 16 : 14, color: color, maxLines: 1),
+      child: ExcludeSemantics(
+        child: Text(
+          text,
+          style: .new(fontSize: year ? 16 : 14, color: color, maxLines: 1),
+        ),
       ),
     ).withRipple(color: chosen ? shade : color, hoverOpacity: .08, opacity: .12);
   }

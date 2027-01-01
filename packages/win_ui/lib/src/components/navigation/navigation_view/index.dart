@@ -114,7 +114,6 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
       selected: row.selected,
       style: row.style,
       semantics: .new(
-        exclude: true,
         container: true,
         button: true,
         selected: row.selected,
@@ -153,24 +152,26 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
           .new(
             value: item.value,
             disabled: item.disabled,
-            label: Row(
-              children: [
-                Div(style: .new(width: 4, height: 24, bgColor: item.value == widget.value ? skin.accent : null)),
-                if (item.leading != null)
-                  Div(
-                    style: const .new(width: 36, padding: EdgeInsetsDirectional.only(start: 4), alignment: .center),
-                    child: item.leading,
+            label: ExcludeSemantics(
+              child: Row(
+                children: [
+                  Div(style: .new(width: 4, height: 24, bgColor: item.value == widget.value ? skin.accent : null)),
+                  if (item.leading != null)
+                    Div(
+                      style: const .new(width: 36, padding: EdgeInsetsDirectional.only(start: 4), alignment: .center),
+                      child: item.leading,
+                    ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(item.label ?? item.value, style: const .new(maxLines: 1, textOverflow: .ellipsis)),
                   ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(item.label ?? item.value, style: const .new(maxLines: 1, textOverflow: .ellipsis)),
-                ),
-                if (item.trailing != null)
-                  Div(
-                    style: .new(maxWidth: widget.paneWidth * .25),
-                    child: item.trailing,
-                  ),
-              ],
+                  if (item.trailing != null)
+                    Div(
+                      style: .new(maxWidth: widget.paneWidth * .25),
+                      child: item.trailing,
+                    ),
+                ],
+              ),
             ),
           ),
       ],

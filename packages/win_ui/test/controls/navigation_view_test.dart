@@ -56,6 +56,7 @@ void main() {
     await t.pumpWidget(view(state, page, autofocus: true, contentFocus: contentFocus));
     await t.pumpAndSettle();
     expect(state.currentState!.isInline, isTrue);
+    expect(find.semantics.byPredicate((node) => node.label == '选项 0' && node.flagsCollection.isButton), findsOne);
     expect(t.getCenter(find.winText('选项 1')).dy - t.getCenter(find.winText('选项 0')).dy, 48);
     await t.sendKeyEvent(.arrowDown);
     await t.sendKeyEvent(.enter);

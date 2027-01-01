@@ -215,7 +215,6 @@ class _MonthGrid extends Calendar {
           disabled: !enabled,
           semantics: .new(
             container: true,
-            exclude: true,
             button: true,
             label: year ? label : date.toIso8601String().split('T').first,
             enabled: enabled && !options.disabled,

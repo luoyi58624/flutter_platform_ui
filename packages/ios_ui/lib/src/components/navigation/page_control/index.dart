@@ -291,7 +291,6 @@ class _ControlState extends State<IosPageControl> with GlassSurface {
                 ),
                 semantics: .new(
                   container: true,
-                  exclude: true,
                   properties: .new(
                     slider: true,
                     enabled: _interactive,

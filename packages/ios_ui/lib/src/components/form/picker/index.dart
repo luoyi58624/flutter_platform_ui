@@ -391,7 +391,6 @@ class _WheelViewState extends State<_WheelView> {
       ),
       semantics: .new(
         container: true,
-        exclude: true,
         properties: .new(
           slider: true,
           enabled: !column.disabled,
@@ -403,39 +402,43 @@ class _WheelViewState extends State<_WheelView> {
           onDecrease: previous == null ? null : () => _select(previous),
         ),
       ),
-      child: IgnorePointer(
-        ignoring: column.disabled,
-        child: NotificationListener<ScrollNotification>(
-          onNotification: _scroll,
-          child: ListWheelScrollView.useDelegate(
-            controller: _controller,
-            physics: const FixedExtentScrollPhysics(parent: BouncingScrollPhysics()),
-            scrollBehavior: behavior.copyWith(dragDevices: {...behavior.dragDevices, .mouse}, scrollbars: false),
-            itemExtent: widget.extent,
-            diameterRatio: 1.5,
-            useMagnifier: true,
-            magnification: 1.04,
-            overAndUnderCenterOpacity: widget.contrast ? .8 : .46,
-            childDelegate: ListWheelChildBuilderDelegate(
-              childCount: column.count,
-              builder: (context, index) {
-                final disabled = column.disabledAt?.call(index) == true;
-                return Div(
-                  disabled: disabled,
-                  selected: index == current,
-                  event: disabled ? null : .new(config: const .new(tapCancelDistance: 6), onTap: (_) => _select(index)),
-                  style: Style(
-                    alignment: .center,
-                    maxLines: 1,
-                    softWrap: false,
-                    textOverflow: .ellipsis,
-                    cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
-                    // 非中心行已有透视淡化，禁用时不要再叠加一层很低的透明度。
-                    onDisabled: .new(opacity: widget.contrast ? .8 : .62),
-                  ).merge(widget.itemStyle),
-                  child: column.childAt?.call(index) ?? column.textAt(index),
-                );
-              },
+      child: ExcludeSemantics(
+        child: IgnorePointer(
+          ignoring: column.disabled,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _scroll,
+            child: ListWheelScrollView.useDelegate(
+              controller: _controller,
+              physics: const FixedExtentScrollPhysics(parent: BouncingScrollPhysics()),
+              scrollBehavior: behavior.copyWith(dragDevices: {...behavior.dragDevices, .mouse}, scrollbars: false),
+              itemExtent: widget.extent,
+              diameterRatio: 1.5,
+              useMagnifier: true,
+              magnification: 1.04,
+              overAndUnderCenterOpacity: widget.contrast ? .8 : .46,
+              childDelegate: ListWheelChildBuilderDelegate(
+                childCount: column.count,
+                builder: (context, index) {
+                  final disabled = column.disabledAt?.call(index) == true;
+                  return Div(
+                    disabled: disabled,
+                    selected: index == current,
+                    event: disabled
+                        ? null
+                        : .new(config: const .new(tapCancelDistance: 6), onTap: (_) => _select(index)),
+                    style: Style(
+                      alignment: .center,
+                      maxLines: 1,
+                      softWrap: false,
+                      textOverflow: .ellipsis,
+                      cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+                      // 非中心行已有透视淡化，禁用时不要再叠加一层很低的透明度。
+                      onDisabled: .new(opacity: widget.contrast ? .8 : .62),
+                    ).merge(widget.itemStyle),
+                    child: column.childAt?.call(index) ?? column.textAt(index),
+                  );
+                },
+              ),
             ),
           ),
         ),
