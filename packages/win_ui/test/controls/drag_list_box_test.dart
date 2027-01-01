@@ -55,6 +55,24 @@ void main() {
     return g;
   }
 
+  testWidgets('重排后的旧行操作不能选中或移动原下标的新文件', (t) async {
+    await mount(t);
+    final actions = t.widget<Div>(row(1)).semantics!.properties;
+    update(() => order.insert(0, order.removeAt(1)));
+    await t.pumpAndSettle();
+    actions.onTap!();
+    actions.onIncrease!();
+    actions.onDecrease!();
+    expect(selected, {0});
+    expect(moves, isEmpty);
+
+    final next = t.widget<Div>(row(1)).semantics!.properties;
+    await t.pumpWidget(const SizedBox.shrink());
+    next.onTap!();
+    next.onIncrease!();
+    expect(moves, isEmpty);
+  });
+
   testWidgets('第二次按下就激活，继续移动不把已打开的行重新排序', (t) async {
     final opened = <int>[];
     await mount(t, onActivate: opened.add);

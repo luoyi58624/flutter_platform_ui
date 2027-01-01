@@ -177,16 +177,19 @@ class _FontSample extends State<FontSample> {
           spacing: 5,
           children: [
             const Text('字号（磅）'),
-            WinSimpleComboBox(
-              value: _query,
-              options: _options,
+            SizedBox(
               height: 200,
-              semanticLabel: '字号（磅）',
-              onChanged: (v) => setState(() {
-                _query = v;
-                final pt = double.tryParse(v);
-                if (pt != null && pt >= 1 && pt <= 144) _style = _style.withFont(null, pt / .75);
-              }),
+              child: WinSimpleComboBox(
+                value: _query,
+                options: _options,
+
+                semanticLabel: '字号（磅）',
+                onChanged: (v) => setState(() {
+                  _query = v;
+                  final pt = double.tryParse(v);
+                  if (pt != null && pt >= 1 && pt <= 144) _style = _style.withFont(null, pt / .75);
+                }),
+              ),
             ),
           ],
         ),

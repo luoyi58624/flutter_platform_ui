@@ -9,7 +9,6 @@ import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 
-import '../../form/input/index.dart';
 import '../../layout/scroll_frame/index.dart';
 import '../../skin/index.dart';
 
@@ -331,25 +330,24 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     _select(index, move: true, control: control, shift: shift);
   }
 
-  void _click(int index) {
-    final keys = HardwareKeyboard.instance;
-    _focus.requestFocus();
-    _select(index, control: keys.isControlPressed, shift: keys.isShiftPressed);
-  }
-
   Widget _row(int index, ControlSkin s, [WinGridView<T>? grid]) {
     final item = _items[index];
     // 订阅落在单行，不让虚拟列表的共享 builder 重新读取整窗数据。
-    return Builder(
-      key: _SlotKey<T>(item.value),
-      builder: (context) {
-        context.dependOnInheritedWidgetOfExactType<_ListCursor>(aspect: item.value);
-        return _buildRow(index, item, s, grid);
-      },
-    );
+    return Builder(key: _SlotKey<T>(item.value), builder: (context) => _buildRow(context, index, item, s, grid));
   }
 
-  Widget _buildRow(int index, SelectOption<T> item, ControlSkin s, WinGridView<T>? grid) {
+  Widget _buildRow(BuildContext context, int index, SelectOption<T> item, ControlSkin s, WinGridView<T>? grid) {
+    context.dependOnInheritedWidgetOfExactType<_ListCursor>(aspect: item.value);
+    // 旧行可能已回收或随业务值迁到新下标，不再代表当前这条命令。
+    final row = context.widget;
+    bool valid() => context.mounted && identical(context.widget, row);
+    void click() {
+      if (!valid()) return;
+      final keys = HardwareKeyboard.instance;
+      _focus.requestFocus();
+      _select(index, control: keys.isControlPressed, shift: keys.isShiftPressed);
+    }
+
     final enabled = _enabled && !item.disabled;
     final selected = widget.selected.contains(item.value);
     final current = _active && index == _cursor;
@@ -364,6 +362,10 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         ? caption
         : Text('$caption', style: const .new(maxLines: 1, textOverflow: .ellipsis));
     final move = enabled ? _moveRow : null;
+    void reorder(int to) {
+      if (valid()) move?.call(index, to);
+    }
+
     final up = move != null && index > 0;
     final down = move != null && index + 1 < _items.length;
     return Div(
@@ -377,12 +379,12 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
           enabled: enabled,
           selected: _checked ? null : selected,
           checked: _checked ? selected : null,
-          onTap: enabled ? () => _click(index) : null,
+          onTap: enabled ? click : null,
           value: move == null ? null : '第 ${index + 1} 项，共 ${_items.length} 项',
           increasedValue: down ? '第 ${index + 2} 项' : null,
           decreasedValue: up ? '第 $index 项' : null,
-          onIncrease: down ? () => move(index, index + 1) : null,
-          onDecrease: up ? () => move(index, index - 1) : null,
+          onIncrease: down ? () => reorder(index + 1) : null,
+          onDecrease: up ? () => reorder(index - 1) : null,
         ),
       ),
       event: !enabled
@@ -391,14 +393,14 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
               config: open == null ? null : const .new(ignoreDoubleTapDelay: true),
               onTap: (e) {
                 e.stopPropagation();
-                _click(index);
+                click();
               },
               onDoubleTapDown: open == null
                   ? null
                   : (e) {
                       e.stopPropagation();
                       // 拖动列表的视口已收到原始按下，激活时一并取消它的排序候选。
-                      if (e.eagerGesture(cancelSelfTap: true)) open(item.value);
+                      if (valid() && e.eagerGesture(cancelSelfTap: true)) open(item.value);
                     },
             ),
       style: .new(

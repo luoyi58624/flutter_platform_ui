@@ -1,9 +1,10 @@
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption, Select, GroupBox;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption, Select, GroupBox, Tokens;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../components/form/color_palette/index.dart';
 import '../../components/data/list_box/index.dart';
+import '../../components/form/input/index.dart' show WinInputThemeData;
 import '../../components/skin/index.dart';
 import '../../components/form/text_format/index.dart';
 import '../dialog/index.dart';
@@ -281,27 +282,32 @@ class _FontState extends State<_FontDialog> {
       crossAxisAlignment: .stretch,
       children: [
         SizedBox(height: d == null ? null : d.y(16) - d.y(7), child: Text(label)),
-        WinSimpleComboBox(
-          key: ValueKey(label),
-          value: value,
-          focusNode: _focus[index],
-          autofocus: index == 0,
-          options: options,
-          semanticLabel: label,
-          error: !valid,
-          height: d == null ? null : d.y(index == 2 && d.dpi == 1 ? 85 : 91) - d.y(16),
-          rowHeight: d != null && index == 2 && d.dpi == 1 ? 17 : null,
-          onChanged: (v) => setState(() {
-            switch (index) {
-              case 0:
-                _family = v;
-              case 1:
-                _face = v;
-              default:
-                _size = v;
-            }
-          }),
-          onSubmitted: (_) => _accept(),
+        Div(
+          style: .new(
+            height: d == null ? null : d.y(index == 2 && d.dpi == 1 ? 85 : 91) - d.y(16),
+            vars: {Tokens.input: WinInputThemeData(error: !valid)},
+          ),
+          child: WinSimpleComboBox(
+            key: ValueKey(label),
+            value: value,
+            focusNode: _focus[index],
+            autofocus: index == 0,
+            options: options,
+            semanticLabel: label,
+
+            rowHeight: d != null && index == 2 && d.dpi == 1 ? 17 : null,
+            onChanged: (v) => setState(() {
+              switch (index) {
+                case 0:
+                  _family = v;
+                case 1:
+                  _face = v;
+                default:
+                  _size = v;
+              }
+            }),
+            onSubmitted: (_) => _accept(),
+          ),
         ),
       ],
     );

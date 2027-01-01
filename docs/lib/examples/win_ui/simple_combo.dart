@@ -28,22 +28,25 @@ class const WinComboExample({super.key}) extends HookWidget {
         spacing: 12,
         children: [
           // #region usage
-          WinSimpleComboBox(
-            value: location.value,
+          SizedBox(
             height: 160,
-            semanticLabel: 'Location',
-            options: [
-              for (final place in [
-                'Home',
-                'Hotel',
-                'Office',
-                'Studio',
-                'Train',
-              ])
-                .new(value: place),
-            ],
-            onChanged: (v) => location.value = v,
-            onSubmitted: (v) => saved.value = v,
+            child: WinSimpleComboBox(
+              value: location.value,
+
+              semanticLabel: 'Location',
+              options: [
+                for (final place in [
+                  'Home',
+                  'Hotel',
+                  'Office',
+                  'Studio',
+                  'Train',
+                ])
+                  .new(value: place),
+              ],
+              onChanged: (v) => location.value = v,
+              onSubmitted: (v) => saved.value = v,
+            ),
           ),
           // #endregion usage
           Text(

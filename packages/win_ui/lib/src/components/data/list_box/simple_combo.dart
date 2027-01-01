@@ -4,7 +4,7 @@ part of 'index.dart';
 /// 点击候选或按上下键用其 [SelectOption.value] 替换输入。列表永远可见，不创建弹层。
 ///
 /// [value] 可为列表之外的文字，例如字号 13.5。[onChanged] 为 null 时禁用。
-/// [onSubmitted] 仅在 Enter 或双击候选时调用。将控件放在有界高度内或指定 [height]。
+/// [onSubmitted] 仅在 Enter 或双击候选时调用。默认显示约七行，外层可指定高度。
 class const WinSimpleComboBox({
   super.key,
   required final String value,
@@ -14,15 +14,11 @@ class const WinSimpleComboBox({
   final String? semanticLabel,
   final FocusNode? focusNode,
   final bool autofocus = false,
-  final bool error = false,
-  final double? height,
 
   /// 列表行高，不影响上方的输入框。实际行高不会小于文本所需高度。
   final double? rowHeight,
 }) extends StatefulWidget {
-  this
-    : assert(height == null || height > 0 && height < double.infinity),
-      assert(rowHeight == null || rowHeight > 0 && rowHeight < double.infinity);
+  this : assert(rowHeight == null || rowHeight > 0 && rowHeight < double.infinity);
 
   @override
   State<WinSimpleComboBox> createState() => _SimpleComboState();
@@ -116,7 +112,7 @@ class _SimpleComboState extends State<WinSimpleComboBox> {
     final disabled = widget.onChanged == null;
     return LayoutBuilder(
       builder: (context, box) {
-        final height = box.constrainHeight(widget.height ?? input + row * 7 + 2 / dpi);
+        final height = box.constrainHeight(input + row * 7 + 2 / dpi);
         return SizedBox(
           height: height,
           child: Column(
@@ -130,7 +126,6 @@ class _SimpleComboState extends State<WinSimpleComboBox> {
                 autofocus: widget.autofocus,
                 focusNode: _focus,
                 disabled: disabled,
-                themeData: WinInputThemeData(error: widget.error),
                 onKeyEvent: _key,
                 style: .new(height: math.min(input, height), minHeight: 0, lineHeight: 1.3),
               ),
