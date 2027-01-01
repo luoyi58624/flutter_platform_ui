@@ -5,6 +5,7 @@ import 'package:core_widgets/base_widgets.dart'
         Components,
         Form,
         FormItem,
+        FormItemThemeData,
         GroupBoxThemeData,
         IconButtonThemeData,
         InputThemeData,
@@ -27,6 +28,7 @@ import '../components/basic/button/index.dart' show AndroidButtonState;
 import '../components/basic/button_group/index.dart' show AndroidButtonGroupState;
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState, AndroidIconButtonThemeData;
 import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
+import '../components/form/form_item/index.dart' show AndroidFormItemState;
 import '../components/form/radio/index.dart' show AndroidRadioState;
 import '../components/form/slider/index.dart' show AndroidSliderState;
 import '../components/form/switch/index.dart' show AndroidSwitchState;
@@ -89,6 +91,9 @@ class AndroidComponents extends Components {
   AndroidIconButtonState createIconButtonState() => .new();
 
   @override
+  AndroidFormItemState createFormItemState() => .new();
+
+  @override
   AndroidSwitchState createSwitchState() => .new();
 
   @override
@@ -144,14 +149,16 @@ class AndroidSelectionStyle extends SelectionStyle {
     // 原生 iOS 选区杆的锚点不在顶部，保留其长度与圆点位置。
     if (handle == null || handle.anchor.dy != 0) return handle;
     final item = FormItem.maybeOf(context);
-    if (item == null || !item.growForError) return handle;
+    if (item == null || item.growForError == false) return handle;
     final prop = item.prop;
     final error =
         item.error ?? (prop == null ? null : Form.maybeOf(context, listen: true, prop: prop)?.errorMessages[prop]);
     var scale = 1.0;
     if (error?.isNotEmpty == true) {
       // 常规与紧凑错误槽顶部各有 4 / 2px 间距，水滴相应限制为 14 / 12px。
-      final gap = item.errorStyle?.padding?.resolve(Directionality.of(context)).top ?? 0;
+      final theme = StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem);
+      final padding = item.errorStyle?.padding ?? theme?.errorStyle?.padding;
+      final gap = padding?.resolve(Directionality.of(context)).top ?? (theme?.compact == true ? 2.0 : 4.0);
       final limit = 10.0 + gap.clamp(0.0, 4.0);
       if (handle.size.height > limit) scale = limit / handle.size.height;
     }

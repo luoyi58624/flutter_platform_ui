@@ -108,9 +108,9 @@ void main() {
     final data = <String, dynamic>{'enabled': true};
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidForm(
+        Form(
           model: data,
-          child: AndroidFormItem(
+          child: FormItem(
             prop: 'enabled',
             child: Switch(
               themeData: .new(trackStyle: .new(bgColor: .new(0xff123456))),
@@ -123,7 +123,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(data['enabled'], isFalse);
-    tester.state<AndroidFormState>(find.byType(AndroidForm)).reset();
+    tester.state<FormState>(find.byType(Form)).reset();
     await tester.pumpAndSettle();
     expect(tester.renderObject<RenderDiv>(control).semantics!.properties.toggled, isTrue);
   });

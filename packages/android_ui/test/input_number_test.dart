@@ -94,7 +94,7 @@ void main() {
     Widget page({bool block = false, TextDirection direction = .ltr, Style? style}) => AndroidTestHost.build(
       SizedBox(
         width: 640,
-        child: AndroidFormItem(
+        child: FormItem(
           label: '座位数',
           labelPosition: .top,
           child: AndroidInputNumber(key: key, focusNode: focus, value: 1, block: block, style: style),
@@ -103,7 +103,7 @@ void main() {
       direction: direction,
     );
     await tester.pumpWidget(page());
-    final full = tester.getRect(find.byType(AndroidFormItem));
+    final full = tester.getRect(find.byType(FormItem));
     final field = tester.getRect(frame());
     expect(field.left, full.left);
     expect(field.size, const Size(144, 36));
@@ -210,20 +210,20 @@ void main() {
   testWidgets('表单、空值和草稿规范化由基础状态负责，填充主题与显式 false 可覆盖', (tester) async {
     final data = <String, dynamic>{'amount': 2};
     final key = GlobalKey<InputNumberState>();
-    final form = GlobalKey<AndroidFormState>();
+    final form = GlobalKey<FormState>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
         Div(
           style: .new(vars: {Tokens.input: InputThemeData(filled: true)}),
-          child: AndroidForm(
+          child: Form(
             key: form,
             model: data,
             rules: {
               'amount': [RequiredFormRule(message: '请输入数值')],
             },
-            child: AndroidFormItem(
+            child: FormItem(
               prop: 'amount',
               child: AndroidInputNumber(key: key, focusNode: focus, precision: 2, themeData: .new(filled: false)),
             ),

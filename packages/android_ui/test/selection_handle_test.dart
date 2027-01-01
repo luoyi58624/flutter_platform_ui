@@ -2,7 +2,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:core_widgets/style.dart' show SelectionHandleBuilder;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Form, FormState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
@@ -42,7 +42,7 @@ void main() {
 
   for (final compact in [false, true]) {
     testWidgets('${compact ? "紧凑" : "常规"}表单报错和清除时只缩放水滴，不移动热区或重挂编辑器', (tester) async {
-      final key = GlobalKey<AndroidFormState>();
+      final key = GlobalKey<FormState>();
       final focus = FocusNode();
       addTearDown(focus.dispose);
       final model = <String, dynamic>{'name': 'abcdefghij'};
@@ -50,25 +50,27 @@ void main() {
         SizedBox(
           width: 260,
           height: 200,
-          child: AndroidForm(
+          child: Form(
             key: key,
             model: model,
             rules: const {
               'name': [RangeFormRule(min: 20, message: message)],
             },
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                AndroidFormItem(
-                  prop: 'name',
-                  compact: compact,
-                  error: error,
-                  child: AndroidInput(
-                    focusNode: focus,
-                    themeData: .new(compact: compact),
+            child: Div(
+              style: .new(vars: {Tokens.formItem: FormItemThemeData(compact: compact)}),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  FormItem(
+                    prop: 'name',
+                    error: error,
+                    child: AndroidInput(
+                      focusNode: focus,
+                      themeData: .new(compact: compact),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -134,7 +136,7 @@ void main() {
   Widget field({AndroidComponents components = const .new()}) => AndroidTestHost.build(
     const SizedBox(
       width: 260,
-      child: AndroidFormItem(
+      child: FormItem(
         error: message,
         child: AndroidInput(value: 'abcd efgh'),
       ),

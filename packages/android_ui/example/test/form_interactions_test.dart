@@ -37,7 +37,7 @@ void main() {
   testWidgets('报名校验、修正、提交、重置', (tester) async {
     await tester.pumpWidget(page(const FormExample()));
     await tester.pumpAndSettle();
-    final form = tester.state<AndroidFormState>(find.byType(AndroidForm));
+    final form = tester.state<FormState>(find.byType(Form));
     expect(form.fields, {'name', 'attendance', 'topics', 'reminder', 'notes'});
     await press(tester, label('提交'));
     expect(form.errorMessages.length, 3);
@@ -96,7 +96,7 @@ void main() {
   testWidgets('独立表单项位置和密度切换保留编辑与校验', (tester) async {
     await tester.pumpWidget(page(const FormItemExample()));
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidForm), findsNothing);
+    expect(find.byType(Form), findsNothing);
     final field = find.byType(AndroidInput).at(1);
     final old = tester.state(field);
     await press(tester, label('居右'));

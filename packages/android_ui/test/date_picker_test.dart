@@ -123,16 +123,16 @@ void main() {
 
   testWidgets('键盘打开/返回与遮罩不提交，禁用和只读门禁，填充/错误样式及唯一表单错误', (tester) async {
     final key = GlobalKey<DatePickerState>();
-    final form = GlobalKey<AndroidFormState>();
+    final form = GlobalKey<FormState>();
     final data = <String, dynamic>{'date': null};
     Widget scene({bool readOnly = false, bool disabled = false}) => AndroidTestHost.build(
-      AndroidForm(
+      Form(
         key: form,
         model: data,
         rules: {
           'date': [RequiredFormRule(message: '请选择日期')],
         },
-        child: AndroidFormItem(
+        child: FormItem(
           prop: 'date',
           child: AndroidDatePicker(
             key: key,

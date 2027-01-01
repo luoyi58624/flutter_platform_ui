@@ -193,7 +193,7 @@ class _MemberEditor extends StatefulWidget {
 
 class _MemberEditorState extends State<_MemberEditor> {
   static const _roles = ['产品经理', '交互设计', '客户端开发', '服务端开发', '测试工程师'];
-  final _form = GlobalKey<AndroidFormState>();
+  final _form = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) => AndroidDialogConfirm(
@@ -206,7 +206,7 @@ class _MemberEditorState extends State<_MemberEditor> {
         final scaler = MediaQuery.textScalerOf(context);
         final labelWidth = scaler.scale(14) * 4 + 20;
         final inline = box.maxWidth >= labelWidth + scaler.scale(16) * 5 + 80;
-        return AndroidForm(
+        return Form(
           key: _form,
           model: widget.draft,
           labelWidth: inline ? labelWidth : null,
@@ -231,19 +231,15 @@ class _MemberEditorState extends State<_MemberEditor> {
           child: Column(
             mainAxisSize: .min,
             children: [
-              AndroidFormItem(
-                label: '姓名',
-                prop: 'name',
-                child: AndroidInput(autofocus: true, clearable: true, maxLength: 24),
-              ),
-              AndroidFormItem(
+              FormItem(label: '姓名', prop: 'name', child: AndroidInput(autofocus: true, clearable: true, maxLength: 24)),
+              FormItem(
                 label: '项目角色',
                 prop: 'role',
                 child: AndroidSelect<String>(
                   options: [for (final role in _roles) SelectOption(value: role, label: role)],
                 ),
               ),
-              AndroidFormItem(
+              FormItem(
                 label: '待办数',
                 prop: 'pending',
                 // 操作栏已有留白，末项下方只留 8。错误提示仍按实际行数增加高度。

@@ -31,7 +31,7 @@ void main() {
                 mainAxisSize: .min,
                 crossAxisAlignment: .stretch,
                 children: [
-                  AndroidFormItem(
+                  FormItem(
                     label: '昵称',
                     labelPosition: .top,
                     child: AndroidInput(key: key, value: '林小雨', placeholder: '显示名称'),
@@ -157,18 +157,18 @@ void main() {
   });
 
   testWidgets('从上层入口绑定表单，外部空串同时隐藏校验文案和错误边框', (tester) async {
-    final key = GlobalKey<AndroidFormState>();
+    final key = GlobalKey<FormState>();
     final model = <String, dynamic>{'name': ''};
     Widget page(String? external) => AndroidTestHost.build(
       SizedBox(
         width: 240,
-        child: AndroidForm(
+        child: Form(
           key: key,
           model: model,
           rules: const {
             'name': [RequiredFormRule(message: '请填写姓名')],
           },
-          child: AndroidFormItem(prop: 'name', error: external, child: const AndroidInput()),
+          child: FormItem(prop: 'name', error: external, child: const AndroidInput()),
         ),
       ),
     );
@@ -177,9 +177,9 @@ void main() {
     final message = find.byWidgetPredicate((w) => w is Div && w.child == '请填写姓名');
     await tester.pumpWidget(page(null));
     final field = tester.element(find.byType(AndroidInput));
-    expect(AndroidForm.of(field), same(key.currentState));
-    expect(AndroidForm.maybeOf(field), same(key.currentState));
-    expect(AndroidForm.of(field).validate(), isFalse);
+    expect(Form.of(field), same(key.currentState));
+    expect(Form.maybeOf(field), same(key.currentState));
+    expect(Form.of(field).validate(), isFalse);
     await tester.pumpAndSettle();
     expect(message, findsOneWidget);
     expect(outline(), error);

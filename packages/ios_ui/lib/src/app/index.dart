@@ -7,6 +7,7 @@ import '../components/basic/button/index.dart' show IosButtonState;
 import '../components/basic/button_group/index.dart' show IosButtonGroupState;
 import '../components/basic/icon_button/index.dart' show IosIconButtonState;
 import '../components/form/choice/index.dart' show IosCheckboxState, IosRadioState;
+import '../components/form/form/index.dart' show IosFormItemState, IosFormState;
 import '../components/form/slider/index.dart' show IosSliderState;
 import '../components/form/switch/index.dart' show IosSwitchState;
 import '../components/form/text_selection/index.dart';
@@ -39,6 +40,12 @@ class IosComponents extends Components {
 
   @override
   IosIconButtonState createIconButtonState() => .new();
+
+  @override
+  IosFormState createFormState() => .new();
+
+  @override
+  IosFormItemState createFormItemState() => .new();
 
   @override
   IosSwitchState createSwitchState() => .new();

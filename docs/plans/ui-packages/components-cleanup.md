@@ -1,0 +1,29 @@
+# 组件精简记录
+
+基线为 bb114df5（Checkbox 和 Slider 重构之后），以当前 Button、IconButton、Radio 为实现参考。旧的平台方案只作历史资料，冲突时以当前约定和代码为准。
+
+## 迁移约束
+
+- 公共组件近似接口，业务参数只减不加。不要取各端原参数的并集。保留的参数尽可能在所有平台生效；平台专属配置由端内主题继承表达，不向公共 Widget 加开关。
+- 需要替换行为或结构才由 Components 创建对应 State。工厂不接受 widget、context 或业务值。公共 State 处理模型、交互、语义和生命周期，平台只处理真实差异；不新增注册表、Provider 或另一层相同职责的 State。
+- 单纯样式差异走既有 Style 和 token。继承默认布局，实例覆盖在最后。避免在一端写死另一端的尺寸、颜色、手势或动效。保留真正的端专属控件。
+- 删除已经由公共声明代替的品牌 Widget、typedef、转发构造器和只传递参数的壳。仓库内使用点、示例、说明和已有测试一起改。不能通过删除行为、弱化断言、生成源码、合行或换目录达成指标。
+
+## 核算
+
+只统计 core_widgets、android_ui、ios_ui、win_ui 的 lib/src/components 下手写 Dart。按 Git 树读取每个文件，以 splitlines() 计算物理行。生成文件、测试、示例和文档单列。配套改动在 lib 其他目录的净增长计回；也对照忽略空行、整行注释后的实现行。
+
+| 范围 | 起始行数 |
+|---|---:|
+| core_widgets | 24,333 |
+| android_ui | 7,028 |
+| ios_ui | 8,824 |
+| win_ui | 14,741 |
+| 合计 | 54,926 |
+
+手写实现 451 个文件；其中非空非整行注释 45,332 行。另有生成文件 325 行。目标净减至少 18,309 行。
+
+## 已迁移使用方式
+
+- 表单：AndroidForm、IosForm 和相关状态统一使用 Form、FormState。AndroidFormItem、IosFormRow 改用 FormItem。紧凑模式用 Tokens.formItem 中原有的 FormItemThemeData.compact，不给 FormItem 追加参数。
+- iOS 表单：保留 IosFormSection；表单行内直接放输入框，不再通过 IosTextFormFieldRow 转发一套参数。原 prefix 用 label，prefixWidth 用 labelWidth，说明文字直接和控件组合。校验、焦点、提交与重置仍由表单处理。

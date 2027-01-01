@@ -28,63 +28,63 @@ class _FormItemExampleState extends State<FormItemExample> {
   Widget build(BuildContext context) {
     final width = MediaQuery.textScalerOf(context).scale(14) * 3 + 24;
     final theme = InputThemeData(compact: _compact);
-    return MyCard(
-      title: '个人资料',
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          ButtonGroup<FormLabelPosition>.single(
-            block: true,
-            mandatory: true,
-            value: _position,
-            onChanged: (position) => setState(() => _position = position),
-            children: [
-              .new(value: FormLabelPosition.top, label: '顶部'),
-              .new(value: FormLabelPosition.left, label: '居左'),
-              .new(value: FormLabelPosition.right, label: '居右'),
-            ],
-          ),
-          SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              Div(child: '紧凑间距'),
-              Switch(value: _compact, onChanged: (value) => setState(() => _compact = value)),
-            ],
-          ),
-          SizedBox(height: 16),
-          AndroidFormItem(
-            label: '昵称',
-            labelPosition: _position,
-            labelWidth: width,
-            compact: _compact,
-            child: AndroidInput(value: '林小雨', placeholder: '显示名称', themeData: theme),
-          ),
-          AndroidFormItem(
-            label: '账号',
-            labelPosition: _position,
-            labelWidth: width,
-            compact: _compact,
-            required: true,
-            error: _error,
-            child: AndroidInput(
-              prefix: '@',
-              value: 'lin yu',
-              placeholder: '例如 lin-yu',
-              clearable: true,
-              themeData: theme,
-              onChanged: _validateHandle,
+    return Div(
+      style: .new(vars: {Tokens.formItem: FormItemThemeData(compact: _compact)}),
+      child: MyCard(
+        title: '个人资料',
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            ButtonGroup<FormLabelPosition>.single(
+              block: true,
+              mandatory: true,
+              value: _position,
+              onChanged: (position) => setState(() => _position = position),
+              children: [
+                .new(value: FormLabelPosition.top, label: '顶部'),
+                .new(value: FormLabelPosition.left, label: '居左'),
+                .new(value: FormLabelPosition.right, label: '居右'),
+              ],
             ),
-          ),
-          AndroidFormItem(
-            label: '简介',
-            labelPosition: _position,
-            labelWidth: width,
-            compact: _compact,
-            style: .new(margin: EdgeInsets.zero),
-            child: AndroidInput.textarea(placeholder: '简单介绍自己（选填）', minLine: 2, maxLine: 4, themeData: theme),
-          ),
-        ],
+            SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: .spaceBetween,
+              children: [
+                Div(child: '紧凑间距'),
+                Switch(value: _compact, onChanged: (value) => setState(() => _compact = value)),
+              ],
+            ),
+            SizedBox(height: 16),
+            FormItem(
+              label: '昵称',
+              labelPosition: _position,
+              labelWidth: width,
+              child: AndroidInput(value: '林小雨', placeholder: '显示名称', themeData: theme),
+            ),
+            FormItem(
+              label: '账号',
+              labelPosition: _position,
+              labelWidth: width,
+              required: true,
+              error: _error,
+              child: AndroidInput(
+                prefix: '@',
+                value: 'lin yu',
+                placeholder: '例如 lin-yu',
+                clearable: true,
+                themeData: theme,
+                onChanged: _validateHandle,
+              ),
+            ),
+            FormItem(
+              label: '简介',
+              labelPosition: _position,
+              labelWidth: width,
+              style: .new(margin: EdgeInsets.zero),
+              child: AndroidInput.textarea(placeholder: '简单介绍自己（选填）', minLine: 2, maxLine: 4, themeData: theme),
+            ),
+          ],
+        ),
       ),
     );
   }

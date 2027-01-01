@@ -190,9 +190,9 @@ void main() {
     var prevent = true;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidForm(
+        Form(
           model: data,
-          child: AndroidFormItem(
+          child: FormItem(
             prop: 'saved',
             child: AndroidTag.toggle(
               label: '收藏',
@@ -222,7 +222,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(data['saved'], isTrue);
     expect(find.semantics.byPredicate((node) => node.label == '删除收藏'), findsOne);
-    tester.state<AndroidFormState>(find.byType(AndroidForm)).reset();
+    tester.state<FormState>(find.byType(Form)).reset();
     await tester.pumpAndSettle();
     expect(data['saved'], isFalse);
   });

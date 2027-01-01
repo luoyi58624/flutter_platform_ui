@@ -13,11 +13,11 @@ import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import 'rule.dart' show FormRule, RequiredFormRule;
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 
 part 'item.dart';
 part 'reveal.dart';
-part 'style.dart';
+part 'default.dart';
 
 /// label 布局位置（对齐 element-plus label-position）。
 enum FormLabelPosition { left, right, top }
@@ -36,31 +36,21 @@ abstract interface class FormEditor {
 ///
 /// 数据就地读写，不交换 Map 实例。实现 [ModelValue] 并混入 [FormModelValueMixin] 的组件放进
 /// [FormItem] 后注册字段，并从该 Map 读取和写回值。
-class Form extends StatefulWidget {
-  const Form({
-    super.key,
-    required this.model,
-    this.rules,
-    this.labelWidth,
-    this.labelPosition = .right,
-    this.labelSuffix,
-    required this.child,
-  });
+class const Form({
+  super.key,
 
-  /// 表单数据，须为能接收各字段值的可写 Map。外部更新需要刷新界面时调用 [FormState.setField]。
-  final Map<String, dynamic> model;
+  /// 数据留在原 Map 中。外部写入时用 [FormState.setField] 通知关联字段。
+  required final Map<String, dynamic> model,
 
-  /// 表单规则，key 对应 [model] 的 key。
-  final Map<String, List<FormRule>>? rules;
+  /// 按 [model] 的键指定校验规则。
+  final Map<String, List<FormRule>>? rules,
+  final double? labelWidth,
+  final FormLabelPosition labelPosition = .right,
 
-  final double? labelWidth;
-  final FormLabelPosition labelPosition;
-
-  /// label 后缀（如 '：'），仅拼接显示。
-  final String? labelSuffix;
-
-  final Widget child;
-
+  /// 仅在显示时拼接到标签后面。
+  final String? labelSuffix,
+  required final Widget child,
+}) extends StatefulWidget {
   /// 查找最近的表单，没有时返回 null。[listen] 为 true 时订阅表单数据与错误的变化，
   /// 指定 [prop] 时只订阅该字段；`initState` 里必须传 listen: false。
   static FormState? maybeOf(BuildContext context, {bool listen = false, String? prop}) {
@@ -83,7 +73,8 @@ class Form extends StatefulWidget {
   }
 
   @override
-  State<Form> createState() => FormState();
+  // ignore: no_logic_in_create_state
+  FormState createState() => Components.instance.createFormState();
 }
 
 class FormState extends State<Form> {
@@ -309,20 +300,13 @@ class FormState extends State<Form> {
 }
 
 /// 一帧内的多次写入合并通知。父级重新配置 Form 时重新读取模型、规则与标签。
-class _FormScope extends InheritedModel<Object> {
-  const _FormScope({
-    required this.state,
-    required this.configuration,
-    required this.changedFields,
-    required this.resetFields,
-    required super.child,
-  });
-
-  final FormState state;
-  final Form configuration;
-  final Set<String> changedFields;
-  final bool resetFields;
-
+class const _FormScope({
+  required final FormState state,
+  required final Form configuration,
+  required final Set<String> changedFields,
+  required final bool resetFields,
+  required super.child,
+}) extends InheritedModel<Object> {
   @override
   bool updateShouldNotify(_FormScope oldWidget) =>
       configuration != oldWidget.configuration || resetFields || changedFields.isNotEmpty;

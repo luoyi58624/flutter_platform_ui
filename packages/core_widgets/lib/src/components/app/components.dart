@@ -10,6 +10,7 @@ import '../basic/icon_button/default.dart' show DefaultIconButtonState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonThemeData;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
+import '../forms/form/form.dart' show DefaultFormItemState, FormItemState, FormState;
 import '../forms/radio/radio.dart' show RadioState, RadioThemeData;
 import '../forms/radio/default.dart' show DefaultRadioState;
 import '../forms/switch/switch.dart' show SwitchState;
@@ -124,6 +125,12 @@ class Components {
 
   /// 每次挂载创建独立的图标按钮状态。
   IconButtonState createIconButtonState() => DefaultIconButtonState();
+
+  /// 每个表单独立持有字段注册和校验结果。
+  FormState createFormState() => FormState();
+
+  /// 表单项自行布局标签和错误，不在平台外面重复包一层。
+  FormItemState createFormItemState() => DefaultFormItemState();
 
   /// 创建开关状态，平台共用表单、拖动和异步确认逻辑。
   SwitchState createSwitchState() => DefaultSwitchState();

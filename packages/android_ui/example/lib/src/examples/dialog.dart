@@ -31,28 +31,30 @@ class _DialogExampleState extends State<DialogExample> {
 
   Future<void> _createAlbum() async {
     // 草稿只属于本次弹窗。创建和键盘提交走同一个确认入口，不能只读最近一次 onChanged。
-    final form = GlobalKey<AndroidFormState>();
+    final form = GlobalKey<FormState>();
     final draft = {'name': ''};
     final accepted = await AndroidDialogConfirm.show(
       context,
       title: '新建相册',
       confirmText: '创建',
       onConfirm: () => form.currentState!.submit(),
-      child: AndroidForm(
+      child: Form(
         key: form,
         model: draft,
         rules: const {
           'name': [RequiredFormRule(message: '相册名称不能为空')],
         },
-        child: AndroidFormItem(
-          prop: 'name',
-          compact: true,
-          child: Builder(
-            builder: (context) => AndroidInput(
-              placeholder: '相册名称',
-              autofocus: true,
-              clearable: true,
-              onSubmitted: (_) => AndroidDialogConfirm.of(context).confirm(),
+        child: Div(
+          style: const .new(vars: {Tokens.formItem: FormItemThemeData(compact: true)}),
+          child: FormItem(
+            prop: 'name',
+            child: Builder(
+              builder: (context) => AndroidInput(
+                placeholder: '相册名称',
+                autofocus: true,
+                clearable: true,
+                onSubmitted: (_) => AndroidDialogConfirm.of(context).confirm(),
+              ),
             ),
           ),
         ),

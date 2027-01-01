@@ -91,7 +91,7 @@ void main() {
     final tabs = ValueNotifier<int?>(0);
     final outer = GlobalKey<ScrollState>(), first = GlobalKey<ScrollState>(), second = GlobalKey<ScrollState>();
     addTearDown(tabs.dispose);
-    final form = GlobalKey<AndroidFormState>();
+    final form = GlobalKey<FormState>();
     Widget pane(String prop, GlobalKey<ScrollState> scroll) => SizedBox(
       height: 243,
       child: Scroll(
@@ -100,7 +100,7 @@ void main() {
           Column(
             children: [
               const SizedBox(height: 336),
-              AndroidFormItem(
+              FormItem(
                 prop: prop,
                 label: '$prop组姓名',
                 child: AndroidInput(key: Key(prop)),
@@ -117,7 +117,7 @@ void main() {
         Column(
           children: [
             const SizedBox(height: 298),
-            AndroidForm(
+            Form(
               key: form,
               labelPosition: .top,
               model: <String, dynamic>{'甲': null, '乙': null},
@@ -194,7 +194,7 @@ void main() {
     await press(t, notes);
     await key(t, LogicalKeyboardKey.tab);
     await key(t, LogicalKeyboardKey.enter);
-    final form = t.state<AndroidFormState>(find.byType(AndroidForm));
+    final form = t.state<FormState>(find.byType(Form));
     expect(form.formData['attendance'], isNull);
     expect(t.getSemantics(label('请选择参与方式')).flagsCollection.isLiveRegion, isTrue);
     expect(live, findsOneWidget);

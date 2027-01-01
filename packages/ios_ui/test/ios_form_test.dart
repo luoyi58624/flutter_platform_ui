@@ -8,7 +8,7 @@ void main() {
 
   testWidgets('文本提交与错误回验、布尔项和数字项都接入表单模型，重置不重建编辑器', (tester) async {
     final fields = <String, dynamic>{'guest': '', 'optIn': false, 'adults': 1};
-    final key = GlobalKey<IosFormState>();
+    final key = GlobalKey<FormState>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
     Components.instance = const IosComponents(version: .ios18);
@@ -18,7 +18,7 @@ void main() {
           home: Center(
             child: SizedBox(
               width: 350,
-              child: IosForm(
+              child: Form(
                 key: key,
                 model: fields,
                 rules: const {
@@ -27,12 +27,16 @@ void main() {
                 child: IosFormSection.insetGrouped(
                   header: 'Booking',
                   children: [
-                    IosTextFormFieldRow(prop: 'guest', prefix: 'Guest', focusNode: focus),
-                    const IosFormRow(
+                    FormItem(
+                      prop: 'guest',
+                      label: 'Guest',
+                      child: IosTextField(focusNode: focus),
+                    ),
+                    const FormItem(
                       prop: 'optIn',
                       child: Checkbox.toggle(label: 'Alerts'),
                     ),
-                    const IosFormRow(prop: 'adults', prefix: 'Adults', child: IosStepper(min: 1, max: 4)),
+                    const FormItem(prop: 'adults', label: 'Adults', child: IosStepper(min: 1, max: 4)),
                   ],
                 ),
               ),
@@ -78,13 +82,13 @@ void main() {
           home: Center(
             child: SizedBox(
               width: 195,
-              child: IosForm(
+              child: Form(
                 model: data,
                 child: IosFormSection(
                   children: [
-                    IosFormRow(
+                    FormItem(
                       prop: 'plan',
-                      prefix: 'Plan',
+                      label: 'Plan',
                       child: RadioGroup<String>(
                         child: Column(
                           crossAxisAlignment: .stretch,
@@ -95,9 +99,9 @@ void main() {
                         ),
                       ),
                     ),
-                    IosFormRow(
+                    FormItem(
                       prop: 'extras',
-                      prefix: 'Extras',
+                      label: 'Extras',
                       child: CheckboxGroup<String>(
                         child: Column(
                           crossAxisAlignment: .stretch,
@@ -108,7 +112,17 @@ void main() {
                         ),
                       ),
                     ),
-                    IosTextFormFieldRow(prefix: 'Remarks', helper: 'Optional', value: 'No'),
+                    FormItem(
+                      label: 'Remarks',
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        mainAxisSize: .min,
+                        children: [
+                          IosTextField(value: 'No'),
+                          Div(child: 'Optional'),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -34,7 +34,7 @@ class _InputExampleState extends State<InputExample> {
           AndroidInput(placeholder: '密码', value: '12345678', clearable: true, showPassword: true),
           AndroidDivider(),
           Div(child: '联系邮箱'),
-          AndroidFormItem(
+          FormItem(
             error: _emailError ? '请输入有效邮箱' : null,
             errorStyle: .new(padding: EdgeInsetsDirectional.only(start: 12, top: 4)),
             child: AndroidInput(

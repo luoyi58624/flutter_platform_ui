@@ -166,20 +166,20 @@ void main() {
 
   testWidgets('填充主题和错误颜色继承输入契约，表单只有一份错误', (tester) async {
     final key = GlobalKey<SelectState<String>>();
-    final form = GlobalKey<AndroidFormState>();
+    final form = GlobalKey<FormState>();
     await tester.pumpWidget(
       AndroidTestHost.build(
         Div(
           style: .new(vars: {Tokens.input: InputThemeData(filled: true)}),
           child: SizedBox(
             width: 280,
-            child: AndroidForm(
+            child: Form(
               key: form,
               model: {'city': null},
               rules: {
                 'city': [RequiredFormRule(message: '选择城市')],
               },
-              child: AndroidFormItem(
+              child: FormItem(
                 prop: 'city',
                 child: AndroidSelect<String>(key: key, options: options),
               ),

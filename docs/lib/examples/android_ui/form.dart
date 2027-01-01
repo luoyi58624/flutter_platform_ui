@@ -21,7 +21,7 @@ class AndroidFormExample extends HookWidget {
     final model = useMemoized(() => <String, dynamic>{'name': '', 'seats': 1});
     final receipt = useState<String?>(null);
 
-    return AndroidForm(
+    return Form(
       model: model,
       labelPosition: .top,
       rules: const {
@@ -58,7 +58,7 @@ class const RegistrationFields({super.key}) extends StatelessWidget {
     crossAxisAlignment: .stretch,
     spacing: 8,
     children: [
-      AndroidFormItem(
+      FormItem(
         prop: 'name',
         label: 'Name',
         child: AndroidInput(
@@ -67,7 +67,7 @@ class const RegistrationFields({super.key}) extends StatelessWidget {
           clearable: true,
         ),
       ),
-      AndroidFormItem(
+      FormItem(
         prop: 'seats',
         label: 'Seats',
         child: AndroidInputNumber(min: 1, max: 6, precision: 0),
@@ -84,7 +84,7 @@ class const RegistrationActions({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final form = AndroidForm.of(context);
+    final form = Form.of(context);
     return Wrap(
       spacing: 8,
       children: [

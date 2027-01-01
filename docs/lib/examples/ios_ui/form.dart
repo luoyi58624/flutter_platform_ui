@@ -23,7 +23,7 @@ class _Booking extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // #region usage
-    final key = useMemoized(GlobalKey<IosFormState>.new);
+    final key = useMemoized(GlobalKey<FormState>.new);
     final data = useMemoized(
       () => <String, dynamic>{'name': '', 'notify': true},
     );
@@ -33,7 +33,7 @@ class _Booking extends HookWidget {
       if (key.currentState!.submit()) saved.value = 'Saved: ${data['name']}';
     }
 
-    return IosForm(
+    return Form(
       key: key,
       model: data,
       rules: const {
@@ -46,17 +46,29 @@ class _Booking extends HookWidget {
           const IosFormSection.insetGrouped(
             header: 'Booking',
             children: [
-              IosTextFormFieldRow(
+              FormItem(
                 prop: 'name',
-                prefix: 'Name',
-                placeholder: 'Full name',
-                clearable: true,
-                clearButtonLabel: 'Clear',
+                label: 'Name',
+                child: IosTextField(
+                  placeholder: 'Full name',
+                  clearable: true,
+                  clearButtonLabel: 'Clear',
+                ),
               ),
-              IosFormRow(
+              FormItem(
                 prop: 'notify',
-                helper: 'One day before the trip.',
-                child: Checkbox.toggle(label: 'Remind me'),
+                child: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .start,
+                  spacing: 3,
+                  children: [
+                    Checkbox.toggle(label: 'Remind me'),
+                    Div(
+                      style: .new(fontSize: 13),
+                      child: 'One day before the trip.',
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

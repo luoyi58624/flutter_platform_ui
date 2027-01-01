@@ -1,5 +1,4 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show FormItem, Switch;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -10,20 +9,20 @@ void main() {
   Finder text(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
   testWidgets('基础字段只注册一次，必填标记与唯一错误槽使用 M2 错误色', (tester) async {
-    final form = GlobalKey<AndroidFormState>();
+    final form = GlobalKey<FormState>();
     final model = <String, dynamic>{'attendance': null};
     await tester.pumpWidget(
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidForm(
+          child: Form(
             key: form,
             model: model,
             labelPosition: .top,
             rules: {
               'attendance': [RequiredFormRule(message: '请选择参与方式')],
             },
-            child: AndroidFormItem(
+            child: FormItem(
               prop: 'attendance',
               label: '参与方式',
               child: RadioGroup<String>(
@@ -68,7 +67,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidForm(
+          child: Form(
             model: model,
             rules: {
               'kind': [const RequiredFormRule(message: '选择方式')],
@@ -78,9 +77,9 @@ void main() {
               mainAxisSize: .min,
               children: [
                 Builder(
-                  builder: (context) => Button(child: '提交', onTap: (_) => AndroidForm.of(context).submit()),
+                  builder: (context) => Button(child: '提交', onTap: (_) => Form.of(context).submit()),
                 ),
-                AndroidFormItem(
+                FormItem(
                   prop: 'kind',
                   child: RadioGroup<String>(
                     child: Row(
@@ -91,7 +90,7 @@ void main() {
                     ),
                   ),
                 ),
-                AndroidFormItem(
+                FormItem(
                   prop: 'city',
                   child: AndroidSelect<int>(
                     focusNode: city,
@@ -110,7 +109,7 @@ void main() {
         direction: .rtl,
       ),
     );
-    final form = tester.state<AndroidFormState>(find.byType(AndroidForm));
+    final form = tester.state<FormState>(find.byType(Form));
     bool visible() => DivElement.from(kind.context?.findRenderObject())!.focusVisible;
     await tester.tap(find.byType(Button));
     await tester.pumpAndSettle();
@@ -138,11 +137,11 @@ void main() {
   });
 
   testWidgets('配置订阅在常量子树里切换三种标签布局，保留字段、焦点与编辑状态', (tester) async {
-    final form = GlobalKey<AndroidFormState>();
+    final form = GlobalKey<FormState>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
     final model = <String, dynamic>{'reminder': true};
-    final field = AndroidFormItem(
+    final field = FormItem(
       prop: 'reminder',
       label: '提醒',
       child: Switch(focusNode: focus),
@@ -150,7 +149,7 @@ void main() {
     Widget page(FormLabelPosition position) => AndroidTestHost.build(
       SizedBox(
         width: 320,
-        child: AndroidForm(key: form, model: model, labelPosition: position, labelWidth: 84, child: field),
+        child: Form(key: form, model: model, labelPosition: position, labelWidth: 84, child: field),
       ),
     );
     await tester.pumpWidget(page(.top));
@@ -163,7 +162,8 @@ void main() {
       expect(tester.state(find.byType(Switch)), same(state));
       expect(focus.hasPrimaryFocus, isTrue);
       expect(form.currentState!.fields, {'reminder'});
-      final label = tester.widget<FormItem>(find.byType(FormItem)).labelStyle!;
+      final labels = find.ancestor(of: text('提醒'), matching: find.byType(Div));
+      final label = tester.widgetList<Div>(labels).firstWhere((item) => item.style?.padding != null).style!;
       expect(label.padding, position == .top ? EdgeInsets.only(bottom: 8) : EdgeInsetsDirectional.only(end: 12));
     }
   });
@@ -174,10 +174,10 @@ void main() {
         textDirection: direction,
         child: SizedBox(
           width: 240,
-          child: AndroidForm(
+          child: Form(
             model: {},
             labelPosition: .top,
-            child: AndroidFormItem(label: '邮箱', labelStyle: labelStyle, child: SizedBox(height: 44)),
+            child: FormItem(label: '邮箱', labelStyle: labelStyle, child: SizedBox(height: 44)),
           ),
         ),
       ),
@@ -204,7 +204,7 @@ void main() {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              AndroidFormItem(
+              FormItem(
                 label: '邮箱',
                 labelPosition: position,
                 labelWidth: 80,
@@ -239,13 +239,13 @@ void main() {
     }
   });
 
-  testWidgets('外部错误优先，紧凑主题和局部字号覆盖，不在 AndroidForm 内也能独立显示', (tester) async {
+  testWidgets('外部错误优先，紧凑主题和局部字号覆盖，不在 Form 内也能独立显示', (tester) async {
     Widget page(String? error) => AndroidTestHost.build(
       Div(
         style: .new(vars: {Tokens.formItem: FormItemThemeData(compact: true)}),
         child: SizedBox(
           width: 240,
-          child: AndroidFormItem(
+          child: FormItem(
             label: '邮箱',
             required: true,
             error: error,
@@ -259,7 +259,7 @@ void main() {
     await tester.pumpWidget(page('服务器错误'));
     await tester.pumpAndSettle();
     final item = tester.widget<FormItem>(find.byType(FormItem));
-    expect(item.style!.margin, EdgeInsets.only(bottom: 20));
+    expect(tester.getSize(find.byType(FormItem)).height, 44 + 20);
     expect(item.labelStyle!.fontSize, 18);
     expect(tester.widget<Div>(text('服务器错误')).style!.color, Color(0xff123456));
     final height = tester.getSize(find.byType(FormItem)).height;

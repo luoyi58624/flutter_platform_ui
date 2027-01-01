@@ -31,8 +31,8 @@ class _Route extends HookWidget {
         IosFormSection.insetGrouped(
           header: 'Journey',
           children: [
-            IosFormRow(
-              prefix: 'Class',
+            FormItem(
+              label: 'Class',
               child: IosPickerField<String>(
                 modelValue: cabin,
                 cancelText: 'Cancel',
@@ -43,8 +43,8 @@ class _Route extends HookWidget {
                 ],
               ),
             ),
-            IosFormRow(
-              prefix: 'Departure',
+            FormItem(
+              label: 'Departure',
               child: IosTimePickerField(
                 value: const .new(hours: 9, minutes: 15),
                 cancelText: 'Cancel',

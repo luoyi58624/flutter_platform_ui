@@ -42,8 +42,8 @@ class const FormItem({
   /// 非 null 时优先于表单校验结果，空串隐藏错误。
   final String? error,
 
-  /// 为长错误自动增高。开启后底部间距作为错误槽的最小高度，默认沿用不占高度的浮层。
-  final bool growForError = false,
+  /// 为长错误自动增高。开启后底部间距作为错误槽的最小高度，默认实现用浮层，移动端会为长错误增高。
+  final bool? growForError,
 
   /// 表单项整体样式，可通过下边距为错误提示留出空间。
   final Style? style,
@@ -64,28 +64,52 @@ class const FormItem({
   }
 
   @override
-  State<FormItem> createState() => _FormItemState();
+  // ignore: no_logic_in_create_state
+  FormItemState createState() => Components.instance.createFormItemState();
 }
 
-class _FormItemState extends State<FormItem> {
+/// 表单项只有一份字段作用域，标签、错误定位和读屏提示均由这里维护。
+class FormItemState extends State<FormItem> {
   // 退场期间保留上一条消息，动画中途出现新错误时直接切换。
   String? _lastError;
 
+  /// 当前表单项的主题。只在构建时解析一次。
+  @protected
+  FormItemThemeData get themeData => _themeData;
+  late FormItemThemeData _themeData;
+
+  /// 平台在实例和主题未指定的字段上补默认值。
+  @protected
+  @mustCallSuper
+  FormItemThemeData buildDefaultStyle(FormLabelPosition position) =>
+      themeData.merge(.new(style: widget.style, labelStyle: widget.labelStyle, errorStyle: widget.errorStyle));
+
   @override
-  Widget build(BuildContext context) {
-    final theme = StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem);
-    final style = widget.style ?? theme?.style ?? _defaultItemStyle;
-    final errorStyle = widget.errorStyle ?? theme?.errorStyle ?? _defaultErrorStyle;
+  Widget build(BuildContext context) => buildFormItem(context);
+
+  /// 平台可以按可用宽度调整标签位置，不再创建第二个 FormItem。
+  @protected
+  Widget buildFormItem(
+    BuildContext context, {
+    FormLabelPosition? position,
+    double? labelWidth,
+    bool growForError = true,
+  }) {
     final form = Form.configurationOf(context)?.widget;
+    position ??= widget.labelPosition ?? form?.labelPosition ?? .right;
+    final grow = widget.growForError ?? growForError;
+    _themeData = StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem) ?? const .new();
+    final appearance = buildDefaultStyle(position);
+    final style = appearance.style;
+    final errorStyle = appearance.errorStyle!;
     final prop = widget.prop;
     final error =
         widget.error ?? (prop == null ? null : Form.maybeOf(context, listen: true, prop: prop)?.errorMessages[prop]);
-    final position = widget.labelPosition ?? form?.labelPosition ?? FormLabelPosition.right;
     final horizontal = widget.label != null && position != .top;
-    final label = widget.labelStyle ?? theme?.labelStyle ?? (horizontal ? _sideLabelStyle : _topLabelStyle);
+    final label = appearance.labelStyle!;
     // 标签宽度与摆放方向属于表单布局，不从其他外观补色或补间距。
     final labelStyle = label.copyWith(
-      width: label.width ?? (horizontal ? widget.labelWidth ?? form?.labelWidth : null),
+      width: label.width ?? (horizontal ? widget.labelWidth ?? form?.labelWidth ?? labelWidth : null),
       heightFactor: label.heightFactor ?? 1,
       alignment: label.alignment ?? (position == .right ? Alignment.centerRight : Alignment.centerLeft),
     );
@@ -113,7 +137,7 @@ class _FormItemState extends State<FormItem> {
         // 切换标签方向不替换控件子树，保留焦点和字段注册。
         Expanded(
           flex: horizontal ? 1 : 0,
-          child: widget.growForError
+          child: grow
               ? widget.child
               : Stack(
                   fit: .passthrough,
@@ -129,7 +153,7 @@ class _FormItemState extends State<FormItem> {
     );
     return _FormItemScope(
       item: widget,
-      child: widget.growForError
+      child: grow
           ? _withErrorSpace(context, row, style, error, errorStyle, horizontal ? labelStyle.width : null)
           : Div(style: style, child: row),
     );
@@ -198,11 +222,7 @@ class _FormItemState extends State<FormItem> {
   }
 }
 
-class _FormItemScope extends InheritedWidget {
-  const _FormItemScope({required this.item, required super.child});
-
-  final FormItem item;
-
+class const _FormItemScope({required final FormItem item, required super.child}) extends InheritedWidget {
   @override
   bool updateShouldNotify(_FormItemScope oldWidget) => item != oldWidget.item;
 }

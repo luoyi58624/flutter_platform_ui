@@ -50,8 +50,6 @@ void main() {
         'CheckboxGroup',
         'ListGroup',
         'TagGroup',
-        'Form',
-        'FormItem',
         'BottomTabBar',
         'Card',
         'Checkbox',

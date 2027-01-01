@@ -151,7 +151,7 @@ void main() {
     await tester.pumpAndSettle();
     tester.testTextInput.enterText('-');
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidForm>(find.byType(AndroidForm)).model['pending'], 7);
+    expect(tester.widget<Form>(find.byType(Form)).model['pending'], 7);
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(pending.focused, isTrue);

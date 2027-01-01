@@ -28,7 +28,7 @@ import 'package:android_ui/android_ui.dart'
         AndroidAppBar,
         AndroidBottomTabBar,
         AndroidComponents,
-        AndroidForm,
+        Form,
         IconButton,
         AndroidInput,
         Switch,
@@ -260,7 +260,7 @@ void main() {
     await webPreview(tester, 'm2Form');
     await tester.pumpAndSettle();
     final buttons = find.descendant(
-      of: find.byType(AndroidForm),
+      of: find.byType(Form),
       matching: find.byType(Button),
     );
     await tester.tap(buttons.first);

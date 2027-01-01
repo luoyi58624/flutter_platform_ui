@@ -33,7 +33,7 @@ void main() {
                   mainAxisSize: .min,
                   crossAxisAlignment: .stretch,
                   children: [
-                    AndroidFormItem(
+                    FormItem(
                       label: '客户邮箱',
                       labelPosition: .top,
                       required: true,

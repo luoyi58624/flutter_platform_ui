@@ -15,15 +15,17 @@ void main() {
     Map<String, List<FormRule>>? rules,
   }) async {
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: SizedBox(
-            width: 300,
-            child: Form(
-              key: key,
-              model: model,
-              rules: rules,
-              child: Column(mainAxisSize: .min, children: children),
+      App(
+        child: ElTestApp(
+          home: Center(
+            child: SizedBox(
+              width: 300,
+              child: Form(
+                key: key,
+                model: model,
+                rules: rules,
+                child: Column(mainAxisSize: .min, children: children),
+              ),
             ),
           ),
         ),
@@ -130,25 +132,27 @@ void main() {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
-      ElTestApp(
-        home: flutter.SingleChildScrollView(
-          controller: scroll,
-          child: Form(
-            key: key,
-            model: <String, dynamic>{'answer': null},
-            rules: const {
-              'answer': [RequiredFormRule(message: '请选择')],
-            },
-            child: const Column(
-              children: [
-                SizedBox(height: 610),
-                FormItem(
-                  prop: 'answer',
-                  growForError: true,
-                  child: RadioGroup<String>(child: Radio(value: 'yes')),
-                ),
-                SizedBox(height: 650),
-              ],
+      App(
+        child: ElTestApp(
+          home: flutter.SingleChildScrollView(
+            controller: scroll,
+            child: Form(
+              key: key,
+              model: <String, dynamic>{'answer': null},
+              rules: const {
+                'answer': [RequiredFormRule(message: '请选择')],
+              },
+              child: const Column(
+                children: [
+                  SizedBox(height: 610),
+                  FormItem(
+                    prop: 'answer',
+                    growForError: true,
+                    child: RadioGroup<String>(child: Radio(value: 'yes')),
+                  ),
+                  SizedBox(height: 650),
+                ],
+              ),
             ),
           ),
         ),

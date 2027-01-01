@@ -27,4 +27,4 @@
 | `RadioGroup<T>` | 单选值。允许再次点击清空时设 `required: false` |
 | `IosStepper` | 数值调节。支持小数步长、`wraps` 首尾循环、`autorepeat` 长按连发和按住滑选 |
 
-表单里不必给每个字段准备 ValueNotifier。把组或步进器放在 [IosFormRow](./form) 里，传入 `prop` 即可连接对应的模型字段。
+表单里不必给每个字段准备 ValueNotifier。把组或步进器放在 [FormItem](./form) 里，传入 `prop` 即可连接对应的模型字段。

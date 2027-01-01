@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Input, InputState, InputThemeData, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show Button, FormItem, Input, InputState, InputThemeData, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -175,23 +175,28 @@ class _FieldState extends InputState with GlassSurface {
     final secondary = ink.withValues(alpha: contrast ? .8 : .5);
     final line = MediaQuery.textScalerOf(context).scale(field.style?.fontSize ?? 17) * (field.style?.lineHeight ?? 1.3);
     final height = math.max(material.minHeight, line + 12);
+    final inline = FormItem.maybeOf(context) != null;
     final frame = Style(
       width: '100%',
       minHeight: height,
       height: field.singleLine ? height : null,
       heightFactor: field.singleLine ? 1 : null,
       alignment: field.singleLine ? AlignmentDirectional.centerStart : null,
-      padding: .symmetric(horizontal: material.inset, vertical: field.singleLine ? 0 : 9),
+      padding: inline ? .zero : .symmetric(horizontal: material.inset, vertical: field.singleLine ? 0 : 9),
       fontSize: 17,
       lineHeight: 1.3,
       iconSize: 18,
       iconColor: secondary,
       color: ink,
       borderRadius: .circular(material.radius),
-      bgColor: material.fill,
-      border: contrast ? .all(borderColor: ink.withValues(alpha: .65), borderWidth: 1) : material.edge,
-      backdropFilter: material.filter,
-      boxShadow: material.shadow,
+      bgColor: inline ? const .new(0x00000000) : material.fill,
+      border: inline
+          ? null
+          : contrast
+          ? .all(borderColor: ink.withValues(alpha: .65), borderWidth: 1)
+          : material.edge,
+      backdropFilter: inline ? null : material.filter,
+      boxShadow: inline ? null : material.shadow,
       onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: 2)),
       onDisabled: const .new(opacity: .45, cursor: SystemMouseCursors.basic),
     ).merge(field.style);

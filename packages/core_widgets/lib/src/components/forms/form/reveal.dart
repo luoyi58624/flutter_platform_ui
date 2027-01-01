@@ -4,7 +4,7 @@ part of 'form.dart';
 /// 无法只靠 MediaQuery 感知视口缩小；只在首错持焦期间监听外部尺寸变化。
 final class _FormReveal with WidgetsBindingObserver {
   State? control;
-  _FormItemState? item;
+  FormItemState? item;
   FocusNode? _focus;
   bool _scheduled = false;
 
@@ -47,7 +47,7 @@ final class _FormReveal with WidgetsBindingObserver {
 
   void show(State field) {
     control = field;
-    item = field.context.findAncestorStateOfType<_FormItemState>();
+    item = field.context.findAncestorStateOfType<FormItemState>();
     if (field case FormEditor editor) {
       editor.focusFormError();
     } else {

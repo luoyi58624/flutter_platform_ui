@@ -13,7 +13,7 @@ class _FormExampleState extends State<FormExample> {
   final _receiptKey = GlobalKey();
   String? _receipt;
 
-  void _submit(AndroidFormState form) {
+  void _submit(FormState form) {
     if (!form.submit()) return;
     FocusScope.of(context).unfocus();
     final name = (_model['name'] as String).trim();
@@ -34,7 +34,7 @@ class _FormExampleState extends State<FormExample> {
       builder: (context, constraints) {
         final labelWidth = MediaQuery.textScalerOf(context).scale(14) * 5 + 24;
         final horizontal = constraints.maxWidth - labelWidth >= 360;
-        return AndroidForm(
+        return Form(
           model: _model,
           labelPosition: horizontal ? .right : .top,
           labelWidth: labelWidth,
@@ -46,12 +46,12 @@ class _FormExampleState extends State<FormExample> {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              AndroidFormItem(
+              FormItem(
                 prop: 'name',
                 label: '姓名',
                 child: AndroidInput(placeholder: '你的姓名', clearable: true, maxLength: 20),
               ),
-              AndroidFormItem(
+              FormItem(
                 prop: 'attendance',
                 label: '参与方式',
                 child: RadioGroup<String>(
@@ -64,7 +64,7 @@ class _FormExampleState extends State<FormExample> {
                   ),
                 ),
               ),
-              AndroidFormItem(
+              FormItem(
                 prop: 'topics',
                 label: '活动主题',
                 child: CheckboxGroup<String>(
@@ -78,7 +78,7 @@ class _FormExampleState extends State<FormExample> {
                   ),
                 ),
               ),
-              AndroidFormItem(
+              FormItem(
                 prop: 'reminder',
                 label: '活动提醒',
                 child: const Div(
@@ -86,14 +86,14 @@ class _FormExampleState extends State<FormExample> {
                   child: Switch(),
                 ),
               ),
-              AndroidFormItem(
+              FormItem(
                 prop: 'notes',
                 label: '备注',
                 child: AndroidInput.textarea(placeholder: '想问讲师的问题（选填）', minLine: 2, maxLine: 4),
               ),
               Builder(
                 builder: (context) {
-                  final form = AndroidForm.of(context);
+                  final form = Form.of(context);
                   return Padding(
                     padding: EdgeInsetsDirectional.only(start: horizontal ? labelWidth : 0),
                     child: Wrap(

@@ -237,18 +237,18 @@ void main() {
   });
 
   testWidgets('多行按行数排版，表单错误只有外部提示，禁用只读不显示清除动作', (tester) async {
-    final form = GlobalKey<AndroidFormState>();
+    final form = GlobalKey<FormState>();
     final key = GlobalKey<InputState>();
     final data = <String, dynamic>{'notes': ''};
     await tester.pumpWidget(
       host(
-        AndroidForm(
+        Form(
           key: form,
           model: data,
           rules: {
             'notes': [RequiredFormRule(message: '请填写备注')],
           },
-          child: AndroidFormItem(
+          child: FormItem(
             prop: 'notes',
             child: AndroidInput.textarea(key: key, rows: 3, placeholder: '备注'),
           ),

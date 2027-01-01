@@ -101,7 +101,7 @@ const Div(
 - 操作与卡片：Button、ButtonGroup、IconButton、AndroidCard。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
 - 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
 - `RadioGroup<T>` 中用 `Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
-- 表单：AndroidForm、AndroidFormItem、AndroidInput、AndroidInput.textarea、AndroidInputNumber、AndroidSelect / AndroidSelect.multi、AndroidPicker、AndroidDatePicker、AndroidTimePicker、Slider、Radio、Checkbox、Switch。
+- 表单：Form、FormItem、AndroidInput、AndroidInput.textarea、AndroidInputNumber、AndroidSelect / AndroidSelect.multi、AndroidPicker、AndroidDatePicker、AndroidTimePicker、Slider、Radio、Checkbox、Switch。
 - 分组和数据：原来使用裸分组的地方改用 CheckboxGroup、RadioGroup、AndroidTagGroup、AndroidListGroup。选项、列、节点等沿用 SelectOption、TableColumn、TreeItem 等模型。
 - [列表行](example/lib/src/examples/list_tile.dart)：`AndroidListTile` 的单行、双行最小高度分别为 56、72。默认前缀给图标和头像预留 40，标题从起边 72 开始；没有前缀时从 16 开始。要让空前缀行也对齐，给 `AndroidListGroup` 设置 `leadingWidth: 40`。默认带前缀的[缩进分隔线](example/lib/src/examples/list_settings.dart)用 `AndroidListTile.titleInset`，自定义宽度或间距时按实际留白调整。
 - 行尾直接传时间、数量等短文本即可，超长会单行省略。独立操作传 `IconButton` 或 `Switch`，不会再次激活整行；整行控制同一个开关用 `Switch(label: '接收通知')`。
@@ -133,7 +133,7 @@ AndroidMoreButton(
 
 ## 表单提交
 
-保存按钮直接调用 `AndroidForm.of(context).submit()` 或 `formKey.currentState!.submit()`，返回 true 再读取模型。显式提交会按编辑器规则确认输入法候选、拦截单独的负号等数字残稿，失败时显示出错字段。无需在每个输入框挂 Key，也不要先主动失焦让数字被舍入。仅检查已写回模型的值用 `validate()`。参见[报名](example/lib/src/examples/form.dart)、[带独立草稿的编辑弹窗](example/lib/src/examples/table.dart)和[基础表单契约](../core_widgets/lib/src/base_widgets/forms/form/README.md)。
+保存按钮直接调用 `Form.of(context).submit()` 或 `formKey.currentState!.submit()`，返回 true 再读取模型。显式提交会按编辑器规则确认输入法候选、拦截单独的负号等数字残稿，失败时显示出错字段。无需在每个输入框挂 Key，也不要先主动失焦让数字被舍入。仅检查已写回模型的值用 `validate()`。参见[报名](example/lib/src/examples/form.dart)、[带独立草稿的编辑弹窗](example/lib/src/examples/table.dart)和[基础表单契约](../core_widgets/lib/src/base_widgets/forms/form/README.md)。
 
 ## 提示与消息
 

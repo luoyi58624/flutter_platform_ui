@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Form, FormState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
@@ -32,9 +32,9 @@ void main() {
         origin.currentContext!,
         title: '编辑活动',
         confirmText: '保存',
-        child: AndroidForm(
+        child: Form(
           model: model,
-          child: AndroidFormItem(
+          child: FormItem(
             prop: 'city',
             label: '活动地点',
             labelPosition: .top,
