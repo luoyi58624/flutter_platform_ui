@@ -174,7 +174,7 @@ class _TableExampleState extends State<TableExample> {
                       variant: .text,
                       type: .primary,
                       disabled: selected == 0,
-                      onTap: (_) => _data.clearSelection(),
+                      onTap: (_) => _data.unselectAll(),
                       child: '清除选择',
                     ),
                   ],

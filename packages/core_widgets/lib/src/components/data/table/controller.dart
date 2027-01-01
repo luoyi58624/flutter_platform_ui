@@ -298,7 +298,7 @@ class TableController({
   /// 更新「必须排序」开关。
   set sortRequired(bool value) => update(sortRequired: value);
 
-  /// 当前选中行 key 的不可变快照。
+  /// 当前选中行 key 的只读视图。
   Set<Object> get selectedRowKeys => UnmodifiableSetView(_selectedRowKeys);
 
   /// 直接替换选中行 key。
@@ -309,10 +309,7 @@ class TableController({
   int get selectedRowCount => _selectionAggregate(null).selectedCount;
 
   /// 当前选中行快照。
-  List<TableRow> get selectedRows => _selectedRowsCache ??= .unmodifiable([
-    for (final row in _data)
-      if (_selectedRowKeys.contains(rowKeyOf(row))) row,
-  ]);
+  List<TableRow> get selectedRows => _selectedRowsCache ??= _rowsFor(_selectedRowKeys);
 
   /// 直接替换选中行。
   set selectedRows(Iterable<TableRow> rows) => selectedRowKeys = rows.map(rowKeyOf);
@@ -335,17 +332,17 @@ class TableController({
     currentRowKey = row == null ? null : rowKeyOf(row);
   }
 
-  /// 当前展开行 key 的不可变快照。
+  /// 当前展开行 key 的只读视图。
   Set<Object> get expandedRowKeys => UnmodifiableSetView<Object>(_expandedRowKeys);
 
   /// 直接替换展开行 key。
   set expandedRowKeys(Iterable<Object> keys) => _replaceExpansion(keys.toSet());
 
   /// 当前展开行快照。
-  List<TableRow> get expandedRows => .unmodifiable([
-    for (final row in _data)
-      if (_expandedRowKeys.contains(rowKeyOf(row))) row,
-  ]);
+  List<TableRow> get expandedRows => _rowsFor(_expandedRowKeys);
+
+  // 按数据顺序读取本页，保留选择和展开集合中的跨页键。
+  List<TableRow> _rowsFor(Set<Object> keys) => .unmodifiable(_data.where((row) => keys.contains(rowKeyOf(row))));
 
   /// 直接替换展开行。
   set expandedRows(Iterable<TableRow> rows) => expandedRowKeys = rows.map(rowKeyOf);
@@ -383,7 +380,7 @@ class TableController({
     notifyListeners();
   }
 
-  /// 固定在表头下方且不参与纵向滚动和本地排序的行键快照。
+  /// 固定在表头下方且不参与纵向滚动和本地排序的行键只读视图。
   Set<Object> get pinnedRowKeys => UnmodifiableSetView<Object>(_pinnedRowKeys);
 
   /// 替换全部固定行键。
@@ -573,39 +570,27 @@ class TableController({
     }
   }
 
-  /// 选择当前数据中符合条件的全部行。
-  void selectAll({TableRowPredicate? where}) {
-    final next = <Object>{..._selectedRowKeys};
-    for (final row in _data) {
-      if (where?.call(row) ?? true) next.add(rowKeyOf(row));
-    }
-    _replaceSelection(next);
-  }
+  /// 选择当前数据中符合条件的全部行，保留跨页选择。
+  void selectAll({TableRowPredicate? where}) => _selectAll(true, where);
 
-  /// 取消选择当前数据中符合条件的全部行；不传 where 时等价于清空选择。
-  void unselectAll({TableRowPredicate? where}) {
-    if (where == null) {
-      clearSelection();
-      return;
-    }
-    final next = <Object>{..._selectedRowKeys};
-    for (final row in _data) {
-      if (where(row)) next.remove(rowKeyOf(row));
-    }
-    _replaceSelection(next);
-  }
+  /// 取消当前数据中符合条件的选择；不传条件时清空全部选择，包括跨页键。
+  void unselectAll({TableRowPredicate? where}) => _selectAll(false, where);
 
   /// 按表头三态切换当前数据的全选：全选态则取消，否则选中全部可选行。
-  void toggleAllSelection({TableRowPredicate? where}) {
-    if (selectionState(where: where) == .all) {
-      unselectAll(where: where);
-    } else {
-      selectAll(where: where);
-    }
-  }
+  void toggleAllSelection({TableRowPredicate? where}) => _selectAll(selectionState(where: where) != .all, where);
 
-  /// 清除全部选择。
-  void clearSelection() => _replaceSelection(const <Object>{});
+  void _selectAll(bool selected, TableRowPredicate? where) {
+    if (!selected && where == null) return _replaceSelection(const {});
+    final next = _selectedRowKeys.toSet();
+    final rows = where == null ? _data : _data.where(where);
+    final keys = rows.map(rowKeyOf);
+    if (selected) {
+      next.addAll(keys);
+    } else {
+      next.removeAll(keys);
+    }
+    _replaceSelection(next);
+  }
 
   /// 展开指定数据行。
   void expand(TableRow row) {
@@ -869,10 +854,7 @@ class TableController({
     // 全选或跨页大集合仍延迟到读取表头时扫一遍本页。稀疏替换则沿用可选总数，
     // 只把新键按当页快照计入；旧键无需逐个反选，也不会产生中间态通知。
     if (_selectionAggregates.isNotEmpty && next.length * 2 < _data.length) {
-      // selectionState(where: ...) 可传临时闭包，不能在下次赋值时继续调用。
-      _selectionAggregates.removeWhere(
-        (where, _) => where != null && !_plansByColumn.keys.any((column) => identical(column.selectable, where)),
-      );
+      _discardQueries();
       for (final aggregate in _selectionAggregates.values) {
         aggregate.selectedCount = 0;
       }
@@ -884,6 +866,12 @@ class TableController({
     }
     notifyListeners();
   }
+
+  /// 列规则可持续增量更新；临时查询只复用最近一次，不为每次 build 创建的闭包持续计数。
+  bool _isQuery(TableRowPredicate? where) =>
+      where != null && !_plansByColumn.keys.any((column) => identical(column.selectable, where));
+
+  void _discardQueries() => _selectionAggregates.removeWhere((where, _) => _isQuery(where));
 
   _TableSelectionAggregate _selectionAggregate(TableRowPredicate? where) {
     final cached = _selectionAggregates[where];
@@ -898,6 +886,7 @@ class TableController({
       if (_selectedRowKeys.contains(entry.key)) selectedCount++;
     }
     final aggregate = _TableSelectionAggregate(selectableCount, selectedCount);
+    if (_isQuery(where)) _discardQueries();
     _selectionAggregates[where] = aggregate;
     return aggregate;
   }

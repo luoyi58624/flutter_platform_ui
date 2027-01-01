@@ -79,7 +79,7 @@
 | Over 20（大于 20） | 无匹配 | 0 / 2 | 不显示 |
 | 回到 All | 三行全部恢复 | 2 / 2 | 17 |
 
-筛选每次都从完整的 `stock` 取数，再替换 `table.data`。用 `table.selectedRowCount` 读取当前数据中的选中行数，不需要构建整份选中行列表；`table.selectedRowKeys.length` 还包含被筛掉的键。点 **Clear** 调用 `clearSelection()`，连隐藏的勾选也会清掉。
+筛选每次都从完整的 `stock` 取数，再替换 `table.data`。用 `table.selectedRowCount` 读取当前数据中的选中行数，不需要构建整份选中行列表；`table.selectedRowKeys.length` 还包含被筛掉的键。点 **Clear** 调用 `unselectAll()`，连隐藏的勾选也会清掉。
 
 `summaryBuilder` 按列构建合计。`cell.data` 包含当前数据中的所有行，包括固定行，不限于已选行或屏幕内的行。要只合计当前勾选的库存，可以把求和的数据源换成 `cell.controller.selectedRows`。数据为空时由 `emptyBuilder` 展示空态。
 

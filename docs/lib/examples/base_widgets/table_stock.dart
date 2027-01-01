@@ -105,7 +105,7 @@ class const StockTableExample({super.key}) extends HookWidget {
                 Div(child: 'Picked: $here / $total'),
                 Button(
                   style: action,
-                  onTap: (_) => table.clearSelection(),
+                  onTap: (_) => table.unselectAll(),
                   child: 'Clear',
                 ),
               ],

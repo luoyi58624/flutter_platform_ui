@@ -83,7 +83,7 @@ class _Rows extends HookWidget {
         'Reset': () {
           table.currentRowKey = null;
           table.pinnedRowKeys = [];
-          table.clearSelection();
+          table.unselectAll();
           table.collapseAll();
         },
       },

@@ -1014,6 +1014,28 @@ void main() {
     expect(visits, previous, reason: '替换列后旧选择条件不再常驻');
   });
 
+  test('新查询不留住旧闭包；有条件批量取消只动本页，无条件也清空跨页键', () {
+    final controller = TableController(
+      data: const [
+        {'id': 1},
+        {'id': 2},
+      ],
+    )..selectedRowKeys = [3];
+    addTearDown(controller.dispose);
+    var visits = 0;
+    controller.selectionState(where: (_) => ++visits > 0);
+    bool first(TableRow row) => row['id'] == 1;
+    controller.selectionState(where: first);
+    controller.select(controller.data.first);
+    expect(visits, 2);
+    controller.selectAll();
+    expect(controller.selectedRowKeys, {1, 2, 3});
+    controller.unselectAll(where: first);
+    expect(controller.selectedRowKeys, {2, 3});
+    controller.unselectAll();
+    expect(controller.selectedRowKeys, isEmpty);
+  });
+
   test('万行表替换少量选择只检查本页新键，不再逐行重算表头', () {
     var visits = 0;
     bool allowed(TableRow row) {
@@ -1053,7 +1075,7 @@ void main() {
     controller.selectedRowKeys = [5, 2];
     controller.selectedRowKeys = [2];
     controller.toggleSelection(controller.data[5]);
-    controller.clearSelection();
+    controller.unselectAll();
     expect(seen, [
       TableSelectionState.none,
       TableSelectionState.all,

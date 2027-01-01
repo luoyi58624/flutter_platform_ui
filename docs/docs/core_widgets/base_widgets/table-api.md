@@ -89,7 +89,7 @@ table.emptyBuilder = null;
 | `isSelectable(row, [column])`、`isSelected(row)` | 传选择列才能运行该列谓词。一个查询资格，一个查询结果 |
 | `select(row)`、`unselect(row)`、`toggleSelection(row)` | 增加、移除、翻转单行选择。参数是行对象，不是行号 |
 | `hasSelectableRows`、`selectionState` | 可传 `where`。无符合行或没有选中时 `TableSelectionState.none`，部分为 `.partial`，全部为 `.all` |
-| `selectAll`、`unselectAll`、`toggleAllSelection`、`clearSelection()` | 前三者接受 `where`。全选追加符合条件的键；无条件取消或清空会移除全部键 |
+| `selectAll`、`unselectAll`、`toggleAllSelection` | 三者接受 `where`。全选追加符合条件的键；无条件取消会移除全部键 |
 | `expandedRowKeys`、`expandedRows` | 同样可分别按键或行替换，后者只返回当前数据中命中的行 |
 | `isExpanded(row)`、`expand(row)`、`collapse(row)`、`toggleExpansion(row)`、`collapseAll()` | 查询与管理行详情。程序操作先自行检查 `expandable`。[行状态实验](./table-state#rows) |
 | `scrollTo(rowKey)` | 返回 `Future<bool>`，将目标滚到数据区顶部；固定行已可见。未挂载、键不存在或定位被取代时返回 false。[长表定位](../../scroll/table) |

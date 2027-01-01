@@ -226,7 +226,7 @@ void main() {
             controller: data,
             event: TableEvent(
               onSelectionChanged: (_) {
-                if (++requests == 1) data.clearSelection();
+                if (++requests == 1) data.unselectAll();
               },
             ),
           ),

@@ -90,7 +90,7 @@ final allowed = table.columns.first.selectable;
 table.unselectAll(where: allowed);
 ```
 
-`unselectAll()` 不传条件等同 `clearSelection()`，包括被筛掉的键。Open 的两个数分别表示当前数据里展开的行数、保存的全部展开键数。切换数据集时另见[保留选择并重算合计](./table#stock)。
+`unselectAll()` 不传条件会清空全部选择，包括被筛掉的键。Open 的两个数分别表示当前数据里展开的行数、保存的全部展开键数。切换数据集时另见[保留选择并重算合计](./table#stock)。
 
 如果页面恢复时要直接打开某行，可按键找回当前数据对象再展开。要限制为只展开这一行，可以直接给 `expandedRows` 赋单元素列表。
 
