@@ -65,3 +65,4 @@
 - Preview 的双击和滚轮各保留一个参数：原 enableDoubleTap: false 改用 doubleTapScale: 1，enableWheelZoom: false 改用 wheelZoomSensitivity: 0。手势、翻页时钟和矩阵由 State 直接持有。animateToPage 返回实际动画的 Future，换控制器也会结束旧动画。
 - SwitchState 已确认值直接读 value，不再绕经 checked。Switch 的局部 themeData 归入 style.vars 的 Tokens.switchControl；去掉仅为包裹交互节点而暴露的 itemBuilder，平台反馈仍用原有 buildFeedback。默认、iOS、Windows 与 Fluent 分别指定轨道和滑块，绘制和拖动使用同一份尺寸。Android 保留 M2、M3 各自的行程与波纹。Checkbox 和 Switch 传 style 不再隐式移除内置标记；完全自绘使用 builder。
 - Picker 不再同时接受 `labelStyle / itemStyle` 和同名 token；统一使用 `Tokens.picker`。iOS 内嵌时钟、日期和时长滚轮的行高、选中带、时制与时间文案读取现有 `IosPickerThemeData`，时刻和时长共用一个表单 State，时长不显示 AM/PM。正文、示例和调用点已同步。
+- Windows 多列单选与横向选择栏直接共用一层状态，去掉转发用的 Widget 和每行额外的分组订阅。仍由公共 RadioGroup 负责表单、互斥、键盘和增量刷新。

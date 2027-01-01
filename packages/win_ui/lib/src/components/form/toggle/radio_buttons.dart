@@ -7,31 +7,16 @@ part of 'index.dart';
 /// [maxColumns] 是上限，窗口变窄或放大字号时会自动减少列数。
 class const WinRadioButtons<T extends Object>({
   super.key,
-  required final List<SelectOption<T>> options,
-  final T? value,
-  final ValueNotifier<T?>? modelValue,
-  final ValueChanged<T?>? onChanged,
+  required super.options,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+  super.disabled,
   final bool required = true,
-  final bool disabled = false,
   final int maxColumns = 1,
   final double minColumnWidth = 120,
-}) extends StatelessWidget {
-  this
-    : assert(value == null || modelValue == null),
-      assert(maxColumns > 0),
-      assert(minColumnWidth > 0 && minColumnWidth < double.infinity);
-
-  @override
-  Widget build(BuildContext context) => _OptionGroup<T>(
-    options: options,
-    value: value,
-    modelValue: modelValue,
-    onChanged: onChanged,
-    required: required,
-    disabled: disabled,
-    columns: maxColumns,
-    columnWidth: minColumnWidth,
-  );
+}) extends _OptionGroup<T> {
+  this : assert(maxColumns > 0), assert(minColumnWidth > 0 && minColumnWidth < double.infinity);
 }
 
 /// 横向选择栏。强调色下划线标出当前筛选条件，不创建页面或替调用方管理内容。
@@ -40,37 +25,24 @@ class const WinRadioButtons<T extends Object>({
 /// 宽度不足时显示滚动按钮，并在模型改选时只平移本栏，不移动外层窗口。
 class const WinSelectorBar<T extends Object>({
   super.key,
+  required super.options,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+  super.disabled,
+}) extends _OptionGroup<T>;
+
+/// 值和表单由 RadioGroup 管理。两个入口只决定同一批选项的排列，不再转发一层 Widget。
+sealed class const _OptionGroup<T extends Object>({
+  super.key,
   required final List<SelectOption<T>> options,
-  final T? value,
-  final ValueNotifier<T?>? modelValue,
-  final ValueChanged<T?>? onChanged,
+  super.value,
+  super.modelValue,
+  super.onChanged,
   final bool disabled = false,
-}) extends StatelessWidget {
-  this : assert(value == null || modelValue == null);
+}) extends ModelValue<T?> {
+  WinRadioButtons<T>? get _grid => this is WinRadioButtons<T> ? this as WinRadioButtons<T> : null;
 
-  @override
-  Widget build(BuildContext context) => _OptionGroup<T>(
-    options: options,
-    value: value,
-    modelValue: modelValue,
-    onChanged: onChanged,
-    required: true,
-    disabled: disabled,
-  );
-}
-
-/// 只在选项、排版或禁用配置变化时重建列表。普通值回传走 RadioGroup 的逐值订阅，
-/// 因而只通知之前和之后的两项，不重排整个工具栏。
-class const _OptionGroup<T extends Object>({
-  required final List<SelectOption<T>> options,
-  required final T? value,
-  required final ValueNotifier<T?>? modelValue,
-  required final ValueChanged<T?>? onChanged,
-  required final bool required,
-  required final bool disabled,
-  final int? columns,
-  final double? columnWidth,
-}) extends StatefulWidget {
   @override
   State<_OptionGroup<T>> createState() => _OptionGroupState<T>();
 }
@@ -80,15 +52,6 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
   final _strip = GlobalKey<ScrollState>();
   BuildContext? _current;
   bool _pending = false;
-
-  void _select(BuildContext item, bool selected) {
-    if (!selected) {
-      if (_current == item) _current = null;
-      return;
-    }
-    _current = item;
-    _scheduleReveal();
-  }
 
   /// 溢出按钮显示后会第二次压缩视口。按真实尺寸重新定位，避免尾项藏在翻页按钮下。
   /// 每帧合并一次，用户拖动或滚轮平移不改变尺寸，不会被拉回选中项。
@@ -108,26 +71,49 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _body = null;
+  }
+
+  @override
   void didUpdateWidget(_OptionGroup<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // 保留相同选项的 Widget；外部改值仅重建 RadioGroup 订阅的前后两项。
     if (widget.options != oldWidget.options ||
         widget.disabled != oldWidget.disabled ||
-        widget.columns != oldWidget.columns ||
-        widget.columnWidth != oldWidget.columnWidth) {
+        widget._grid?.maxColumns != oldWidget._grid?.maxColumns ||
+        widget._grid?.minColumnWidth != oldWidget._grid?.minColumnWidth) {
       _body = null;
-      _current = null;
     }
   }
 
   Widget _layout() {
-    final max = widget.columns;
+    _current = null;
+    final grid = widget._grid;
+    final max = grid?.maxColumns;
+    final style = grid == null
+        ? _barStyle(ControlSkin.of(context))
+        : Style(alignment: Directionality.of(context) == .rtl ? .centerRight : .centerLeft);
     final items = [
       for (final option in widget.options)
-        _Choice<T>(
+        Radio<T>(
           key: max == null || max == 1 ? ValueKey(option.value) : null,
-          option: option,
-          onSelection: max == null ? _select : null,
+          value: option.value,
+          label: grid == null ? null : _caption(option),
           disabled: widget.disabled || option.disabled,
+          style: style,
+          builder: grid != null
+              ? null
+              : (context) {
+                  if (Div.of(context).isSelected) {
+                    _current = context;
+                    _scheduleReveal();
+                  } else if (_current == context) {
+                    _current = null;
+                  }
+                  return Div(child: _caption(option));
+                },
         ),
     ];
     if (items.isEmpty) return const SizedBox.shrink();
@@ -143,12 +129,15 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
     if (max == 1) return Column(mainAxisSize: .min, crossAxisAlignment: .start, children: items);
     return LayoutBuilder(
       builder: (context, box) {
-        final min = MediaQuery.textScalerOf(context).scale(14) / 14 * widget.columnWidth!;
+        final min = MediaQuery.textScalerOf(context).scale(14) / 14 * grid!.minColumnWidth;
         final capacity = box.hasBoundedWidth ? (box.maxWidth / min).floor() : max;
         final columns = capacity.clamp(1, max).clamp(1, items.length);
         final width = box.hasBoundedWidth ? box.maxWidth / columns : min;
         return Wrap(
-          children: [for (final item in items) SizedBox(key: ValueKey(item.option.value), width: width, child: item)],
+          children: [
+            for (var i = 0; i < items.length; i++)
+              SizedBox(key: ValueKey(widget.options[i].value), width: width, child: items[i]),
+          ],
         );
       },
     );
@@ -159,21 +148,11 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
     value: widget.value,
     modelValue: widget.modelValue,
     onChanged: widget.onChanged,
-    required: widget.required,
+    required: widget._grid?.required ?? true,
     child: _body ??= _layout(),
   );
-}
 
-class const _Choice<T extends Object>({
-  super.key,
-  required final SelectOption<T> option,
-  required final void Function(BuildContext, bool)? onSelection,
-  required final bool disabled,
-}) extends StatelessWidget {
-  static final _bars = Expando<Style>();
-
-  Object _caption() {
-    final item = option;
+  Object _caption(SelectOption<T> item) {
     final label = item.label ?? item.text;
     if (item.leading == null && item.trailing == null) return label;
     return Row(
@@ -187,46 +166,27 @@ class const _Choice<T extends Object>({
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final value = option.value;
-    final caption = _caption();
-    final s = ControlSkin.of(context);
-    final bar = onSelection != null;
-    if (bar) {
-      final selected = RadioGroup.of(context, option: value).modelValue == value;
-      onSelection!(context, selected);
-    }
-    return Radio<T>(
-      value: value,
-      label: bar ? null : caption,
-      disabled: disabled,
-      style: !bar
-          ? .new(alignment: Directionality.of(context) == .rtl ? .centerRight : .centerLeft)
-          : _bars[s] ??= .new(
-              minHeight: s.fluent ? 40 : 32,
-              padding: const .symmetric(horizontal: 12, vertical: 6),
-              widthFactor: 1,
-              heightFactor: 1,
-              alignment: .center,
-              fontSize: s.fluent ? 14 : 13,
-              lineHeight: 1.3,
-              userSelect: .none,
-              cursor: SystemMouseCursors.basic,
-              color: s.controlInk,
-              iconColor: s.controlInk,
-              border: const .only(borderBottom: .new(borderWidth: 3, borderColor: .new(0x00000000))),
-              onHover: .new(bgColor: s.hotFill),
-              onTap: .new(bgColor: s.downFill),
-              onSelected: .new(
-                color: s.link,
-                iconColor: s.link,
-                border: .only(borderBottom: .new(borderWidth: 3, borderColor: s.stroke)),
-              ),
-              onDisabled: .new(color: s.disabledInk, iconColor: s.disabledInk),
-              onFocusVisible: s.innerFocus,
-            ),
-      builder: bar ? (_) => Div(child: caption) : null,
-    );
-  }
+  Style _barStyle(ControlSkin s) => .new(
+    minHeight: s.fluent ? 40 : 32,
+    padding: const .symmetric(horizontal: 12, vertical: 6),
+    widthFactor: 1,
+    heightFactor: 1,
+    alignment: .center,
+    fontSize: s.fluent ? 14 : 13,
+    lineHeight: 1.3,
+    userSelect: .none,
+    cursor: SystemMouseCursors.basic,
+    color: s.controlInk,
+    iconColor: s.controlInk,
+    border: const .only(borderBottom: .new(borderWidth: 3, borderColor: .new(0x00000000))),
+    onHover: .new(bgColor: s.hotFill),
+    onTap: .new(bgColor: s.downFill),
+    onSelected: .new(
+      color: s.link,
+      iconColor: s.link,
+      border: .only(borderBottom: .new(borderWidth: 3, borderColor: s.stroke)),
+    ),
+    onDisabled: .new(color: s.disabledInk, iconColor: s.disabledInk),
+    onFocusVisible: s.innerFocus,
+  );
 }
