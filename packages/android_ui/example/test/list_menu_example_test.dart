@@ -57,7 +57,10 @@ void main() {
     expect(t.widget<ListTile>(tile('项目排期')).leading, Icons.star);
     expect(label('取消收藏'), findsOneWidget);
     await choose(t, '排序方式');
-    expect(t.getRect(label('大小')).left, greaterThan(t.getRect(find.byType(Menu)).right));
+    // 主菜单和展开的子菜单现在都是 Menu，只取「排序方式」所在层作为定位参照。
+    final parent = find.ancestor(of: label('排序方式'), matching: find.byType(Menu));
+    expect(find.byType(Menu), findsNWidgets(2));
+    expect(t.getRect(label('大小')).left, greaterThan(t.getRect(parent).right));
     await Evidence.save(t, key, 'm2-menu-sort');
     await choose(t, '大小');
     expect(label('按大小排序'), findsOneWidget);
