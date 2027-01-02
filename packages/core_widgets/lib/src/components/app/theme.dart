@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart' show BuildContext;
+import 'package:core_widgets/src/cores/div/style/theme_mode.dart';
 import 'package:el_annotation/el_annotation.dart';
 
 const Color white = .new(0xffffffff);
@@ -243,16 +244,16 @@ extension TokenExt on StyleContext {
   }
 
   /// 一级文本，跟随当前容器的前景色
-  Color get primaryTextColor => currentColor.mix(currentBgColor, 20);
+  Color get primaryTextColor => currentColor.mix(currentBgColor, 5);
 
   /// 二级文本，用于副标题和辅助说明。
-  Color get secondaryTextColor => currentColor.mix(currentBgColor, 40);
+  Color get secondaryTextColor => currentColor.mix(currentBgColor, 16);
 
   /// 三级文本，用于时间等次要信息。
-  Color get tertiaryTextColor => currentColor.mix(currentBgColor, 60);
+  Color get tertiaryTextColor => currentColor.mix(currentBgColor, 24);
 
   /// 四级文本，用于弱化程度最高的附加信息。
-  Color get quaternaryTextColor => currentColor.mix(currentBgColor, 80);
+  Color get quaternaryTextColor => currentColor.mix(currentBgColor, 32);
 
   /// [Tokens.text] 中配置的默认图标色。
   Color get iconColor {
@@ -292,4 +293,7 @@ extension ColorTokenExt on Color {
 
   /// 四级文本色。
   Color resolveQuaternaryTextColor(BuildContext context) => _theme(context).quaternaryTextColor;
+
+  /// 根据平台主题来决定颜色的加深
+  Color deepenFromPlatform(BuildContext context, int scale) => context.isDark ? brighten(scale) : darken(scale);
 }

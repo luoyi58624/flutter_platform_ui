@@ -1,5 +1,30 @@
 import '../../../../flutter_widgets.dart';
 
+/// 独立断点注入的读取入口。
+extension BreakpointContextExt on BuildContext {
+  /// 最近作用域的整组断点配置，读取时订阅后续变化。
+  BreakpointData get breakpoint => BreakpointProvider.of(this);
+
+  /// 是否不超过极小断点，仅在该布尔结果变化时接收断点通知。
+  bool get xs => BreakpointProvider.matchOf(this, BreakpointProvider.xsBit) != 0;
+
+  /// 是否不超过移动断点，仅在该布尔结果变化时接收断点通知。
+  bool get sm => BreakpointProvider.matchOf(this, BreakpointProvider.smBit) != 0;
+
+  /// 是否不超过平板断点，仅在该布尔结果变化时接收断点通知。
+  bool get md => BreakpointProvider.matchOf(this, BreakpointProvider.mdBit) != 0;
+
+  /// 是否不超过桌面断点，仅在该布尔结果变化时接收断点通知。
+  bool get lg => BreakpointProvider.matchOf(this, BreakpointProvider.lgBit) != 0;
+
+  /// 是否不超过大屏断点，仅在该布尔结果变化时接收断点通知。
+  bool get xl => BreakpointProvider.matchOf(this, BreakpointProvider.xlBit) != 0;
+
+  /// 是否处于移动端布局，与 [sm] 共用同一个订阅。
+  bool get isMobile => sm;
+  bool get isDesktop => !isMobile;
+}
+
 /// 按宽度提供响应式断点，只在所读档位的判断结果变化时通知消费者。
 ///
 /// 默认构造沿用最近作用域的宽度基准，根作用域使用窗口宽度；[BreakpointProvider.container] 以自身布局约束的
@@ -154,29 +179,4 @@ class _BreakpointWidth extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_BreakpointWidth oldWidget) => width != oldWidget.width;
-}
-
-/// 独立断点注入的读取入口。
-extension BreakpointContextExt on BuildContext {
-  /// 最近作用域的整组断点配置，读取时订阅后续变化。
-  BreakpointData get breakpoint => BreakpointProvider.of(this);
-
-  /// 是否不超过极小断点，仅在该布尔结果变化时接收断点通知。
-  bool get xs => BreakpointProvider.matchOf(this, BreakpointProvider.xsBit) != 0;
-
-  /// 是否不超过移动断点，仅在该布尔结果变化时接收断点通知。
-  bool get sm => BreakpointProvider.matchOf(this, BreakpointProvider.smBit) != 0;
-
-  /// 是否不超过平板断点，仅在该布尔结果变化时接收断点通知。
-  bool get md => BreakpointProvider.matchOf(this, BreakpointProvider.mdBit) != 0;
-
-  /// 是否不超过桌面断点，仅在该布尔结果变化时接收断点通知。
-  bool get lg => BreakpointProvider.matchOf(this, BreakpointProvider.lgBit) != 0;
-
-  /// 是否不超过大屏断点，仅在该布尔结果变化时接收断点通知。
-  bool get xl => BreakpointProvider.matchOf(this, BreakpointProvider.xlBit) != 0;
-
-  /// 是否处于移动端布局，与 [sm] 共用同一个订阅。
-  bool get isMobile => sm;
-  bool get isDesktop => !isMobile;
 }

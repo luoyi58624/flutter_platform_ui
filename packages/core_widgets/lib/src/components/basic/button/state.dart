@@ -6,6 +6,9 @@ class ButtonState extends State<Button> {
   @protected
   bool get isRaw => widget._raw;
 
+  /// 交互节点和读屏操作使用相同的禁用条件。
+  bool get disabled => widget.disabled || widget.loading;
+
   /// 合并实例样式后的最终按钮样式。
   Style get style => _style;
   late Style _style;
@@ -13,15 +16,6 @@ class ButtonState extends State<Button> {
   /// 本次构建从祖先读取的 [Tokens.button]。[Button.raw] 始终返回空预设。
   ButtonThemeData get themeData => _themeData;
   late ButtonThemeData _themeData;
-
-  /// 交互节点和读屏操作使用相同的禁用条件。
-  bool get disabled => widget.disabled || widget.loading;
-
-  /// 语义系统可能保留旧闭包。实际激活时只读取当前声明。
-  void _activate(TapEventDetails details) {
-    if (!mounted || disabled) return;
-    (widget.event?.onTap ?? widget.onTap)?.call(details);
-  }
 
   /// 平台在 `super.buildDefaultStyle()` 上补充自己的外观，实例样式由 [build] 最后合并。
   @protected
@@ -50,6 +44,12 @@ class ButtonState extends State<Button> {
   /// 平台跟踪指针时，保留声明中的点击、键盘和自定义事件。
   @protected
   Event? buildEvent() => _declaredEvent;
+
+  /// 语义系统可能保留旧闭包。实际激活时只读取当前声明。
+  void _activate(TapEventDetails details) {
+    if (!mounted || disabled) return;
+    (widget.event?.onTap ?? widget.onTap)?.call(details);
+  }
 
   /// 只有实际绑定了点击事件才提供读屏激活。
   @protected

@@ -1,27 +1,46 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonState, ThemeType, TokenExt, white, black;
-import 'package:core_widgets/cores.dart' show StyleContext;
-import 'package:core_widgets/extensions.dart' show ColorExt;
+import 'package:core_widgets/base_widgets.dart';
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show Border, Style;
+import 'package:core_widgets/style.dart';
 
 class DefaultButtonState extends ButtonState {
   @override
   Style buildDefaultStyle() {
     final base = super.buildDefaultStyle();
     final vars = StyleContext(context);
-    final accent = vars.getVar<Color>(widget.type ?? ThemeType.primary);
-    if (accent == null) return base;
-    final filled = widget.selected == true || widget.variant == .flat || widget.variant == .base && widget.type != null;
-    final bg = widget.style?.bgColor ?? (filled ? accent : (widget.variant == .base ? base.bgColor : null));
-    return base.copyWith(
-      bgColor: bg,
-      color: bg == null ? accent : (bg.isDark ? white : black),
-      border: widget.variant == .outline ? Border.all(borderColor: accent) : null,
-      cursor: SystemMouseCursors.click,
-      onHover: Style(bgColor: (bg ?? vars.currentBgColor).deepen(5)),
-      onTap: Style(bgColor: (bg ?? vars.currentBgColor).deepen(12)),
-      onFocusVisible: Style(outline: .new(outlineColor: accent, outlineWidth: 2, outlineOffset: 2)),
-      onDisabled: Style(opacity: .45, cursor: widget.loading ? SystemMouseCursors.wait : SystemMouseCursors.forbidden),
-    );
+
+    Style style;
+    switch (widget.variant) {
+      case .base || .flat:
+        final bgColor = widget.type == null ? themeData.bgColor : vars.getColor(widget.type!);
+        final textColor = bgColor!.resolveTextColor(context);
+        style = Style(
+          bgColor: bgColor,
+          color: textColor,
+          onTap: .new(bgColor: bgColor.deepenFromPlatform(context, 16)),
+        );
+      case .outline:
+        final borderColor = widget.type == null ? themeData.borderColor : vars.getColor(widget.type!);
+        final textColor = widget.type == null ? null : vars.getColor(widget.type!);
+        style = Style(
+          bgColor: transparent,
+          color: textColor,
+          border: .all(borderColor: borderColor, borderWidth: themeData.borderWidth),
+          onTap: .new(bgColor: borderColor?.withValues(alpha: 0.1)),
+        );
+      case .text:
+        final textColor = widget.type == null ? vars.currentColor : vars.getColor(widget.type!);
+        style = Style(
+          bgColor: transparent,
+          color: textColor,
+          onTap: .new(bgColor: textColor.withValues(alpha: 0.1)),
+        );
+    }
+    return base
+        .merge(style)
+        .copyWith(
+          transition: [TransitionStyle.all(Duration(milliseconds: 150))],
+          onDisabled: Style(opacity: 0.36, cursor: SystemMouseCursors.forbidden),
+        );
   }
 }

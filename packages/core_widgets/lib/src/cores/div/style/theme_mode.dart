@@ -3,6 +3,11 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../../flutter_widgets.dart';
 
+extension ThemeModeContextExt on BuildContext {
+  /// 判断当前环境是否为暗色
+  bool get isDark => ThemeModeProvider.isDark(this);
+}
+
 /// 向后代注入明暗与主题切换的统一过渡。
 ///
 /// [data] 中未指定的字段逐项继承祖先。根作用域默认跟随平台明暗，使用 [Duration.zero]
