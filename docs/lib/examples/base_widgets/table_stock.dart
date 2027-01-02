@@ -66,19 +66,21 @@ class const StockTableExample({super.key}) extends HookWidget {
           children: [
             Button(
               style: action,
-              onTap: (_) => table.data = stock,
+              onTap: (_) => table.update(data: stock),
               child: 'All',
             ),
             Button(
               style: action,
-              onTap: (_) =>
-                  table.data = stock.where((row) => (row['qty'] as int) < 5),
+              onTap: (_) => table.update(
+                data: stock.where((row) => (row['qty'] as int) < 5),
+              ),
               child: 'Low',
             ),
             Button(
               style: action,
-              onTap: (_) =>
-                  table.data = stock.where((row) => (row['qty'] as int) > 20),
+              onTap: (_) => table.update(
+                data: stock.where((row) => (row['qty'] as int) > 20),
+              ),
               child: 'Over 20',
             ),
           ],

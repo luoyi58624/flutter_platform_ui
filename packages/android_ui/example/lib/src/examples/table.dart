@@ -34,7 +34,7 @@ class _TableExampleState extends State<TableExample> {
       ...visible.values,
     ];
     _developersOnly = developersOnly ?? _developersOnly;
-    _data.data = _developersOnly ? _members.where(developer) : _members;
+    _data.update(data: _developersOnly ? _members.where(developer) : _members);
   }
 
   List<TableColumn> _columns(bool compact, bool inlineEdit, double pendingWidth) => [
@@ -123,7 +123,7 @@ class _TableExampleState extends State<TableExample> {
         final inlineEdit = constraints.maxWidth >= 96 + 52 + pendingWidth + scaler.scale(14) * 3 + 12;
         final layout = (compact: compact, inlineEdit: inlineEdit, pendingWidth: pendingWidth);
         if (_layout != layout) {
-          _data.columns = _columns(compact, inlineEdit, pendingWidth);
+          _data.update(columns: _columns(compact, inlineEdit, pendingWidth));
           if (_layout == null) _data.sort('pending', ascending: false);
           _layout = layout;
         }

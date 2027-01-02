@@ -30,7 +30,7 @@
 
 - `rowKey: 'id'` 指定业务键字段，每行的值都要唯一且非空。不要用排序后的行号作为键。
 - `prop: 'route.name'` 从嵌套的 Map 取值。距离列保留数字，`slotBuilder` 只给显示值加上单位，所以本地排序比较的是 3 和 12。
-- 组件重建时保留同一个控制器。示例用 `useMemoized` 创建，离开页面时用 `useEffect` 释放。只更新数据时，给 `table.data` 赋一份新集合即可。
+- 组件重建时保留同一个控制器。示例用 `useMemoized` 创建，离开页面时用 `useEffect` 释放。只更新数据时，用 `table.update(data: rows)` 传入新集合。
 
 ## 勾选、排序与单元格样式 {#cells}
 
@@ -79,7 +79,7 @@
 | Over 20（大于 20） | 无匹配 | 0 / 2 | 不显示 |
 | 回到 All | 三行全部恢复 | 2 / 2 | 17 |
 
-筛选每次都从完整的 `stock` 取数，再替换 `table.data`。用 `table.selectedRowCount` 读取当前数据中的选中行数，不需要构建整份选中行列表；`table.selectedRowKeys.length` 还包含被筛掉的键。点 **Clear** 调用 `unselectAll()`，连隐藏的勾选也会清掉。
+筛选每次都从完整的 `stock` 取数，再用 `table.update(data: filtered)` 替换数据。用 `table.selectedRowCount` 读取当前数据中的选中行数，不需要构建整份选中行列表；`table.selectedRowKeys.length` 还包含被筛掉的键。点 **Clear** 调用 `unselectAll()`，连隐藏的勾选也会清掉。
 
 `summaryBuilder` 按列构建合计。`cell.data` 包含当前数据中的所有行，包括固定行，不限于已选行或屏幕内的行。要只合计当前勾选的库存，可以把求和的数据源换成 `cell.controller.selectedRows`。数据为空时由 `emptyBuilder` 展示空态。
 

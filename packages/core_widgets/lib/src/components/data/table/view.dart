@@ -761,14 +761,17 @@ class TableState extends State<Table> {
     final onDoubleTap = event.onRowDoubleTap;
     final onSecondaryTap = event.onRowSecondaryTap;
     if (!tap && onDoubleTap == null && onSecondaryTap == null) return null;
+    // 等待双击判定时，原行可能已被换掉。同键不代表同一条记录。
+    final revision = _revision;
+    bool stale() => !mounted || revision != _revision;
     final immediate = immediateTap && onDoubleTap != null;
     // 桌面打开行后可能替换整个列表，不能让这次按下继续起拖或在新内容上补发单击。
     final activate = onDoubleTap == null
         ? null
         : (TapEventDetails details) {
             details.stopPropagation();
-            if (immediate && !details.eagerGesture(cancelSelfTap: true)) return;
-            _controller.currentRow = row.row;
+            if (stale() || immediate && !details.eagerGesture(cancelSelfTap: true)) return;
+            _controller.currentRowKey = row.rowKey;
             onDoubleTap(row);
           };
     return .new(
@@ -776,7 +779,8 @@ class TableState extends State<Table> {
       onTap: !tap
           ? null
           : (details) {
-              _selectCurrent(row.row);
+              if (stale()) return;
+              _selectCurrent(row.row, row.rowKey);
               event.onRowTap?.call(row);
               details.stopPropagation();
             },
@@ -786,16 +790,17 @@ class TableState extends State<Table> {
       onSecondaryTap: onSecondaryTap == null
           ? null
           : (details) {
-              _controller.currentRow = row.row;
+              if (stale()) return;
+              _controller.currentRowKey = row.rowKey;
               onSecondaryTap(row, details.globalPosition);
               details.stopPropagation();
             },
     );
   }
 
-  void _selectCurrent(TableRow row) {
-    if (_controller.currentRowKey == _controller.rowKeyOf(row)) return;
-    _controller.currentRow = row;
+  void _selectCurrent(TableRow row, Object key) {
+    if (_controller.currentRowKey == key) return;
+    _controller.currentRowKey = key;
     _event.onCurrentChanged?.call(row);
   }
 
@@ -808,29 +813,30 @@ class TableState extends State<Table> {
     final rows = controller._displayRows;
     final count = rows.pinned.length + rows.body.length;
     if (count == 0) return;
-    final currentKey = controller.currentRowKey;
-    final current = currentKey == null ? -1 : controller._displayIndexOf(currentKey);
     final page = _grid.body?.pageStep ?? 1;
     final last = count - 1;
-    final int next;
-    if (key == .arrowDown) {
-      next = current < 0 ? 0 : math.min(last, current + 1);
-    } else if (key == .arrowUp) {
-      next = current < 0 ? last : math.max(0, current - 1);
-    } else if (key == .home) {
-      next = 0;
-    } else if (key == .end) {
-      next = last;
-    } else if (key == .pageDown) {
-      next = current < 0 ? 0 : math.min(last, current + page);
-    } else if (key == .pageUp) {
-      next = current < 0 ? last : math.max(0, current - page);
-    } else {
-      return;
+    // 只有相对导航才需要展示序号，不为普通按键和首尾跳转建立全表索引。
+    int move(int step) {
+      final id = controller.currentRowKey;
+      final current = id == null ? -1 : controller._displayIndexOf(id);
+      if (current < 0) return step < 0 ? last : 0;
+      return (current + step).clamp(0, last);
     }
+
+    final next = switch (key) {
+      .home => 0,
+      .end => last,
+      .arrowDown => move(1),
+      .arrowUp => move(-1),
+      .pageDown => move(page),
+      .pageUp => move(-page),
+      _ => null,
+    };
+    if (next == null) return;
     final row = controller._displayRowAt(next);
-    _selectCurrent(row);
-    unawaited(_scrollToRow(controller.rowKeyOf(row), nearest: true));
+    final id = controller.rowKeyOf(row);
+    _selectCurrent(row, id);
+    unawaited(_scrollToRow(id, nearest: true));
     details
       ..preventDefault()
       ..stopPropagation();
@@ -926,7 +932,7 @@ class TableState extends State<Table> {
         if (entry.key < _plans.length && !_plans[entry.key].builtIn) _plans[entry.key].key: entry.value,
     };
     // 提交后列配置随之变化，过程中的列宽在下一次构建时一并清掉，中间不会闪回旧宽度。
-    _controller.columnWidths = widths;
+    _controller.update(columnWidths: widths);
     _grid.endResize();
     _event.onColumnWidthsChanged?.call(.unmodifiable(widths));
   }

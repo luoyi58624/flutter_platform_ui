@@ -76,13 +76,15 @@ class const NoteEditor({super.key, required final TableCell cell})
           onTap: (_) {
             final table = cell.controller;
             final note = editor.currentState!.text;
-            table.data = [
-              for (final row in table.data)
-                if (table.rowKeyOf(row) == cell.rowKey)
-                  {...row, 'note': note}
-                else
-                  row,
-            ];
+            table.update(
+              data: [
+                for (final row in table.data)
+                  if (table.rowKeyOf(row) == cell.rowKey)
+                    {...row, 'note': note}
+                  else
+                    row,
+              ],
+            );
             table.collapse(cell.row);
           },
           child: 'Save',

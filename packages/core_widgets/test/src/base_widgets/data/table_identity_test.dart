@@ -94,19 +94,19 @@ void main() {
     expect(scroll.maxScrollExtent, 3880);
 
     scroll.jumpTo(0);
-    b.data = b.data.take(99);
+    b.update(data: b.data.take(99));
     final pending = b.scrollTo(90);
     await tester.pumpWidget(page(a));
     expect(await pending, isFalse);
     expect(scroll.offset, 0);
 
     a.currentRowKey = 99;
-    a.data = a.data.take(99);
+    a.update(data: a.data.take(99));
     b.currentRowKey = 98;
     await tester.pumpWidget(page(b));
     await tester.pump();
     expect(scroll.offset, 0);
-    b.data = b.data.take(98);
+    b.update(data: b.data.take(98));
     final latest = b.scrollTo(60);
     await tester.pump();
     expect(await latest, isTrue);
@@ -144,10 +144,12 @@ void main() {
     address.requestFocus();
     await tester.pumpAndSettle();
     expect(address.hasPrimaryFocus, isTrue);
-    controller.data = [
-      {'id': 2},
-      {'id': 3},
-    ];
+    controller.update(
+      data: [
+        {'id': 2},
+        {'id': 3},
+      ],
+    );
     await tester.pumpWidget(screen(false));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -225,10 +227,10 @@ void main() {
     await verify();
     // 删除的是另一条高亮记录。修复当前行后排队的滚动也不能覆盖正在输入的那一行。
     controller.currentRowKey = 1999;
-    controller.data = rows.take(1999);
+    controller.update(data: rows.take(1999));
     await verify();
     expect(controller.currentRowKey, 1998);
-    controller.data = rows.skip(2).take(20);
+    controller.update(data: rows.skip(2).take(20));
     await tester.pumpAndSettle();
     expect(input, findsNothing);
     expect(editorFocus.hasFocus, isFalse);
@@ -298,9 +300,11 @@ void main() {
     await verify();
     controller.pinnedRowKeys = [1];
     await verify();
-    controller.data = [
-      for (final row in controller.data) {...row},
-    ];
+    controller.update(
+      data: [
+        for (final row in controller.data) {...row},
+      ],
+    );
     await verify();
     expect(tester.takeException(), isNull);
   });

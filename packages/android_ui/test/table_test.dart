@@ -515,7 +515,7 @@ void main() {
     await tester.pumpAndSettle();
     mounted[79]!.debugBuffer.applyInput(0, 0, '陆', composing: const TextRange(start: 0, end: 1));
     await tester.pump();
-    data.data = rows.skip(77).map((row) => {...row});
+    data.update(data: rows.skip(77).map((row) => {...row}));
     await tester.pumpAndSettle();
     expect(tester.getCenter(target), origin);
     data.sort('id', ascending: false);

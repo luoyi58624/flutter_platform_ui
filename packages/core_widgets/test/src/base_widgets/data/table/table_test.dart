@@ -239,7 +239,7 @@ void main() {
     final current = headers['a']!;
     current.toggleSort!();
     expect(second.sortState, (columnKey: 'a', ascending: true));
-    second.columns = const [.new(prop: 'b', sort: true)];
+    second.update(columns: const [.new(prop: 'b', sort: true)]);
     current.sort!(false);
     expect(second.sortState, (columnKey: 'a', ascending: true));
   });
@@ -402,19 +402,21 @@ void main() {
     expect(controller.columnOrderKeys, ['c', 'b', 'group']);
 
     // 叶子和另一个顶层分组同名时，拖动仍应依据实际所属分组，而非重新按字符串查找。
-    controller.columns = const [
-      .new(
-        key: 'first',
-        title: '甲组',
-        children: [.new(prop: 'same', title: '甲', width: 80)],
-      ),
-      .new(
-        key: 'same',
-        title: '乙组',
-        children: [.new(prop: 'b', title: '乙', width: 80)],
-      ),
-      .new(key: 'last', title: '丙', width: 80),
-    ];
+    controller.update(
+      columns: const [
+        .new(
+          key: 'first',
+          title: '甲组',
+          children: [.new(prop: 'same', title: '甲', width: 80)],
+        ),
+        .new(
+          key: 'same',
+          title: '乙组',
+          children: [.new(prop: 'b', title: '乙', width: 80)],
+        ),
+        .new(key: 'last', title: '丙', width: 80),
+      ],
+    );
     await tester.pumpAndSettle();
     await dragToEnd('甲');
     expect(controller.columnOrderKeys, ['same', 'last', 'first']);
@@ -452,9 +454,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(scroll.offset2D, Offset(maxX, maxY));
     ranges.clear();
-    controller.data = const [
-      {'id': 1},
-    ];
+    controller.update(
+      data: const [
+        {'id': 1},
+      ],
+    );
     controller.setColumnWidth('name', 100);
     await tester.pump();
     expect(scroll.offset2D, Offset.zero);
@@ -527,8 +531,10 @@ void main() {
       expectSemanticsRect(globalSemanticsRect(node), physicalSemanticsRect(tester, rect));
     }
 
-    controller.data = controller.data.take(9).toList();
-    controller.columns = controller.columns.where((column) => column.key != 'D' && column.key != 'E');
+    controller.update(
+      data: controller.data.take(9),
+      columns: controller.columns.where((column) => column.key != 'D' && column.key != 'E'),
+    );
     await tester.pump();
     expect(state.offset2D, const Offset(100, 200));
     expect(tester.getCenter(_text('B')), origin + const .new(110, 20));
@@ -733,15 +739,17 @@ void main() {
     await state.scrollTo(x: 100);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(_text('宽列')), header - const .new(100, 0));
-    controller.data = [
-      for (var i = 0; i < 30; i++) {'id': i},
-    ];
+    controller.update(
+      data: [
+        for (var i = 0; i < 30; i++) {'id': i},
+      ],
+    );
     await tester.pumpAndSettle();
     expect(_text('暂无记录'), findsNothing);
     state.jumpTo(400);
     await tester.pumpAndSettle();
     expect(state.offset2D, const Offset(100, 400));
-    controller.data = const [];
+    controller.update(data: const []);
     await tester.pumpAndSettle();
     expect(_text('暂无记录'), findsOneWidget);
     expect(state.offset2D, const Offset(100, 0));
@@ -784,9 +792,11 @@ void main() {
     await tester.tapAt(tester.getCenter(control));
     await tester.pump();
     expect(taps, 1);
-    controller.data = const [
-      {'id': '正文'},
-    ];
+    controller.update(
+      data: const [
+        {'id': '正文'},
+      ],
+    );
     await tester.pump();
     expect(state.offset, 0);
     expect(state.maxScrollExtent, 0);
@@ -1003,12 +1013,14 @@ void main() {
     expect(controller.selectedRowKeys, {1, 3});
     expect(controller.selectedRowCount, 1);
     expect(read(), TableSelectionState.none);
-    controller.data = const [
-      {'id': 3},
-      {'id': 2},
-    ];
+    controller.update(
+      data: const [
+        {'id': 3},
+        {'id': 2},
+      ],
+    );
     expect(read(), TableSelectionState.partial);
-    controller.columns = const [TableColumn(prop: 'id')];
+    controller.update(columns: const [TableColumn(prop: 'id')]);
     final previous = visits;
     controller.select(controller.data.last);
     expect(visits, previous, reason: '替换列后旧选择条件不再常驻');
@@ -1067,10 +1079,10 @@ void main() {
     controller.selectedRowKeys = [3, 3, 10001];
     expect(controller.selectedRowCount, 1);
     expect(controller.selectionState(), TableSelectionState.partial);
-    controller.selectedRows = const [
+    controller.selectedRowKeys = const <TableRow>[
       {'id': 2, 'locked': true},
       {'id': 5},
-    ];
+    ].map(controller.rowKeyOf);
     expect(controller.selectedRows, [controller.data[2], controller.data[5]]);
     controller.selectedRowKeys = [5, 2];
     controller.selectedRowKeys = [2];

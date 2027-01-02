@@ -112,10 +112,12 @@ void main() {
     tester.testTextInput.enterText('1');
     await tester.pump();
     // 在确认前模拟收到最新行数据以及排序指令。未编辑的角色、其他记录的更改都应保留。
-    data.data = [
-      for (final row in data.data)
-        if (row['id'] == 3) {...row, 'role': '服务端开发'} else if (row['id'] == 5) {...row, 'pending': 9} else row,
-    ];
+    data.update(
+      data: [
+        for (final row in data.data)
+          if (row['id'] == 3) {...row, 'role': '服务端开发'} else if (row['id'] == 5) {...row, 'pending': 9} else row,
+      ],
+    );
     data.sort('pending');
     await tester.pumpAndSettle();
     await Evidence.save(tester, key, 'tbl-editor');

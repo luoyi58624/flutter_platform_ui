@@ -64,7 +64,7 @@ class _Data extends State<DataSample> {
     _tree.selectedKey = folder;
     _name.value = '';
     _table.currentRowKey = null;
-    _table.data = folder < 0 ? _rows : _rows.where((r) => r['folder'] == folder);
+    _table.update(data: folder < 0 ? _rows : _rows.where((r) => r['folder'] == folder));
     setState(() => _folder = folder);
   }
 

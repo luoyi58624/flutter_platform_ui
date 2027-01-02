@@ -69,7 +69,7 @@ class _Sort extends HookWidget {
           return order.ascending ? delta : -delta;
         });
       }
-      table.data = rows;
+      table.update(data: rows);
     }
 
     final first = table.sortedRows(table.data).first['task'];
@@ -89,7 +89,7 @@ class _Sort extends HookWidget {
           load(table.sortState);
         },
         table.sortRequired ? 'Optional' : 'Required': () {
-          table.sortRequired = !table.sortRequired;
+          table.update(sortRequired: !table.sortRequired);
           if (table.sortRequired && table.sortState == null) {
             table.sort('priority_id', ascending: false);
             load(table.sortState);

@@ -78,7 +78,7 @@
 
 | 状态 | 哪里读 | 怎样改变 |
 | --- | --- | --- |
-| 当前行 | `currentRowKey`、`currentRow` | 点击普通单元格、键盘导航或直接赋值。高亮样式是 `TableStyle.currentRow`，设为 null 关闭；没有行事件和焦点节点时，表格不会为了高亮而接管点击 |
+| 当前行 | `currentRowKey`、`currentRow` | 点击普通单元格、键盘导航或给 `currentRowKey` 赋值。高亮样式是 `TableStyle.currentRow`，设为 null 关闭；没有行事件和焦点节点时，表格不会为了高亮而接管点击 |
 | 勾选 | `selectedRowKeys`、`selectedRows` | `select`、`unselect`、`toggleSelection`；表头三态用 `selectionState(where: ...)` |
 | 详情 | `expandedRowKeys`、`expandedRows` | `expand`、`collapse`、`toggleExpansion`、`collapseAll`。详情渲染见[编辑订单](./table#notes) |
 | 固定行 | `pinnedRowKeys` | 传一组行键；固定区保持原数据次序，正文区独立排序。大表可[按键定位](../../scroll/table) |
@@ -92,7 +92,7 @@ table.unselectAll(where: allowed);
 
 `unselectAll()` 不传条件会清空全部选择，包括被筛掉的键。Open 的两个数分别表示当前数据里展开的行数、保存的全部展开键数。切换数据集时另见[保留选择并重算合计](./table#stock)。
 
-如果页面恢复时要直接打开某行，可按键找回当前数据对象再展开。要限制为只展开这一行，可以直接给 `expandedRows` 赋单元素列表。
+如果页面恢复时要直接打开某行，可按键找回当前数据对象再展开。要限制为只展开这一行，设置 `table.expandedRowKeys = [table.rowKeyOf(row)]`。
 
 ```dart
 final row = table.rowByKey(2);

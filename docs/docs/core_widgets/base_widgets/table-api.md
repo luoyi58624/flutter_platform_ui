@@ -31,7 +31,7 @@
 | `localSort`、`sortRequired` | 默认 true、false。分别决定本地重排和是否允许清除，详见[排序](#sort) |
 | `id` | 默认 null，不持久化。提供非空 ID 启用；空白 ID 视为未设置。[缓存的保存范围与清除](./table-state#layout) |
 
-焦点节点、合计、行样式、表头三个构建器和两项拖拽开关只在创建控制器时配置。可通过 `update(...)` 一起更新数据、行键、列、行高、列宽、空状态、本地排序和必选排序，只通知一次。传 null 表示不修改；清掉可空设置要直接赋值。行键和数据同时改变时用这一方法，避免用新键检查旧行。
+焦点节点、合计、行样式、表头三个构建器和两项拖拽开关只在创建控制器时配置。使用 `update(...)` 统一更新数据、行键、列、行高、列宽、空状态、本地排序和必选排序，只通知一次。传 null 表示不修改；清掉可空设置要直接赋值。行键和数据同时改变时用这一方法，避免用新键检查旧行。
 
 ```dart
 table.update(
@@ -72,8 +72,8 @@ table.emptyBuilder = null;
 | `moveColumnTo(key, index)`、`setColumnOrder(keys)` | 移至目标下标或按给定身份排序，其余追加。同组子列可用 `父键/子键`。返回是否有变化 |
 | `setColumnVisible(key, visible)`、`toggleColumnVisible(key)` | 设置或翻转列、整组的可见性。隐藏不等于删除定义 |
 | `setColumnFixed(key, direction)` | 只改叶子列，传 null 取消固定。对组头或无效身份返回 false。[列管理](./table-state#columns) |
-| `setColumnWidth(key, width)`、`resetColumnWidth(key)`、`columnWidths = {}` | 写入覆盖、清掉单个、清掉全部。布局只读取普通列的宽度覆盖 |
-| `setRowHeight(key, height)`、`resetRowHeight(key)`、`rowHeights = {}` | 同样按行键改高，不受排序位置影响 |
+| `setColumnWidth(key, width)`、`resetColumnWidth(key)`、`update(columnWidths: const {})` | 写入覆盖、清掉单个、清掉全部。布局只读取普通列的宽度覆盖 |
+| `setRowHeight(key, height)`、`resetRowHeight(key)`、`update(rowHeights: const {})` | 同样按行键改高，不受排序位置影响 |
 | `clearCachedConfiguration()` | 删除当前表格 ID 的持久配置，不重置正在用的布局 |
 
 ## 排序和行状态 {#sort}
@@ -83,14 +83,14 @@ table.emptyBuilder = null;
 | `sortState` | 没排序时为 null。`TableSort` 含 `columnKey` 和 `ascending` |
 | `sort(key, ascending: true)`、`clearSort()` | 设置方向或清除。`sortRequired` 只拦清除，不会自动选列。程序命令不会触发事件 |
 | `sortedRows(rows)` | 返回排序后的只读快照。无排序、关闭本地排序或目标列不可见时保持输入顺序。升降序都稳定；默认按数字、同类型可比较值或字符串比较，升序时 null 在最后。[服务端排序](./table-columns#sort) |
-| `currentRowKey`、`currentRow` | 可按键或按行设置，传 null 清除。和复选框不是同一状态 |
-| `selectedRowKeys`、`selectedRows` | 可按键集合或行集合整体替换。前者可跨页，后者只返回当前数据中命中的行 |
+| `currentRowKey`、`currentRow` | 给 currentRowKey 赋键值，传 null 清除。currentRow 只读。和复选框不是同一状态 |
+| `selectedRowKeys`、`selectedRows` | 按键集合整体替换，可跨页。selectedRows 只读，按当前数据顺序返回命中的行 |
 | `selectedRowCount` | 当前数据中的选中行数，不构建选中行列表。跨页总数用 `selectedRowKeys.length` |
 | `isSelectable(row, [column])`、`isSelected(row)` | 传选择列才能运行该列谓词。一个查询资格，一个查询结果 |
 | `select(row)`、`unselect(row)`、`toggleSelection(row)` | 增加、移除、翻转单行选择。参数是行对象，不是行号 |
 | `hasSelectableRows`、`selectionState` | 可传 `where`。无符合行或没有选中时 `TableSelectionState.none`，部分为 `.partial`，全部为 `.all` |
 | `selectAll`、`unselectAll`、`toggleAllSelection` | 三者接受 `where`。全选追加符合条件的键；无条件取消会移除全部键 |
-| `expandedRowKeys`、`expandedRows` | 同样可分别按键或行替换，后者只返回当前数据中命中的行 |
+| `expandedRowKeys`、`expandedRows` | 按键集合整体替换。expandedRows 只读，仅返回当前数据中命中的行 |
 | `isExpanded(row)`、`expand(row)`、`collapse(row)`、`toggleExpansion(row)`、`collapseAll()` | 查询与管理行详情。程序操作先自行检查 `expandable`。[行状态实验](./table-state#rows) |
 | `scrollTo(rowKey)` | 返回 `Future<bool>`，将目标滚到数据区顶部；固定行已可见。未挂载、键不存在或定位被取代时返回 false。[长表定位](../../scroll/table) |
 

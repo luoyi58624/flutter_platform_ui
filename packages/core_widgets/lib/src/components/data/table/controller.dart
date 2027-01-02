@@ -115,11 +115,6 @@ class TableController({
   /// 当前数据的不可变视图；传入的 List 只包裹不复制，调用方应把它视为只读快照。
   List<TableRow> get data => _data;
 
-  /// 替换完整数据，不隐式清除排序、选择与展开状态；List 只包裹不复制。
-  ///
-  /// 当前行不在新数据里时，改为指向它原先展示位置上的那一行。
-  set data(Iterable<TableRow> value) => update(data: value);
-
   /// 新行键只校验新数据；修复当前行时，旧位置仍须用旧行键计算。
   int? _replaceRows(List<TableRow> next, String? path) {
     final reader = path == rowKey
@@ -212,9 +207,6 @@ class TableController({
   /// 当前列树，每一级子列都是只读列表。
   List<TableColumn> get columns => _columns;
 
-  /// 替换完整列配置，冻结各层子列，避免外部列表变动影响表格。
-  set columns(Iterable<TableColumn> value) => update(columns: value);
-
   /// 当前可见叶子列快照，多级表头会展开为参与数据区域布局的列。
   List<TableColumn> get visibleColumns => .unmodifiable(_plansByColumn.keys);
 
@@ -295,9 +287,6 @@ class TableController({
   /// 只约束交互与命令，不在切换时改动当前排序状态；也不负责补一个排序（内核不知道按哪列、什么方向）。
   bool get sortRequired => _sortRequired;
 
-  /// 更新「必须排序」开关。
-  set sortRequired(bool value) => update(sortRequired: value);
-
   /// 当前选中行 key 的只读视图。
   Set<Object> get selectedRowKeys => UnmodifiableSetView(_selectedRowKeys);
 
@@ -310,9 +299,6 @@ class TableController({
 
   /// 当前选中行快照。
   List<TableRow> get selectedRows => _selectedRowsCache ??= _rowsFor(_selectedRowKeys);
-
-  /// 直接替换选中行。
-  set selectedRows(Iterable<TableRow> rows) => selectedRowKeys = rows.map(rowKeyOf);
 
   /// 当前行 key；null 表示没有当前行。
   Object? get currentRowKey => _currentRowKey;
@@ -327,11 +313,6 @@ class TableController({
   /// 当前行；null 表示没有当前行。
   TableRow? get currentRow => _currentRowKey == null ? null : rowByKey(_currentRowKey!);
 
-  /// 设置当前行，null 用于清除。
-  set currentRow(TableRow? row) {
-    currentRowKey = row == null ? null : rowKeyOf(row);
-  }
-
   /// 当前展开行 key 的只读视图。
   Set<Object> get expandedRowKeys => UnmodifiableSetView<Object>(_expandedRowKeys);
 
@@ -344,20 +325,11 @@ class TableController({
   // 按数据顺序读取本页，保留选择和展开集合中的跨页键。
   List<TableRow> _rowsFor(Set<Object> keys) => .unmodifiable(_data.where((row) => keys.contains(rowKeyOf(row))));
 
-  /// 直接替换展开行。
-  set expandedRows(Iterable<TableRow> rows) => expandedRowKeys = rows.map(rowKeyOf);
-
   /// 普通列的宽度覆盖状态，key 通常来自 [columnKeyOf]；内置列忽略对应记录。
   Map<Object, double> get columnWidths => UnmodifiableMapView<Object, double>(_columnWidths);
 
-  /// 替换完整列宽状态。
-  set columnWidths(Map<Object, double> value) => update(columnWidths: value);
-
   /// 行高状态，key 通常来自 [rowKeyOf]。
   Map<Object, double> get rowHeights => UnmodifiableMapView<Object, double>(_rowHeights);
-
-  /// 替换完整行高状态。
-  set rowHeights(Map<Object, double> value) => update(rowHeights: value);
 
   /// 是否渲染表头，包括多级分组表头。
   bool get showHeader => _showHeader;
@@ -397,10 +369,10 @@ class TableController({
   /// 是否由底层根据 sortState 对数据执行本地排序；false 只保留排序状态和事件。
   bool get localSort => _localSort;
 
-  /// 更新本地排序开关。
-  set localSort(bool value) => update(localSort: value);
-
-  /// 一次性替换多项表格配置并只通知一次；参数传 null 表示保持现状。
+  /// 替换表格配置，只通知一次。传 null 保持现状；清空行键或空态时直接设置 [rowKey] 或 [emptyBuilder]。
+  ///
+  /// [data] 不清空排序、选择和展开，当前行消失时按原展示位置补位。各级 [columns] 保存只读快照。
+  /// 列宽、行高传空 Map 可一次清除全部覆盖。
   void update({
     Iterable<TableRow>? data,
     Iterable<TableColumn>? columns,

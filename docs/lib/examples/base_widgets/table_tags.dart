@@ -76,16 +76,18 @@ class _Tags extends HookWidget {
       commands: {
         wrap.value ? 'Ellipsis' : 'Wrap': () {
           wrap.value = !wrap.value;
-          table.columns = [
-            table.columns.first,
-            .new(
-              prop: 'job',
-              title: 'Build',
-              flex: 1,
-              showOverflow: !wrap.value,
-            ),
-            ...table.columns.skip(2),
-          ];
+          table.update(
+            columns: [
+              table.columns.first,
+              .new(
+                prop: 'job',
+                title: 'Build',
+                flex: 1,
+                showOverflow: !wrap.value,
+              ),
+              ...table.columns.skip(2),
+            ],
+          );
         },
         'Inspect time': () {
           final column = table.columns.last;

@@ -15,6 +15,51 @@ void main() {
     await tester.pump(const Duration(milliseconds: 70));
   }
 
+  testWidgets('旧行延迟点击不能激活替换后的同键数据', (t) async {
+    final controller = TableController(
+      columns: const [.new(prop: 'name')],
+      data: const [
+        {'id': 1, 'name': '旧记录'},
+      ],
+    );
+    addTearDown(controller.dispose);
+    final log = <String>[];
+    await t.pumpWidget(
+      ElTestApp(
+        home: Table(
+          controller: controller,
+          immediateTap: false,
+          event: .new(
+            onRowTap: (_) => log.add('tap'),
+            onRowDoubleTap: (_) => log.add('double'),
+            onRowSecondaryTap: (_, _) => log.add('secondary'),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final previous = t
+        .widget<Div>(
+          find.byWidgetPredicate((w) => w is Div && w.event?.onSecondaryTap != null && w.event?.onDoubleTap != null),
+        )
+        .event!;
+    controller.update(
+      data: const [
+        {'id': 1, 'name': '新记录'},
+      ],
+    );
+    for (final tap in [previous.onTap!, previous.onDoubleTap!, previous.onSecondaryTap!]) {
+      tap(.new(globalPosition: .zero, localPosition: .zero, tapCount: 1));
+    }
+    expect(log, isEmpty);
+    expect(controller.currentRowKey, isNull);
+    await t.pumpAndSettle();
+    await click(t, label('新记录'));
+    await t.pump(const .new(milliseconds: 400));
+    expect(log, ['tap']);
+    expect(controller.currentRowKey, 1);
+  });
+
   for (final immediate in [false, true]) {
     testWidgets('表格首击即时模式 $immediate：双击只激活一次，单击保持原有时序', (tester) async {
       final controller = TableController(

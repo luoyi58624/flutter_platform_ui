@@ -94,7 +94,7 @@
 
 ```dart
 final ordered = table.sortedRows(allRows);
-table.data = ordered.skip(page * size).take(size).toList();
+table.update(data: ordered.skip(page * size).take(size));
 ```
 
 下一步：[让用户管理列顺序、显隐与固定方向](./table-state#columns)。

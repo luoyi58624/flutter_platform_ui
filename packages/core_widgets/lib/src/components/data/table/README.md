@@ -25,20 +25,20 @@ final controller = TableController(
   rowKey: 'id',
   data: [{'id': 1, 'name': 'Alice', 'score': 95}],
   columns: [
-    TableColumn(type: TableColumnType.index, title: '序号'),
-    TableColumn(prop: 'name', title: '姓名', width: 140, fixed: TableColumnFixed.left),
-    TableColumn(
+    .new(type: .index, title: '序号'),
+    .new(prop: 'name', title: '姓名', width: 140, fixed: .left),
+    .new(
       prop: 'score', title: '得分', sort: true,
       slotBuilder: (_, cell) => '${cell.value} 分',
-      cellStyleBuilder: (cell) => const Style(color: Color(0xff2196f3)),
+      cellStyleBuilder: (cell) => const .new(color: .new(0xff2196f3)),
     ),
-    TableColumn(
+    .new(
       key: 'actions', title: '操作',
-      slotBuilder: (_, cell) => Div(event: Event(onTap: (_) {}), child: '查看 ${cell.row['name']}'),
+      slotBuilder: (_, cell) => Div(event: .new(onTap: (_) {}), child: '查看 ${cell.row['name']}'),
     ),
   ],
 );
-Table(controller: controller, style: const TableStyle(height: 320));
+Table(controller: controller, style: const .new(height: 320));
 ```
 
 | 列配置 | 说明 |
@@ -62,35 +62,35 @@ final controller = TableController(
   rowKey: 'id',
   data: [{'id': 1, 'name': 'Alice'}],
   columns: [
-    TableColumn(type: TableColumnType.checkbox, selectable: (row) => row['id'] != 0),
-    TableColumn(
-      type: TableColumnType.expanded,
+    .new(type: .checkbox, selectable: (row) => row['id'] != 0),
+    .new(
+      type: .expanded,
       slotBuilder: (_, cell) => Text('详情：${cell.row['name']}'),
     ),
-    TableColumn(prop: 'name', title: '姓名'),
+    .new(prop: 'name', title: '姓名'),
   ],
 );
 Table(
   controller: controller,
-  style: const TableStyle(height: 240),
-  event: TableEvent(
+  style: const .new(height: 240),
+  event: .new(
     onSelectionChanged: (_) => debugPrint('${controller.selectedRowKeys}'),
     onExpansionChanged: (row, expanded) => debugPrint('$expanded'),
     onRowTap: (row) => debugPrint('${row.rowKey}'),
   ),
 );
-Div(event: Event(onTap: (_) => controller.selectAll()), child: '全选');
+Div(event: .new(onTap: (_) => controller.selectAll()), child: '全选');
 ```
 
 | 控制器 API | 用途 |
 | --- | --- |
-| selectedRowKeys / selectedRows | 读取或替换选中集合 |
+| selectedRowKeys / selectedRows | 按键集合写入，行列表只读 |
 | selectedRowCount | 当前数据中的选中行数，不构建选中行列表；含跨页选择的总数用 selectedRowKeys.length |
 | select / unselect / toggleSelection | 操作单行，入参为业务行 Map |
 | selectAll / unselectAll / toggleAllSelection / clearSelection | 批量选择；前三者支持 where 过滤 |
 | selectionState / isSelected | 表头三态与单行状态 |
-| currentRow / currentRowKey | 当前行，与多选集合独立 |
-| expand / collapse / toggleExpansion / collapseAll | 展开操作；expandedRowKeys / expandedRows 读写集合 |
+| currentRow / currentRowKey | 读取当前行或设置当前行键，与多选集合独立 |
+| expand / collapse / toggleExpansion / collapseAll | 展开操作；按 expandedRowKeys 写入，expandedRows 只读 |
 | scrollTo(rowKey) | 把业务行滚到数据区域顶部，返回是否成功 |
 
 checkbox 列的 selectable、expanded 列的 expandable 控制每行是否允许操作。TableEvent 里都是用户交互事件；程序化操作后监听 controller 获取变化。onCurrentChanged、onRowDoubleTap、onRowSecondaryTap、onCellTap 分别接当前行、双击、右键和单元格事件。
@@ -109,10 +109,10 @@ final controller = TableController(
 );
 Table(
   controller: controller,
-  style: const TableStyle(height: 240),
-  event: TableEvent(
+  style: const .new(height: 240),
+  event: .new(
     onSort: (sort) {
-      // 用 sort.columnKey / ascending 请求服务端，再替换 controller.data。
+      // 用 sort.columnKey / ascending 请求服务端，再用 controller.update(data: rows) 更新。
     },
     onClearSort: () {},
   ),
@@ -127,18 +127,18 @@ Table(
 final controller = TableController(
   id: 'users', rowKey: 'id',
   data: [{'id': 1, 'name': 'Alice'}],
-  columns: [TableColumn(prop: 'name', title: '姓名', resizable: true)],
+  columns: [.new(prop: 'name', title: '姓名', resizable: true)],
   columnReorderable: true,
 );
-controller.data = [...controller.data, {'id': 2, 'name': 'Bob'}];
+controller.update(data: [...controller.data, {'id': 2, 'name': 'Bob'}]);
 controller.setColumnWidth('name', 180);
 controller.setRowHeight(1, 48);
-Table(controller: controller, style: const TableStyle(height: 320));
+Table(controller: controller, style: const .new(height: 320));
 ```
 
-- data、columns 用新集合替换，或用 update 批量更新；不要直接修改只读配置集合。
+- data、columns 统一使用 update 传入新集合；不要直接修改只读配置集合。
 - setColumnVisible / toggleColumnVisible、setColumnFixed、setColumnOrder / moveColumnTo 调整列配置。
-- setColumnWidth / resetColumnWidth / columnWidths = {}；setRowHeight / resetRowHeight / rowHeights = {} 管理尺寸，rowResizable 开启行高拖动，columnReorderable 开启表头拖拽换序。
+- setColumnWidth / resetColumnWidth / update(columnWidths: const {})；setRowHeight / resetRowHeight / update(rowHeights: const {}) 管理尺寸，rowResizable 开启行高拖动，columnReorderable 开启表头拖拽换序。
 - showHeader、emptyBuilder、pinnedRowKeys、summaryBuilder、rowStyleBuilder、headerCellBuilder 分别控制表头、空态、固定行、合计、行样式与完整表头单元格。
 - 设置非空 id 启用配置缓存，使用项目 ElStorage 配置；clearCachedConfiguration 清除当前表缓存。
 - 用户拖动事件为 TableEvent 的 onColumnOrderChanged / onColumnWidthsChanged / onRowHeightsChanged，都在拖动结束时触发一次。

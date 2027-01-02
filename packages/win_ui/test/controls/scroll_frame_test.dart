@@ -304,9 +304,11 @@ void main() {
     expect(t.getBottomLeft(value('标题99')).dy, lessThanOrEqualTo(rect.bottom - 17));
     expect(value('标题0'), findsNothing);
 
-    table.data = [
-      {'id': 1, 'title': '少量'},
-    ];
+    table.update(
+      data: [
+        {'id': 1, 'title': '少量'},
+      ],
+    );
     await t.pumpAndSettle();
     expect(step('上'), findsNothing);
     expect(step('右'), findsOne);

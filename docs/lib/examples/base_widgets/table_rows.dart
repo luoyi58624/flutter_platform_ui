@@ -60,7 +60,7 @@ class _Rows extends HookWidget {
     return DemoPanel(
       commands: {
         'Focus': () {
-          table.currentRow = row;
+          table.currentRowKey = key;
           focus.requestFocus();
         },
         picked ? 'Unpick' : 'Pick': !table.isSelectable(row, check)
