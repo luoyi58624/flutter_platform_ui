@@ -177,6 +177,47 @@ void main() {
     }
   });
 
+  testWidgets('按钮组和页签都尊重子项取消的点击，键盘仍能独立提交', (tester) async {
+    final calls = <int?>[];
+    final nested = Div(
+      event: .new(onTap: (e) => e.preventDefault()),
+      child: const SizedBox.square(dimension: 24),
+    );
+    for (final strip in [
+      ButtonGroup<int>.single(
+        value: 1,
+        onChanged: calls.add,
+        children: [
+          .new(value: 1, label: 'A'),
+          .new(value: 2, label: nested),
+        ],
+      ),
+      Tabs<int>(
+        value: 1,
+        onChanged: calls.add,
+        tabs: [
+          .new(value: 1, label: 'A'),
+          .new(value: 2, label: nested),
+        ],
+      ),
+    ]) {
+      await tester.pumpWidget(host(strip));
+      await tester.tap(find.byWidget(nested));
+      await tester.pump();
+      expect(calls, isEmpty);
+      final item = find.ancestor(
+        of: find.byWidget(nested),
+        matching: find.byWidgetPredicate((w) => w is Div && w.focusNode != null),
+      );
+      tester.widget<Div>(item).focusNode!.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(calls, [2]);
+      calls.clear();
+    }
+  });
+
   testWidgets('单选复用模型，方向键仅移焦并跳过禁用，空格抬起才提交，读屏操作相同', (tester) async {
     final model = ValueNotifier<String?>('a');
     addTearDown(model.dispose);

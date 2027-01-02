@@ -83,7 +83,10 @@ extension _TabsStrip<T> on TabsState<T> {
     final item = widget.tabs[index];
     final key = _anchors.putIfAbsent(item.value, GlobalKey.new);
     // 回退到首项时，点击已显示的页签也要提交，而不只是监听选值变化。
-    void activate() => _choose(item.value);
+    void activate([TapEventDetails? event]) {
+      if (event?.defaultPrevented != true) _choose(item.value);
+    }
+
     final semantics = Semantics(
       container: true,
       mergeDescendants: true,
@@ -94,7 +97,7 @@ extension _TabsStrip<T> on TabsState<T> {
       onTap: row.disabled ? null : activate,
     );
     final event = row.event!.copyWith(
-      onTap: (_) => activate(),
+      onTap: activate,
       onFocus: (event) {
         row.event!.onFocus?.call(event);
         _reveal(item.value);

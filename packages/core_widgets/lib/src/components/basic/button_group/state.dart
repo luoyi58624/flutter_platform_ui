@@ -236,7 +236,8 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     final node = _nodes.putIfAbsent(id, () => .new(debugLabel: 'ButtonGroup $id'));
     node.skipTraversal = index != _entry;
     // 语义和按键可能保留上一帧的回调，重排后仍只激活原选项。
-    void activate() {
+    void activate([TapEventDetails? event]) {
+      if (event?.defaultPrevented == true) return;
       final current = _indices[id];
       if (current != null) activateItem(current);
     }
@@ -250,7 +251,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
       style: _itemStyle(index),
       event: Button.wrapEvent(
         event: .new(onKeyDown: (e) => _key(e, id), onFocus: (_) => _focused(id)),
-        onTap: (_) => activate(),
+        onTap: activate,
       ),
       semantics: buildSemantics(index, activate),
       child: widget.children[index].label,

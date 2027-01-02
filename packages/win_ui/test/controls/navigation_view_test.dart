@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
@@ -76,6 +76,11 @@ void main() {
     await t.pumpAndSettle();
     expect(find.winText('选项 0').hitTestable(), findsOne);
     expect(contentFocus.hasFocus, isTrue);
+    final row = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '选项 2');
+    final activate = t.widget<Div>(row).semantics!.properties.onTap!;
+    await t.pumpWidget(const SizedBox.shrink());
+    activate();
+    expect(page.value, 0);
   });
 
   testWidgets('窄窗口临时侧栏隔离正文、Esc 取消、点击选项提交，放宽后保留客户区', (t) async {

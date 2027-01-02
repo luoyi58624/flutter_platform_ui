@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show ButtonGroup, SelectOption;
-import 'package:core_widgets/cores.dart' show Div, Scroll, Stack, Text;
+import 'package:core_widgets/base_widgets.dart' show Button, ButtonGroup, SelectOption;
+import 'package:core_widgets/cores.dart' show Div, Scroll, Stack, TapEventDetails, Text;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -52,7 +52,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
 
   /// 展开临时面板；宽窗口不会重复创建导航栏。
   void openPane() {
-    if (isPaneOpen) return;
+    if (!mounted || isPaneOpen) return;
     setState(() => _open = true);
     _reveal();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -62,14 +62,9 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
 
   /// 收起临时面板，并把焦点交还给打开它的按钮。
   void closePane() {
-    if (!_open || _wide) return;
+    if (!mounted || !_open || _wide) return;
     setState(() => _open = false);
     if (_menu.canRequestFocus) _menu.requestFocus();
-  }
-
-  void _select(T value) {
-    closePane();
-    if (value != widget.value) widget.onChanged(value);
   }
 
   @override
@@ -98,28 +93,32 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
     final item = widget.items[index];
     if (row.selected) _selected = row.focusNode;
     // 重复点击当前项也要收起窄屏导航。
-    void activate() => _select(item.value);
+    void activate(TapEventDetails event) {
+      if (!mounted || !isPaneOpen || event.defaultPrevented) return;
+      if (!widget.items.any((i) => i.value == item.value && !i.disabled)) return;
+      closePane();
+      if (item.value != widget.value) widget.onChanged(item.value);
+    }
+
     // 不另建焦点或命中层，键盘索引和移动方向仍由基础按钮组管理。
     return Div(
       autofocus: row.autofocus,
       focusNode: row.focusNode,
-      event: row.event?.copyWith(
-        onTap: (_) => activate(),
+      event: row.event!.copyWith(
+        onTap: activate,
         onFocus: (event) {
-          row.event?.onFocus?.call(event);
+          row.event!.onFocus?.call(event);
           _reveal(row.focusNode);
         },
       ),
       disabled: row.disabled,
       selected: row.selected,
       style: row.style,
-      semantics: .new(
-        container: true,
-        button: true,
+      semantics: Button.wrapSemantics(
+        disabled: row.disabled,
         selected: row.selected,
-        enabled: !row.disabled,
         label: item.text,
-        onTap: row.disabled ? null : activate,
+        onTap: activate,
       ),
       child: row.child,
     );
