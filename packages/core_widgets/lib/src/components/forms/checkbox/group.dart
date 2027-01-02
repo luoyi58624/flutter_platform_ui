@@ -80,7 +80,7 @@ class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
   /// 全选项可能来自动态数据，在组内按真实的 T 去重、建立可写回的列表。
   void _selectAll(Iterable values) => setValue(Set<T>.from(values).toList());
 
-  /// 按最新模型处理一次交互，而不是信任上一帧的布尔值。返回确认后的状态，受限时返回 null。
+  /// 按最新模型处理一次交互。返回请求的选中状态，受限时返回 null；受控时以父级回传为准。
   bool? toggleElement(Object? value) => _change(value, null);
 
   /// 判断业务值是否已选择。

@@ -35,8 +35,7 @@ extension on TableState {
       ),
       semantics: .new(container: true, mergeDescendants: true, label: label),
       child: Checkbox<bool>.toggle(
-        // 控制器每次重建都提供最新快照。同帧撤销时布尔值未变，也要覆盖控件的本地切换。
-        modelValue: .new(checked),
+        value: checked,
         indeterminate: indeterminate,
         disabled: disabled,
         onChanged: disabled ? null : (_) => onPressed(),

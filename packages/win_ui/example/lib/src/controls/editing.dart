@@ -11,6 +11,13 @@ class const FindSample({super.key}) extends StatefulWidget {
 class _FindSampleState extends State<FindSample> {
   final _editor = GlobalKey<InputState>();
   final _search = WinTextSearch(term: '湖畔', replacement: '海边');
+  final _text = ValueNotifier('周六的骑行路线\n\n08:00　在湖畔公园南门集合。\n09:30　穿过松林，沿湖畔小路骑行。\n12:00　在码头附近午餐。');
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
 
   void _open(bool replace) {
     final edit = _editor.currentState;
@@ -33,8 +40,7 @@ class _FindSampleState extends State<FindSample> {
         height: 182,
         child: WinTextEditor(
           key: _editor,
-          value: '周六的骑行路线\n\n08:00　在湖畔公园南门集合。\n09:30　穿过松林，沿湖畔小路骑行。\n12:00　在码头附近午餐。',
-
+          modelValue: _text,
           style: const .new(softWrap: true, padding: .all(10), fontSize: 15),
         ),
       ),

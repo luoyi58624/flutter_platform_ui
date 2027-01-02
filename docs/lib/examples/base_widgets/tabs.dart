@@ -21,7 +21,6 @@ class const BaseTabsExample({super.key}) extends StatelessWidget {
     return const SizedBox(
       height: 142,
       child: Tabs<int>(
-        value: 1,
         tabStyle: .new(minWidth: 56),
         tabs: [
           .new(

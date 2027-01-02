@@ -2,7 +2,7 @@ import 'package:win_example/src/ui.dart';
 
 import 'layout.dart';
 
-/// 每个文档只持有自己的编辑器标识和最新字数。页的保活由 WinDocumentTabs 负责，
+/// 每个文档持有独立的正文模型与编辑器标识。页的保活由 WinDocumentTabs 负责，
 /// 切换或拖动页签时不把文字复制进另一个输入框。
 class const DocumentSample({super.key}) extends StatefulWidget {
   @override
@@ -10,8 +10,9 @@ class const DocumentSample({super.key}) extends StatefulWidget {
 }
 
 class _Page {
-  _Page(this.title, this.source);
-  final String title, source;
+  _Page(this.title, String text) : source = .new(text);
+  final String title;
+  final ValueNotifier<String> source;
   final field = GlobalKey<InputState>();
 }
 
@@ -30,10 +31,18 @@ class _Documents extends State<DocumentSample> {
 
   void _close(_Page page) => setState(() {
     final index = _pages.indexOf(page);
-    _pages.removeAt(index);
+    _pages.removeAt(index).source.dispose();
     if (_pages.isEmpty) _pages.add(_Page('文档 ${_serial++}.txt', ''));
     if (_active == page) _active = _pages[index.clamp(0, _pages.length - 1)];
   });
+
+  @override
+  void dispose() {
+    for (final page in _pages) {
+      page.source.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -58,7 +67,7 @@ class _Documents extends State<DocumentSample> {
                 height: 175,
                 child: WinTextEditor(
                   key: page.field,
-                  value: page.source,
+                  modelValue: page.source,
                   placeholder: '在此输入文字',
                   style: .new(softWrap: _wrap),
                   readOnly: _readOnly,

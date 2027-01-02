@@ -113,11 +113,13 @@ void main() {
       (PointerDeviceKind.touch, TextDirection.ltr, true, const Offset(0, -40)),
     ]) {
       final changes = <double>[], ends = <double>[];
+      final model = ValueNotifier(20.0);
+      addTearDown(model.dispose);
       await show(
         tester,
         Slider<double>(
           key: UniqueKey(),
-          value: 20,
+          modelValue: model,
           orientation: vertical ? .vertical : .horizontal,
           onChanged: changes.add,
           onChangeEnd: ends.add,
@@ -137,6 +139,37 @@ void main() {
       expect(ends, changes);
       expect((tester.getCenter(first) - start - delta).distance, lessThan(1));
     }
+  });
+
+  testWidgets('受控拖动报告吸附后的请求及结束值，不覆盖外部值，同帧拖回也报告', (tester) async {
+    final changes = <double>[], ends = <double>[];
+    final key = GlobalKey<SliderState<double>>();
+    Widget field(double value, {bool delayed = false}) => Slider<double>(
+      key: key,
+      value: value,
+      step: 10,
+      commitOnEnd: delayed,
+      onChanged: changes.add,
+      onChangeEnd: ends.add,
+    );
+    await show(tester, field(20));
+    final state = key.currentState!;
+    state
+      ..beginChange(0)
+      ..updateChange(49)
+      ..updateChange(21)
+      ..endChange();
+    expect(changes, [50, 20]);
+    expect(ends, [20]);
+    expect(state.value, 20);
+    await show(tester, field(20, delayed: true));
+    state.adjust(0, 71);
+    expect(changes, [50, 20, 70]);
+    expect(ends, [20, 70]);
+    expect(state.value, 20);
+    await show(tester, field(70, delayed: true));
+    expect(state.value, 70);
+    expect(changes, [50, 20, 70]);
   });
 
   testWidgets('单值拖动先预览，取消不提交，松手只通知一次', (tester) async {
@@ -188,7 +221,9 @@ void main() {
   testWidgets('区间跨过另一端后持续拖动同一滑块，禁止交换时停在交点', (tester) async {
     for (final locked in [false, true]) {
       final key = GlobalKey<SliderState<List<double>>>();
-      await show(tester, Slider<List<double>>.range(key: key, value: const [20, 60], step: 10, disableSwap: locked));
+      final range = ValueNotifier<List<double>>([20, 60]);
+      addTearDown(range.dispose);
+      await show(tester, Slider<List<double>>.range(key: key, modelValue: range, step: 10, disableSwap: locked));
       final drag = await tester.startGesture(tester.getCenter(first), kind: PointerDeviceKind.mouse);
       await drag.moveBy(const Offset(25, 0));
       await drag.moveBy(const Offset(57, 0));

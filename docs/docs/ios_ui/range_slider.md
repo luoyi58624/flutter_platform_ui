@@ -18,7 +18,7 @@
 
 ## 端点与提交
 
-- 用 `value` 传入两个初值，或用 `ValueNotifier<List<double>>` 绑定 `modelValue`。外部更新请替换列表。未提供初值时选中整个范围。
+- 用 `value` 控制两个端点，在 `onChanged` 中回传新列表；或用 `ValueNotifier<List<double>>` 绑定 `modelValue`。外部更新请替换列表。默认选中整个范围。
 - `min`、`max`、`step` 与[单值滑块](./controls)的单位一致。默认允许穿越并交换端点身份，设为 `disableSwap: true` 可限制两个端点不能互相穿过。读数始终从小到大。
 - 两种滑块都支持 `commitOnEnd`。默认实时写入；设为 `true` 时，指针取消会放弃本次预览，适合耗时的筛选。正常结束后还会调用 `onChangeEnd`。
 - 两端可以分别用键盘和读屏调节。`valueLabelFormat` 的第二个参数为端点编号，0 表示下限，1 表示上限。

@@ -13,9 +13,16 @@ class _Flyouts extends State<FlyoutSample> {
   final _name = GlobalKey<InputState>();
   PopupPlacement _side = .bottom;
   String _item = '会议提醒';
+  final _draft = ValueNotifier('');
   bool _done = false;
   bool _dismiss = true;
   bool _tint = false;
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    super.dispose();
+  }
 
   Widget _form(BuildContext context, WinFlyoutState flyout) {
     void save() {
@@ -31,7 +38,7 @@ class _Flyouts extends State<FlyoutSample> {
       spacing: 10,
       children: [
         const Text('提醒名称'),
-        Input(key: _name, autofocus: true, value: _item, maxLength: 32, onSubmitted: (_) => save()),
+        Input(key: _name, autofocus: true, modelValue: _draft, maxLength: 32, onSubmitted: (_) => save()),
         DemoCommands([
           Button(type: .primary, onTap: (_) => save(), child: '保存'),
           Button(onTap: (_) => flyout.close(), child: '取消'),
@@ -79,6 +86,9 @@ class _Flyouts extends State<FlyoutSample> {
                   placement: _side,
                   lightDismiss: _dismiss,
                   semanticLabel: '编辑提醒',
+                  onOpenChanged: (open) {
+                    if (open) _draft.value = _item;
+                  },
                   builder: _form,
                   trigger: (_, flyout) =>
                       Button(key: const ValueKey('flyout-edit'), onTap: (_) => flyout.toggle(), child: '编辑…'),

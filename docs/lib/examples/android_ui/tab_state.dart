@@ -37,7 +37,6 @@ class const AndroidTabStateExample({super.key}) extends HookWidget {
           height: 176,
           child: Tabs<int>(
             keepAlive: keep.value,
-            value: 0,
             tabs: const [
               .new(
                 value: 0,

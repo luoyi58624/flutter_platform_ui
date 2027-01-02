@@ -23,13 +23,15 @@ void main() {
       final select = GlobalKey<SelectState<int>>();
       final changes = <int?>[];
       String address(int id) => '杭州创意园 A 区 $id 栋';
+      final model = ValueNotifier<int?>(1);
+      addTearDown(model.dispose);
       await tester.pumpWidget(
         AndroidTestHost.build(
           SizedBox(
             width: 236,
             child: Select<int>(
               key: select,
-              value: 1,
+              modelValue: model,
               searchable: true,
               clearable: true,
               onChanged: changes.add,

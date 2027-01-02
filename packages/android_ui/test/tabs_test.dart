@@ -296,6 +296,8 @@ void main() {
 
   testWidgets('双倍字号窄屏无溢出且内容状态保留', (tester) async {
     final input = GlobalKey<InputState>();
+    final draft = ValueNotifier('draft');
+    addTearDown(draft.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
         MediaQuery(
@@ -307,7 +309,7 @@ void main() {
                 TabItem(
                   value: 1,
                   label: '账户资料',
-                  child: Input(key: input, value: 'draft'),
+                  child: Input(key: input, modelValue: draft),
                 ),
                 TabItem(value: 2, label: '通知设置', child: Switch()),
               ],

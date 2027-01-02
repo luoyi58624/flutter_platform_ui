@@ -448,10 +448,11 @@ void main() {
     expect(changes, ['a']);
   });
 
-  testWidgets('多选保留不可变快照，原列表重新传入和同帧连续改选都立即更新摘要', (t) async {
+  testWidgets('受控多选保留不可变快照，拒绝请求不改摘要，切到模型后同帧连续改选即时生效', (t) async {
     final key = GlobalKey<SelectState<String>>();
     final initial = ['a'];
-    Widget page() => host(Select.multi(key: key, options: options, values: initial));
+    final requests = <List<String>>[];
+    Widget page() => host(Select.multi(key: key, options: options, values: initial, onValuesChanged: requests.add));
     await t.pumpWidget(page());
     final state = key.currentState!;
     final first = state.values;
@@ -462,6 +463,14 @@ void main() {
     expect(state.displayText, 'Gamma');
     expect(state.activeOption, same(options.last));
     state.open();
+    await t.pumpAndSettle();
+    state.choose('a');
+    await t.pump();
+    expect(requests.single, ['c', 'a']);
+    expect(state.displayText, 'Gamma');
+    final model = ValueNotifier(initial);
+    addTearDown(model.dispose);
+    await t.pumpWidget(host(Select.multi(key: key, options: options, modelValues: model)));
     await t.pumpAndSettle();
     state.choose('a');
     expect(state.displayText, 'Gamma, Alpha');
@@ -604,8 +613,10 @@ void main() {
   testWidgets('搜索不提交业务值，组字按键不选项，键盘候选与点击保留输入法焦点', (tester) async {
     final key = GlobalKey<SelectState<String>>();
     final changes = <String?>[];
+    final model = ValueNotifier<String?>('a');
+    addTearDown(model.dispose);
     await tester.pumpWidget(
-      host(Select(key: key, options: options, value: 'a', searchable: true, onChanged: changes.add)),
+      host(Select(key: key, options: options, modelValue: model, searchable: true, onChanged: changes.add)),
     );
     await tester.tap(find.byType(Input));
     await tester.pumpAndSettle();
@@ -699,8 +710,10 @@ void main() {
   testWidgets('带初值检索使用独立草稿，关闭恢复全量快照，保留焦点时下一次键入不拼接已选标签', (tester) async {
     final key = GlobalKey<SelectState<String>>();
     final queries = <String>[];
+    final model = ValueNotifier<String?>('a');
+    addTearDown(model.dispose);
     await tester.pumpWidget(
-      host(Select(key: key, options: options, value: 'a', searchable: true, onQueryChanged: queries.add)),
+      host(Select(key: key, options: options, modelValue: model, searchable: true, onQueryChanged: queries.add)),
     );
     final state = key.currentState!;
     final all = state.visibleOptions;
@@ -786,13 +799,17 @@ void main() {
         final key = GlobalKey<SelectState<String>>();
         final queries = <String>[];
         final changes = <Object?>[];
+        final single = ValueNotifier<String?>('a');
+        final many = ValueNotifier<List<String>>(['a']);
+        addTearDown(single.dispose);
+        addTearDown(many.dispose);
         await tester.pumpWidget(
           host(
             multi
                 ? Select<String>.multi(
                     key: key,
                     options: options,
-                    values: const ['a'],
+                    modelValues: many,
                     onValuesChanged: changes.add,
                     searchable: true,
                     clearable: true,
@@ -801,7 +818,7 @@ void main() {
                 : Select<String>(
                     key: key,
                     options: options,
-                    value: 'a',
+                    modelValue: single,
                     onChanged: changes.add,
                     searchable: true,
                     clearable: true,

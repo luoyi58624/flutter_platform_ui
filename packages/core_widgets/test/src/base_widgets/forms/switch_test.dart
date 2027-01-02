@@ -96,6 +96,67 @@ void main() {
     expect(calls, [true, false, true]);
   });
 
+  testWidgets('不传 onChanged：默认开关自行切换，固定 value 不变，modelValue 自动双向同步', (tester) async {
+    final model = ValueNotifier(false);
+    addTearDown(model.dispose);
+    Future<void> show(Switch item) => tester.pumpWidget(scene(home: Center(child: item)));
+    bool selected() => tester.state<SwitchState>(control).value;
+    await show(const .new());
+    expect(selected(), isFalse);
+    await tester.tap(control);
+    await tester.pumpAndSettle();
+    expect(selected(), isTrue);
+
+    await show(const .new(value: true));
+    await tester.tap(control);
+    await tester.pumpAndSettle();
+    expect(selected(), isTrue);
+
+    await show(.new(modelValue: model));
+    expect(selected(), isFalse);
+    await tester.tap(control);
+    await tester.pumpAndSettle();
+    expect(model.value, isTrue);
+    expect(selected(), isTrue);
+    model.value = false;
+    await tester.pumpAndSettle();
+    expect(selected(), isFalse);
+  });
+
+  testWidgets('受控开关只发请求，同步和异步操作都等待父级回传', (tester) async {
+    final requests = <bool>[];
+    final pending = Completer<void>();
+    Widget page(bool value) => scene(
+      home: Center(
+        child: Switch(
+          value: value,
+          onChanged: (next) {
+            requests.add(next);
+            if (requests.length == 2) return pending.future;
+          },
+        ),
+      ),
+    );
+    bool selected() => tester.state<SwitchState>(control).value;
+    await tester.pumpWidget(page(false));
+    await tester.tap(control);
+    await tester.pump();
+    expect(selected(), isFalse);
+    await tester.tap(control);
+    await tester.pump();
+    expect(tester.state<SwitchState>(control).loading, isTrue);
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(selected(), isFalse);
+    expect(requests, [true, true]);
+    await tester.pumpWidget(page(true));
+    expect(selected(), isTrue);
+    expect(requests, [true, true]);
+    await tester.tap(control);
+    expect(requests.last, isFalse);
+    expect(selected(), isTrue);
+  });
+
   testWidgets('异步切换保留焦点，只提交一次，等待时不响应重复点击和空格', (tester) async {
     final model = ValueNotifier(false);
     final focus = FocusNode();

@@ -10,9 +10,11 @@ void main() {
   testWidgets('单值滑块延迟提交：拖动取消不写回，松手只提交一次，键盘逐档提交', (t) async {
     final events = <double>[];
     final ends = <double>[];
+    final model = ValueNotifier(50.0);
+    addTearDown(model.dispose);
     await t.pumpWidget(
       WinStage.build(
-        Slider<double>(value: 50, step: 5, commitOnEnd: true, onChanged: events.add, onChangeEnd: ends.add),
+        Slider<double>(modelValue: model, step: 5, commitOnEnd: true, onChanged: events.add, onChangeEnd: ends.add),
         fluent: true,
       ),
     );

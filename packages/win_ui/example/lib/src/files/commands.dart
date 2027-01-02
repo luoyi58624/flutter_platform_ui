@@ -273,6 +273,7 @@ class _NameState extends State<FileNameEditor> {
   final _field = GlobalKey<InputState>();
   final _focus = FocusNode(debugLabel: '重命名');
   late final _initial = widget.entry.name;
+  late final _draft = ValueNotifier(_initial);
   bool _done = false;
   String? _problem;
 
@@ -288,6 +289,7 @@ class _NameState extends State<FileNameEditor> {
 
   @override
   void dispose() {
+    _draft.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -315,7 +317,7 @@ class _NameState extends State<FileNameEditor> {
   @override
   Widget build(BuildContext context) => Input(
     key: _field,
-    value: _initial,
+    modelValue: _draft,
     focusNode: _focus,
     autofocus: true,
     style: const Style(fontSize: 12, lineHeight: 1.35, minHeight: 20, padding: EdgeInsets.symmetric(horizontal: 3)),

@@ -183,7 +183,7 @@ class Slider<D> extends ModelValue<D> {
   /// 调用方持有的首个滑块焦点节点，区间另一端由组件管理。
   final FocusNode? focusNode;
 
-  /// 调节开始与正常结束时通知当前值。
+  /// 开始时通知当前值。正常结束时，受控模式报告手势的最终请求值，其他模式报告提交值。
   final ValueChanged<D>? onChangeStart, onChangeEnd;
 
   /// false 不显示刻度，true 按步长生成，列表指定刻度。

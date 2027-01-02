@@ -33,6 +33,7 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
   MachineSource get source => widget.source;
   late final model = HostFolder(source, reveal: widget.reveal);
   final _pathKey = GlobalKey<InputState>();
+  final _path = ValueNotifier('');
   final _pathFocus = FocusNode(debugLabel: '本机地址');
   final _searchFocus = FocusNode(debugLabel: '本机筛选');
   // 主页面自带方向键处理器，不能让表格继承已被移除的主页面回调。
@@ -49,6 +50,7 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
   @override
   void dispose() {
     model.dispose();
+    _path.dispose();
     _pathFocus.dispose();
     _searchFocus.dispose();
     _home.dispose();
@@ -57,6 +59,7 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
   }
 
   void _edit() {
+    _path.value = model.path ?? '此电脑';
     setState(() {
       _editing = true;
       _invalid = false;
@@ -132,7 +135,7 @@ class _ExplorerState extends HostWindowState<HostExplorer> {
         key: _pathKey,
         focusNode: _pathFocus,
         autofocus: true,
-        value: model.path ?? '此电脑',
+        modelValue: _path,
         themeData: WinInputThemeData(
           prefix: const ShellIcon('computer', size: 16),
           error: _invalid,

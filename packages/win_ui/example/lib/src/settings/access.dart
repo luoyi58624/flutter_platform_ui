@@ -67,7 +67,13 @@ extension _Access on _Page {
   List<Widget> cursor() => [
     heading('更改文本光标外观', first: true),
     note('单击下面的文字，在示例中查看光标。'),
-    block(const Input(key: ValueKey('caret-preview'), value: '现在输入一些文本')),
+    block(
+      Input(
+        key: const ValueKey('caret-preview'),
+        value: _caretPreview,
+        onChanged: (text) => local(() => _caretPreview = text),
+      ),
+    ),
     slider(
       '更改文本光标粗细',
       prefs.caretWidth,

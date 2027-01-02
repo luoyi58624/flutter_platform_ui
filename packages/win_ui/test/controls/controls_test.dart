@@ -309,18 +309,20 @@ void main() {
 
   testWidgets('加高的单行搜索框将前后缀和清除键垂直居中，清除后不跳位', (t) async {
     const prefix = Key('search'), suffix = Key('voice');
+    final model = ValueNotifier('task');
+    addTearDown(model.dispose);
     await t.pumpWidget(
       host(
-        const SizedBox(
+        SizedBox(
           width: 340,
           child: Input(
-            value: 'task',
-            themeData: WinInputThemeData(
+            modelValue: model,
+            themeData: const WinInputThemeData(
               clearable: true,
               prefix: WinIcon(WinSymbol.search, key: prefix, size: 19),
               suffix: WinIcon(WinSymbol.help, key: suffix),
             ),
-            style: Style(height: 42, fontSize: 15, padding: EdgeInsets.symmetric(horizontal: 13)),
+            style: const .new(height: 42, fontSize: 15, padding: .symmetric(horizontal: 13)),
           ),
         ),
       ),

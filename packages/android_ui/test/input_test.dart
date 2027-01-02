@@ -139,12 +139,14 @@ void main() {
     final changes = <String>[];
     final keyDowns = <LogicalKeyboardKey>[];
     addTearDown(focus.dispose);
+    final model = ValueNotifier('项目');
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
         Input(
           key: key,
           focusNode: focus,
-          value: '项目',
+          modelValue: model,
           themeData: AndroidInputThemeData(clearable: true),
           onChanged: changes.add,
           onSubmitted: submitted.add,

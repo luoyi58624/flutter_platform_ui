@@ -1,5 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useValueNotifier;
 import 'package:android_ui/android_ui.dart';
 
 import 'start.dart' show AndroidStartExample;
@@ -13,32 +15,32 @@ import 'start.dart' show AndroidStartExample;
 Widget m2Fields() => const AndroidStartExample(child: AndroidFieldsExample());
 
 /// Prefixes, password visibility and text limits.
-class const AndroidFieldsExample({super.key}) extends StatelessWidget {
+class const AndroidFieldsExample({super.key}) extends HookWidget {
   @override
-  Widget build(BuildContext context) => const SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     width: 320,
     child: Column(
       mainAxisSize: .min,
       spacing: 16,
       children: [
         // #region usage
-        Input(
+        const Input(
           themeData: AndroidInputThemeData(prefix: Icons.mail, clearable: true),
           placeholder: 'Email',
         ),
         // #endregion usage
         // #region password
         Input(
-          value: 'test123',
+          modelValue: useValueNotifier('test123'),
           obscureText: true,
-          themeData: AndroidInputThemeData(
+          themeData: const AndroidInputThemeData(
             showPassword: true,
             prefix: Icons.lock,
           ),
         ),
         // #endregion password
         // #region textarea
-        Input.textarea(
+        const Input.textarea(
           placeholder: 'Short bio',
           minLine: 2,
           maxLine: 4,

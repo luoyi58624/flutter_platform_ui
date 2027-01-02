@@ -120,6 +120,8 @@ void main() {
 
   testWidgets('窄栏内文字、图标、清除与密码并存，双倍字号仍能切换和继续输入', (tester) async {
     final key = GlobalKey<InputState>();
+    final model = ValueNotifier('密码');
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
         MediaQuery(
@@ -128,7 +130,7 @@ void main() {
             width: 148,
             child: Input(
               key: key,
-              value: '密码',
+              modelValue: model,
               obscureText: true,
               themeData: AndroidInputThemeData(
                 prefix: const [Icons.lock, ' 账户'],

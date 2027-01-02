@@ -55,7 +55,7 @@
 | `ContextMenu` | 触屏长按或鼠标右击打开上下文菜单 |
 | `IosListSection`、`ListTile` | 平面或内缩分组，组合标题、说明和独立的行尾操作 |
 
-开关、滑块、分段选择器、输入框和滚轮用 `value` 设置初值，或传 `modelValue` 双向绑定；用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。
+开关、滑块、分段选择器、输入框和滚轮用 `value` 控制当前值，在 `onChanged` 中更新并回传；也可以用 `modelValue` 自动双向绑定。用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。
 
 交互示例：[编辑与搜索](../../docs/docs/ios_ui/fields.md) · [导航与标签](../../docs/docs/ios_ui/navigation.md) · [操作菜单](../../docs/docs/ios_ui/action_sheet.md)。
 

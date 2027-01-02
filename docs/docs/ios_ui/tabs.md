@@ -19,7 +19,7 @@
 ## 选择与状态
 
 - 每个 `TabItem<T>` 的 `value` 必须唯一，`label` 是标题，`child` 是正文。没有正文也可单独使用标题栏。纯图标标题请设置 `semanticLabel`。
-- `value` 提供初值，或使用 `modelValue` 双向绑定。用户提交或外部模型更新会触发 `onChanged`；移动预览和系统取消不会。禁用页签不能被用户激活。
+- 用 `value` 控制选中的页签，或用 `modelValue` 双向绑定。用户请求切换或外部模型更新会触发 `onChanged`；回传 `value`、移动预览和系统取消不会。禁用页签不能被用户激活。
 - 默认首次访问才创建正文，离开后保留状态并暂停动画。设为 `keepAlive: false` 会卸载隐藏页。需要每一页有独立的返回历史时，改用 [IosTabScaffold](./app)。
 
 ## 滑动与横向滚动

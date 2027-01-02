@@ -1,6 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
-import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useState, useValueNotifier;
 import 'package:ios_ui/ios_ui.dart';
 
 import 'start.dart' show IosStartExample;
@@ -61,22 +62,22 @@ class _Reminders extends HookWidget {
     // #region usage
     final enabled = useState(true);
     final hour = useState(9);
+    final draft = useValueNotifier(hour.value);
     Future<void> chooseTime() async {
-      var draft = hour.value;
+      draft.value = hour.value;
       final saved = await IosAlertDialog.show(
         context,
         title: 'Alert time',
         content: IosPicker<int>(
-          value: draft,
+          modelValue: draft,
           semanticLabel: 'Hour',
           visibleItemCount: 3,
           items: [for (var i = 6; i <= 11; i++) .new(value: i, label: '$i AM')],
-          onChanged: (value) => draft = value,
         ),
         cancelText: 'Cancel',
         confirmText: 'Save',
       );
-      if (context.mounted && saved) hour.value = draft;
+      if (context.mounted && saved) hour.value = draft.value;
     }
 
     return IosListSection.insetGrouped(

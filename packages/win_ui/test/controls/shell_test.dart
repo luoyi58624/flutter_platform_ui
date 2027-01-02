@@ -139,6 +139,7 @@ void main() {
     await tester.tapAt(track.center);
     await tester.pumpAndSettle();
     expect(volume, 50);
+    await tester.pumpWidget(slider(true));
     node.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

@@ -15,6 +15,8 @@ void main() {
     addTearDown(input.dispose);
     addTearDown(previous.dispose);
     final changes = <String>[], submitted = <String>[];
+    final model = ValueNotifier('D');
+    addTearDown(model.dispose);
     final ancestor = <LogicalKeyboardKey>[];
     await tester.pumpWidget(
       ElTestApp(
@@ -30,7 +32,7 @@ void main() {
                 mainAxisSize: .min,
                 children: [
                   Focus(focusNode: previous, child: const SizedBox(width: 120, height: 44)),
-                  Input(value: 'D', focusNode: input, onSubmitted: submitted.add, onChanged: changes.add),
+                  Input(modelValue: model, focusNode: input, onSubmitted: submitted.add, onChanged: changes.add),
                 ],
               ),
             ),

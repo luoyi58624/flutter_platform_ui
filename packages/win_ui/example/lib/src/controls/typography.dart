@@ -22,11 +22,13 @@ class _RichSample extends State<RichSample> {
   final _key = GlobalKey<WinRichEditBoxState>();
   final _focus = FocusNode();
   final _revision = ValueNotifier(0);
+  final _text = ValueNotifier(_body);
 
   @override
   void dispose() {
     _focus.dispose();
     _revision.dispose();
+    _text.dispose();
     super.dispose();
   }
 
@@ -59,7 +61,7 @@ class _RichSample extends State<RichSample> {
         child: WinRichEditBox(
           key: _key,
           focusNode: _focus,
-          value: _body,
+          modelValue: _text,
           initialRuns: const [
             .new(0, 6, .new(bold: true, size: 23)),
             .new(8, 16, .new(bold: true, color: .new(0xff1485d4))),

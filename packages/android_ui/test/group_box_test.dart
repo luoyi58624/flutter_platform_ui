@@ -43,6 +43,8 @@ void main() {
     final input = GlobalKey<InputState>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
+    final model = ValueNotifier('原值');
+    addTearDown(model.dispose);
     Widget scene(bool dark, Object? heading) => AndroidTestHost.build(
       Div(
         style: .new(
@@ -59,7 +61,7 @@ void main() {
                 ),
               },
             ),
-            child: Input(key: input, focusNode: focus, value: '原值'),
+            child: Input(key: input, focusNode: focus, modelValue: model),
           ),
         ),
       ),

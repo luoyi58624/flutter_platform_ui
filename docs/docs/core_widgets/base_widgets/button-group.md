@@ -8,7 +8,7 @@
 - `ButtonGroup<String?>.single` 选择一个值。再次点击可清空，设置 `mandatory: true` 或使用非空类型可保留选择。
 - `ButtonGroup<List<String>>.multi` 和 `ButtonGroup<Set<String>>.multi` 使用集合绑定，每次切换都会复制集合，不修改原值。可通过 `min`、`max` 限制数量。
 
-单选和多选统一使用 `value`、`modelValue`、`onChanged`。初值和外部模型二选一，均未传入时可由表单提供。用 `style` 设置外框，`itemStyle` 设置各项，`itemStyleBuilder` 按索引定制单项。
+单选和多选都可以用 `value` 控制选中项，在 `onChanged` 中更新并回传新值；也可以用 `modelValue` 自动双向绑定。两者都不传时可由表单接管。用 `style` 设置外框，`itemStyle` 设置各项，`itemStyleBuilder` 按索引定制单项。
 
 ## 默认用法 · 命令与单选
 

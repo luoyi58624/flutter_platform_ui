@@ -66,32 +66,35 @@ extension _Time on _Page {
           child: group([
             note('日期', bottom: 6),
             block(
-              DatePicker(
-                value: day,
-                style: .new(
-                  vars: {
-                    Tokens.picker: WinPickerThemeData(
-                      today: now,
-                      firstWeekday: prefs.firstDayMonday ? DateTime.monday : DateTime.sunday,
-                    ),
+              StatefulBuilder(
+                builder: (_, update) => DatePicker(
+                  value: day,
+                  style: .new(
+                    vars: {
+                      Tokens.picker: WinPickerThemeData(
+                        today: now,
+                        firstWeekday: prefs.firstDayMonday ? DateTime.monday : DateTime.sunday,
+                      ),
+                    },
+                  ),
+                  min: .new(1900),
+                  max: .new(2099, 12, 31),
+                  onChanged: (v) {
+                    if (v != null) update(() => day = v);
                   },
                 ),
-                min: DateTime(1900),
-                max: DateTime(2099, 12, 31),
-
-                onChanged: (v) {
-                  if (v != null) day = v;
-                },
               ),
             ),
             note('时间（24 小时制）', bottom: 6),
             block(
-              TimePicker(
-                value: time,
-                secondStep: 1,
-                onChanged: (v) {
-                  if (v != null) time = v;
-                },
+              StatefulBuilder(
+                builder: (_, update) => TimePicker(
+                  value: time,
+                  secondStep: 1,
+                  onChanged: (v) {
+                    if (v != null) update(() => time = v);
+                  },
+                ),
               ),
             ),
           ]),

@@ -2,7 +2,20 @@ import '../widgets/demo_imports.dart';
 import '../widgets/my_card.dart';
 
 /// 媒体备份：全选行本身不是一个业务选项，只随可用选项的集合更新。
-class const CheckboxExample({super.key}) extends StatelessWidget {
+class const CheckboxExample({super.key}) extends StatefulWidget {
+  @override
+  State<CheckboxExample> createState() => _CheckboxExampleState();
+}
+
+class _CheckboxExampleState extends State<CheckboxExample> {
+  final _filesToSync = ValueNotifier<List<String>>(['照片原图', '编辑记录']);
+
+  @override
+  void dispose() {
+    _filesToSync.dispose();
+    super.dispose();
+  }
+
   static const _files = {'照片原图': 126, '视频': 784, '编辑记录': 18};
 
   @override
@@ -11,7 +24,7 @@ class const CheckboxExample({super.key}) extends StatelessWidget {
     return MyCard(
       title: '相册备份',
       child: CheckboxGroup<String>(
-        value: const ['照片原图', '编辑记录'],
+        modelValue: _filesToSync,
         child: Column(
           crossAxisAlignment: .stretch,
           children: [

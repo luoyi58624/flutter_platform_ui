@@ -29,12 +29,13 @@ class _TabsExampleState extends State<TabsExample> {
   bool _center = true;
   bool _arrows = true;
 
-  final _editor = GlobalKey<InputState>();
+  final _draftText = ValueNotifier('周六 09:00 在湖边集合。');
   final _preview = ValueNotifier('');
 
   @override
   void dispose() {
     _pages.dispose();
+    _draftText.dispose();
     _preview.dispose();
     super.dispose();
   }
@@ -134,15 +135,14 @@ class _TabsExampleState extends State<TabsExample> {
       contentStyle: const .new(padding: .only(top: 16)),
       // 预览也会保活。每次切入才取当前正文，不让隐藏的预览随每个按键重建。
       onChanged: (tab) {
-        if (tab == 2) _preview.value = _editor.currentState?.text ?? '';
+        if (tab == 2) _preview.value = _draftText.value;
       },
       tabs: [
         .new(
           value: 1,
           label: '草稿',
           child: Input.textarea(
-            value: '周六 09:00 在湖边集合。',
-            key: _editor,
+            modelValue: _draftText,
             minLine: 4,
             maxLine: 4,
             maxLength: 200,

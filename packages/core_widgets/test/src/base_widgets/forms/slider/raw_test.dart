@@ -102,6 +102,8 @@ void main() {
   });
 
   testWidgets('自绘区间保持两端独立焦点，拖动不穿越且只在松手时提交', (tester) async {
+    final range = ValueNotifier<List<double>>([20, 60]);
+    addTearDown(range.dispose);
     final key = GlobalKey<SliderState<List<double>>>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
@@ -114,7 +116,7 @@ void main() {
             child: Slider<List<double>>.rawRange(
               key: key,
               focusNode: focus,
-              value: const [20, 60],
+              modelValue: range,
               step: 10,
               disableSwap: true,
               commitOnEnd: true,

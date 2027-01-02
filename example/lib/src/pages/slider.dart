@@ -15,11 +15,15 @@ class SliderPage extends StatefulWidget {
 
 class _SliderPageState extends State<SliderPage> {
   final _position = ValueNotifier(35.0);
+  final _speed = ValueNotifier(1.0);
+  final _volume = ValueNotifier(60.0);
   List<double> _clip = const [20, 80];
 
   @override
   void dispose() {
     _position.dispose();
+    _speed.dispose();
+    _volume.dispose();
     super.dispose();
   }
 
@@ -45,7 +49,7 @@ class _SliderPageState extends State<SliderPage> {
               const Divider(),
               const Text('播放速度 · 仅选择刻度'),
               Slider<double>(
-                value: 1,
+                modelValue: _speed,
                 min: .5,
                 max: 2,
                 marks: const [
@@ -69,7 +73,7 @@ class _SliderPageState extends State<SliderPage> {
               const Text('拖动时预览，松开后更新区间。', style: .new(fontSize: 13, color: .new(0xff64748b))),
               const Divider(),
               const Text('音量 · 相对拖动'),
-              Slider<double>(value: 60, relativeDrag: true, step: 1),
+              Slider<double>(modelValue: _volume, relativeDrag: true, step: 1),
               Slider<double>(value: 60, disabled: true),
             ],
           ),

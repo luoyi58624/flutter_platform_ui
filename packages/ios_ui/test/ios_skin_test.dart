@@ -6,25 +6,29 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   testWidgets('同屏局部对比度互不污染，按住跨区滑选时交换对比度只更新材质，松手仍由起手组件提交', (tester) async {
     final events = <String>[];
-    Widget controls(String id) => SizedBox(
-      width: 268,
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Button(variant: .flat, child: id),
-          const SizedBox(height: 14),
-          ButtonGroup<int>.single(
-            block: true,
-            value: 0,
-            onChanged: (value) => events.add('$id:$value'),
-            children: [
-              .new(value: 0, label: '$id-0'),
-              .new(value: 1, label: '$id-1'),
-            ],
-          ),
-        ],
-      ),
-    );
+    Widget controls(String id) {
+      final model = ValueNotifier(0);
+      addTearDown(model.dispose);
+      return SizedBox(
+        width: 268,
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Button(variant: .flat, child: id),
+            const SizedBox(height: 14),
+            ButtonGroup<int>.single(
+              block: true,
+              modelValue: model,
+              onChanged: (value) => events.add('$id:$value'),
+              children: [
+                .new(value: 0, label: '$id-0'),
+                .new(value: 1, label: '$id-1'),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
 
     final left = controls('L');
     final right = controls('R');

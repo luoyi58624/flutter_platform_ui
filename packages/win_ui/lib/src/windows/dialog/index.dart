@@ -131,6 +131,7 @@ class const _Prompt({
 class _PromptState extends State<_Prompt> {
   final _field = GlobalKey<base.InputState>();
   final _focus = FocusNode();
+  late final _text = ValueNotifier(widget.initialValue);
   String? _error;
 
   @override
@@ -143,6 +144,7 @@ class _PromptState extends State<_Prompt> {
 
   @override
   void dispose() {
+    _text.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -184,7 +186,7 @@ class _PromptState extends State<_Prompt> {
             key: _field,
             focusNode: _focus,
             autofocus: true,
-            value: widget.initialValue,
+            modelValue: _text,
             themeData: WinInputThemeData(error: _error != null),
             maxLength: widget.maxLength,
             onChanged: (_) {

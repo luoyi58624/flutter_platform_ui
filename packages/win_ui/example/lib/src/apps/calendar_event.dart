@@ -14,9 +14,9 @@ class const _Appointment({
 class _AppointmentState extends State<_Appointment> {
   DesktopSession get s => widget.session;
   AgendaEvent? get old => widget.event;
-  late String title = old?.title ?? '';
-  late String place = old?.place ?? '';
-  late String notes = old?.notes ?? '';
+  late final title = ValueNotifier(old?.title ?? '');
+  late final place = ValueNotifier(old?.place ?? '');
+  late final notes = ValueNotifier(old?.notes ?? '');
   late DateTime date = old?.day ?? widget.day;
   late bool allDay = old?.allDay ?? widget.hour == null;
   late bool work = old?.work ?? false;
@@ -39,12 +39,15 @@ class _AppointmentState extends State<_Appointment> {
 
   @override
   void dispose() {
+    title.dispose();
+    place.dispose();
+    notes.dispose();
     focus.dispose();
     super.dispose();
   }
 
   void _save() {
-    if (title.trim().isEmpty) {
+    if (title.value.trim().isEmpty) {
       setState(() => error = '请填写事件名称。');
       focus.requestFocus();
       return;
@@ -53,9 +56,9 @@ class _AppointmentState extends State<_Appointment> {
       final entry = s.calendar.save(
         previous: old,
         date: date,
-        title: title,
-        place: place,
-        notes: notes,
+        title: title.value,
+        place: place.value,
+        notes: notes.value,
         work: work,
         time: allDay ? null : time,
         length: length,
@@ -98,14 +101,13 @@ class _AppointmentState extends State<_Appointment> {
         if (error != null) ...[WinInfoBar(error!, severity: .warning), const SizedBox(height: 10)],
         Input(
           key: const ValueKey('event-title'),
-          value: title,
+          modelValue: title,
           focusNode: focus,
           placeholder: '事件名称',
           autofocus: true,
           themeData: WinInputThemeData(error: error != null),
           maxLength: 160,
-          onChanged: (v) {
-            title = v;
+          onChanged: (_) {
             if (error != null) setState(() => error = null);
           },
           onSubmitted: (_) => _save(),
@@ -113,10 +115,9 @@ class _AppointmentState extends State<_Appointment> {
         const SizedBox(height: 14),
         Input(
           key: const ValueKey('event-place'),
-          value: place,
+          modelValue: place,
           placeholder: '位置',
           themeData: WinInputThemeData(prefix: const WinIcon(.pin, size: 16)),
-          onChanged: (v) => place = v,
         ),
         const SizedBox(height: 14),
         Wrap(
@@ -204,11 +205,10 @@ class _AppointmentState extends State<_Appointment> {
         const SizedBox(height: 14),
         Input.textarea(
           key: const ValueKey('event-notes'),
-          value: notes,
+          modelValue: notes,
           minLine: 3,
           maxLine: 3,
           placeholder: '添加备注',
-          onChanged: (v) => notes = v,
         ),
       ],
     ),

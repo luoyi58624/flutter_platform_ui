@@ -25,7 +25,7 @@
 - [Popup](lib/src/cores/popup/README.md)：跟随元素或指针坐标的无外观浮层，负责定位、触发、嵌套关闭和过渡。
 - [Menu](lib/src/components/data/menu/index.dart)：桌面级联和触屏滑选菜单。
 - [Selection](lib/src/cores/selection/README.md)：选区交互、命令、右键菜单、浮动工具栏、句柄和放大镜。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
-- [ModelValue](lib/src/widgets/model_value.dart) 和 `ModelValueMixin` 用于组件双向绑定。
+- [ModelValue](lib/src/widgets/model_value.dart) 和 `ModelValueMixin` 统一管理控件状态。传非空 `value` 时由父级在 `onChanged` 中更新并回传；传 `modelValue` 时自动双向同步，无需手写回调；两者都不传时由组件或表单管理。
 - [Icon](lib/src/components/basic/icon/icon.dart) 支持字体图标、Iconify 和内联 SVG。[PlatformIcons](lib/src/components/basic/icon/icons.dart) 提供桌面和移动图标集，均可从 `cores.dart` 导入。
 - [PageView](lib/src/widgets/page_view.md) 负责分页与滚动接力，`Text` 复用 Div 文本引擎，`TouchAction` 处理触屏按压和滑选。
 

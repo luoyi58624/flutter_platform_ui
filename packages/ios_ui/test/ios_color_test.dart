@@ -95,6 +95,24 @@ void main() {
     expect(model.value.toHex(hasLeading: false).toUpperCase(), 'FF99BB');
   });
 
+  testWidgets('受控颜色拒绝修改时，色相和完整色码都以外部颜色为准', (tester) async {
+    final requests = <Color>[];
+    await tester.pumpWidget(
+      host(IosColorPicker(value: const .new(0xff00ff00), initialMode: .spectrum, onChanged: requests.add)),
+    );
+    await tester.pumpAndSettle();
+    final hue = find.byType(Slider<double>).first;
+    await tap(tester, hue);
+    expect(requests, hasLength(1));
+    expect(tester.widget<Slider<double>>(hue).value, 120);
+    await tap(tester, field);
+    tester.testTextInput.enterText('C01E74');
+    await tester.pumpAndSettle();
+    expect(requests.last.toARGB32(), 0xffc01e74);
+    expect(tester.state<InputState>(field).text, '00FF00');
+    expect(requests, hasLength(2));
+  });
+
   testWidgets('色板焦点和读屏命令共用色表；透明度与禁用中的触摸互不干扰', (tester) async {
     final model = ValueNotifier(const Color(0xff345678));
     final focus = FocusNode();

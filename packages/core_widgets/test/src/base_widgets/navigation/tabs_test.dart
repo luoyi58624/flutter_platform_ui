@@ -57,6 +57,8 @@ void main() {
   });
 
   testWidgets('首次可用页签默认选中，正文惰性保留且隐藏页不持焦或运行动画', (tester) async {
+    final draft = ValueNotifier('draft');
+    addTearDown(draft.dispose);
     final first = GlobalKey<InputState>();
     final second = GlobalKey<InputState>();
     final focus = FocusNode();
@@ -69,7 +71,7 @@ void main() {
             TabItem(
               value: 1,
               label: 'A',
-              child: Input(key: first, value: 'draft', focusNode: focus),
+              child: Input(key: first, modelValue: draft, focusNode: focus),
             ),
             TabItem(
               value: 2,

@@ -1,5 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useValueNotifier;
 import 'package:win_ui/win_ui.dart';
 
 import 'start.dart' show WinStartExample;
@@ -13,9 +15,9 @@ import 'start.dart' show WinStartExample;
 Widget winFieldsMore() => const WinStartExample(child: WinFieldsMoreExample());
 
 /// Password, multiline input and numeric steps.
-class const WinFieldsMoreExample({super.key}) extends StatelessWidget {
+class const WinFieldsMoreExample({super.key}) extends HookWidget {
   @override
-  Widget build(BuildContext context) => const SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     width: 284,
     child: Column(
       mainAxisSize: .min,
@@ -24,13 +26,13 @@ class const WinFieldsMoreExample({super.key}) extends StatelessWidget {
         // #region usage
         Input(
           obscureText: true,
-          themeData: WinInputThemeData(allowReveal: true),
-          value: 'sample',
+          themeData: const WinInputThemeData(allowReveal: true),
+          modelValue: useValueNotifier('sample'),
           placeholder: 'Test only',
         ),
         // #endregion usage
         // #region textarea
-        Input.textarea(
+        const Input.textarea(
           minLine: 3,
           maxLine: 3,
           maxLength: 100,
@@ -45,9 +47,9 @@ class const WinFieldsMoreExample({super.key}) extends StatelessWidget {
           stepStrictly: true,
           step: .5,
           precision: 1,
-          value: 2,
+          modelValue: useValueNotifier<num?>(2),
           unit: ' kg',
-          themeData: WinInputThemeData(
+          themeData: const WinInputThemeData(
             increaseLabel: 'More',
             decreaseLabel: 'Less',
           ),

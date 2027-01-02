@@ -6,8 +6,21 @@ import 'package:core_widgets/style.dart';
 import 'example_page.dart';
 
 /// 开关外观由页面绘制。异步保存期间滑块停在原位。
-class SwitchPage extends StatelessWidget {
+class SwitchPage extends StatefulWidget {
   const SwitchPage({super.key});
+
+  @override
+  State<SwitchPage> createState() => _SwitchPageState();
+}
+
+class _SwitchPageState extends State<SwitchPage> {
+  final _notifications = ValueNotifier(true);
+
+  @override
+  void dispose() {
+    _notifications.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => ExamplePage(
@@ -22,7 +35,7 @@ class SwitchPage extends StatelessWidget {
             children: [
               ListTile(
                 title: '消息提醒',
-                trailing: Switch(value: true, builder: _track),
+                trailing: Switch(modelValue: _notifications, builder: _track),
               ),
               ListTile(
                 title: '云端同步',

@@ -155,6 +155,15 @@ class TabsState<T> extends State<Tabs<T>> with SingleTickerProviderStateMixin, M
       receiveValue(next);
     } else {
       setValue(next);
+      if (widget.value != null) {
+        // 滑动先改变了正文。给父级一帧回传选择，未接受时把停稳的页面对齐到受控值。
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || widget.controller != pages || pages.isScrolling || pages.page != page) return;
+          final index = _activeIndex;
+          if (index >= 0 && index != p.round()) pages.jumpToPage(index);
+        });
+        WidgetsBinding.instance.ensureVisualUpdate();
+      }
     }
   }
 

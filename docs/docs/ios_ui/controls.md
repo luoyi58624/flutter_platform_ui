@@ -18,13 +18,13 @@
 
 独立运行时，先把[入门示例](./#运行第一个按钮)的 **Full example** 保存为 `lib/start.dart`，再把本页的 **Full example** 保存为 `lib/main.dart`。
 
-三个组件都可以用 `value` 设置初值，或用 `modelValue` 双向绑定，不能同时传入。不提供 `onChanged` 仍可操作；要阻止操作请设置 `disabled: true`。
+三个组件都可以用 `value` 控制当前值，在 `onChanged` 中更新并回传；也可以用 `modelValue` 自动双向绑定，无需手写回调。两者不能同时传入。要阻止操作请设置 `disabled: true`。
 
 ## Switch 开关
 
 - 支持轻点、横拖和空格键。拖动时先预览，松开越过中点才切换。在 `style.vars` 的 `Tokens.switchControl` 中配置 `SwitchThemeData`，通过 `trackStyle.onSelected.bgColor` 设置开启时的轨道颜色。
 - 先横拖，再将手指移到下方提示音一行，仍可左右控制开关，不会选中经过的提示音。系统取消手势时，开关回到原位。
-- `onChanged` 可以返回 Future。等待确认时滑钮显示[加载指示器](./activity_indicator)，不会重复提交。成功后写入模型，失败时保留原值。直接修改外部模型不会等待确认。
+- `onChanged` 可以返回 Future。等待确认时滑钮显示[加载指示器](./activity_indicator)，不会重复提交。使用 `value` 时仍以父级回传为准；其他模式成功后才提交，失败时保留原值。直接修改外部模型不会等待确认。
 - 在 iOS 26 下，按住开关或滑块，滑钮会放大并逐渐透出轨道。拖动时亮斑跟着移动，松开后恢复实色。开启高对比度时不做折射，开启减少动态效果时不做放大。
 
 ## Slider 滑块

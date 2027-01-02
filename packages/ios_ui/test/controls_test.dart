@@ -155,11 +155,13 @@ void main() {
 
   testWidgets('分段选择跳过禁用项，移动焦点不先提交，切换外观保留单选', (tester) async {
     final calls = <int?>[];
+    final model = ValueNotifier(1);
+    addTearDown(model.dispose);
     final control = SizedBox(
       width: 240,
       child: ButtonGroup<int>.single(
         block: true,
-        value: 1,
+        modelValue: model,
         onChanged: calls.add,
         autofocus: true,
         children: const [

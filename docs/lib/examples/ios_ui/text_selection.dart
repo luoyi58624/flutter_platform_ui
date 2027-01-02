@@ -2,6 +2,8 @@ import 'package:core_widgets/base_widgets.dart' show TokenExt;
 import 'package:core_widgets/cores.dart' show Div, SelectionArea, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useValueNotifier;
 import 'package:ios_ui/ios_ui.dart';
 
 /// The note preview adds a Caps action to its selection menu.
@@ -40,7 +42,7 @@ void main() {
   runApp(App(child: iosTextSelection()));
 }
 
-class _Note extends StatelessWidget {
+class _Note extends HookWidget {
   const _Note();
 
   @override
@@ -55,8 +57,10 @@ class _Note extends StatelessWidget {
             style: .new(fontSize: 25, fontWeight: .w700),
             child: 'Friday',
           ),
-          const Input.textarea(
-            value: 'Meet at the marina at sunset.\nBring the camera and a warm coat.',
+          Input.textarea(
+            modelValue: useValueNotifier(
+              'Meet at the marina at sunset.\nBring the camera and a warm coat.',
+            ),
             minLine: 4,
             maxLine: 4,
           ),

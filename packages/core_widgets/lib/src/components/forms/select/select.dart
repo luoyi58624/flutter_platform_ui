@@ -120,12 +120,12 @@ class Select<T extends Object> extends StatefulWidget {
   /// 不可原地修改的候选快照，value 必须唯一。
   final List<SelectOption<T>> options;
 
-  /// 单选初值/双向模型及变化回调。null 表示未选择。
+  /// 单选受控值、双向模型及变化回调。需要绑定空选项时使用可空的 [modelValue]。
   final T? value;
   final ValueNotifier<T?>? modelValue;
   final ValueChanged<T?>? onChanged;
 
-  /// 多选初值/双向模型及变化回调，不修改调用方列表。
+  /// 多选受控值、双向模型及变化回调，不修改调用方列表。
   final List<T>? values;
   final ValueNotifier<List<T>>? modelValues;
   final ValueChanged<List<T>>? onValuesChanged;

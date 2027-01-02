@@ -37,6 +37,8 @@ void main() {
       addTearDown(shift.dispose);
       var saves = 0;
       final changes = <int?>[];
+      final model = ValueNotifier<int?>(1);
+      addTearDown(model.dispose);
       final result = AndroidDialogConfirm.show(
         context,
         title: '分配研发团队\n确认成员公开范围',
@@ -56,7 +58,7 @@ void main() {
             ),
             Select<int>(
               key: key,
-              value: 1,
+              modelValue: model,
               options: options,
               searchable: searchable,
               clearable: true,

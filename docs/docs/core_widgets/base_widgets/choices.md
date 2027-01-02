@@ -20,7 +20,7 @@
 
 ## 定制分组 · 互斥与多选
 
-交通方式只能选一个，附加服务最多选两项。在 `RadioGroup<T>` 和 `CheckboxGroup<T>` 中，`Radio` 和 `Checkbox` 都必须传业务值 `value`，`label` 只负责显示。通过分组的 `onChanged` 接收结果。
+交通方式只能选一个，附加服务最多选两项。在 `RadioGroup<T>` 和 `CheckboxGroup<T>` 中，子项 `Radio` 和 `Checkbox` 的 `value` 标识业务选项，`label` 只负责显示。分组的 `value` 才是受控的选中结果，需要在 `onChanged` 中更新并回传；也可直接绑定分组的 `modelValue`。
 
 没有设置 `max` 的复选组可以加一项 `Checkbox.indeterminate(items, label: '全选')`。`items` 是完整的可选值列表，不是已选值。未选或半选时点击会全选，全部选中时点击会清空；设置了正数 `min` 时不允许清空。
 

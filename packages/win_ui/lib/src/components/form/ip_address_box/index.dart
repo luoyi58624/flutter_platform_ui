@@ -10,7 +10,8 @@ import '../input_frame/index.dart';
 
 /// 四段式 IPv4 地址编辑框。只负责本地文本输入，不读取或修改设备网络设置。
 ///
-/// 完整地址可一次粘贴。空白地址为 ''，部分填写时以点保留段位，如 '10..0.'。
+/// 分段输入和整串粘贴都通过 [onChanged] 请求修改，父级回传 [value] 后生效。
+/// 空白地址为 ''，部分填写时以点保留段位，如 '10..0.'。
 /// 每段为 0 至 255 的十进制数，三位后自动进入下一段。
 class const WinIpAddressBox({
   super.key,
@@ -37,7 +38,6 @@ class const WinIpAddressBox({
 
 class _AddressState extends State<WinIpAddressBox> {
   final _fields = List.generate(4, (_) => GlobalKey<_OctetState>());
-  final _parts = List.filled(4, '');
   final _group = Object();
   late final _rules = List.generate(
     4,
@@ -46,31 +46,14 @@ class _AddressState extends State<WinIpAddressBox> {
 
   bool get _enabled => widget.onChanged != null;
 
-  @override
-  void initState() {
-    super.initState();
-    _sync(widget.value);
-  }
-
-  @override
-  void didUpdateWidget(WinIpAddressBox oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.value != oldWidget.value) _sync(widget.value);
-  }
-
-  void _sync(String value) {
-    final parts = value.split('.');
+  /// 每次从父级确认的地址拆分，拒绝的修改不会混进下一段的请求。
+  List<String> get _parts {
+    final parts = widget.value.split('.');
     if (parts.length > 4 || parts.any((v) => v.isNotEmpty && !WinIpAddressBox._valid(v))) {
-      throw ArgumentError.value(value, 'value', '每段必须为空或 0 到 255 的十进制数');
+      throw ArgumentError.value(widget.value, 'value', '每段必须为空或 0 到 255 的十进制数');
     }
-    // 按外部值同步整份地址，不能按四次用户修改回写。
-    for (var i = 0; i < 4; i++) {
-      _parts[i] = i < parts.length ? parts[i] : '';
-      _fields[i].currentState?.sync(_parts[i]);
-    }
+    return .generate(4, (i) => parts.elementAtOrNull(i) ?? '');
   }
-
-  String get _address => _parts.every((part) => part.isEmpty) ? '' : _parts.join('.');
 
   void _move(int index, {bool select = true}) {
     if (_enabled && index >= 0 && index < 4) _fields[index].currentState?.move(select);
@@ -99,8 +82,7 @@ class _AddressState extends State<WinIpAddressBox> {
       });
     } else if (WinIpAddressBox.isComplete(paste)) {
       scheduleMicrotask(() {
-        if (!mounted || !_enabled || widget.readOnly || _address == paste) return;
-        _sync(paste);
+        if (!mounted || !_enabled || widget.readOnly || widget.value == paste) return;
         widget.onChanged!(paste);
         _move(3, select: false);
       });
@@ -109,8 +91,8 @@ class _AddressState extends State<WinIpAddressBox> {
   }
 
   void _edit(int index, String text) {
-    _parts[index] = text;
-    widget.onChanged?.call(_address);
+    final parts = _parts..[index] = text;
+    widget.onChanged?.call(parts.every((part) => part.isEmpty) ? '' : parts.join('.'));
     if (text.length == 3 && _fields[index].currentState?.focused == true) _move(index + 1);
   }
 
@@ -140,6 +122,7 @@ class _AddressState extends State<WinIpAddressBox> {
 
   @override
   Widget build(BuildContext context) {
+    final parts = _parts;
     final frame = InputFrame(context, widget.style, error: false, readOnly: widget.readOnly);
     return Div(
       disabled: !_enabled,
@@ -156,7 +139,7 @@ class _AddressState extends State<WinIpAddressBox> {
                   semantics: .new(label: '第 ${i + 1} 段', container: true, mergeDescendants: true),
                   child: _Octet(
                     key: _fields[i],
-                    value: _parts[i],
+                    value: parts[i],
                     autofocus: widget.autofocus && i == 0,
                     tapRegionGroupId: _group,
                     disabled: !_enabled,
@@ -201,8 +184,6 @@ class const _Octet({
 
 /// 四段使用编辑器自己的焦点和外部值通道，不再另外维护四套焦点与通知器。
 class _OctetState extends InputState {
-  void sync(String part) => receiveValue(part);
-
   void move(bool select) {
     requestEditorFocus();
     if (select) {

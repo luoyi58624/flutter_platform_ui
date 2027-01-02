@@ -73,6 +73,7 @@ class SliderState<D> extends State<Slider<D>>
 
   @override
   void notifyChanged(D next) {
+    if (widget.value != null) return super.notifyChanged(next);
     if (_changed) super.notifyChanged(value);
   }
 
@@ -119,7 +120,14 @@ class SliderState<D> extends State<Slider<D>>
       _activeIndex = other;
     }
     setState(() => points[_activeIndex] = next);
-    if (!widget.commitOnEnd) _commit(points);
+    if (!widget.commitOnEnd) {
+      // 同一帧拖离再回到原位，也要用最后的请求覆盖上一个待回传值。
+      if (widget.value != null) {
+        notifyChanged(_model(points));
+      } else {
+        _commit(points);
+      }
+    }
     return raw;
   }
 
@@ -129,7 +137,7 @@ class SliderState<D> extends State<Slider<D>>
     if (points == null) return;
     setState(() => _preview = null);
     if (widget.commitOnEnd) _commit(points);
-    widget.onChangeEnd?.call(value);
+    widget.onChangeEnd?.call(widget.value == null ? value : _model(points));
   }
 
   /// 取消未提交的预览，不触发结束回调。

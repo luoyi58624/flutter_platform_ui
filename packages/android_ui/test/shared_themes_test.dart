@@ -9,12 +9,14 @@ void main() {
   testWidgets('切换 AndroidVersion 同步更换按钮外观，保留交互节点和编辑草稿', (tester) async {
     final field = GlobalKey<InputState>();
     var taps = 0;
+    final model = ValueNotifier('草稿');
+    addTearDown(model.dispose);
     final page = SizedBox(
       width: 260,
       child: Column(
         mainAxisSize: .min,
         children: [
-          Input(key: field, value: '草稿'),
+          Input(key: field, modelValue: model),
           Button(type: .primary, onTap: (_) => taps++, child: '确定'),
         ],
       ),
@@ -94,13 +96,15 @@ void main() {
 
   testWidgets('基础滑块直接使用 M2 样式；只改高度时保留默认滑块与区间交互', (tester) async {
     final key = GlobalKey<SliderState<List<double>>>();
+    final model = ValueNotifier<List<double>>([20, 75]);
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
         Div(
           style: const .new(vars: {Tokens.slider: SliderThemeData(height: 58)}),
           child: base.Slider<List<double>>.range(
             key: key,
-            value: [20, 75],
+            modelValue: model,
             style: const .new(vars: {Tokens.slider: SliderThemeData(trackHeight: 6)}),
           ),
         ),

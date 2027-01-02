@@ -159,6 +159,8 @@ void main() {
   testWidgets('子主题沿用操作，追加命令替换当前范围；已关闭的菜单不能覆盖下一轮选区', (tester) async {
     clipboard(tester);
     late SelectionMenuState active;
+    final model = ValueNotifier('hello world again');
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
         actions: (_, state) {
@@ -169,9 +171,9 @@ void main() {
               .new(title: 'Caps', onPressed: () => state.replace(selected.toUpperCase())),
           ];
         },
-        body: const IosTheme(
-          data: .new(brightness: .dark),
-          child: Input(value: 'hello world again'),
+        body: IosTheme(
+          data: const .new(brightness: .dark),
+          child: Input(modelValue: model),
         ),
       ),
     );

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../cores/div/support/el_finders.dart' show ElTextFinders;
 
 void main() {
-  testWidgets('value：用户操作报告一次；父级传入新值同一帧显示，不触发 onChanged', (tester) async {
+  testWidgets('value：用户只请求改变；父级接受、拒绝或修正都不回调', (tester) async {
     final changes = <int>[];
     final log = <String>[];
     final rendered = <int>[];
@@ -21,27 +21,58 @@ void main() {
 
     await tester.tap(find.byType(_Counter));
     await tester.pump();
-    expect(find.elText('2'), findsOneWidget);
+    expect(find.elText('1'), findsOneWidget);
     expect(changes, [2]);
+    expect(log, isEmpty);
 
-    // 父级仍传旧值：与上一次传入相同，不覆盖用户操作的结果。
+    // 父级拒绝：即使重建传入的还是原值，再次操作也从该值发起。
     await tester.pumpWidget(scene(1));
-    expect(find.elText('2'), findsOneWidget);
+    expect(find.elText('1'), findsOneWidget);
+    await tester.tap(find.byType(_Counter));
+    expect(changes, [2, 2]);
+    expect(log, isEmpty);
 
-    // 父级回传用户已经写入的值时，无需再同步组件状态。
+    // 父级接受请求后才同步组件状态。
     await tester.pumpWidget(scene(2));
+    expect(find.elText('2'), findsOneWidget);
     expect(log, ['1→2']);
-    expect(changes, [2]);
+    expect(changes, [2, 2]);
 
     rendered.clear();
+    await tester.tap(find.byType(_Counter));
     await tester.pumpWidget(scene(10));
     expect(find.elText('10'), findsOneWidget);
     expect(rendered, [10]);
     expect(log, ['1→2', '2→10']);
-    expect(changes, [2]);
+    expect(changes, [2, 2, 3]);
     await tester.pump();
-    expect(rendered, [10], reason: '普通值已在当帧生效，无需再构建一次');
+    expect(rendered, [10], reason: '受控值已在当帧生效，无需再构建一次');
     expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('固定 value 不自行切换，移除绑定后可自行切换，再受控时交还外部', (tester) async {
+    await tester.pumpWidget(_app(const _Counter(value: 5)));
+    final counter = find.byType(_Counter);
+    await tester.tap(counter);
+    await tester.pump();
+    expect(find.elText('5'), findsOneWidget);
+    await tester.pumpWidget(_app(const _Counter()));
+    await tester.tap(counter);
+    await tester.pump();
+    expect(find.elText('6'), findsOneWidget);
+    await tester.pumpWidget(_app(const _Counter(value: 5)));
+    expect(find.elText('5'), findsOneWidget);
+  });
+
+  testWidgets('modelValue 没有 onChanged 也能双向同步', (tester) async {
+    final model = ValueNotifier(3);
+    addTearDown(model.dispose);
+    await tester.pumpWidget(_app(_Counter(modelValue: model)));
+    await tester.tap(find.byType(_Counter));
+    expect(model.value, 4);
+    model.value = 8;
+    await tester.pump();
+    expect(find.elText('8'), findsOneWidget);
   });
 
   testWidgets('modelValue：用户操作写回模型并报告一次；外部改模型组件跟随并报告一次', (tester) async {
@@ -66,6 +97,24 @@ void main() {
     await tester.pumpWidget(_app(const Column(children: [_Counter(), _Nullable()])));
     expect(find.elText('0'), findsOneWidget);
     expect(find.elText('null'), findsOneWidget);
+  });
+
+  testWidgets('父级清空可空值不触发回调，空模型仍能双向同步', (tester) async {
+    final model = ValueNotifier<int?>(null);
+    addTearDown(model.dispose);
+    final changes = <int?>[];
+    await tester.pumpWidget(_app(_Nullable(value: 4, onChanged: changes.add)));
+    await tester.pumpWidget(_app(_Nullable(value: null, onChanged: changes.add)));
+    expect(find.elText('null'), findsOneWidget);
+    expect(changes, isEmpty);
+    await tester.pumpWidget(_app(_Nullable(modelValue: model, onChanged: changes.add)));
+    final state = tester.state<_NullableState>(find.byType(_Nullable));
+    state.setValue(2);
+    expect(model.value, 2);
+    model.value = null;
+    await tester.pump();
+    expect(state.value, isNull);
+    expect(changes, [2, null]);
   });
 
   testWidgets('同一个模型绑定两个组件：互相跟随，各报告一次', (tester) async {
@@ -125,7 +174,7 @@ void main() {
     await tester.pump();
     expect(find.elText('2'), findsNWidgets(2));
     expect(boundChanges, [2]);
-    expect(controlledChanges, isEmpty, reason: '父级传入普通值不会引发回调');
+    expect(controlledChanges, isEmpty, reason: '父级回传受控值不会引发回调');
 
     await tester.tap(find.byKey(controlled));
     await tester.pump();
@@ -166,7 +215,7 @@ void main() {
     expect(changes, [6]);
   });
 
-  testWidgets('普通值与 modelValue 之间切换静默生效，离开模型后解除监听', (tester) async {
+  testWidgets('受控值与 modelValue 之间切换静默生效，离开模型后解除监听', (tester) async {
     final model = _Model(3);
     addTearDown(model.dispose);
     final changes = <int>[];
@@ -338,7 +387,7 @@ class _CounterState extends State<_Counter> with ModelValueMixin<_Counter, int> 
 }
 
 class _Nullable extends ModelValue<int?> {
-  const _Nullable();
+  const _Nullable({super.value, super.modelValue, super.onChanged});
 
   @override
   State<_Nullable> createState() => _NullableState();

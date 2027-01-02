@@ -32,6 +32,7 @@ class _Workspace extends State<WorkspaceSample> {
   void _open() {
     final n = ++_next;
     final photo = n.isEven;
+    var note = '在这里输入内容。';
     _manager.open(
       id: n,
       title: '${photo ? '照片' : '便笺'} $n',
@@ -42,11 +43,14 @@ class _Workspace extends State<WorkspaceSample> {
       size: const .new(281, 165),
       child: photo
           ? const SizedBox.expand(child: WallpaperPicture(.dusk, fit: .cover))
-          : WinTextEditor(
-              key: ValueKey('inner-note-$n'),
-              value: '在这里输入内容。',
-              style: const .new(softWrap: true),
-              fixedScrollbars: false,
+          : StatefulBuilder(
+              builder: (_, update) => WinTextEditor(
+                key: ValueKey('inner-note-$n'),
+                value: note,
+                onChanged: (text) => update(() => note = text),
+                style: const .new(softWrap: true),
+                fixedScrollbars: false,
+              ),
             ),
     );
   }

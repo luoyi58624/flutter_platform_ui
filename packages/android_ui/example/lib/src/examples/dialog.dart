@@ -80,15 +80,14 @@ class _DialogExampleState extends State<DialogExample> {
 
   Future<void> _chooseCity() async {
     const cities = ['杭州', '上海', '成都', '青岛', '厦门', '北京', '大理', '广州'];
-    var draft = _city;
+    final draft = ValueNotifier<String?>(_city);
     final result = await Dialog.show<String>(
       context,
       builder: (context) => Dialog(
         title: '选择城市',
-        footer: _actions(context, () => draft),
+        footer: _actions(context, () => draft.value),
         child: RadioGroup<String>(
-          value: draft,
-          onChanged: (city) => draft = city!,
+          modelValue: draft,
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .stretch,
@@ -104,6 +103,7 @@ class _DialogExampleState extends State<DialogExample> {
         ),
       ),
     );
+    draft.dispose();
     if (mounted && result != null) {
       setState(() => _city = result);
       AndroidMessage.show(context, result);
@@ -111,15 +111,14 @@ class _DialogExampleState extends State<DialogExample> {
   }
 
   Future<void> _chooseAlbums() async {
-    var draft = List<String>.of(_albums);
+    final draft = ValueNotifier(_albums);
     final result = await Dialog.show<List<String>>(
       context,
       builder: (context) => Dialog(
         title: '选择相册',
-        footer: _actions(context, () => draft),
+        footer: _actions(context, () => draft.value),
         child: CheckboxGroup<String>(
-          value: draft,
-          onChanged: (value) => draft = value,
+          modelValue: draft,
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .stretch,
@@ -135,6 +134,7 @@ class _DialogExampleState extends State<DialogExample> {
         ),
       ),
     );
+    draft.dispose();
     if (mounted && result != null) {
       setState(() => _albums = result);
       if (result.isNotEmpty) AndroidMessage.show(context, result.join('、'));

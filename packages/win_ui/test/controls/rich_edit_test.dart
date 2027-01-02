@@ -16,12 +16,14 @@ void main() {
     bool readOnly = false,
     ValueChanged<String>? onChanged,
   }) async {
+    final model = ValueNotifier(text);
+    addTearDown(model.dispose);
     await t.pumpWidget(
       WinStage.build(
         SizedBox(
           height: 165,
           child: WinRichEditBox(
-            value: text,
+            modelValue: model,
             readOnly: readOnly,
             initialRuns: runs,
             onChanged: onChanged,

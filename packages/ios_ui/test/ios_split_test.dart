@@ -22,6 +22,7 @@ void main() {
     String? value,
     List<IosSidebarItem<String>> targets = items,
     ValueNotifier<String?>? model,
+    ValueNotifier<String>? draft,
     ValueChanged<String?>? onChanged,
   }) {
     Components.instance = IosComponents(version: version);
@@ -41,7 +42,9 @@ void main() {
                 items: targets,
                 sidebarWidth: 230,
                 placeholder: const SizedBox.expand(key: ValueKey('empty')),
-                detailBuilder: (_, id) => Center(child: Input(value: 'draft $id')),
+                detailBuilder: (_, id) => Center(
+                  child: id == 'a' && draft != null ? Input(modelValue: draft) : Input(value: 'draft $id'),
+                ),
               ),
             ),
           ),
@@ -85,10 +88,18 @@ void main() {
   testWidgets('按父级宽度切换两栏，保留选中目标、草稿和选区；重排不借用上一目标的状态', (tester) async {
     final model = ValueNotifier<String?>(null);
     addTearDown(model.dispose);
+    final notes = ValueNotifier('draft a');
+    addTearDown(notes.dispose);
     final changes = <String?>[];
     Future<void> resize(double width, {bool reverse = false}) async {
       await tester.pumpWidget(
-        host(width, model: model, onChanged: changes.add, targets: reverse ? items.reversed.toList() : items),
+        host(
+          width,
+          model: model,
+          draft: notes,
+          onChanged: changes.add,
+          targets: reverse ? items.reversed.toList() : items,
+        ),
       );
       await tester.pumpAndSettle();
     }

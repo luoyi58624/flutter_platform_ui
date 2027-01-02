@@ -72,9 +72,10 @@ class const Switch({
   /// 松手越过中点才走一次正常切换；内置滑块由平台计算行程。
   final ({double Function(Size size) extent, ValueChanged<double?> preview})? drag,
 
-  /// 用户请求切换时接收目标值；返回 Future 时先加载，成功后才提交值。
+  /// 用户请求切换时接收目标值。传入 [value] 时，最终状态只由父级回传的值决定。
   ///
-  /// 同步返回时立即提交；抛出异常或 Future 失败时保留原值并报告错误。
+  /// 未传 [value] 时同步返回立即提交，返回 Future 时先加载，成功后才提交。
+  /// 抛出异常或 Future 失败时保留原值并报告错误。
   /// 外部模型改值仍会触发此回调，但不会延迟或回滚外部写入。
   final FutureOr<void> Function(bool)? _onChanged,
 }) extends ModelValue<bool> {

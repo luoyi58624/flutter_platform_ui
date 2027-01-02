@@ -131,7 +131,7 @@ class _TableExampleState extends State<TableExample> {
                 key: const Key('developers-only'),
                 label: '只看开发成员',
                 value: _developersOnly,
-                onChanged: (value) => _refresh(developersOnly: value),
+                onChanged: (value) => setState(() => _refresh(developersOnly: value)),
               ),
             ),
             Div(

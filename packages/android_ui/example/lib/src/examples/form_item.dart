@@ -14,6 +14,15 @@ class _FormItemExampleState extends State<FormItemExample> {
   FormLabelPosition _position = .top;
   bool _compact = false;
   String? _error = '仅使用小写字母、数字或短横线';
+  final _name = ValueNotifier('林小雨');
+  final _username = ValueNotifier('lin yu');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _username.dispose();
+    super.dispose();
+  }
 
   void _validateHandle(String text) {
     final error = text.isEmpty
@@ -58,7 +67,7 @@ class _FormItemExampleState extends State<FormItemExample> {
               label: '昵称',
               labelPosition: _position,
               labelWidth: width,
-              child: Input(value: '林小雨', placeholder: '显示名称'),
+              child: Input(modelValue: _name, placeholder: '显示名称'),
             ),
             FormItem(
               label: '账号',
@@ -68,7 +77,7 @@ class _FormItemExampleState extends State<FormItemExample> {
               error: _error,
               child: Input(
                 themeData: const AndroidInputThemeData(prefix: '@', clearable: true),
-                value: 'lin yu',
+                modelValue: _username,
                 placeholder: '例如 lin-yu',
                 onChanged: _validateHandle,
               ),

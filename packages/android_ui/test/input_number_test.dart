@@ -13,6 +13,8 @@ void main() {
   testWidgets('窄栏和双倍字号下保留居中编辑区域，RTL 两端动作与步进口径不互换', (tester) async {
     final key = GlobalKey<InputNumberState>();
     final changes = <num?>[];
+    final model = ValueNotifier<num?>(.1);
+    addTearDown(model.dispose);
     for (final width in [88.0, 124.0, 184.0]) {
       await tester.pumpWidget(
         AndroidTestHost.build(
@@ -22,7 +24,7 @@ void main() {
               width: width,
               child: InputNumber(
                 key: key,
-                value: .1,
+                modelValue: model,
                 step: .1,
                 precision: 2,
                 max: .4,
@@ -55,10 +57,20 @@ void main() {
   testWidgets('普通数字框与按钮同高，步进按钮独立命中，到达边界只回调一次', (tester) async {
     final changes = <num?>[];
     final key = GlobalKey<InputNumberState>();
+    final model = ValueNotifier<num?>(2);
+    addTearDown(model.dispose);
     var taps = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        InputNumber(key: key, value: 2, min: 1, max: 3, unit: 'kg', onChanged: changes.add, onPressed: (_) => taps++),
+        InputNumber(
+          key: key,
+          modelValue: model,
+          min: 1,
+          max: 3,
+          unit: 'kg',
+          onChanged: changes.add,
+          onPressed: (_) => taps++,
+        ),
       ),
     );
     expect(tester.getSize(frame()), const Size(144, 36));
@@ -83,6 +95,8 @@ void main() {
     final key = GlobalKey<InputNumberState>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
+    final model = ValueNotifier<num?>(1);
+    addTearDown(model.dispose);
     Widget page({bool block = false, TextDirection direction = .ltr, Style? style}) => AndroidTestHost.build(
       SizedBox(
         width: 640,
@@ -92,7 +106,7 @@ void main() {
           child: InputNumber(
             key: key,
             focusNode: focus,
-            value: 1,
+            modelValue: model,
             themeData: AndroidInputThemeData(block: block),
             style: style,
           ),
@@ -265,9 +279,11 @@ void main() {
     await tester.tap(action('减少'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 2);
+    final model = ValueNotifier<num?>(2);
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        InputNumber(key: key, value: 2, themeData: AndroidInputThemeData(controls: false), focusNode: focus),
+        InputNumber(key: key, modelValue: model, themeData: AndroidInputThemeData(controls: false), focusNode: focus),
         direction: .rtl,
       ),
     );

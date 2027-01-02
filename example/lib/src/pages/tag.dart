@@ -15,10 +15,12 @@ class TagPage extends StatefulWidget {
 class _TagPageState extends State<TagPage> {
   static const _cities = ['杭州', '青岛', '大理'];
   final _visible = ValueNotifier<List<String>>(_cities);
+  final _preferences = ValueNotifier<List<String>>(['徒步']);
 
   @override
   void dispose() {
     _visible.dispose();
+    _preferences.dispose();
     super.dispose();
   }
 
@@ -43,7 +45,7 @@ class _TagPageState extends State<TagPage> {
               ),
               const Text('旅行偏好 · 最多选两项', style: .new(fontWeight: .w600)),
               TagGroup<String>(
-                value: const ['徒步'],
+                modelValue: _preferences,
                 max: 2,
                 child: Wrap(
                   spacing: 8,

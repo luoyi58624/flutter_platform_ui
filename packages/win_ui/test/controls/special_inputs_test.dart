@@ -156,6 +156,10 @@ void main() {
     await t.pump();
     t.testTextInput.enterText('127.0.0.1');
     await t.pumpAndSettle();
+    expect(calls, ['127.0.0.1']);
+    expect(text(), ['10', '0', '0', '1'], reason: '父级未接受整串粘贴，四个输入框都应保留原值');
+    await t.pumpWidget(frame(calls.single));
+    await t.pumpAndSettle();
     expect(text(), ['127', '0', '0', '1']);
     expect(calls, ['127.0.0.1']);
     expect(t.state<InputState>(parts.last).focused, isTrue);

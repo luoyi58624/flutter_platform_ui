@@ -28,6 +28,8 @@ void main() {
       narrow(tester);
       final key = GlobalKey<TimePickerState>(), origin = GlobalKey(), input = GlobalKey<InputState>();
       final changes = <Duration?>[];
+      final model = ValueNotifier<Duration?>(const .new(hours: 9, minutes: 30));
+      addTearDown(model.dispose);
       await tester.pumpWidget(
         AndroidTestHost.build(
           SizedBox.expand(key: origin),
@@ -47,13 +49,7 @@ void main() {
             children: [
               Input(key: input, themeData: AndroidInputThemeData(error: true), placeholder: '活动名称'),
               const SizedBox(height: 16),
-              TimePicker(
-                key: key,
-                value: const .new(hours: 9, minutes: 30),
-                minuteStep: 5,
-                secondStep: 5,
-                onChanged: changes.add,
-              ),
+              TimePicker(key: key, modelValue: model, minuteStep: 5, secondStep: 5, onChanged: changes.add),
             ],
           ),
         ),

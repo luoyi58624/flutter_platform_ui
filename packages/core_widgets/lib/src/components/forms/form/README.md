@@ -50,7 +50,7 @@ form.setField('count', 2);
 表单字段通过 `FormItem(prop: ...)` 提供上下文。字段组件继承普通 `ModelValue<D>`，State 同时混入 `ModelValueMixin` 与 `FormModelValueMixin`：
 
 - 在 `FormItem` 内且没有自传 `value` / `modelValue` 时，值从 `Form.model[prop]` 读取，`setValue` 写回表单；
-- 提供非 null 的 `value` 或 `modelValue` 时使用自身的双向绑定。首次挂载跳过表单查找和订阅，从表单切到显式值时注销字段并清理引用。
+- 提供非 null 的 `value` 时由父级控制，用户操作只请求改变；提供 `modelValue` 时自动双向绑定，不需要手动监听 `onChanged`。两种方式都跳过表单查找和订阅，从表单切换过来时注销字段并清理引用。
 - 没放进 `FormItem` 时同样按普通组件工作；
 - `coerceFormValue` 用于把 Map 中的裸值转换成字段类型，例如 JSON 的 `int` 转 `double`。
 

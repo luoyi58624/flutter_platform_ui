@@ -224,6 +224,85 @@ void main() {
     expect(changes, ['123']);
   });
 
+  testWidgets('受控文本拒绝时恢复原文，回传时保留光标，不重复回调', (tester) async {
+    final requests = <String>[];
+    Widget field(String text) => Input(value: text, onChanged: requests.add);
+    await show(tester, field('ab'));
+    final state = tester.state<InputState>(input);
+    state.setSelection(const .collapsed(offset: 1));
+    state.insertText('x');
+    expect(requests, ['axb']);
+    expect(state.value, 'ab');
+    await tester.pump();
+    expect(state.text, 'ab');
+    expect(state.selection.extentOffset, 1);
+    state.insertText('y');
+    await show(tester, field('ayb'));
+    expect(state.value, 'ayb');
+    expect(state.text, 'ayb');
+    expect(state.selection.extentOffset, 2);
+    expect(requests, ['axb', 'ayb']);
+    state.clear();
+    await tester.pump();
+    expect(state.text, 'ayb');
+    expect(requests.last, '');
+  });
+
+  testWidgets('受控文本同帧改回原文仍报告最后一次操作，不监听则保留原文', (tester) async {
+    final requests = <String>[];
+    await show(tester, Input(value: 'a', onChanged: requests.add));
+    final state = tester.state<InputState>(input);
+    state.insertText('b');
+    state.selectAll();
+    state.insertText('a');
+    await tester.pump();
+    expect(requests, ['ab', 'a']);
+    expect(state.text, 'a');
+    await show(tester, const Input(value: '固定'));
+    state.insertText('b');
+    await tester.pump();
+    expect(state.text, '固定');
+  });
+
+  testWidgets('受控数字在回传之前失焦，不重复上报，也不丢失被接受的数值', (tester) async {
+    final requests = <num?>[];
+    Widget field(num value) => InputNumber(value: value, onChanged: requests.add);
+    await show(tester, field(5));
+    await tester.tap(number);
+    await tester.pump();
+    final state = tester.state<InputNumberState>(number);
+    state.selectAll();
+    state.insertText('7');
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.idle();
+    expect(state.focused, isFalse);
+    await show(tester, field(7));
+    expect(requests, [7]);
+    expect(state.text, '7');
+    expect(state.value, 7);
+  });
+
+  testWidgets('受控数字保留中间态，接受后保留草稿，拒绝后恢复原值', (tester) async {
+    final requests = <num?>[];
+    Widget field(num value) => InputNumber(value: value, onChanged: requests.add);
+    await show(tester, field(5));
+    final state = tester.state<InputNumberState>(number);
+    state.selectAll();
+    state.insertText('-');
+    await tester.pump();
+    expect(state.text, '-');
+    expect(requests, isEmpty);
+    state.insertText('1.');
+    await show(tester, field(-1));
+    expect(state.text, '-1.');
+    expect(requests, [-1]);
+    state.insertText('2');
+    await tester.pump();
+    expect(state.text, '-1');
+    expect(state.value, -1);
+    expect(requests, [-1, -1.2]);
+  });
+
   testWidgets('回调内校正模型时保留最新值，替换模型后解除旧订阅', (tester) async {
     final first = ValueNotifier('a');
     final second = ValueNotifier('new');
@@ -419,7 +498,9 @@ void main() {
   });
 
   testWidgets('科学计数的外部小数转为允许继续编辑的纯数字草稿', (tester) async {
-    await show(tester, const InputNumber(value: 1e-7, step: 1e-7));
+    final model = ValueNotifier<num?>(1e-7);
+    addTearDown(model.dispose);
+    await show(tester, InputNumber(modelValue: model, step: 1e-7));
     final state = tester.state<InputNumberState>(number);
     expect(state.text, '0.0000001');
     state.stepBy(1);
@@ -447,7 +528,9 @@ void main() {
 
   testWidgets('外部调用和键盘各步进一次，保留输入焦点，到达边界停止', (tester) async {
     final changes = <num?>[];
-    await show(tester, InputNumber(value: .1, step: .1, min: 0, max: .3, onChanged: changes.add));
+    final model = ValueNotifier<num?>(.1);
+    addTearDown(model.dispose);
+    await show(tester, InputNumber(modelValue: model, step: .1, min: 0, max: .3, onChanged: changes.add));
     final state = tester.state<InputNumberState>(number);
     await tester.tap(number);
     await tester.pump();
@@ -478,10 +561,12 @@ void main() {
   });
 
   testWidgets('方向键先交给调用方与输入法，再处理数字步进', (tester) async {
+    final model = ValueNotifier<num?>(5);
+    addTearDown(model.dispose);
     await show(
       tester,
       InputNumber(
-        value: 5,
+        modelValue: model,
         onKeyEvent: (_, event) => event.logicalKey == LogicalKeyboardKey.arrowDown ? .handled : .ignored,
       ),
     );

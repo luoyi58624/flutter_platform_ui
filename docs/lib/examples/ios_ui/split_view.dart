@@ -3,8 +3,7 @@ import 'dart:math' as math;
 import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
-import 'package:flutter_hooks/flutter_hooks.dart'
-    show HookWidget, useMemoized, useState;
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:ios_ui/ios_ui.dart';
 
 /// Pick a specimen. Edit the note and resize while it is open.
@@ -29,7 +28,7 @@ class _Journal extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // #region usage
-    final notes = useMemoized(() => <int, String>{});
+    final notes = useState(<int, String>{});
     final selected = useState<int?>(null);
     return Div(
       style: const .new(
@@ -77,11 +76,12 @@ class _Journal extends HookWidget {
                 ),
               ),
               Input.textarea(
-                value: notes[i] ?? 'Found near the ${place.toLowerCase()}.',
+                value:
+                    notes.value[i] ?? 'Found near the ${place.toLowerCase()}.',
                 placeholder: 'Field notes',
                 minLine: 3,
                 maxLine: 3,
-                onChanged: (text) => notes[i] = text,
+                onChanged: (text) => notes.value = {...notes.value, i: text},
               ),
             ],
           );

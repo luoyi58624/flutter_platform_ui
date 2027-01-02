@@ -86,6 +86,28 @@ void main() {
     ),
   );
 
+  testWidgets('受控页签拒绝翻页时正文和标题一起归位，回传选择后才切页', (tester) async {
+    final pages = PageDriver();
+    addTearDown(pages.dispose);
+    final changes = <String?>[];
+    Widget scene(String value) => host(
+      pages,
+      strip: Tabs<String>(controller: pages, value: value, tabs: tabs, onChanged: changes.add),
+    );
+    await tester.pumpWidget(scene('id0'));
+    await tester.pumpAndSettle();
+    pages.jumpToPage(1);
+    await tester.pumpAndSettle();
+    expect(changes, ['id1']);
+    expect(pages.page, 0);
+    expect(tester.widget<Div>(row(0)).selected, isTrue);
+    await tester.pumpWidget(scene('id1'));
+    await tester.pumpAndSettle();
+    expect(pages.page, 1);
+    expect(tester.widget<Div>(row(1)).selected, isTrue);
+    expect(changes, ['id1']);
+  });
+
   for (final direction in TextDirection.values) {
     testWidgets('${direction.name} 不居中时，点选和滑动翻页都自动露出相邻项，按标题的实际宽度计算', (tester) async {
       final pages = PageDriver();

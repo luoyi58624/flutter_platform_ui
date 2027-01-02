@@ -28,11 +28,13 @@ void main() {
 
   testWidgets('44 高/4 圆角输入卡面、48 箭头槽，焦点 2 像素描边与菜单海拔/行样式', (tester) async {
     final key = GlobalKey<SelectState<String>>();
+    final model = ValueNotifier<String?>('a');
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
         SizedBox(
           width: 280,
-          child: Select(key: key, value: 'a', options: options),
+          child: Select(key: key, modelValue: model, options: options),
         ),
       ),
     );
@@ -131,11 +133,13 @@ void main() {
 
   testWidgets('搜索点击与清除保留焦点/输入法，箭头独立开闭，清除不重开', (tester) async {
     final key = GlobalKey<SelectState<String>>();
+    final model = ValueNotifier<String?>('a');
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
         SizedBox(
           width: 280,
-          child: Select(key: key, value: 'a', searchable: true, clearable: true, options: options),
+          child: Select(key: key, modelValue: model, searchable: true, clearable: true, options: options),
         ),
       ),
     );
@@ -379,13 +383,15 @@ void main() {
     for (final direction in TextDirection.values) {
       for (final searchable in [true, false]) {
         final key = GlobalKey<SelectState<String>>();
+        final model = ValueNotifier<String?>('a');
+        addTearDown(model.dispose);
         await tester.pumpWidget(
           AndroidTestHost.build(
             MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
               child: SizedBox(
                 width: 120,
-                child: Select(key: key, options: options, value: 'a', clearable: true, searchable: searchable),
+                child: Select(key: key, options: options, modelValue: model, clearable: true, searchable: searchable),
               ),
             ),
             direction: direction,
@@ -473,10 +479,12 @@ void main() {
 
   testWidgets('切换应用图标预设后，展开、选中和清除操作使用新图标', (tester) async {
     final key = GlobalKey<SelectState<String>>();
+    final model = ValueNotifier<String?>('a');
+    addTearDown(model.dispose);
     Widget scene(PlatformIcons icons) => AndroidTestHost.build(
       SizedBox(
         width: 280,
-        child: Select(key: key, value: 'a', options: options, searchable: true, clearable: true),
+        child: Select(key: key, modelValue: model, options: options, searchable: true, clearable: true),
       ),
       components: TestIconPreset(icons),
     );

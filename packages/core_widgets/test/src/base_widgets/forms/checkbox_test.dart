@@ -327,9 +327,7 @@ void main() {
     Widget host(bool grouped) => ElTestApp(
       home: CheckboxGroup<int>(
         child: Center(
-          child: grouped
-              ? const Checkbox(value: 1, style: size)
-              : const Checkbox<int>.toggle(style: size, value: false),
+          child: grouped ? const Checkbox(value: 1, style: size) : const Checkbox<int>.toggle(style: size),
         ),
       ),
     );

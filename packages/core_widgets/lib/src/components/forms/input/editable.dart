@@ -55,6 +55,7 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
 
   @override
   Widget build(BuildContext context) {
+    _reconcileEdit();
     final shared = StyleContext(context).getVar<InputThemeData>(Tokens.input);
     theme = shared?.merge(widget.themeData) ?? widget.themeData;
     _resolvedStyle = fieldStyle ?? theme?.style;
@@ -64,6 +65,7 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
   /// 已计算好最终外观的子类直接传入，避免再读取、合并一次主题。
   @protected
   Widget buildWithTheme(BuildContext context, InputThemeData? resolved) {
+    _reconcileEdit();
     theme = resolved;
     _resolvedStyle = resolved?.style ?? widget.style;
     return super.build(context);
@@ -75,6 +77,8 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
   bool _flushScheduled = false;
   bool _syncingContent = false;
   bool _fromEdit = false;
+  // 文本先在编辑器中产生。记录本次提议（数字框可以提议 null），等父级构建后再核对。
+  (D,)? _pendingEdit;
   Object? _binding;
 
   /// 显式 value 是同一输入源的受控更新；更换通知器或表单字段则是另一份文档。
@@ -105,6 +109,7 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
     if (_binding == binding) return super.receiveValue(next);
     // 同值换绑也要切断旧选区、组字、异步粘贴与撤销，防止跨记录写回。
     _binding = binding;
+    _pendingEdit = null;
     _syncingContent = true;
     try {
       super.receiveValue(next);
@@ -169,9 +174,23 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
     if (content == _reported) return;
     _reported = content;
 
-    final next = _toValue(content);
+    _submitEdit(_toValue(content));
+  }
+
+  /// 正文和失焦规整共用一次请求去重，避免父级回传前重复报告相同数值。
+  void _submitEdit(D next) {
+    if (widget.value != null) {
+      // 同一帧连续输入再删除，也要报告最后一次输入；不要把上一次请求当成已提交的值。
+      final pending = _pendingEdit;
+      if (next == (pending == null ? value : pending.$1)) return;
+      setState(() => _pendingEdit = (next,));
+      return notifyChanged(next);
+    }
     // “7 → - → 7” 最后一次没有值变化，但提交残稿时显示的错误仍应消失。
-    if (next == value && formError != null && _draftError == null) formState!.recheckError(formProp!);
+    if (next == value) {
+      if (formError != null && _draftError == null) formState!.recheckError(formProp!);
+      return;
+    }
     _fromEdit = true;
     try {
       setValue(next);
@@ -184,6 +203,10 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
   @override
   void didChangeValue(D previous) {
     if (_syncingContent) return;
+    if (_pendingEdit case (final requested,)) {
+      _pendingEdit = null;
+      if (value == requested) return;
+    }
     // 只跳过本次编辑的回写，保留「1.」等草稿。onChanged 内再次改值仍要同步。
     if (_fromEdit) {
       _fromEdit = false;
@@ -192,9 +215,18 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
     _syncContent();
   }
 
+  /// 即使父级没有重建，也要撤回未被接受的正文；组字与未完成的数字草稿不在这里提交。
+  void _reconcileEdit() {
+    final pending = _pendingEdit;
+    if (pending == null || isComposing) return;
+    _pendingEdit = null;
+    if (pending.$1 != value) _syncContent();
+  }
+
   /// 按当前 [value] 同步正文。失焦或步进规整草稿时，即使值没变也可主动调用。
   void _syncContent() {
     if (!mounted) return;
+    _pendingEdit = null;
     final next = _toContent(value);
     _syncingContent = true;
     try {

@@ -121,16 +121,26 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
   void _edit(String raw) {
     if (_syncing || widget.disabled || raw.length != 6) return;
     final rgb = ColorExt.tryParseHex(raw);
-    if (rgb != null) setValue(rgb.withValues(alpha: _color.a));
+    if (rgb == null) return;
+    setValue(rgb.withValues(alpha: _color.a));
+    if (widget.value != null) {
+      // 只核对完整色码，不覆盖同一帧内继续编辑的草稿。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _code.value == raw) _syncText();
+      });
+    }
   }
 
   void _setHsv(HSVColor next) {
     if (widget.disabled) return;
+    final color = next.toColor();
+    // 受控颜色的色相和饱和度随回传更新。灰度等颜色不变的操作仍可记录隐藏通道。
+    if (widget.value != null && color != value) return setValue(color);
     setState(() {
       _hue = next.hue;
       _saturation = next.saturation;
     });
-    setValue(next.toColor());
+    setValue(color);
   }
 
   @override

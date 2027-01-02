@@ -19,7 +19,7 @@ void main() {
   final windows = TargetPlatformVariant({TargetPlatform.windows});
 
   Widget scene({
-    bool value = false,
+    bool? value,
     bool disabled = false,
     Color bg = paper,
     Color? accent,

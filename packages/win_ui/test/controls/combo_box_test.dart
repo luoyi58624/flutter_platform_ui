@@ -203,8 +203,10 @@ void main() {
   });
 
   testWidgets('经典文件类型组合框采用 24 像素紧凑行，能在原控件下方展开', (t) async {
+    final model = ValueNotifier<int?>(5);
+    addTearDown(model.dispose);
     await t.pumpWidget(
-      WinStage.build(const Select<int>(options: choices, placement: .bottomStart, value: 5), width: 188),
+      WinStage.build(Select<int>(options: choices, placement: .bottomStart, modelValue: model), width: 188),
     );
     await t.pumpAndSettle();
     final field = find.byType(Select<int>);
@@ -332,10 +334,12 @@ void main() {
   testWidgets('多选的数量、不可变初值及只读切换均沿用表单控制', (t) async {
     final changes = <List<int>>[];
     const initial = [5];
+    final model = ValueNotifier(initial);
+    addTearDown(model.dispose);
     Widget field(bool readOnly) => WinStage.build(
       Select<int>.multi(
         options: choices,
-        values: initial,
+        modelValues: model,
         onValuesChanged: changes.add,
         min: 1,
         max: 2,

@@ -84,8 +84,10 @@ void main() {
 
   testWidgets('非等宽反向分段支持鼠标拖选；高对比度不启动折射', (tester) async {
     final calls = <int?>[];
+    final model = ValueNotifier(1);
+    addTearDown(model.dispose);
     final picker = ButtonGroup<int>.single(
-      value: 1,
+      modelValue: model,
       block: false,
       onChanged: calls.add,
       children: const [

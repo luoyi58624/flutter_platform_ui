@@ -234,10 +234,10 @@ class _NewTaskState extends State<_NewTask> {
                 autofocus: true,
                 value: _value,
                 themeData: WinInputThemeData(error: _error != null),
-                onChanged: (value) {
+                onChanged: (value) => setState(() {
                   _value = value;
-                  if (_error != null) setState(() => _error = null);
-                },
+                  _error = null;
+                }),
                 onSubmitted: (_) => _submit(),
               ),
             ),

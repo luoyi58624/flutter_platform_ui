@@ -103,9 +103,11 @@ void main() {
     final key = GlobalKey<SliderState<double>>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
+    final model = ValueNotifier(3.0);
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
-        Slider<double>(key: key, focusNode: focus, value: 3, max: 8, step: 1, marks: true),
+        Slider<double>(key: key, focusNode: focus, modelValue: model, max: 8, step: 1, marks: true),
         direction: .rtl,
       ),
     );
@@ -115,7 +117,8 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 4);
-    await tester.pumpWidget(host(Slider<double>(key: key, value: 0, orientation: .vertical), vertical: true));
+    model.value = 0;
+    await tester.pumpWidget(host(Slider<double>(key: key, modelValue: model, orientation: .vertical), vertical: true));
     final start = tester.getCenter(first);
     await tester.tapAt(start - Offset(0, 110));
     await tester.pumpAndSettle();

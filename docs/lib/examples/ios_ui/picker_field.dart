@@ -1,7 +1,8 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
-import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useState, useValueNotifier;
 import 'package:ios_ui/ios_ui.dart';
 
 /// Edit a travel class in a sheet and choose a connected route.
@@ -46,7 +47,9 @@ class _Route extends HookWidget {
             FormItem(
               label: 'Departure',
               child: TimePicker(
-                value: const .new(hours: 9, minutes: 15),
+                modelValue: useValueNotifier<Duration?>(
+                  const .new(hours: 9, minutes: 15),
+                ),
                 cancelText: 'Cancel',
                 confirmText: 'Done',
                 minuteStep: 15,

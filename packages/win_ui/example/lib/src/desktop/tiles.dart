@@ -249,17 +249,20 @@ class const _GroupHeading({required final StartGroup group, required final int i
 class _GroupHeadingState extends State<_GroupHeading> {
   final _input = GlobalKey<InputState>();
   final _focus = FocusNode(debugLabel: '磁贴组名');
+  final _draft = ValueNotifier('');
   bool _editing = false, _hover = false;
   StartGroup get group => widget.group;
   late DesktopPreferences prefs;
 
   @override
   void dispose() {
+    _draft.dispose();
     _focus.dispose();
     super.dispose();
   }
 
   void _edit() {
+    _draft.value = group.name;
     setState(() => _editing = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_editing) return;
@@ -301,7 +304,7 @@ class _GroupHeadingState extends State<_GroupHeading> {
     child: Input(
       key: _input,
       focusNode: _focus,
-      value: group.name,
+      modelValue: _draft,
       maxLength: 48,
       placeholder: '命名组',
       onSubmitted: (_) => _finish(),

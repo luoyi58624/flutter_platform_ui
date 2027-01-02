@@ -28,11 +28,13 @@ void main() {
     final focus = FocusNode();
     final key = GlobalKey<InputState>();
     addTearDown(focus.dispose);
+    final model = ValueNotifier('alpha bravo charlie');
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
         SizedBox(
           width: 300,
-          child: Input(key: key, focusNode: focus, value: 'alpha bravo charlie'),
+          child: Input(key: key, focusNode: focus, modelValue: model),
         ),
       ),
     );

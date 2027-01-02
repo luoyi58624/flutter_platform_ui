@@ -32,6 +32,8 @@ void main() {
   Future<InputState> open(WidgetTester t, {bool replace = false, bool readOnly = false, double scale = 1}) async {
     final key = GlobalKey<InputState>();
     final query = WinTextSearch(term: 'one', replacement: '替');
+    final document = ValueNotifier('one One other');
+    addTearDown(document.dispose);
     await t.pumpWidget(
       WinStage.build(
         Column(
@@ -39,7 +41,7 @@ void main() {
           children: [
             SizedBox(
               height: 110,
-              child: WinTextEditor(key: key, value: 'one One other', readOnly: readOnly),
+              child: WinTextEditor(key: key, modelValue: document, readOnly: readOnly),
             ),
             Builder(
               builder: (context) => Button(

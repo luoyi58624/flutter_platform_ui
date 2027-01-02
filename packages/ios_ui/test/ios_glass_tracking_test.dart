@@ -65,10 +65,12 @@ void main() {
 
   testWidgets('一帧内轻点页签，松手切页但玻璃继续从原标签跳向新标签', (tester) async {
     final calls = <int?>[];
+    final model = ValueNotifier<int?>(1);
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
         Tabs<int>(
-          value: 1,
+          modelValue: model,
           onChanged: calls.add,
           tabs: const [
             .new(value: 0, label: 'A'),
@@ -269,12 +271,14 @@ void main() {
   });
 
   testWidgets('轻按其他分段保留过渡，拖动接管后同一帧跟手，松手从末次显示位置吸附', (tester) async {
+    final model = ValueNotifier(0);
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
-        const ButtonGroup<int>.single(
+        ButtonGroup<int>.single(
           block: true,
-          value: 0,
-          children: [
+          modelValue: model,
+          children: const [
             .new(value: 0, label: 'Left'),
             .new(value: 1, label: 'Right'),
           ],

@@ -310,10 +310,12 @@ void main() {
   });
 
   testWidgets('同一节点切换模式时，布尔业务值、独立选中态和组值互不串用', (tester) async {
+    final selected = ValueNotifier<bool?>(false);
+    addTearDown(selected.dispose);
     Widget host(bool grouped) => App(
       child: ElTestApp(
         home: RadioGroup<bool>(
-          value: false,
+          modelValue: selected,
           child: Center(
             child: grouped ? Radio(value: true, style: size) : Radio<bool>.toggle(style: size),
           ),

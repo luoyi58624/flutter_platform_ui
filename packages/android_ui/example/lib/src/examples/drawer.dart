@@ -45,7 +45,7 @@ class _DrawerExampleState extends State<DrawerExample> {
   List<String> _types = ['文档'];
 
   Future<void> _filter(AxisDirection placement, [DrawerScrollMode mode = .locked]) async {
-    var draft = _types;
+    final draft = ValueNotifier(_types);
     final result = await Drawer.show<List<String>>(
       context,
       placement: placement,
@@ -64,8 +64,7 @@ class _DrawerExampleState extends State<DrawerExample> {
               ),
               Expanded(
                 child: CheckboxGroup<String>(
-                  value: _types,
-                  onChanged: (value) => draft = value,
+                  modelValue: draft,
                   child: Builder(
                     builder: (context) {
                       final group = CheckboxGroup.of(context);
@@ -92,7 +91,7 @@ class _DrawerExampleState extends State<DrawerExample> {
                   spacing: 8,
                   children: [
                     Button(variant: .text, onTap: (_) => Navigator.of(context).pop(), child: '取消'),
-                    Button(type: .primary, onTap: (_) => Navigator.of(context).pop(draft), child: '应用'),
+                    Button(type: .primary, onTap: (_) => Navigator.of(context).pop(draft.value), child: '应用'),
                   ],
                 ),
               ),
@@ -101,6 +100,7 @@ class _DrawerExampleState extends State<DrawerExample> {
         ),
       ),
     );
+    draft.dispose();
     if (mounted && result != null) setState(() => _types = result);
   }
 

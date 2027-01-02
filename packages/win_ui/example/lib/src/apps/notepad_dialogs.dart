@@ -68,7 +68,7 @@ extension _PadDialogs on _PadState {
                   themeData: WinInputThemeData(error: error),
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   onKeyEvent: (_, event) => _enter(event, key, submit),
-                  onChanged: (v) => value = v,
+                  onChanged: (v) => refresh(() => value = v),
                   onSubmitted: (_) => submit(),
                 ),
                 if (error) Padding(padding: const EdgeInsets.only(top: 6), child: Text('请输入 1 到 $count 之间的行号。')),

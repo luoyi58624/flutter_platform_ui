@@ -11,10 +11,12 @@ class SwitchExample extends StatefulWidget {
 
 class _SwitchExampleState extends State<SwitchExample> {
   final _notifications = ValueNotifier(true);
+  final _reminders = ValueNotifier(true);
 
   @override
   void dispose() {
     _notifications.dispose();
+    _reminders.dispose();
     super.dispose();
   }
 
@@ -33,8 +35,8 @@ class _SwitchExampleState extends State<SwitchExample> {
           valueListenable: _notifications,
           builder: (_, enabled, _) => Column(
             children: [
-              for (final (label, initial) in const [('日程提醒', true), ('邮件摘要', false)])
-                Switch(label: label, value: initial, disabled: !enabled),
+              Switch(label: '日程提醒', modelValue: _reminders, disabled: !enabled),
+              Switch(label: '邮件摘要', disabled: !enabled),
             ],
           ),
         ),

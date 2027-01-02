@@ -2,7 +2,8 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, InputNumber, InputNumberState;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
-import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useMemoized, useValueNotifier;
 
 import '../cores/start.dart' show CoreExample;
 
@@ -33,7 +34,7 @@ class const BaseNumberExample({super.key}) extends HookWidget {
           width: 104,
           child: InputNumber(
             key: amount,
-            value: 1.5,
+            modelValue: useValueNotifier<num?>(1.5),
             min: 0,
             max: 5,
             step: .5,

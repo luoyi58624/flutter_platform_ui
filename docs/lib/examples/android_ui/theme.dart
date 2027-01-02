@@ -1,6 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
-import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useState, useValueNotifier;
 import 'package:android_ui/android_ui.dart';
 
 import 'start.dart' show AndroidStartExample;
@@ -85,9 +86,9 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
                 onTap: toggle,
                 child: 'Flat',
               ),
-              const ButtonGroup<int>.single(
-                value: 1,
-                children: [
+              ButtonGroup<int>.single(
+                modelValue: useValueNotifier(1),
+                children: const [
                   .new(value: 1, label: 'One'),
                   .new(value: 2, label: 'Two'),
                 ],

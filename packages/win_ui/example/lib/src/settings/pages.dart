@@ -55,6 +55,7 @@ class _Page extends State<SettingsBody> {
   /// 只在页内有效的交互状态，导航离开后自动丢弃。持久数据写回会话。
   Object? expanded;
   String filter = '';
+  String _caretPreview = '现在输入一些文本';
   int? draft;
   String? result;
   void local(VoidCallback action) => setState(action);

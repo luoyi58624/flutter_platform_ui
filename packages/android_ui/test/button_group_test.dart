@@ -419,11 +419,13 @@ void main() {
 
   testWidgets('RTL 单选方向键仅移焦并跳过禁用，回车和空格各自只提交一次', (tester) async {
     final changes = <int?>[];
+    final model = ValueNotifier(0);
+    addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
         ButtonGroup<int>.single(
           autofocus: true,
-          value: 0,
+          modelValue: model,
           onChanged: changes.add,
           children: const [
             .new(value: 0, label: 'A'),

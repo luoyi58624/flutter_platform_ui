@@ -18,7 +18,7 @@ part 'input_number.dart';
 part 'default.dart';
 part 'theme.dart';
 
-/// 文本输入框。使用 [value] 提供初值，或用 [modelValue] 双向绑定字符串。
+/// 文本输入框。使用 [value] 与 [onChanged] 受控编辑，或用 [modelValue] 自动双向绑定字符串。
 ///
 /// 两者都不传时，可由上层 FormItem 接管。多行输入使用 [Input.textarea]。
 /// 占位文字、插入光标与平台专有选项由 [themeData] 指定。

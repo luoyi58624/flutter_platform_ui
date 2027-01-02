@@ -1,5 +1,6 @@
 ## 未发布
 
+- **破坏性变更**：支持 `ModelValue` 的控件不再把非空 `value` 当作初值。使用 `value` 时由父级回传新值；只想设置初值并自动同步时，改用 `modelValue` 绑定可复用的 `ValueNotifier`，不需要手写 `onChanged`。[开关示例](docs/docs/core_widgets/base_widgets/switch.md)
 - **破坏性变更**：`material2_ui` 改为 [android_ui](packages/android_ui/README.md)，入口改用 `package:android_ui/android_ui.dart`。例如 `M2Button` 改为 `AndroidButton`，`M2Components()` 改为 `AndroidComponents()`，默认仍为 M2。
 - Android 组件支持 `AndroidComponents(version: .m3)`，可在[画廊](packages/android_ui/example/README.md)原地切换 Material 2 / 3。
 - 新增 [ios_ui](packages/ios_ui/README.md)，通过 `IosComponents` 切换 iOS 18 / 26 外观，普通按钮使用公共 `Button`。

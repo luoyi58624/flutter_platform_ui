@@ -67,10 +67,30 @@ void main() {
     expect(model.value, 3);
   });
 
+  testWidgets('受控滚轮停稳后父级未接受时归位，外部回传不重复请求', (tester) async {
+    final calls = <int>[];
+    Widget picker(int value) => IosPicker<int>(
+      value: value,
+      items: [for (var i = 0; i < 5; i++) .new(value: i)],
+      onChanged: calls.add,
+    );
+    await tester.pumpWidget(host(picker(1)));
+    controller(tester, 0).jumpToItem(3);
+    await tester.pumpAndSettle();
+    expect(calls, [3]);
+    expect(controller(tester, 0).selectedItem, 1);
+    await tester.pumpWidget(host(picker(3)));
+    await tester.pumpAndSettle();
+    expect(controller(tester, 0).selectedItem, 3);
+    expect(calls, [3]);
+  });
+
   testWidgets('拖动中不提前提交，停到禁用项自动吸附，切换外观保留位置', (tester) async {
     final calls = <int>[];
+    final model = ValueNotifier(1);
+    addTearDown(model.dispose);
     final picker = IosPicker<int>(
-      value: 1,
+      modelValue: model,
       items: [for (var i = 0; i < 10; i++) .new(value: i, disabled: i == 2)],
       onChanged: calls.add,
     );
@@ -168,7 +188,9 @@ void main() {
 
   testWidgets('按停后原地松手也提交当前行，下一笔短拖可立即继续', (tester) async {
     final changes = <int>[];
-    await tester.pumpWidget(host(IosDatePicker(value: .new(2026, 6, 12), onChanged: (v) => changes.add(v.day))));
+    final date = ValueNotifier(DateTime(2026, 6, 12));
+    addTearDown(date.dispose);
+    await tester.pumpWidget(host(IosDatePicker(modelValue: date, onChanged: (v) => changes.add(v.day))));
     final center = tester.getCenter(wheels.at(2));
     final drag = await tester.startGesture(center);
     await drag.moveBy(const .new(0, -20));

@@ -76,12 +76,6 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
   T? _shown;
   GlobalKey? _detail;
 
-  @override
-  void didUpdateWidget(IosNavigationSplitView<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.modelValue == null && widget.value == null && oldWidget.value != null) receiveValue(null);
-  }
-
   final _scroll = GlobalKey<ScrollState>();
   final _list = UniqueKey();
   final _indices = <T, int>{};

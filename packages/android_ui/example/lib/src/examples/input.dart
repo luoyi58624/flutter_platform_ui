@@ -17,6 +17,19 @@ class _InputExampleState extends State<InputExample> {
   ];
   static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
   bool _emailError = true;
+  final _password = ValueNotifier('12345678');
+  final _contact = ValueNotifier('xiaolin@');
+  final _budget = ValueNotifier('680');
+  final _city = ValueNotifier<String?>('杭州');
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _contact.dispose();
+    _budget.dispose();
+    _city.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +50,7 @@ class _InputExampleState extends State<InputExample> {
           Div(child: '密码'),
           Input(
             placeholder: '密码',
-            value: '12345678',
+            modelValue: _password,
             obscureText: true,
             themeData: AndroidInputThemeData(clearable: true, showPassword: true),
           ),
@@ -54,7 +67,7 @@ class _InputExampleState extends State<InputExample> {
             ),
             child: Input(
               placeholder: '邮箱',
-              value: 'xiaolin@',
+              modelValue: _contact,
               // 地址还没输入域名时，段尾的 @ 也要跟在用户名后面。前后缀仍随页面布局。
               style: .new(direction: .ltr, textAlign: Directionality.of(context) == .rtl ? .right : .left),
               themeData: AndroidInputThemeData(
@@ -73,7 +86,7 @@ class _InputExampleState extends State<InputExample> {
           Div(child: '活动预算'),
           Input(
             placeholder: '预算',
-            value: '680',
+            modelValue: _budget,
             themeData: AndroidInputThemeData(prefix: '¥', suffix: '元'),
             inputConfiguration: TextInputConfiguration(inputType: TextInputType.numberWithOptions(decimal: true)),
             inputFormatters: [
@@ -82,7 +95,7 @@ class _InputExampleState extends State<InputExample> {
           ),
           Divider(),
           Div(child: '目的地'),
-          Select<String>(value: '杭州', options: _cities),
+          Select<String>(modelValue: _city, options: _cities),
           Divider(),
           Div(child: '搜索'),
           Select<String>(

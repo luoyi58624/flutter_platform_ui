@@ -7,6 +7,7 @@ class const _Address({super.key, required final _ExplorerState owner}) extends S
 
 class _AddressState extends State<_Address> {
   final _pathKey = GlobalKey<InputState>();
+  final _path = ValueNotifier('');
   final _searchKey = GlobalKey<InputState>();
   final _pathFocus = FocusNode(debugLabel: '地址栏');
   final _searchFocus = FocusNode(debugLabel: '在当前文件夹搜索');
@@ -18,12 +19,14 @@ class _AddressState extends State<_Address> {
 
   @override
   void dispose() {
+    _path.dispose();
     _pathFocus.dispose();
     _searchFocus.dispose();
     super.dispose();
   }
 
   void edit() {
+    _path.value = model.folder.path;
     setState(() {
       _editing = true;
       _invalid = null;
@@ -125,7 +128,7 @@ class _AddressState extends State<_Address> {
         key: _pathKey,
         focusNode: _pathFocus,
         autofocus: true,
-        value: model.folder.path,
+        modelValue: _path,
         themeData: WinInputThemeData(
           prefix: ShellIcon.entry(model.folder),
           suffix: _invalid == null

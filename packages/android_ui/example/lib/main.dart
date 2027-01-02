@@ -284,8 +284,7 @@ class _Navigation extends StatefulWidget {
 }
 
 class _NavigationState extends State<_Navigation> {
-  late final _initialText = widget.memory?.search ?? '';
-  late String _query = _initialText.trim().toLowerCase();
+  late String _search = widget.memory?.search ?? '';
   late bool _reveal = widget.memory == null || widget.memory!.page != widget.selected;
   final _scroll = GlobalKey<ScrollState>();
 
@@ -340,7 +339,8 @@ class _NavigationState extends State<_Navigation> {
     final vars = Div.of(context);
     final m3 = (Components.instance as AndroidComponents).version == .m3;
     final active = vars.primary;
-    final entries = _matches(_query);
+    final query = _search.trim().toLowerCase();
+    final entries = _matches(query);
     final extent = (MediaQuery.textScalerOf(context).scale(14) * 1.5 + 24).clamp(m3 ? 56.0 : 46.0, double.infinity);
     final rows = <Widget>[];
     Widget item(Exhibit? entry) {
@@ -383,7 +383,7 @@ class _NavigationState extends State<_Navigation> {
       );
     }
 
-    if (_query.isEmpty) rows.add(item(null));
+    if (query.isEmpty) rows.add(item(null));
     if (entries.isEmpty) {
       rows.add(const Center(child: Text('没有匹配的组件')));
     }
@@ -413,7 +413,7 @@ class _NavigationState extends State<_Navigation> {
             padding: const .fromLTRB(16, 20, 16, 12),
             child: Input(
               key: const Key('search'),
-              value: _initialText,
+              value: _search,
               placeholder: '搜索组件',
               inputConfiguration: const TextInputConfiguration(inputAction: .search),
               onSubmitted: _submit,
@@ -422,8 +422,8 @@ class _NavigationState extends State<_Navigation> {
                 widget.memory?.search = v;
                 _scroll.currentState?.jumpTo(0);
                 setState(() {
-                  _query = v.trim().toLowerCase();
-                  _reveal = _query.isEmpty;
+                  _search = v;
+                  _reveal = v.trim().isEmpty;
                 });
               },
             ),

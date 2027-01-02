@@ -138,10 +138,7 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
       // 先让输入规则确认或拒绝候选，绑定转换在本次提交内直接给出规整值。
       super.finishEditingOnBlur();
       final parsed = _parse(text);
-      if (parsed != null) {
-        final settled = _settle(parsed);
-        if (settled != value) setValue(settled);
-      }
+      if (parsed != null) _submitEdit(_settle(parsed));
       _restoreNumber();
     } finally {
       _settlingOnBlur = false;

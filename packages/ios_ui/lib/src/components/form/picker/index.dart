@@ -33,7 +33,7 @@ part 'sheet.dart';
 
 /// 单列滚轮。停稳时按中心行的业务值提交，点击、方向键和读屏调节使用同一选择逻辑。
 ///
-/// 传 value 设置初值，或传 modelValue 双向绑定。无效值只在界面回退到首个可选项，
+/// 用 [value] 控制选择，或传 [modelValue] 双向绑定。无效值只在界面回退到首个可选项，
 /// 不主动修改外部数据；用户停止在禁用项上时沿滚动方向寻找下一项。
 ///
 /// 默认显示五行，行高会随系统文字缩放增大。
@@ -276,7 +276,7 @@ class _WheelViewState extends State<_WheelView> {
       }
       _syncPending = false;
     });
-    // 禁用末项可能退回原值，模型没有变化时也需要执行上面的校正。
+    // 停在禁用项或父级拒绝修改时，模型没有变化也需要校正。
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
@@ -325,7 +325,7 @@ class _WheelViewState extends State<_WheelView> {
     if (_syncPending || !mounted || column.locked || index == column.index) return;
     final step = index > column.index ? 1 : -1;
     final next = column.find(index, step) ?? column.find(index, -step);
-    if (next != index) _syncPosition();
+    _syncPosition();
     _select(next, animate: next != index);
   }
 

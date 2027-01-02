@@ -1,5 +1,6 @@
 ## 未发布
 
+- **破坏性变更**：`ModelValue.value` 改为受控值。用户操作只通过 `onChanged` 请求修改，父级回传后生效，回传本身不触发回调。需要自动双向同步时改传 `modelValue`，两者都省略时仍由组件或表单管理。分组子项的业务标识 `value` 不变。
 - `Tabs` 支持共享 `PageDriver`、激活项居中、标题对齐与指示条绘制。新挂载的 `PageView` 首次布局后会通知控制器监听者读取初始页码。
 - **破坏性变更**：移除 `Button.inheritTheme`、`Button.expanded` 和 `Button.wrapSemantics` 的 `expanded` 参数。显式 `style` 已跳过按钮预设。展开状态由内容通过 `semantics: .new(expanded: open)` 声明，不再触发选中样式。
 - `Button` 支持受控的 `selected`，同步驱动 `style.onSelected` 和读屏选中状态。普通按钮省略即可。

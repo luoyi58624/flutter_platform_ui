@@ -3,6 +3,8 @@ import 'package:core_widgets/base_widgets.dart'
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useValueNotifier;
 
 import '../cores/start.dart' show CoreExample;
 
@@ -41,10 +43,10 @@ class const RadioChips({
   super.key,
   required final String value,
   required final List<String> options,
-}) extends StatelessWidget {
+}) extends HookWidget {
   @override
   Widget build(BuildContext context) => RadioGroup<String>(
-    value: value,
+    modelValue: useValueNotifier<String?>(value, [value]),
     child: Wrap(
       spacing: 8,
       children: [
@@ -65,10 +67,10 @@ class const CheckboxChips({
   required final List<String> values,
   required final int max,
   required final List<String> options,
-}) extends StatelessWidget {
+}) extends HookWidget {
   @override
   Widget build(BuildContext context) => CheckboxGroup<String>(
-    value: values,
+    modelValue: useValueNotifier(values, [values]),
     max: max,
     child: Wrap(
       spacing: 8,
