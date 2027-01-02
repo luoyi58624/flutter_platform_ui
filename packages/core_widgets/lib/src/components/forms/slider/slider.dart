@@ -138,14 +138,23 @@ class Slider<D> extends ModelValue<D> {
   bool get _marksOnly => step == null && marks is List<SliderMark>;
 
   /// 步长和起点都可能含有小数或科学计数法，如 0.05 和 1e-6。
-  int get _precision {
-    int decimals(double number) {
-      final parts = number.toString().split('e');
-      final fraction = parts.first.split('.').elementAtOrNull(1)?.length ?? 0;
-      return math.max(0, fraction - (parts.length == 1 ? 0 : int.parse(parts.last)));
-    }
+  int get _precision => math.max(_decimals(min), _decimals(step ?? 0));
 
-    return math.max(decimals(min), decimals(step ?? 0));
+  static int _decimals(double n) {
+    if (n == n.truncateToDouble()) return 0;
+    final parts = n.toString().split('e');
+    final fraction = parts.first.split('.').elementAtOrNull(1)?.length ?? 0;
+    return math.max(0, fraction - (parts.length == 1 ? 0 : int.parse(parts.last)));
+  }
+
+  /// 等距选较大值。先还原十进制中点，避免 0.15 离 0.1 看起来比离 0.2 更近。
+  static double _closer(double x, double low, double high, [int? precision]) {
+    if (x <= low) return low;
+    if (x >= high) return high;
+    final digits = precision ?? math.max(_decimals(low), _decimals(high));
+    if (digits == 0 || digits >= 20) return x - low < high - x ? low : high;
+    final midpoint = double.parse((low / 2 + high / 2).toStringAsFixed(digits + 1));
+    return x < midpoint ? low : high;
   }
 
   /// 只吸附到当前档和下一档，末尾不足一个步长时 max 也是合法值。
@@ -156,7 +165,7 @@ class Slider<D> extends ModelValue<D> {
     if (!ticks.isFinite) return amount;
     final lower = min + ticks.floorToDouble() * unit;
     final upper = math.min(max, lower + unit);
-    final snapped = amount - lower < upper - amount ? lower : upper;
+    final snapped = _closer(amount, lower, upper, upper == max ? math.max(digits, _decimals(max)) : digits);
     if (snapped == max || digits > 20) return snapped.clamp(min, max);
     return double.parse(snapped.toStringAsFixed(digits)).clamp(min, max);
   }

@@ -288,6 +288,56 @@ void main() {
     expect(tester.getCenter(first), rect.center);
   });
 
+  testWidgets('十进制中点选较大值，刚好低于中点仍选较小值', (tester) async {
+    final key = GlobalKey<SliderState<double>>();
+    for (final custom in [false, true]) {
+      await show(
+        tester,
+        Slider<double>(
+          key: key,
+          max: .375,
+          step: custom ? null : .1,
+          marks: custom
+              ? const <SliderMark>[.new(value: .1), .new(value: .2), .new(value: .3), .new(value: .375)]
+              : false,
+        ),
+      );
+      final state = key.currentState!;
+      state.setValue(.14999999999999997);
+      expect(state.value, .1);
+      state.setValue(.15);
+      expect(state.value, .2);
+      state.setValue(.33749);
+      expect(state.value, .3);
+      state.setValue(.3375);
+      expect(state.value, .375);
+    }
+  });
+
+  testWidgets('读屏调节可连续提交，换绑或卸载后旧动作不再写入', (tester) async {
+    final key = GlobalKey<SliderState<double>>();
+    final a = ValueNotifier(2.0), b = ValueNotifier(4.0);
+    Widget field(ValueNotifier<double> model) => Slider<double>(key: key, step: 1, modelValue: model);
+    VoidCallback increase() => tester
+        .widgetList<Div>(find.byType(Div))
+        .map((div) => div.semantics?.properties.onIncrease)
+        .whereType<VoidCallback>()
+        .single;
+    await show(tester, field(a));
+    final previous = increase();
+    previous();
+    previous();
+    expect(a.value, 4);
+    await show(tester, field(b));
+    previous();
+    final current = increase();
+    await tester.pumpWidget(const SizedBox());
+    current();
+    expect(b.value, 4);
+    a.dispose();
+    b.dispose();
+  });
+
   testWidgets('密集刻度只查找相邻值，等距向上吸附，更新刻度时重新检查标签', (tester) async {
     final key = GlobalKey<SliderState<double>>();
     await show(
@@ -317,7 +367,7 @@ void main() {
       ),
     );
     expect(find.byWidgetPredicate((widget) => widget is Div && widget.child == '刻度'), findsOneWidget);
-    expect(state.values, [20]);
+    expect(state.value, 20);
   });
 
   testWidgets('相对拖动不跳到落点，第二个触点取消预览', (tester) async {

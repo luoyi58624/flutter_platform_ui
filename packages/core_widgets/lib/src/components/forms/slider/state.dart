@@ -25,8 +25,7 @@ class SliderState<D> extends State<Slider<D>>
     final i = _markIndex(x);
     if (i == 0) return marks.first.value;
     if (i == marks.length) return marks.last.value;
-    final low = marks[i - 1].value, high = marks[i].value;
-    return x - low < high - x ? low : high;
+    return Slider._closer(x, marks[i - 1].value, marks[i].value);
   }
 
   /// 每个端点只有一个已提交的位置。外部列表和表单里的整数在入口转换，不在绘制时反复排序。
@@ -76,13 +75,11 @@ class SliderState<D> extends State<Slider<D>>
     if (_changed) super.notifyChanged(value);
   }
 
-  /// 已提交的有序端点，单值模式只有一个元素。
-  List<double> get values => .of(_current);
-
   /// 尚未提交的吸附值；没有操作时等同于 [value]。
   D get previewValue => _model(_preview ?? _current);
 
   /// 各端点的预览快照。
+  @protected
   List<double> get previewValues => .unmodifiable(_preview ?? _current);
 
   /// 当前操作的端点编号。穿过另一端后跟随正在拖动的滑块。
@@ -93,10 +90,10 @@ class SliderState<D> extends State<Slider<D>>
 
   /// 开始调整指定端点。单值滑块使用索引 0。
   void beginChange(int index) {
-    if (disabled || changing) return;
+    if (!mounted || disabled || changing) return;
     RangeError.checkValidIndex(index, _current);
     _activeIndex = index;
-    setState(() => _preview = values);
+    setState(() => _preview = .of(_current));
     widget.onChangeStart?.call(value);
   }
 
@@ -141,7 +138,7 @@ class SliderState<D> extends State<Slider<D>>
 
   /// 一次完成调节，返回值是否改变。
   bool adjust(int index, double next) {
-    if (disabled || changing || _limit(index, _normalize(next)) == _current[index]) return false;
+    if (!mounted || disabled || changing || _limit(index, _normalize(next)) == _current[index]) return false;
     beginChange(index);
     updateChange(next);
     endChange();
@@ -213,6 +210,11 @@ class SliderState<D> extends State<Slider<D>>
 
   /// 读屏每次激活时重新读取模型，连续操作不会沿用上一帧的旧值。
   SemanticsProperties _semantics(int index) {
+    final source = widget;
+    void move(bool up) {
+      if (mounted && identical(widget, source)) _adjust(index, _adjacent(index, up));
+    }
+
     final amount = _current[index];
     final up = _limit(index, _adjacent(index, true));
     final down = _limit(index, _adjacent(index, false));
@@ -223,8 +225,8 @@ class SliderState<D> extends State<Slider<D>>
       value: _valueText(index, amount),
       increasedValue: _valueText(index, up),
       decreasedValue: _valueText(index, down),
-      onIncrease: disabled || up == amount ? null : () => _adjust(index, _adjacent(index, true)),
-      onDecrease: disabled || down == amount ? null : () => _adjust(index, _adjacent(index, false)),
+      onIncrease: disabled || up == amount ? null : () => move(true),
+      onDecrease: disabled || down == amount ? null : () => move(false),
     );
   }
 

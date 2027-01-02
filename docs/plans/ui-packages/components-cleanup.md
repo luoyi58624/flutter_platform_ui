@@ -154,3 +154,4 @@
 - GroupBox 去掉 titleStyle、contentStyle 两个重复的 Widget 参数。标题、正文与分隔线统一读 Tokens.groupBox 的 GroupBoxThemeData，公共 State 先合并祖先与实例，Windows 不再重新合并一次。分组外框仍用 style；Android 标题颜色、Windows 嵌在边线中的标题和输入焦点布局保留。内部 DialogUnits 统一配置查找、字体、页面设置与打印对话框的分组标题底色，去掉四个窗口中跨布局传色。窄屏编辑、字体草稿、查找替换、打印校验和取消等 10 项操作通过。
 - Option 的标签、业务值和禁用标志直接声明在 ButtonGroup 所在文件。移除没有独立使用者的 LabelModel；disabled 只有启用和禁用两种有效状态，省略即 false。仍按三项内容判断相等，未给 value 时保留下标回退。
 - 旧的 LevelType 只剩定义和转导，四个组件包没有任何组件读取这套 xs / sm / md / lg / xl 枚举，移除它和重复的序列化入口。Style 的断点、实际命中的 removeHitPadding 和 ThemeType 均不变。
+- Slider 的单值和双端点都从 value 取已提交结果，删除重复的 values；previewValues 只供端内绘制，业务预览读 previewValue。步长和显式刻度共用中点选择：0.15 在 0.1 与 0.2 之间选 0.2，低于中点仍向下。旧读屏动作不能跨模型或卸载后提交。新增两项先复现再修复，四端共 22 项交互通过。
