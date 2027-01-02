@@ -73,7 +73,7 @@ class ButtonGroup<D> extends ModelValue<D> {
        min = null,
        max = null;
 
-  /// 多选组。从 [value]、[modelValue] 或表单取得 List 或 Set，切换时复制集合。
+  /// 多选组。从 [value]、[modelValue] 或表单取得 List 或 Set，按不同选项计数，交互时以原集合类型回写。
   const ButtonGroup.multi({
     super.key,
     super.value,

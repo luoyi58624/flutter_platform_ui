@@ -30,15 +30,15 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
   void notifyChanged(D? next) => widget.onChanged?.call(next as D);
 
   /// 始终使用同一个标识读写选择、定位焦点和保留子树。
-  Object idAt(int index) => widget.children[index].value ?? index;
+  Object _idAt(int index) => widget.children[index].value ?? index;
 
   /// 越界相邻项视为未选中，方便平台计算共用边。
   bool isSelected(int index) {
     if (index < 0 || index >= widget.children.length) return false;
     return switch (widget.mode) {
       null => false,
-      .single => value == idAt(index),
-      .multi => _selection.contains(idAt(index)),
+      .single => value == _idAt(index),
+      .multi => _selection.contains(_idAt(index)),
     };
   }
 
@@ -52,34 +52,31 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     return isSelected(index) ? min != null && _selection.length <= min : max != null && _selection.length >= max;
   }
 
-  Iterable<Object?> get _selection => switch (value) {
-    List list => list,
+  // 与复选组一样，数量限制和各项查询共用同一份去重索引。
+  Set<Object?>? _members;
+  Set<Object?> get _selection => _members ??= switch (value) {
+    List list => list.toSet(),
     Set set => set,
     _ => throw ArgumentError.value(value, 'value', '多选值必须是 List 或 Set'),
   };
 
+  @override
+  void didChangeValue(D? previous) => _members = null;
+
   /// 点击、键盘和读屏共用的激活入口。命令组重复点击也通知，选择组只通知实际变化。
   void activateItem(int index) {
     if (!mounted || isDisabled(index)) return;
-    final id = idAt(index);
+    final id = _idAt(index);
     switch (widget.mode) {
       case null:
         widget.onChanged?.call(id as D);
       case .single:
         setValue(value == id && !widget.mandatory && null is D ? null as D : id as D);
       case .multi:
-        final current = _selection;
-        final selected = current.contains(id);
-        // 从原集合复制，保留泛型实参；选项本身也可以是集合。
-        if (current is Set<Object?>) {
-          final next = current.toSet();
-          selected ? next.remove(id) : next.add(id);
-          setValue(next as D);
-        } else {
-          final next = current.toList();
-          selected ? next.remove(id) : next.add(id);
-          setValue(next as D);
-        }
+        // 保留原集合的泛型参数与插入顺序，列表值本身也可作为一项。
+        final next = _selection.toSet();
+        if (!next.remove(id)) next.add(id);
+        setValue((value is List ? next.toList() : next) as D);
     }
   }
 
@@ -90,9 +87,10 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
   bool _restoreFocus = false;
 
   void _indexItems() {
+    _members = null;
     _indices.clear();
     for (var i = 0; i < widget.children.length; i++) {
-      _indices[idAt(i)] = i;
+      _indices[_idAt(i)] = i;
     }
     assert(_indices.length == widget.children.length, 'ButtonGroup 的选项标识必须唯一');
   }
@@ -144,7 +142,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
         : enabled.where(isSelected).firstOrNull ?? enabled.firstOrNull;
     if (entry != null &&
         (_restoreFocus || _nodes.entries.any((e) => e.value.hasFocus && isDisabled(_indices[e.key]!)))) {
-      final id = idAt(entry);
+      final id = _idAt(entry);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final target = _indices[id];
         if (mounted && target != null && !isDisabled(target)) _nodes[id]?.requestFocus();
@@ -179,7 +177,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     }
     event.preventDefault();
     event.stopPropagation();
-    _nodes[idAt(enabled[target])]?.requestFocus();
+    _nodes[_idAt(enabled[target])]?.requestFocus();
   }
 
   /// 整组只裁剪外侧圆角，描边和分隔线由各平台绘制。
@@ -232,7 +230,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
   /// 组内各项只有一个交互节点，平台可以在这个节点上添加反馈。
   @protected
   Widget buildButton(int index) {
-    final id = idAt(index);
+    final id = _idAt(index);
     final node = _nodes.putIfAbsent(id, () => .new(debugLabel: 'ButtonGroup $id'));
     node.skipTraversal = index != _entry;
     // 语义和按键可能保留上一帧的回调，重排后仍只激活原选项。
@@ -327,7 +325,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
             children: [
               for (var i = 0; i < widget.children.length; i++)
                 Flexible(
-                  key: ValueKey(idAt(i)),
+                  key: ValueKey(_idAt(i)),
                   flex: expand ? 1 : 0,
                   fit: expand ? .tight : .loose,
                   child: buttons[i],

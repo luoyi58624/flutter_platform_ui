@@ -183,3 +183,4 @@
 - RadioGroup 和 CheckboxGroup 的构造参数 value / modelValue / onChanged 不变。去掉 State 上额外的 modelValue 读写别名：读取 group.value，单选及整组写入 group.setValue(next)，复选单项明确调用 group.toggleElement(item)，即便 item 本身是列表也不会被解释成一批选项。单选的 required: false 再次选择同一项仍清空。全选在组内按实际 T 去重并转换，复选框和分组像单选一样共享组件库，不再单独转发 index.dart。
 - 利用并行提交 33e02bdf 已有的 Button.raw：Windows 命令按钮和命令链接、基础工具栏返回键、Windows 与 iOS 输入框的清除操作复用它提供的事件、焦点与读屏激活。删除手工回查 context.widget 的类型转换。显式装饰 Div 的波纹和分组项仍沿用原节点，不改动波纹或手势的挂载位置。
 - iOS 行侧滑与通知关闭、Windows 组合框清除和展开使用已有 Button.raw。行复用、删除命令被禁用或整行卸载后，旧的自定义读屏动作不再执行删除；保留侧滑的触感反馈、键盘快捷键、关闭手势以及组合框的事件隔离。
+- ButtonGroup.multi 和 CheckboxGroup 按不同业务值计数。重复的列表项不再吃掉可选数量或绕过最小数量，用户改值时保留列表/集合类型和顺序。共用一次去重索引，模型变化或父级重新传入选项即失效。组内项身份计算 idAt 改为私有，保留 activateItem 作为索引激活入口。

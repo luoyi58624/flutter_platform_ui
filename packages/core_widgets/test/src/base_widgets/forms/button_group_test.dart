@@ -384,6 +384,30 @@ void main() {
     expect(other.hasPrimaryFocus, isTrue);
   });
 
+  testWidgets('多选按不同值计数，重复项不占名额；列表与集合按原类型回写', (tester) async {
+    final list = ValueNotifier<List<String>>(const ['a', 'a']);
+    final set = ValueNotifier<Set<String>>(const {'a'});
+    addTearDown(list.dispose);
+    addTearDown(set.dispose);
+    await tester.pumpWidget(host(ButtonGroup<List<String>>.multi(modelValue: list, min: 1, max: 2, children: items)));
+    expect(tester.widget<Div>(row('A')).disabled, isTrue);
+    expect(tester.widget<Div>(row('C')).disabled, isFalse);
+    await tester.tap(row('C'));
+    await tester.pump();
+    expect(list.value, ['a', 'c']);
+    list.value = ['a', 'a', 'c'];
+    await tester.pump();
+    await tester.tap(row('A'));
+    expect(list.value, ['c']);
+
+    await tester.pumpWidget(host(ButtonGroup<Set<String>>.multi(modelValue: set, children: items)));
+    final state = tester.state<ButtonGroupState<Set<String>>>(find.byType(ButtonGroup<Set<String>>));
+    state.activateItem(2);
+    expect(set.value, {'a', 'c'});
+    state.activateItem(0);
+    expect(set.value, {'c'});
+  });
+
   testWidgets('多选业务值本身是列表时按完整选项切换，不将列表误当成替换整个模型', (tester) async {
     const a = [1, 2], b = [3, 4];
     final model = ValueNotifier<List<List<int>>>([a]);
