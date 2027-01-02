@@ -48,7 +48,7 @@ class _Charts extends State<ChartSample> {
                   secondary: overlay,
                   phase: phase,
                   darkGrid: _classic,
-                  showGrid: _grid,
+                  divisions: _grid ? 10 : 0,
                   semanticLabel: '处理器使用率示例',
                   semanticValue: '$now%',
                 ),

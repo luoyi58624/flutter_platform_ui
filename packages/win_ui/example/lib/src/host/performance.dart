@@ -82,7 +82,7 @@ class const _Performance({
       maximum: maximum,
       color: color,
       phase: owner.monitor.phase,
-      showGrid: !small,
+      divisions: small ? 0 : 10,
       semanticLabel: id.title,
       semanticValue: _reading(id),
     );

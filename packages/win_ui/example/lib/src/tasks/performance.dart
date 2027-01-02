@@ -119,7 +119,7 @@ class _PerformanceState extends State<_Performance> {
               : id == .network
               ? TaskMonitor.networkSpeed(values.last)
               : '${values.last.round()}%'),
-      showGrid: !small,
+      divisions: small ? 0 : 10,
     );
   }
 

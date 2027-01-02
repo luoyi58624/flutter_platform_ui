@@ -27,7 +27,7 @@ void main() {
           child: WinHistoryChart(
             samples: values,
             secondary: second,
-            showGrid: monitor,
+            divisions: monitor ? 10 : 0,
             darkGrid: monitor,
             color: monitor ? null : const .new(0xff0080c0),
             semanticLabel: 'CPU 使用率',
@@ -142,7 +142,7 @@ void main() {
   testWidgets('隐藏网格或移动整格不重绘历史曲线，网格相位变化仍重绘', (t) async {
     final samples = List<double>.filled(21, 50);
     Future<CustomPainter> painter(int phase, {bool grid = true}) async {
-      await t.pumpWidget(WinStage.build(WinHistoryChart(samples: samples, showGrid: grid, divisions: 5, phase: phase)));
+      await t.pumpWidget(WinStage.build(WinHistoryChart(samples: samples, divisions: grid ? 5 : 0, phase: phase)));
       final plot = find.descendant(of: find.byType(WinHistoryChart), matching: find.byType(CustomPaint));
       return t.widget<CustomPaint>(plot).painter!;
     }
