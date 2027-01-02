@@ -14,6 +14,7 @@ class RippleDemoPage extends StatefulWidget {
 }
 
 class _RippleDemoPageState extends State<RippleDemoPage> {
+  bool _dark = true;
   int _count = 0;
   String _last = '还没有操作';
 
@@ -26,195 +27,214 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: const Color(0xff0d1117),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 860),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Header(onBack: () => Navigator.of(context).maybePop()),
-                  const SizedBox(height: 20),
-                  const Text(
-                    '一个只依赖 Flutter 官方 widget 的通用波纹。',
-                    style: TextStyle(fontSize: 18, color: Color(0xff9aa4b2)),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    '不依赖 Material、material_ui、core_widgets 或 android_ui。波纹画在内容上方，不透明的 ColoredBox 也盖不住它。',
-                    style: TextStyle(color: Color(0xff7d8590)),
-                  ),
-                  const SizedBox(height: 20),
-                  _StatusBar(count: _count, last: _last),
-                  const SizedBox(height: 20),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 16,
-                    children: [
-                      _DemoCard(
-                        title: '普通按钮',
-                        description: 'onTap、圆角和 hover。',
-                        child: _Button(label: '点击我', color: const Color(0xff4f7cff), onTap: () => _activate('普通按钮')),
-                      ),
-                      _DemoCard(
-                        title: '不透明 ColoredBox',
-                        description: '宿主内部直接放 ColoredBox，波纹仍然可见。',
-                        child: Ripple(
-                          onTap: () => _activate('ColoredBox'),
-                          borderRadius: BorderRadius.circular(14),
-                          child: const ColoredBox(
-                            color: Color(0xff23324a),
-                            child: SizedBox(
-                              height: 56,
-                              child: Center(
-                                child: Text('ColoredBox 上的波纹', style: TextStyle(fontWeight: FontWeight.w600)),
-                              ),
-                            ),
-                          ),
+    final palette = _dark ? _DemoPalette.dark : _DemoPalette.light;
+    return DefaultTextStyle(
+      style: TextStyle(color: palette.text, fontSize: 15, height: 1.45),
+      child: ColoredBox(
+        key: const ValueKey('ripple-demo-background'),
+        color: palette.background,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Header(
+                      dark: _dark,
+                      palette: palette,
+                      onToggle: () => setState(() => _dark = !_dark),
+                      onBack: () => Navigator.of(context).maybePop(),
+                    ),
+                    const SizedBox(height: 20),
+                    Text('一个只依赖 Flutter 官方 widget 的通用波纹。', style: TextStyle(fontSize: 18, color: palette.muted)),
+                    const SizedBox(height: 6),
+                    Text(
+                      '不依赖 Material、material_ui、core_widgets 或 android_ui。波纹画在内容上方，不透明的 ColoredBox 也盖不住它。',
+                      style: TextStyle(color: palette.subtle),
+                    ),
+                    const SizedBox(height: 20),
+                    _StatusBar(count: _count, last: _last, palette: palette),
+                    const SizedBox(height: 20),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 16,
+                      children: [
+                        _DemoCard(
+                          title: '普通按钮',
+                          description: 'onTap、圆角和 hover。',
+                          palette: palette,
+                          child: _Button(label: '点击我', color: palette.accent, onTap: () => _activate('普通按钮')),
                         ),
-                      ),
-                      _DemoCard(
-                        title: '圆形',
-                        description: 'ShapeBorder 裁剪 + 触点扩散。',
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Ripple(
-                              onTap: () => _activate('圆形 +'),
-                              shape: const CircleBorder(),
-                              child: Container(
-                                width: 56,
+                        _DemoCard(
+                          title: '不透明 ColoredBox',
+                          description: '宿主内部直接放 ColoredBox，波纹仍然可见。',
+                          palette: palette,
+                          child: Ripple(
+                            onTap: () => _activate('ColoredBox'),
+                            color: palette.coloredBoxText,
+                            borderRadius: BorderRadius.circular(14),
+                            child: ColoredBox(
+                              color: palette.coloredBox,
+                              child: SizedBox(
                                 height: 56,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(colors: [Color(0xff5eead4), Color(0xff22d3ee)]),
-                                ),
-                                child: const Center(
+                                child: Center(
                                   child: Text(
-                                    '+',
-                                    style: TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w300,
-                                      color: Color(0xff062f2b),
-                                    ),
+                                    'ColoredBox 上的波纹',
+                                    style: TextStyle(color: palette.coloredBoxText, fontWeight: FontWeight.w600),
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Ripple(
-                              onTap: () => _activate('圆形 ×'),
-                              shape: const CircleBorder(),
-                              color: const Color(0xfffda4af),
-                              opacity: 0.4,
-                              child: Container(
-                                width: 56,
-                                height: 56,
-                                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xff3b1d2a)),
-                                child: const Center(
-                                  child: Text('×', style: TextStyle(fontSize: 24, color: Color(0xfffecdd3))),
+                          ),
+                        ),
+                        _DemoCard(
+                          title: '圆形',
+                          description: 'ShapeBorder 裁剪 + 触点扩散。',
+                          palette: palette,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Ripple(
+                                onTap: () => _activate('圆形 +'),
+                                shape: const CircleBorder(),
+                                color: const Color(0xffffffff),
+                                child: Container(
+                                  width: 56,
+                                  height: 56,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(colors: [Color(0xff5eead4), Color(0xff22d3ee)]),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      '+',
+                                      style: TextStyle(
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.w300,
+                                        color: Color(0xff062f2b),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      _DemoCard(
-                        title: '键盘',
-                        description: 'Tab 聚焦，Enter / Space 从中心触发。',
-                        child: Ripple(
-                          autofocus: true,
-                          onTap: () => _activate('键盘'),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            height: 56,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xff1f2937),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0xff374151)),
-                            ),
-                            child: const Text('聚焦后按 Enter', style: TextStyle(fontWeight: FontWeight.w600)),
+                              const SizedBox(width: 12),
+                              Ripple(
+                                onTap: () => _activate('圆形 ×'),
+                                shape: const CircleBorder(),
+                                color: const Color(0xfffda4af),
+                                opacity: 0.4,
+                                child: Container(
+                                  width: 56,
+                                  height: 56,
+                                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xff3b1d2a)),
+                                  child: const Center(
+                                    child: Text('×', style: TextStyle(fontSize: 24, color: Color(0xfffecdd3))),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      _DemoCard(
-                        title: '多指',
-                        description: '多根手指同时按下，各自扩散、各自取消。',
-                        child: Ripple(
-                          color: const Color(0xfffbbf24),
-                          opacity: 0.35,
-                          hoverOpacity: 0.08,
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            height: 96,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xff2a2112),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: const Color(0xff5b431d)),
-                            ),
-                            child: const Text(
-                              '用两根手指同时按住',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: Color(0xfffde68a)),
+                        _DemoCard(
+                          title: '键盘',
+                          description: 'Tab 聚焦，Enter / Space 从中心触发。',
+                          palette: palette,
+                          child: Ripple(
+                            autofocus: true,
+                            onTap: () => _activate('键盘'),
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              height: 56,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: palette.surfaceAlt,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: palette.border),
+                              ),
+                              child: Text('聚焦后按 Enter', style: TextStyle(fontWeight: FontWeight.w600)),
                             ),
                           ),
                         ),
-                      ),
-                      _DemoCard(
-                        title: '自定义颜色/强度',
-                        description: 'color、hoverColor、opacity 都可以调。',
-                        child: Ripple(
-                          onTap: () => _activate('自定义'),
-                          color: const Color(0xffff8a65),
-                          hoverColor: const Color(0xffffd180),
-                          opacity: 0.4,
-                          hoverOpacity: 0.1,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            height: 56,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xff3a1d16),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0xff7c3a24)),
+                        _DemoCard(
+                          title: '多指',
+                          description: '多根手指同时按下，各自扩散、各自取消。',
+                          palette: palette,
+                          child: Ripple(
+                            color: const Color(0xfffbbf24),
+                            opacity: 0.35,
+                            hoverOpacity: 0.08,
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              height: 96,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: palette.surfaceAlt,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: const Color(0xfffbbf24).withValues(alpha: 0.45)),
+                              ),
+                              child: Text(
+                                '用两根手指同时按住',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: palette.text),
+                              ),
                             ),
-                            child: const Text('橙色波纹', style: TextStyle(fontWeight: FontWeight.w600)),
                           ),
                         ),
-                      ),
-                      _DemoCard(
-                        title: '禁用',
-                        description: 'enabled: false 时没有波纹、hover、焦点或点击。',
-                        child: Ripple(
-                          enabled: false,
-                          onTap: () => _activate('不应该发生'),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            height: 56,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xff161b22),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0xff30363d)),
+                        _DemoCard(
+                          title: '自定义颜色/强度',
+                          description: 'color、hoverColor、opacity 都可以调。',
+                          palette: palette,
+                          child: Ripple(
+                            onTap: () => _activate('自定义'),
+                            color: const Color(0xffff8a65),
+                            hoverColor: const Color(0xffffd180),
+                            opacity: 0.4,
+                            hoverOpacity: 0.1,
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              height: 56,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: palette.surfaceAlt,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: const Color(0xffff8a65).withValues(alpha: 0.7)),
+                              ),
+                              child: const Text('橙色波纹', style: TextStyle(fontWeight: FontWeight.w600)),
                             ),
-                            child: const Text('禁用', style: TextStyle(color: Color(0xff6e7681))),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    '提示：点击、长按、拖动、Tab / Enter / Space 都可以试。',
-                    style: TextStyle(color: Color(0xff7d8590), fontSize: 13),
-                  ),
-                ],
+                        _DemoCard(
+                          title: '禁用',
+                          description: 'enabled: false 时没有波纹、hover、焦点或点击。',
+                          palette: palette,
+                          child: Ripple(
+                            enabled: false,
+                            onTap: () => _activate('不应该发生'),
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              height: 56,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: palette.surfaceAlt,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: palette.border),
+                              ),
+                              child: Text('禁用', style: TextStyle(color: palette.muted)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      '提示：点击、长按、拖动、Tab / Enter / Space 都可以试。',
+                      style: TextStyle(color: palette.subtle, fontSize: 13),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -224,36 +244,110 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.onBack});
+class _DemoPalette {
+  const _DemoPalette({
+    required this.background,
+    required this.surface,
+    required this.surfaceAlt,
+    required this.border,
+    required this.text,
+    required this.muted,
+    required this.subtle,
+    required this.accent,
+    required this.switchTrack,
+    required this.switchThumb,
+    required this.coloredBox,
+    required this.coloredBoxText,
+  });
 
+  final Color background;
+  final Color surface;
+  final Color surfaceAlt;
+  final Color border;
+  final Color text;
+  final Color muted;
+  final Color subtle;
+  final Color accent;
+  final Color switchTrack;
+  final Color switchThumb;
+  final Color coloredBox;
+  final Color coloredBoxText;
+
+  static const dark = _DemoPalette(
+    background: Color(0xff0d1117),
+    surface: Color(0xff161b22),
+    surfaceAlt: Color(0xff1f2937),
+    border: Color(0xff30363d),
+    text: Color(0xffe6edf3),
+    muted: Color(0xff9aa4b2),
+    subtle: Color(0xff7d8590),
+    accent: Color(0xff4f7cff),
+    switchTrack: Color(0xff30363d),
+    switchThumb: Color(0xffe6edf3),
+    coloredBox: Color(0xff23324a),
+    coloredBoxText: Color(0xffe6edf3),
+  );
+
+  static const light = _DemoPalette(
+    background: Color(0xfff4f6fb),
+    surface: Color(0xffffffff),
+    surfaceAlt: Color(0xffeef2f8),
+    border: Color(0xffd8dee9),
+    text: Color(0xff111827),
+    muted: Color(0xff4b5563),
+    subtle: Color(0xff6b7280),
+    accent: Color(0xff2563eb),
+    switchTrack: Color(0xffcbd5e1),
+    switchThumb: Color(0xff2563eb),
+    coloredBox: Color(0xffdbeafe),
+    coloredBoxText: Color(0xff1e3a8a),
+  );
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.dark, required this.palette, required this.onToggle, required this.onBack});
+
+  final bool dark;
+  final _DemoPalette palette;
+  final VoidCallback onToggle;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Ripple(
-          onTap: onBack,
-          color: const Color(0xff9aa4b2),
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xff161b22),
+        Row(
+          children: [
+            Ripple(
+              onTap: onBack,
+              color: palette.muted,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xff30363d)),
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: palette.border),
+                ),
+                child: Text('← 返回', style: TextStyle(fontSize: 13, color: palette.muted)),
+              ),
             ),
-            child: const Text('← 返回', style: TextStyle(fontSize: 13, color: Color(0xff9aa4b2))),
-          ),
+            const Spacer(),
+            _ThemeSwitch(dark: dark, palette: palette, onChanged: (_) => onToggle()),
+          ],
         ),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: Text(
-            'Ripple',
-            style: TextStyle(fontSize: 40, fontWeight: FontWeight.w700, height: 1.1, letterSpacing: -1),
+        const SizedBox(height: 16),
+        Text(
+          'Ripple',
+          style: TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.w700,
+            height: 1.1,
+            letterSpacing: -1,
+            color: palette.text,
           ),
         ),
       ],
@@ -261,30 +355,81 @@ class _Header extends StatelessWidget {
   }
 }
 
+class _ThemeSwitch extends StatelessWidget {
+  const _ThemeSwitch({required this.dark, required this.palette, required this.onChanged});
+
+  final bool dark;
+  final _DemoPalette palette;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '切换背景',
+      toggled: dark,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(dark ? '深色' : '浅色', style: TextStyle(fontSize: 13, color: palette.muted)),
+          const SizedBox(width: 8),
+          Ripple(
+            onTap: () => onChanged(!dark),
+            color: palette.switchThumb,
+            hoverOpacity: 0.08,
+            borderRadius: BorderRadius.circular(999),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              width: 48,
+              height: 28,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(color: palette.switchTrack, borderRadius: BorderRadius.circular(999)),
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                alignment: dark ? Alignment.centerRight : Alignment.centerLeft,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: palette.switchThumb),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.count, required this.last});
+  const _StatusBar({required this.count, required this.last, required this.palette});
 
   final int count;
   final String last;
+  final _DemoPalette palette;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xff161b22),
+        color: palette.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xff30363d)),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
-          Text('激活 $count 次', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(
+            '激活 $count 次',
+            style: TextStyle(color: palette.text, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               last,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xff8b949e)),
+              style: TextStyle(color: palette.muted),
             ),
           ),
         ],
@@ -294,11 +439,12 @@ class _StatusBar extends StatelessWidget {
 }
 
 class _DemoCard extends StatelessWidget {
-  const _DemoCard({required this.title, required this.description, required this.child});
+  const _DemoCard({required this.title, required this.description, required this.child, required this.palette});
 
   final String title;
   final String description;
   final Widget child;
+  final _DemoPalette palette;
 
   @override
   Widget build(BuildContext context) {
@@ -306,18 +452,21 @@ class _DemoCard extends StatelessWidget {
       width: 250,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xff161b22),
+          color: palette.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xff30363d)),
+          border: Border.all(color: palette.border),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(
+                title,
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: palette.text),
+              ),
               const SizedBox(height: 4),
-              Text(description, style: const TextStyle(fontSize: 12, color: Color(0xff8b949e), height: 1.35)),
+              Text(description, style: TextStyle(fontSize: 12, color: palette.muted, height: 1.35)),
               const SizedBox(height: 14),
               child,
             ],
@@ -339,6 +488,7 @@ class _Button extends StatelessWidget {
   Widget build(BuildContext context) {
     return Ripple(
       onTap: onTap,
+      color: const Color(0xffffffff),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         height: 56,
@@ -346,7 +496,7 @@ class _Button extends StatelessWidget {
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
         child: Text(
           label,
-          style: const TextStyle(color: Color(0xffffffff), fontWeight: FontWeight.w600),
+          style: TextStyle(color: const Color(0xffffffff), fontWeight: FontWeight.w600),
         ),
       ),
     );

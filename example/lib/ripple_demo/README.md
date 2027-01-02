@@ -49,6 +49,7 @@ Ripple(
 - 读屏点击（`Semantics.onTap`）同样有波纹。
 - 圆角矩形或任意 `ShapeBorder` 裁剪。
 - 自定义波纹颜色、悬停颜色、透明度、圆角、形状、光标。
+- 演示页右上角有深色 / 浅色背景开关；开关本身也是用官方 `AnimatedContainer`、`AnimatedAlign` 和本目录的 `Ripple` 实现的，不依赖 Material `Switch`。
 - `enabled: false` 时不响应波纹、悬停、焦点和点击。
 - 跟随 `MediaQuery.disableAnimations`：减少动画时改为即时显示/消失，不播放扩散动画。
 

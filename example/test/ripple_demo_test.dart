@@ -120,6 +120,27 @@ void main() {
     expect(find.text('不透明 ColoredBox'), findsOneWidget);
   });
 
+  testWidgets('演示页可以在深色和浅色之间切换', (tester) async {
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xffffffff),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        home: const RippleDemoPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final background = find.byKey(const ValueKey('ripple-demo-background'));
+    expect(tester.widget<ColoredBox>(background).color, const Color(0xff0d1117));
+    await tester.tap(find.byType(AnimatedContainer));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ColoredBox>(background).color, const Color(0xfff4f6fb));
+    await tester.tap(find.byType(AnimatedContainer));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ColoredBox>(background).color, const Color(0xff0d1117));
+  });
+
   testWidgets('减少动画时仍然可以点击', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
