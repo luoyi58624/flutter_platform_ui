@@ -61,19 +61,19 @@ class TimePicker({
     return (hour * 3600 + minute * 60 + second) * Duration.microsecondsPerSecond;
   }
 
-  /// 第一个不早于目标时间的全天刻度。最多查 17 次，步长不整除 60 时也能正确跨分钟。
+  /// 统计严格早于目标的刻度。减一微秒后按时、分、秒取商；落在跳过的小时或分钟内时，
+  /// 整块都已在目标之前。无需枚举、二分，也不要求步长整除 24 或 60。
   int _lowerBound(int micros) {
-    var low = 0;
-    var high = _count;
-    while (low < high) {
-      final middle = (low + high) ~/ 2;
-      if (_micros(middle) < micros) {
-        low = middle + 1;
-      } else {
-        high = middle;
-      }
-    }
-    return low;
+    if (micros <= 0) return 0;
+    if (micros >= Duration.microsecondsPerDay) return _count;
+    final seconds = (micros - 1) ~/ Duration.microsecondsPerSecond;
+    final hour = seconds ~/ 3600;
+    final hourStart = hour ~/ hourStep * _perHour;
+    if (hour % hourStep != 0) return hourStart + _perHour;
+    final minute = seconds ~/ 60 % 60;
+    final minuteStart = hourStart + minute ~/ minuteStep * _perMinute;
+    if (minute % minuteStep != 0 || !showSeconds) return minuteStart + _perMinute;
+    return minuteStart + seconds % 60 ~/ secondStep + 1;
   }
 
   int? _nearest(Duration? requested) {
@@ -92,7 +92,8 @@ class TimePicker({
     if (index == null) return null;
 
     // 只枚举实际可选的时、分、秒列，不为其他 23 个小时重复建立分钟列表。
-    List<int> column(int start, int length, int stride, int step) {
+    List<int> column(int length, int stride, int step) {
+      final start = index - index % length;
       final first = (math.max(_first, start) - start) ~/ stride;
       final last = (math.min(_last, start + length - 1) - start) ~/ stride;
       return .unmodifiable([for (var i = first; i <= last; i++) i * step]);
@@ -102,9 +103,9 @@ class TimePicker({
     return (
       duration: time,
       columns: .unmodifiable([
-        column(0, _count, _perHour, hourStep),
-        column(index - index % _perHour, _perHour, _perMinute, minuteStep),
-        if (showSeconds) column(index - index % _perMinute, _perMinute, 1, secondStep),
+        column(_count, _perHour, hourStep),
+        column(_perHour, _perMinute, minuteStep),
+        if (showSeconds) column(_perMinute, 1, secondStep),
       ]),
       selected: .unmodifiable([time.inHours, time.inMinutes % 60, if (showSeconds) time.inSeconds % 60]),
     );
@@ -149,9 +150,9 @@ class TimePickerState extends PickerFieldState<Duration> {
     final resolution = widget.resolveParts(session.value)!;
     return Picker<int>(
       value: resolution.selected,
-      columns: resolution.columns
-          .map((c) => c.map((n) => PickerOption(value: n, label: n.toString().padLeft(2, '0'))).toList())
-          .toList(),
+      columns: [
+        for (final c in resolution.columns) [for (final n in c) .new(value: n, label: n.toString().padLeft(2, '0'))],
+      ],
       onChanged: (parts) => session.select(TimePicker.duration(parts)),
     );
   }

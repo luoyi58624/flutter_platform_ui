@@ -1,10 +1,8 @@
 part of 'index.dart';
 
 /// 表盘只维护正在编辑的单位，候选与草稿仍来自基础层，不复制步长/边界算法。
-class _Clock extends StatefulWidget {
-  const _Clock({required this.picker, required this.session});
-  final TimePicker picker;
-  final PickerSession<Duration> session;
+class const _Clock({required final TimePicker picker, required final PickerSession<Duration> session})
+    extends StatefulWidget {
   @override
   State<_Clock> createState() => _ClockState();
 }
@@ -121,33 +119,14 @@ class _ClockState extends State<_Clock> {
 
     void adjust(int direction) => choose(direction, relative: true);
 
-    Widget step(int direction) {
-      final enabled = direction < 0 ? index > 0 : index + 1 < values.length;
-      final activation = Button.wrapEvent(onTap: (_) => adjust(direction));
-      return Div(
-        key: ValueKey(direction < 0 ? 'time-decrease' : 'time-increase'),
-        disabled: !enabled,
-        event: activation,
-        semantics: Button.wrapSemantics(
-          disabled: !enabled,
-          label: '${direction < 0 ? '减少' : '增加'}${_units[_part]}',
-          onTap: activation?.onTap,
-        ),
-        style: .new(
-          userSelect: .none,
-          width: 48,
-          height: 48,
-          alignment: .center,
-          iconSize: 24,
-          iconColor: ink,
-          borderRadius: .circular(24),
-          cursor: SystemMouseCursors.click,
-          onDisabled: .new(opacity: .38, cursor: SystemMouseCursors.forbidden),
-          onFocusVisible: focused,
-        ),
-        child: direction < 0 ? Icons.remove : Icons.add,
-      ).withRipple(color: tint, hoverOpacity: .08, opacity: m3 ? .10 : .16);
-    }
+    Widget step(int direction) => IconButton(
+      key: ValueKey(direction < 0 ? 'time-decrease' : 'time-increase'),
+      icon: direction < 0 ? Icons.remove : Icons.add,
+      semanticLabel: '${direction < 0 ? '减少' : '增加'}${_units[part]}',
+      disabled: direction < 0 ? index == 0 : index + 1 == values.length,
+      onTap: (_) => adjust(direction),
+      style: .new(iconColor: ink, onFocusVisible: focused),
+    );
 
     Widget unit(int part, int value) {
       final active = part == _part;
@@ -384,12 +363,15 @@ class _ClockState extends State<_Clock> {
 }
 
 /// 表盘底色、指针和选择圆点；业务角度由可用刻度映射，不在绘制时改状态。
-class _Dial extends CustomPainter {
-  _Dial(this.face, this.accent, this.target, this.preview, {required this.crossesInnerRing}) : super(repaint: preview);
-  final ValueNotifier<({Offset center, bool pressed})?> preview;
-  final bool crossesInnerRing;
-  final Color face, accent;
-  final Offset target;
+class _Dial(
+  final Color face,
+  final Color accent,
+  final Offset target,
+  final ValueNotifier<({Offset center, bool pressed})?> preview, {
+  required final bool crossesInnerRing,
+}) extends CustomPainter {
+  this : super(repaint: preview);
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(.zero);

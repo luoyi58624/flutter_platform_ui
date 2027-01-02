@@ -6,11 +6,11 @@ class const _PickerColumn<T extends Object>({
   required final int column,
   required final PickerResolution<T> data,
   required final int visibleItemCount,
-  required final FocusNode focusNode,
   required final double extent,
 }) extends StatefulWidget {
   List<PickerOption<T>> get options => data.columns[column];
   List<T> get path => data.selected;
+  FocusNode get focusNode => owner.focusNodes.putIfAbsent(column, () => .new(debugLabel: 'Picker column $column'));
   T? get selected => path.elementAtOrNull(column);
   bool get enabled => !owner.widget.disabled && !owner.widget.readOnly && selected != null;
 
@@ -43,13 +43,11 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
     _refreshQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshQueued = false;
-      if (!mounted) return;
-      if (_index >= 0 && _scroll.currentState != null) {
-        final p = _scroll.currentState!;
-        final top = _index * widget.extent;
-        if (top < p.offset || top + widget.extent > p.offset + p.viewportDimension) {
-          p.jumpTo(_offset.clamp(0.0, p.maxScrollExtent));
-        }
+      final p = _scroll.currentState;
+      if (!mounted || _index < 0 || p == null || !p.hasDimensions) return;
+      final top = _index * widget.extent;
+      if (top < p.offset || top + widget.extent > p.offset + p.viewportDimension) {
+        p.jumpTo(_offset.clamp(0.0, p.maxScrollExtent));
       }
     });
   }

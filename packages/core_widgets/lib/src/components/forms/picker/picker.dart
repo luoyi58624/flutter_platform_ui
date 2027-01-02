@@ -159,8 +159,8 @@ class PickerState<T extends Object> extends State<Picker<T>>
 
   /// 聚焦指定可用列。每列只有一个键盘遍历入口，不因虚拟行回收而丢失焦点。
   void focusColumn(int column) {
-    final node = focusNodes[column];
-    if (node != null) FocusUtil.requestFocus(node);
+    if (!mounted || widget.disabled || column < 0 || column >= resolved.selected.length) return;
+    if (focusNodes[column] case final node?) FocusUtil.requestFocus(node);
   }
 
   /// 提交本列并联动下游；父列改变时放弃旧子路径，重新选取有效的首项。
@@ -169,15 +169,12 @@ class PickerState<T extends Object> extends State<Picker<T>>
     final current = resolved;
     if (column < 0 || column >= current.columns.length || column >= current.selected.length) return;
     if (!current.columns[column].any((o) => !o.disabled && o.value == next)) return;
-    // 界面的回退项未必已写入模型。再次点同一父项时保留有效子路径，不能重新选第一个子项。
-    if (current.selected[column] == next) {
-      if (!listEquals(value, current.selected)) setValue(current.selected);
-      return;
-    }
-    // 独立列的其他候选和选择不变，无需再解析整套模型。
-    final selected = widget.columns != null
+    // 同一父项仍可能是界面回退值。只在切换父项时重算级联路径，保留其余独立列。
+    final selected = current.selected[column] == next
+        ? current.selected
+        : widget.columns != null
         ? List<T>.unmodifiable(List<T>.of(current.selected)..[column] = next)
-        : widget.resolve(<T>[...current.selected.take(column), next]).selected;
+        : widget.resolve([...current.selected.take(column), next]).selected;
     if (!listEquals(value, selected)) setValue(selected);
   }
 
@@ -193,13 +190,16 @@ class PickerState<T extends Object> extends State<Picker<T>>
       if (next >= 0 && next < current.selected.length) focusColumn(next);
     } else {
       if (key != .arrowUp && key != .arrowDown && key != .home && key != .end) return;
-      final choices = current.columns[column].where((o) => !o.disabled).map((o) => o.value).toList();
-      final index = choices.indexOf(current.selected[column]);
-      choose(column, switch (key) {
-        .home => choices.first,
-        .end => choices.last,
-        _ => choices[(index + (key == .arrowDown ? 1 : -1)) % choices.length],
-      });
+      final items = current.columns[column];
+      final step = key == .arrowDown || key == .home ? 1 : -1;
+      var index = key == .home || key == .end
+          ? (step > 0 ? -1 : 0)
+          : items.indexWhere((item) => item.value == current.selected[column]);
+      // selected 有这一列即至少有一个可用项。只跨过禁用项，不逐次复制整列。
+      do {
+        index = (index + step) % items.length;
+      } while (items[index].disabled);
+      choose(column, items[index].value);
     }
     event.preventDefault();
     event.stopPropagation();
@@ -252,7 +252,6 @@ class PickerState<T extends Object> extends State<Picker<T>>
                 visibleItemCount: widget.visibleItemCount,
                 column: index,
                 data: data,
-                focusNode: focusNodes.putIfAbsent(index, () => .new(debugLabel: 'Picker column $index')),
                 extent: extent,
               ),
             ),

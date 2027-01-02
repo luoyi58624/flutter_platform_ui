@@ -128,7 +128,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
     expect(tester.widget<Div>(find.byKey(const ValueKey('time-part-1'))).semantics!.properties.value, '15');
-    expect(tester.widget<Div>(find.byKey(const ValueKey('time-increase'))).disabled, isTrue);
+    expect(tester.widget<IconButton>(find.byKey(const ValueKey('time-increase'))).disabled, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(state.isOpen, isFalse);

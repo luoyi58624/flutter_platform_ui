@@ -127,7 +127,7 @@ void main() {
     expect(tester.widget<Div>(part(0)).semantics!.properties.value, '09');
     await mouse.up();
     await tester.pumpAndSettle();
-    expect(tester.widget<Div>(plus).disabled, isTrue);
+    expect(tester.widget<IconButton>(plus).disabled, isTrue);
     expect(tester.widget<Div>(part(0)).semantics!.properties.value, '10');
     expect(await read(), idle);
     await mouse.removePointer();
