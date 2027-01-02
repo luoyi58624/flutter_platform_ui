@@ -35,8 +35,6 @@ class _States extends HookWidget {
       cellPadding: .symmetric(horizontal: 7),
       emptyHeight: 96,
       empty: .new(bgColor: .new(0xfff2f5f9)),
-      loading: .new(color: .new(0xff1454a5)),
-      loadError: .new(color: .new(0xffa43721)),
     );
     final table = useMemoized(
       () => TableController(
@@ -62,8 +60,14 @@ class _States extends HookWidget {
       table.update(
         data: phase == 'Data' ? rows : const [],
         emptyBuilder: (_, _) => switch (phase) {
-          'Load' => Div(style: skin.loading, child: 'Loading…'),
-          'Fail' => Div(style: skin.loadError, child: 'Request failed'),
+          'Load' => Div(
+            style: const .new(color: .new(0xff1454a5)),
+            child: 'Loading…',
+          ),
+          'Fail' => Div(
+            style: const .new(color: .new(0xffa43721)),
+            child: 'Request failed',
+          ),
           _ => 'No matches',
         },
       );

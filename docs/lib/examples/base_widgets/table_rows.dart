@@ -93,7 +93,6 @@ class _Rows extends HookWidget {
         controller: table,
         style: const .new(
           height: 202,
-          highlightCurrentRow: true,
           currentRow: .new(bgColor: .new(0xffdcf5ec)),
           expanded: .new(padding: .all(8), color: .new(0xff075c52)),
         ),

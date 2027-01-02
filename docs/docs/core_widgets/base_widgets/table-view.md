@@ -55,7 +55,7 @@
 </flutter-preview>
 
 - 基础 `Table` **没有显式 style** 时，才从 `Tokens.table` 读取 `TableThemeData`。`headerStyle`、`rowStyle`、`currentRowStyle` 各自整份替换对应位置的默认样式。即使只写一个 `height`，传入的 `TableStyle` 也会接管皮肤。若只想限高，可以像示例一样在外层使用 `SizedBox`。
-- `gridLines` 是总开关，`horizontalGridLines` 和 `verticalGridLines` 可以分别覆盖它。行分隔线来自行样式或 `rowDivider`，列分隔线需要 `columnDivider`。`border` 与 `frame` 单独负责外框。
+- `gridLines` 是总开关，`horizontalGridLines` 和 `verticalGridLines` 可以分别覆盖它。行分隔线来自行样式或 `rowDivider`，列分隔线需要 `columnDivider`。整表外框写在 `table.border`。
 - 默认的勾、半选横线、展开和排序箭头都是内置矢量图标。用 `selectionActive.iconColor` 和 `selectionActive.iconSize` 调整勾和横线，不必改表格正文字号。通过应用的 Components.icons 调整默认图标，`unsortedIcon` 指定未排序提示。
 - `labels` 提供读屏文案。复选标记、展开和排序的按压反馈由平台负责，事件和语义统一由表格处理。
 - Material 2 对主题的合成顺序不同，参见 [Table 的局部密度设置](../../android_ui/data#table)。
@@ -80,7 +80,7 @@
 
 </flutter-preview>
 
-`loading` 和 `loadError` 只提供样式，控制器没有自动请求逻辑。每次切换用 `update` 一起交付数据和 `emptyBuilder`，避免先显示上一轮的提示。空区域高度由 `emptyHeight` 指定。如果刷新时还要展示旧数据，就在表外覆盖加载提示；只要有行，`emptyBuilder` 就不会执行。
+加载与失败提示是业务内容，直接给 `emptyBuilder` 返回的组件设置样式。每次切换用 `update` 一起交付数据和 `emptyBuilder`，避免先显示上一轮的提示。空区域高度由 `emptyHeight` 指定。如果刷新时还要展示旧数据，就在表外覆盖加载提示；只要有行，`emptyBuilder` 就不会执行。
 
 下方还列出 Qty 的对齐、调宽策略和单元格水平内边距总和。这里的 fixed 表示不允许拖宽，不是冻结到某一侧。
 

@@ -47,7 +47,7 @@ Table(controller: controller, style: const TableStyle(height: 320));
 | width / minWidth / flex | 普通列定宽或按权重分剩余宽；内置列统一定宽，index 随序号位数自适应 |
 | fixed / visible | 左右固定、显隐 |
 | slotBuilder | 格式化值或返回完整内容；cell 包含 row、rowKey、rowIndex、column、value 等 |
-| title / headerStyle / headerAlign | 表头内容与外观；controller.headerCellBuilder 可接管完整表头单元格 |
+| title / headerStyle | 表头内容与外观，对齐可用 headerStyle.textAlign；controller.headerCellBuilder 可接管完整表头单元格 |
 | align / cellStyleBuilder / showOverflow | 单元格对齐、数据驱动样式、溢出配置 |
 | children | 分组表头，叶子列参与数据区域 |
 

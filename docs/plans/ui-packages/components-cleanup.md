@@ -107,7 +107,7 @@
 - IosSliverScrollView：把滚动内容统一放到 slivers，不再提供同时也能写在列表里的 refreshControl、navigationBar 参数。按下拉刷新、吸顶标题、正文的顺序传入现有组件，滚动条仍使用视口实际绑定的控制器。
 - Windows 的 WinTextBlock 改用 Text；需要选区时外包 SelectionArea。外接 controller 和 contextMenuEnabled 原样交给选区，文字和选区均从 core_widgets/cores.dart 导入，不向公共 Text 添加选择参数。
 - IosPageView 只保留 .builder，传 itemCount 与 itemBuilder。已有列表可以按下标返回原页面；指示器、PageStorage 的恢复行为和外部 PageDriver 不变。
-- TableColumn 的序号列沿用 align，去掉重复的 indexTextAlign；需要标题不同对齐时用 headerAlign。分组和叶子共用表头，过期的排序命令不再改动换绑后的控制器。TableController.update 先检查列键、行高与列宽，不再分多步写入缓存，当前行按最终展示次序补位。
+- TableColumn 的序号列沿用 align，去掉重复的 indexTextAlign；需要标题不同对齐时用 headerStyle.textAlign。分组和叶子共用表头，过期的排序命令不再改动换绑后的控制器。TableController.update 先检查列键、行高与列宽，不再分多步写入缓存，当前行按最终展示次序补位。
 - Windows 颜色：光谱高度由外部 SizedBox 或父约束决定；色板仍可配置列数和色块大小，间距跟随控件本身。焦点由已有 Focus 管理，旧读屏命令不得在色板重排、缩短、禁用或卸载后串选颜色。
 - Slider 的绘制 builder 统一在 SliderThemeData 上配置。SliderStyle 不再转发 minHeight、trackHeight、settleDuration、settleCurve，交互高度、轨道厚度和吸附动效只由 Tokens.slider 决定。端点的实际占位仍由平台确定，保留 Windows DPI 与 Android M3 的窄长端点。
 - WinTeachingTip 直接使用 WinFlyout 的窗口和焦点域。原 flyoutKey 改用组件自己的 key，不再套一层 StatelessWidget 和手动释放 FocusScope 节点。WinDraggable 去掉未使用的 feedbackOffset 和重复的 onDragEnd 转发；成功、取消分别使用既有 onDragCompleted 和 onDraggableCanceled。
@@ -140,3 +140,4 @@
 - Preview 在捏合和松手翻页之间共用同一段弹簧驱动。手指数变化时只换算一次局部锚点，变换矩阵原地平移缩放。两指重合不会产生零缩放，清空或移除操作项会取消原有单击和指针；空列表不接收缩放。先在旧实现复现两处交互错误，修改后含重挂在内的 31 项行为检查通过。
 - Preview 和 WinZoomView 都直接用已有的 Transform.matrix，组合平移、旋转和缩放，不再创建 Matrix4 中间对象或用多层 Div 分开变换。Windows 视口保留紧约束，不把原始尺寸小于视口的内容放大；窗口关闭后忽略旧工具栏命令。31 + 5 项交互通过。
 - Picker 的按键选择跳过禁用项，不再复制所有可用值。TimePicker 按时、分、秒的可用刻度块直接换算边界，保持微秒精度和非整除步长；基础、iOS、Android 的 26 项交互和解析检查通过。Android 表盘加减键直接使用公共 IconButton，热区、键盘、读屏、禁用和波纹都取当前平台的实现，未改波纹扩展。
+- TableColumn.headerAlign 合回 headerStyle.textAlign，分组表头和可排序表头共用这个方向。TableStyle 直接用 table.border、圆角和阴影，不再传 border 开关及 frame；currentRow: null 替代 highlightCurrentRow: false。移除表格本身从不读取的 loading、loadError，异步状态由 emptyBuilder 返回的内容自行决定。已迁移示例、生成 copyWith；基础、Android 和 Windows 共 23 项表格行为检查通过。

@@ -294,7 +294,7 @@ class _GridState extends State<_TaskGrid> {
               rowHeight: rowHeight,
               headerHeight: header,
               cellPadding: EdgeInsets.zero,
-              highlightCurrentRow: false,
+              currentRow: null,
               header: defaults.header.copyWith(
                 border: Border.only(
                   borderBottom: .new(

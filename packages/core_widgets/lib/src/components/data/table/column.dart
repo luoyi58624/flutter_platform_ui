@@ -127,14 +127,11 @@ final class const TableColumn({
   /// 数据单元格及序号列的数字对齐方式；内置列默认居中。
   final TextAlign? align,
 
-  /// 表头单元格对齐方式，null 时跟随 [align] 或默认策略。
-  final TextAlign? headerAlign,
-
   /// 按行动态生成的数据单元格附加样式，适合热力色、告警色等数据驱动外观；
   /// 这是列级单元格外观的唯一入口（列类型默认样式 → 本构建器 → 单元格实际样式）。
   final TableCellStyleBuilder? cellStyleBuilder,
 
-  /// 当前列表头单元格叠加到表格默认表头单元格样式之上的样式。
+  /// 叠加于默认表头的样式。文字与排序图标按 textAlign 排列，缺省沿用 [align]。
   final Style? headerStyle,
 
   /// 普通列是否允许拖拽调宽，null 时跟随表格默认策略；内置列始终不可调宽。
@@ -180,7 +177,6 @@ final class const TableColumn({
           other.initialSortAscending == initialSortAscending &&
           other.showOverflow == showOverflow &&
           other.align == align &&
-          other.headerAlign == headerAlign &&
           identical(other.cellStyleBuilder, cellStyleBuilder) &&
           other.headerStyle == headerStyle &&
           other.resizable == resizable &&

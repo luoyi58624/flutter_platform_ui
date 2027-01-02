@@ -50,10 +50,10 @@ table.emptyBuilder = null;
 | --- | --- |
 | `key`、`prop`、`title` | 依次是业务身份、数据路径、表头显示内容。列键优先显式 key，其次非空 prop，否则可能依赖标题和位置。重排和缓存请给稳定身份 |
 | `type` | null 为普通列。`TableColumnType` 提供 `.index`、`.checkbox`、`.expanded`，可用 `values` 和 `name` 枚举；它不是 Dart enum |
-| `index` | 序号默认从 1 开始，整数指定起始值，自定义内容走 `slotBuilder`。数字默认居中，跟随列的 `align`；标题可单独指定 `headerAlign` |
+| `index` | 序号默认从 1 开始，整数指定起始值，自定义内容走 `slotBuilder`。数字默认居中，跟随列的 `align`；标题可单独指定 `headerStyle.textAlign` |
 | `width`、`minWidth`、`flex` | 正数。固定宽、最小宽和剩余空间权重。普通列需要自适应时用 `flex` 配合下限；内置列由表格定宽 |
 | `fixed`、`visible`、`resizable` | `TableColumnFixed.left` 或 `.right`，null 不固定；默认可见。普通列调宽开关默认跟随皮肤，内置列不可调宽 |
-| `align`、`headerAlign` | 正文对齐；表头未声明时沿用正文策略。内置列默认居中 |
+| `align`、`headerStyle.textAlign` | 正文对齐；表头未声明时沿用正文策略。内置列默认居中 |
 | `children` | 默认空，非空形成多级表头。只有可见叶子读数据，详见[分组示例](./table-columns#headers) |
 | `headerStyle` | 该列表头附加样式，标题可传文字或组件；接管复选框表头时要自行保留全选 |
 | `showOverflow`、`cellStyleBuilder` | true 让正文单行省略；动态样式按格叠加。需要长文字增高时配合 `autoRowHeight` |
@@ -128,23 +128,22 @@ table.emptyBuilder = null;
 | `autoRowHeight` | 默认 false。开启后行高作为下限；可见行要挂载所有列参与测量，宽表不再只布局横向可见列 |
 | `cellPadding`、`cellHorizontalPadding`、`minColumnWidth` | 默认左右各 12；只读值为左右总和；普通列默认最小宽度 80 |
 | `columnResizable`、`resizeHitSize`、`controlHitSize` | 普通列调宽默认关闭；拖动热区 8，行内控件命中尺寸 28 |
-| `border`、`frame`、`table` | 外框默认关闭。开启时把 frame 合到根节点 table 上 |
+| `table` | 根节点样式。直接指定 `table.border`、圆角或阴影 |
 | `gridLines`、`horizontalGridLines`、`verticalGridLines` | 总开关默认 true；分轴开关默认 null，跟随总开关 |
 | `rowDivider`、`columnDivider` | 横线默认来自数据行与详情下边框；未配置列分隔样式时，即使启用纵线也不画 |
 | `header`、`groupHeader`、`headerCell`、`draggingHeaderCell` | 表头行、分组头、标题格、换序时的背景。分组和拖动默认沿用 header，标题格默认沿用 cell |
 | `row`、`cell`、`stripe`、`stripeRow` | 行与单元格基础样式。斑马纹默认关闭，开启后叠加到奇数展示下标的行 |
-| `highlightCurrentRow`、`currentRow`、`expanded`、`summary` | 当前行高亮默认开启，另设当前行、展开区和底部合计行外观 |
-| `empty`、`emptyHeight`、`loading`、`loadError` | 空态高度默认两倍行高。后两项只声明加载与失败外观，表格不会发请求或自动进入这些状态 |
+| `currentRow`、`expanded`、`summary` | 当前行、展开区和底部合计行外观。传 `currentRow: null` 取消当前行高亮 |
+| `empty`、`emptyHeight` | 空态区域样式，高度默认两倍行高。加载和失败提示直接由 `emptyBuilder` 构建 |
 | `fixedDividerColor`、`fixedDividerWidth`、`fixedColumnShadow` | 固定区边界色、宽度（默认 1）和阴影列表 |
 | `selection`、`selectionActive`、`sort`、`sortActive`、`expand` | 复选框及激活态、排序标记及激活态、展开按钮 |
 | `resize`、`rowResize` | 列和行拖动热区的样式，可通过 `onHover` 提示可拖动 |
 
-加载中的空表可由业务层直接选用皮肤。下例的 `pending` 和 `failed` 由请求层提供；状态改变后重新设置构建器。数据非空时要保留旧数据并覆盖提示，请在表格外组合自己的加载层。
+加载中的空表由业务层提供提示。下例的 `pending` 和 `failed` 由请求层提供；状态改变后重新设置构建器。数据非空时要保留旧数据并覆盖提示，请在表格外组合自己的加载层。
 
 ```dart
-const skin = TableStyle(emptyHeight: 96);
 table.emptyBuilder = (_, _) => Div(
-  style: pending ? skin.loading : failed ? skin.loadError : skin.empty,
+  style: failed ? const .new(color: .new(0xffa43721)) : null,
   child: pending ? 'Loading…' : failed ? 'Try again' : 'No rows',
 );
 ```

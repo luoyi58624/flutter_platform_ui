@@ -87,7 +87,6 @@ class WinTableState extends TableState {
         onSelected: selected,
       ).merge(theme.rowStyle),
       currentRow: selected.merge(theme.currentRowStyle),
-      highlightCurrentRow: true,
       cell: const .new(maxLines: 1, textOverflow: .ellipsis, softWrap: false),
       sort: .new(width: 12, height: 10, alignment: .center, color: headerInk),
       sortActive: .new(color: headerInk),

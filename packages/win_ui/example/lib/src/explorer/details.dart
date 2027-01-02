@@ -167,7 +167,7 @@ class _DetailsState extends State<_Details> {
         Tokens.table: WinTableThemeData(
           active: widget.active,
           styleBuilder: (skin) =>
-              skin.copyWith(rowHeight: 24, headerHeight: 32, cellPadding: EdgeInsets.zero, highlightCurrentRow: false),
+              skin.copyWith(rowHeight: 24, headerHeight: 32, cellPadding: EdgeInsets.zero, currentRow: null),
         ),
       },
     ),

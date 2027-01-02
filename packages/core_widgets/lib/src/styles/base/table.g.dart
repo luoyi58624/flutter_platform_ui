@@ -17,8 +17,6 @@ mixin _$TableStyle {
     Object? resizeHitSize = $absent,
     Object? columnResizable = $absent,
     Object? controlHitSize = $absent,
-    Object? border = $absent,
-    Object? frame = $absent,
     Object? gridLines = $absent,
     Object? horizontalGridLines = $absent,
     Object? verticalGridLines = $absent,
@@ -29,7 +27,6 @@ mixin _$TableStyle {
     Object? row = $absent,
     Object? stripe = $absent,
     Object? stripeRow = $absent,
-    Object? highlightCurrentRow = $absent,
     Object? currentRow = $absent,
     Object? expanded = $absent,
     Object? cell = $absent,
@@ -39,8 +36,6 @@ mixin _$TableStyle {
     Object? summary = $absent,
     Object? empty = $absent,
     Object? emptyHeight = $absent,
-    Object? loading = $absent,
-    Object? loadError = $absent,
     Object? fixedDividerColor = $absent,
     Object? fixedDividerWidth = $absent,
     Object? fixedColumnShadow = $absent,
@@ -63,8 +58,6 @@ mixin _$TableStyle {
       resizeHitSize: identical(resizeHitSize, $absent) ? $self.resizeHitSize : (resizeHitSize! as num).toDouble(),
       columnResizable: identical(columnResizable, $absent) ? $self.columnResizable : columnResizable! as bool,
       controlHitSize: identical(controlHitSize, $absent) ? $self.controlHitSize : (controlHitSize! as num).toDouble(),
-      border: identical(border, $absent) ? $self.border : border! as bool,
-      frame: identical(frame, $absent) ? $self.frame : frame! as Style,
       gridLines: identical(gridLines, $absent) ? $self.gridLines : gridLines! as bool,
       horizontalGridLines: identical(horizontalGridLines, $absent)
           ? $self.horizontalGridLines
@@ -77,9 +70,6 @@ mixin _$TableStyle {
       row: identical(row, $absent) ? $self.row : row! as Style,
       stripe: identical(stripe, $absent) ? $self.stripe : stripe! as bool,
       stripeRow: identical(stripeRow, $absent) ? $self.stripeRow : stripeRow! as Style,
-      highlightCurrentRow: identical(highlightCurrentRow, $absent)
-          ? $self.highlightCurrentRow
-          : highlightCurrentRow! as bool,
       currentRow: identical(currentRow, $absent) ? $self.currentRow : currentRow as Style?,
       expanded: identical(expanded, $absent) ? $self.expanded : expanded! as Style,
       cell: identical(cell, $absent) ? $self.cell : cell! as Style,
@@ -91,8 +81,6 @@ mixin _$TableStyle {
       summary: identical(summary, $absent) ? $self.summary : summary! as Style,
       empty: identical(empty, $absent) ? $self.empty : empty! as Style,
       emptyHeight: identical(emptyHeight, $absent) ? $self.emptyHeight : (emptyHeight as num?)?.toDouble(),
-      loading: identical(loading, $absent) ? $self.loading : loading! as Style,
-      loadError: identical(loadError, $absent) ? $self.loadError : loadError! as Style,
       fixedDividerColor: identical(fixedDividerColor, $absent) ? $self.fixedDividerColor : fixedDividerColor as Color?,
       fixedDividerWidth: identical(fixedDividerWidth, $absent)
           ? $self.fixedDividerWidth

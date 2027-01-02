@@ -376,7 +376,7 @@ class _ProcessesState extends State<_Processes> {
               rowHeight: widget.details ? 23 : math.max(29.0, widget.scale * 20 + 6),
               headerHeight: widget.details ? 29 : math.max(46.0, widget.scale * 38 + 8),
               cellPadding: EdgeInsets.zero,
-              highlightCurrentRow: false,
+              currentRow: null,
             ),
           ),
         },

@@ -34,14 +34,14 @@ class _Tags extends HookWidget {
             type: .index,
             index: 41,
             align: .right,
-            headerAlign: .center,
+            headerStyle: .new(textAlign: .center),
           ),
           const .new(prop: 'job', title: 'Build', flex: 1, showOverflow: true),
           .new(
             prop: 'state',
             title: 'Status',
             width: 105,
-            headerAlign: .center,
+            headerStyle: const .new(textAlign: .center),
             slotBuilder: (_, cell) => _Status(cell: cell),
           ),
           .new(

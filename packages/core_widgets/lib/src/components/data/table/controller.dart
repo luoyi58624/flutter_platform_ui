@@ -985,7 +985,6 @@ class TableController({
     initialSortAscending: column.initialSortAscending,
     showOverflow: column.showOverflow,
     align: column.align,
-    headerAlign: column.headerAlign,
     cellStyleBuilder: column.cellStyleBuilder,
     headerStyle: column.headerStyle,
     resizable: column.resizable,
@@ -1076,7 +1075,7 @@ class _TableColumnPlan(
 
   TextAlign? get align => column.align ?? (builtIn ? .center : null);
 
-  TextAlign? get headerAlign => column.headerAlign ?? align;
+  TextAlign? get headerAlign => column.headerStyle?.textAlign ?? align;
 
   Object? valueOf(TableRow row) => _reader?.read(row);
 

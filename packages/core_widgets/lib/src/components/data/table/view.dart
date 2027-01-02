@@ -294,7 +294,7 @@ class TableState extends State<Table> {
 
   Div _root(Widget? child) {
     final focusNode = _controller.focusNode;
-    var root = style.border ? style.table.merge(style.frame) : style.table;
+    var root = style.table;
     root = root.copyWith(direction: root.direction ?? Directionality.maybeOf(context));
     if (style.height != null) root = root.merge(.new(height: style.height));
     return .new(
@@ -476,7 +476,7 @@ class TableState extends State<Table> {
   );
 
   Style _groupStyle(TableColumn? column) {
-    final align = column?.headerAlign ?? column?.align ?? TextAlign.center;
+    final align = column?.headerStyle?.textAlign ?? column?.align ?? TextAlign.center;
     return Style(
       padding: style.cellPadding,
       alignment: _alignmentOf(align),
@@ -599,7 +599,7 @@ class TableState extends State<Table> {
     final rowContext = TableRowContext(controller: controller, row: row, rowKey: key, rowIndex: rowIndex);
     var rowStyle = _rowStyle;
     if (style.stripe && rowIndex.isOdd) rowStyle = rowStyle.merge(style.stripeRow);
-    if (style.highlightCurrentRow && controller.currentRowKey == key) rowStyle = rowStyle.merge(style.currentRow);
+    if (controller.currentRowKey == key) rowStyle = rowStyle.merge(style.currentRow);
     rowStyle = rowStyle.merge(controller.rowStyleBuilder?.call(rowContext));
 
     final resizing = _rowResize;

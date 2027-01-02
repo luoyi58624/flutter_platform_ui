@@ -66,12 +66,10 @@ class AndroidTableState extends TableState {
       cellPadding: .symmetric(horizontal: 16),
       minColumnWidth: 48,
       controlHitSize: 40,
-      border: false,
       gridLines: false,
       // 基础皮肤的此开关也门禁 row.border；保留行底线，但不绘制纵向网格。
       horizontalGridLines: true,
       verticalGridLines: false,
-      frame: .new(border: .all(borderColor: outline)),
       table: .new(
         fontSize: 14,
         lineHeight: 20 / 14,
@@ -100,8 +98,6 @@ class AndroidTableState extends TableState {
         border: .only(borderTop: line),
       ),
       empty: .new(alignment: .center, textAlign: .center, color: secondary),
-      loading: .new(alignment: .center, color: secondary),
-      loadError: .new(alignment: .center, color: vars.error),
       fixedDividerColor: outline,
       selection: .new(
         width: 18,

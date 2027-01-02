@@ -272,7 +272,7 @@ class _EntriesState extends State<_Entries> {
                 styleBuilder: (style) => style.copyWith(
                   rowHeight: 24,
                   headerHeight: 32,
-                  highlightCurrentRow: false,
+                  currentRow: null,
                   cell: style.cell.copyWith(fontSize: 13, lineHeight: 1.25, color: owner.muted),
                 ),
               ),

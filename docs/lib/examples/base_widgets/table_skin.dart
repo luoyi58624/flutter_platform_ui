@@ -71,13 +71,11 @@ class _Skin extends HookWidget {
                     rowHeight: 46,
                     headerHeight: 38,
                     controlHitSize: 32,
-                    border: true,
-                    frame: const .new(
+                    table: const .new(
+                      color: .new(0xff154842),
                       border: .all(borderColor: .new(0xff88bcb3)),
                     ),
                     gridLines: grid.value,
-                    horizontalGridLines: grid.value,
-                    verticalGridLines: grid.value,
                     rowDivider: const .new(
                       border: .only(
                         borderBottom: .new(borderColor: .new(0xffc5dedb)),
@@ -88,7 +86,6 @@ class _Skin extends HookWidget {
                         borderRight: .new(borderColor: .new(0xffc5dedb)),
                       ),
                     ),
-                    table: const .new(color: .new(0xff154842)),
                     header: const .new(bgColor: .new(0xffdef4ee)),
                     headerCell: const .new(fontWeight: .w700),
                     currentRow: const .new(bgColor: .new(0xffedf9f6)),

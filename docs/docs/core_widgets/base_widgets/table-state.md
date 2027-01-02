@@ -78,7 +78,7 @@
 
 | 状态 | 哪里读 | 怎样改变 |
 | --- | --- | --- |
-| 当前行 | `currentRowKey`、`currentRow` | 点击普通单元格、键盘导航或直接赋值。高亮需要 `highlightCurrentRow`；没有行事件和焦点节点时，表格不会为了高亮而接管点击 |
+| 当前行 | `currentRowKey`、`currentRow` | 点击普通单元格、键盘导航或直接赋值。高亮样式是 `TableStyle.currentRow`，设为 null 关闭；没有行事件和焦点节点时，表格不会为了高亮而接管点击 |
 | 勾选 | `selectedRowKeys`、`selectedRows` | `select`、`unselect`、`toggleSelection`；表头三态用 `selectionState(where: ...)` |
 | 详情 | `expandedRowKeys`、`expandedRows` | `expand`、`collapse`、`toggleExpansion`、`collapseAll`。详情渲染见[编辑订单](./table#notes) |
 | 固定行 | `pinnedRowKeys` | 传一组行键；固定区保持原数据次序，正文区独立排序。大表可[按键定位](../../scroll/table) |
