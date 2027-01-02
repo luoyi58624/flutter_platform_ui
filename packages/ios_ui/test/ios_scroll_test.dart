@@ -23,7 +23,7 @@ void main() {
         app(
           IosScrollView(
             largeTitle: 'Inbox',
-            scrollKey: key,
+            key: key,
             onRefresh: () async {
               calls++;
             },

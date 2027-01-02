@@ -131,7 +131,7 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
     final selected = tint.withValues(alpha: contrast ? .26 : (vars.isDark ? .23 : .13));
     final ink = contrast ? vars.textColor : tint;
     return IosScrollView(
-      scrollKey: _scroll,
+      key: _scroll,
       primary: false,
       padding: const .fromLTRB(10, 8, 10, 16),
       spacing: 4,

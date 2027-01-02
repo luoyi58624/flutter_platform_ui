@@ -31,24 +31,20 @@ class const IosSliverRefreshControl({
 }
 
 class _SliverRefreshState extends State<IosSliverRefreshControl> with SingleTickerProviderStateMixin {
+  // 顶端停靠时任务仍在进行，任务结束后反向收起；完全收起后才重新接受下拉。
   late final _hold = AnimationController(vsync: this, duration: const .new(milliseconds: 220));
   bool _armed = true;
-  bool _running = false;
 
   /// Sliver 在布局期间给出拉伸距离。推迟到帧末再启动外部任务，允许调用方同步更新列表。
   void _trigger() {
     _armed = false;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      setState(() => _running = true);
       _hold.value = 1;
       try {
         await widget.onRefresh();
       } finally {
-        if (mounted) {
-          setState(() => _running = false);
-          _hold.reverse();
-        }
+        if (mounted) _hold.reverse();
       }
     });
   }
@@ -67,14 +63,14 @@ class _SliverRefreshState extends State<IosSliverRefreshControl> with SingleTick
           final pull = math.max(0.0, -constraints.overlap);
           final progress = (pull / widget.refreshTriggerPullDistance).clamp(0.0, 1.0);
           final reserve = Curves.easeOut.transform(_hold.value) * widget.refreshIndicatorExtent;
-          if (!_running && _hold.isDismissed) {
+          if (_hold.isDismissed) {
             if (progress < .1) _armed = true;
             if (_armed && progress >= 1) _trigger();
           }
           return _RefreshGap(
             reserved: reserve,
             child: Center(
-              child: _running
+              child: _hold.isCompleted
                   ? IosActivityIndicator(color: widget.color, semanticLabel: widget.semanticLabel)
                   : IosActivityIndicator.partiallyRevealed(
                       progress: math.max(progress, _hold.value),
@@ -99,24 +95,22 @@ class const _RefreshGap({required final double reserved, required super.child}) 
   _RenderRefreshGap createRenderObject(BuildContext context) => .new(reserved);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderRefreshGap renderObject) => renderObject.reserved = reserved;
+  void updateRenderObject(BuildContext context, _RenderRefreshGap renderObject) {
+    if (renderObject.reserved == reserved) return;
+    renderObject
+      ..reserved = reserved
+      ..markNeedsLayout();
+  }
 }
 
 /// 先在视口已经拉出的空间内绘制，回弹时只补足停靠所需的差值，不给正文叠加第二段位移。
-class _RenderRefreshGap extends RenderSliverSingleBoxAdapter {
-  _RenderRefreshGap(this._reserved);
-  double _reserved;
-
-  set reserved(double value) {
-    if (value == _reserved) return;
-    _reserved = value;
-    markNeedsLayout();
-  }
+class _RenderRefreshGap(this.reserved) extends RenderSliverSingleBoxAdapter {
+  double reserved;
 
   @override
   void performLayout() {
     final pull = math.max(0.0, -constraints.overlap);
-    final height = math.max(_reserved, pull);
+    final height = math.max(reserved, pull);
     final extra = height - pull;
     final visible = (height - constraints.scrollOffset).clamp(0.0, constraints.remainingPaintExtent);
     child!.layout(constraints.asBoxConstraints(minExtent: height, maxExtent: height));

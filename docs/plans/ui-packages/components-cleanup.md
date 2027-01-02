@@ -131,3 +131,4 @@
 - Notice 由已有 OverlayEntry 的挂载通知直接开始计时和清理，不用另挂 _NoticeHost 及其 State。删除没有调用方的内部 OverlayTransitions.forward，保留动画登记、退场完成和整棵浮层卸载等待。基础通知和 Android、iOS 的替换、关闭、键盘避让、动作失效等 20 项检查通过。
 - iOS 放大镜由 IosSelectionStyle.magnifierBuilder 直接绘制 RawMagnifier，移除 IosMagnifier Widget 与转发参数。选区宿主仍负责命中穿透、采样位置和松手退场；独立定制镜面内容或放大倍率可直接用 RawMagnifier。iOS 18/26 真实长按拖选、行尾采样、复制、受限输入等 6 项操作通过。
 - Windows 工具带的手柄与整行同高，移除 gripHeight；命令栏从外层高度和各按钮已有的 style.width 计算整项收纳，移除 extent；评分由父级约束尺寸，不再设 size。评分读屏操作取当前分数和步长，卸载后不提交。12 项跨行拖放、键盘、锁定、命令收纳和评分检查通过。
+- IosScrollView 直接继承 Scroll，把 scrollKey 换成已有 key，折叠栏仍由视口 builder 绘制，滚动、刷新和恢复都使用原 ScrollState。Scroll 每次构造视口只取一次子项，避免大标题重复拼装。Sliver 下拉刷新由停靠动画状态决定任务进度，不再额外 setState；指示器统一在构建时同步时钟。19 项滚动、刷新、分栏和示例交互检查通过。

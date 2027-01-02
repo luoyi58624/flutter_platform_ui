@@ -306,14 +306,15 @@ class Scroll extends StatefulWidget {
 
   static Widget _virtualViewport(BuildContext context, ScrollState state) {
     final view = state.widget;
-    final spacing = view.children.length > 1 ? view.spacing : 0.0;
+    final children = view.children;
+    final spacing = children.length > 1 ? view.spacing : 0.0;
     if (!spacing.isFinite || spacing < 0) {
       throw ArgumentError.value(spacing, 'spacing', '列表间距必须非负且有限');
     }
     return VirtualViewport(
       config: state._viewportConfig,
       refresh: state._indicator,
-      segments: view.children,
+      segments: children,
       padding: view.padding.resolve(Directionality.maybeOf(context)),
       spacing: spacing,
       paintOrder: view.paintOrder,

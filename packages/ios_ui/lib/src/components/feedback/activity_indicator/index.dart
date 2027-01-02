@@ -45,18 +45,6 @@ class IosActivityIndicator extends StatefulWidget {
 class _ActivityState extends State<IosActivityIndicator> with SingleTickerProviderStateMixin {
   late final _clock = AnimationController(vsync: this, duration: const .new(milliseconds: 800));
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(IosActivityIndicator oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.animating != oldWidget.animating) _sync();
-  }
-
   /// 只在运转时请求帧；停止后不需要靠透明动画维持占位。
   void _sync() {
     final running = widget.animating && MediaQuery.maybeDisableAnimationsOf(context) != true;
@@ -77,6 +65,7 @@ class _ActivityState extends State<IosActivityIndicator> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     IosComponents.of(context);
+    _sync();
     final color = widget.color ?? Color(Div.of(context).isDark ? 0xffababaf : 0xff737378);
     return Div(
       semantics: widget.semanticLabel == null ? null : .new(label: widget.semanticLabel),

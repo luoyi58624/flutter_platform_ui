@@ -10,81 +10,61 @@ import '../../skin/index.dart';
 import '../scrollbar/index.dart' as ios;
 import '../sliver_refresh/index.dart';
 
-/// 为 core_widgets 的 Scroll 组合可折叠大标题、边缘回弹、iOS 滚动条和下拉刷新。
-/// 建议作为 Scaffold 的正文使用，不必再指定外部导航栏。
+/// 支持折叠大标题、边缘回弹和下拉刷新的 iOS 列表。用 `GlobalKey<ScrollState>` 直接访问滚动状态。
 ///
-/// [children] 可以混用普通组件和 VirtualList。只在提供 largeTitle 时安装顶栏。
+/// [children] 可混用普通组件和 VirtualList。提供 [largeTitle] 时自带导航栏，适合作为 Scaffold 正文。
 class const IosScrollView({
   super.key,
+  required super.children,
+  super.primary,
+  super.spacing,
+  super.onRefresh,
+  EdgeInsets padding = .zero,
 
-  /// 正文内容，在同一滚动区域内按需布局。
-  required final List<Widget> children,
-
-  /// 访问 ScrollState，用来滚至起点、主动刷新或订阅滚动位置。
-  final GlobalKey<ScrollState>? scrollKey,
-
-  /// 列表顶部的大标题，滚动后切换为居中标题。
+  /// 大标题移出视口后渐显居中标题。
   final Object? largeTitle,
-
-  /// 导航栏起始和结束侧的操作。
   final Widget? leading,
   final Widget? trailing,
-
-  /// 是否按路由自动补返回按钮。
   final bool automaticallyImplyLeading = true,
 
-  /// 滚动内容的内边距和间距。
-  final EdgeInsets padding = .zero,
-  final double spacing = 0,
-
-  /// 超过触发距离后松手执行。完成或抛出异常后自动收起。
-  final Future<void> Function()? onRefresh,
-
-  /// 长按后可拖动的浮动滚动条。
-  final bool showScrollbar = true,
-
-  /// 是否作为主滚动区。
-  final bool? primary,
-}) extends StatelessWidget {
-  this : assert(spacing >= 0);
+  /// 是否使用可长按拖动的浮动滚动条。
+  bool showScrollbar = true,
+}) extends Scroll {
+  this
+    : assert(spacing >= 0),
+      super(
+        physics: .bounce,
+        padding: padding,
+        refresher: const IosRefresher(triggerExtent: 100),
+        scrollbar: showScrollbar ? const IosScrollbar() : const NoScrollbar(),
+      );
 
   @override
-  Widget build(BuildContext context) {
+  List<Widget> get children => largeTitle == null ? super.children : [_LargeTitle(largeTitle!), ...super.children];
+
+  @override
+  Widget Function(BuildContext, Widget) get builder => (context, viewport) {
     IosComponents.of(context);
     final title = largeTitle;
+    if (title == null) return viewport;
     final extent = _LargeTitle.extentOf(context);
-    return Scroll(
-      key: scrollKey,
-      physics: .bounce,
-      primary: primary,
-      padding: padding,
-      spacing: spacing,
-      onRefresh: onRefresh,
-      refresher: const IosRefresher(triggerExtent: 100),
-      scrollbar: showScrollbar ? const IosScrollbar() : const NoScrollbar(),
-      builder: title == null
-          ? null
-          : (context, viewport) {
-              final scroll = Scroll.of(context);
-              return Column(
-                children: [
-                  AppBar.buildToolbar(
-                    ignoreStatusBar: true,
-                    automaticallyImplyLeading: automaticallyImplyLeading,
-                    leading: leading,
-                    title: ValueListenableBuilder(
-                      valueListenable: scroll.offsetListenable,
-                      builder: (context, offset, _) => _InlineTitle(title, (offset - padding.top) / extent),
-                    ),
-                    actions: [?trailing],
-                  ),
-                  Expanded(child: viewport),
-                ],
-              );
-            },
-      children: [if (title != null) _LargeTitle(title), ...children],
+    final top = padding.resolve(Directionality.maybeOf(context)).top;
+    return Column(
+      children: [
+        AppBar.buildToolbar(
+          ignoreStatusBar: true,
+          automaticallyImplyLeading: automaticallyImplyLeading,
+          leading: leading,
+          title: ValueListenableBuilder(
+            valueListenable: Scroll.of(context).offsetListenable,
+            builder: (context, offset, _) => _InlineTitle(title, (offset - top) / extent),
+          ),
+          actions: [?trailing],
+        ),
+        Expanded(child: viewport),
+      ],
     );
-  }
+  };
 }
 
 /// 正向的竖直 Sliver 视口，支持短列表回弹、下拉刷新和可拖动的 iOS 滚动条。
