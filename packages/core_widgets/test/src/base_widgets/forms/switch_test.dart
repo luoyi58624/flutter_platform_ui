@@ -141,6 +141,9 @@ void main() {
     expect(model.value, isTrue);
     expect(state, (true, false));
     expect(decorated().semantics!.properties.enabled, isTrue);
+    final oldTap = decorated().semantics!.properties.onTap!;
+    await tester.pumpWidget(const SizedBox.shrink());
+    oldTap();
     expect(calls, [true]);
   });
 

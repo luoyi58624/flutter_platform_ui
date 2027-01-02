@@ -55,6 +55,7 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
 
   @override
   void dispose() {
+    _pointer = null;
     dragPosition.dispose();
     super.dispose();
   }
@@ -81,6 +82,7 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
 
   Event _withDrag(Event event, BuildContext handle) => event.copyWith(
     onDragDown: (DragEventDetails event) {
+      if (!mounted) return;
       // 引擎允许拖动换指且不会重发 Start。开关没有接力语义，必须主动结束第一指预览。
       if (event.pointerCount > 1 || dragPosition.value != null) {
         _resetDrag();
@@ -134,7 +136,7 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
 
   /// 由点击、键盘、读屏或拖动发起切换，异步确认后才提交。
   void toggle() {
-    if (widget.disabled || loading || dragPosition.value != null || !_stillBound) return;
+    if (!mounted || widget.disabled || loading || dragPosition.value != null || !_stillBound) return;
     final next = !value;
     final revision = _valueRevision;
     final result = widget.onChanged?.call(next);

@@ -134,3 +134,4 @@
 - IosScrollView 直接继承 Scroll，把 scrollKey 换成已有 key，折叠栏仍由视口 builder 绘制，滚动、刷新和恢复都使用原 ScrollState。Scroll 每次构造视口只取一次子项，避免大标题重复拼装。Sliver 下拉刷新由停靠动画状态决定任务进度，不再额外 setState；指示器统一在构建时同步时钟。19 项滚动、刷新、分栏和示例交互检查通过。
 - 颜色编码统一使用现有 ColorExt，移除 IosColorPicker.hex、WinColorPalette.hex。输入或显示不带井号的 RGB 用 color.toHex(hasLeading: false)，透明色用 color.toHex(hasAlpha: true)，原界面的大写字母保持不变。底部导航点击与辅助操作共用 Button 事件和语义。
 - WinHistoryChart 只保留 divisions 表达网格数（0 隐藏），不再同时维护 showGrid。指针、选择或重绘相关的旧行为不能靠删功能换行数。
+- 单选组与开关均用现有 mounted 检查拦住卸载后的调用。用原有操作测试先复现了分组卸载后 setState、未变值重建、独立开关残留的读屏回调多调一次 onChanged，再验证修复；单选组仍仅让新旧两项和完整订阅者响应改选。
