@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button, GroupBox;
+import 'package:core_widgets/base_widgets.dart' show Button, GroupBox, GroupBoxThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div, Positioned, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
@@ -25,6 +25,17 @@ class DialogUnits(final double dpi, final int width, final int height) {
   double x(int n) => (n * width / 4).round() / dpi;
   double y(int n) => (n * height / 8).round() / dpi;
   double get editHeight => y(10) + (dpi < 1.5 ? 3 / dpi : 0);
+
+  /// 经典系统对话框的纸面。分组标题在当前纸面上遮盖边线，各布局不用再逐层传递背景色。
+  Style surface(ControlSkin skin) {
+    final paper = skin.contrast ? skin.paper : Color(skin.dark ? 0xff202020 : 0xfff0f0f0);
+    return .new(
+      bgColor: paper,
+      fontSize: skin.controlFontSize,
+      color: skin.controlInk,
+      vars: {Tokens.groupBox: GroupBoxThemeData(titleStyle: .new(bgColor: paper))},
+    );
+  }
 
   /// 标准 12 DLU 单行 EDIT。EM_GETRECT 量到的左、上、右留白为固定物理像素，
   /// 正文和选区只占一行系统字高，多余空间在下方，而不是把文字在整个框里居中。
@@ -63,21 +74,20 @@ class const PaperDialog({
   required final int cancelLeft,
   required final int buttonTop,
   required final VoidCallback? onAccept,
-  required final List<Widget> Function(DialogUnits metrics, Color background) desktop,
-  required final List<Widget> Function(Color background) flow,
+  required final List<Widget> Function(DialogUnits metrics) desktop,
+  required final List<Widget> Function() flow,
   final String? error,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final d = DialogUnits.of(context);
-    final background = skin.contrast ? skin.paper : Color(skin.dark ? 0xff202020 : 0xfff0f0f0);
     final size = MediaQuery.textScalerOf(context).scale(12);
     return WinDialog(
       title: title,
       padding: .zero,
       child: Div(
-        style: .new(bgColor: background, fontSize: skin.controlFontSize, color: skin.controlInk),
+        style: d.surface(skin),
         child: LayoutBuilder(
           builder: (context, box) {
             final compact = skin.classic && size <= 12.1 && box.maxWidth + .1 >= d.x(columns);
@@ -108,7 +118,7 @@ class const PaperDialog({
                   crossAxisAlignment: .stretch,
                   spacing: 10,
                   children: [
-                    ...flow(background),
+                    ...flow(),
                     ?problem,
                     Wrap(alignment: .end, spacing: 8, runSpacing: 8, children: [ok, cancel]),
                   ],
@@ -119,7 +129,7 @@ class const PaperDialog({
               height: d.y(rows),
               child: Stack(
                 children: [
-                  ...desktop(d, background),
+                  ...desktop(d),
                   if (problem != null) d.slot(8, buttonTop + 2, okLeft - 12, problem),
                   d.slot(okLeft, buttonTop, 48, ok),
                   d.slot(cancelLeft, buttonTop, 48, cancel),
@@ -133,16 +143,16 @@ class const PaperDialog({
   }
 
   /// 分组标题只遮盖自身所在的顶线，输入框在后续插槽中参与正常命中。
-  static Widget frame(String title, Color background) => GroupBox(
+  static Widget frame(String title) => GroupBox(
     title: title,
-    titleStyle: .new(bgColor: background),
-    contentStyle: .new(padding: .zero),
+    style: const .new(
+      vars: {Tokens.groupBox: GroupBoxThemeData(contentStyle: .new(padding: .zero))},
+    ),
     child: const SizedBox.shrink(),
   );
 
-  static Widget group(String title, Color background, List<Widget> children) => GroupBox(
+  static Widget group(String title, List<Widget> children) => GroupBox(
     title: title,
-    titleStyle: .new(bgColor: background),
     child: Column(mainAxisSize: .min, crossAxisAlignment: .stretch, spacing: 8, children: children),
   );
 }

@@ -12,7 +12,13 @@ void main() {
         width: bounded ? 260 : null,
         child: GroupBox(
           title: title,
-          titleStyle: Style(padding: .fromLTRB(16, 16, 16, 8), fontSize: 14, lineHeight: 1),
+          style: .new(
+            vars: {
+              Tokens.groupBox: GroupBoxThemeData(
+                titleStyle: Style(padding: .fromLTRB(16, 16, 16, 8), fontSize: 14, lineHeight: 1),
+              ),
+            },
+          ),
           child: _Counter(),
         ),
       ),

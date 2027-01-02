@@ -162,7 +162,6 @@ class _FindState extends State<_FindPanel> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context), d = DialogUnits.of(context);
-    final paper = skin.contrast ? skin.paper : Color(skin.dark ? 0xff202020 : 0xfff0f0f0);
     final scaler = MediaQuery.textScalerOf(context).scale(12);
     final width = replacing ? 230 : 244;
     final blocked = search.term.isEmpty;
@@ -215,7 +214,7 @@ class _FindState extends State<_FindPanel> {
         title: replacing ? '替换' : '查找',
         padding: .zero,
         child: Div(
-          style: .new(bgColor: paper, color: skin.controlInk, fontSize: skin.controlFontSize),
+          style: d.surface(skin),
           child: LayoutBuilder(
             builder: (context, box) {
               final compact = skin.classic && scaler <= 12.1 && box.maxWidth + .1 >= d.x(width);
@@ -302,7 +301,7 @@ class _FindState extends State<_FindPanel> {
                       slot(4, 26, 100, whole, h: 12),
                       slot(4, 42, 100, exact, h: 12),
                       if (widget.wrap) slot(4, 58, 100, wrap, h: 12),
-                      slot(106, 26, 81, PaperDialog.frame('方向', paper), h: 28),
+                      slot(106, 26, 81, PaperDialog.frame('方向'), h: 28),
                       slot(108, 38, 33, direction(true), h: 12),
                       slot(146, 38, 35, direction(false), h: 12),
                     ],

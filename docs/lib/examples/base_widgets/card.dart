@@ -1,5 +1,12 @@
 import 'package:core_widgets/base_widgets.dart'
-    show Card, Divider, GroupBox, ListGroup, ListTile;
+    show
+        Card,
+        Divider,
+        GroupBox,
+        ListGroup,
+        ListTile,
+        GroupBoxThemeData,
+        Tokens;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -59,8 +66,14 @@ class const SettingsCard({
     ),
     child: GroupBox(
       title: title,
-      titleStyle: const .new(fontWeight: .w700, fontSize: 17),
-      contentStyle: const .new(padding: .only(top: 10)),
+      style: const .new(
+        vars: {
+          Tokens.groupBox: GroupBoxThemeData(
+            titleStyle: .new(fontWeight: .w700, fontSize: 17),
+            contentStyle: .new(padding: .only(top: 10)),
+          ),
+        },
+      ),
       child: ListGroup(
         divider: const Padding(
           padding: .symmetric(horizontal: 8),

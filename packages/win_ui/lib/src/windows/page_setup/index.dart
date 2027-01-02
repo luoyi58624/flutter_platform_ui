@@ -141,11 +141,11 @@ class _PageSetupState extends State<_PageSetup> {
   );
 
   /// 原生模板为 240×240 个对话框单位。标签、框线与编辑器独立对齐。
-  List<Widget> _classic(DialogUnits d, Color paper) {
+  List<Widget> _classic(DialogUnits d) {
     final slot = d.slot;
     return [
       slot(0, 0, 240, WinPagePreview(settings: _preview, height: d.y(96)), h: 96),
-      slot(8, 96, 224, PaperDialog.frame('纸张', paper), h: 56),
+      slot(8, 96, 224, PaperDialog.frame('纸张'), h: 56),
       slot(16, 112, 36, const Text('大小(Z):')),
       slot(64, 110, 160, _paperBox(d)),
       slot(
@@ -158,10 +158,10 @@ class _PageSetupState extends State<_PageSetup> {
         ),
       ),
       slot(64, 130, 160, _sourceBox(d)),
-      slot(8, 156, 64, PaperDialog.frame('方向', paper), h: 56),
+      slot(8, 156, 64, PaperDialog.frame('方向'), h: 56),
       slot(16, 170, 50, _radio(false), h: 12),
       slot(16, 190, 50, _radio(true), h: 12),
-      slot(80, 156, 152, PaperDialog.frame('页边距(毫米)', paper), h: 56),
+      slot(80, 156, 152, PaperDialog.frame('页边距(毫米)'), h: 56),
       for (var i = 0; i < 4; i++) ...[
         slot(88 + (i % 2) * 76, 172 + (i ~/ 2) * 20, 25, Text(_labels[i])),
         slot(118 + (i % 2) * 76, 170 + (i ~/ 2) * 20, 32, _margin(i, d)),
@@ -169,17 +169,17 @@ class _PageSetupState extends State<_PageSetup> {
     ];
   }
 
-  List<Widget> _flow(Color paper) => [
+  List<Widget> _flow() => [
     WinPagePreview(settings: _preview, height: 136),
-    PaperDialog.group('纸张', paper, [
+    PaperDialog.group('纸张', [
       const Text('大小(Z):'),
       _paperBox(null),
       if (widget.trays.isNotEmpty) ...[const Text('来源(S):'), _sourceBox(null)],
     ]),
-    PaperDialog.group('方向', paper, [
+    PaperDialog.group('方向', [
       Wrap(spacing: 12, children: [_radio(false), _radio(true)]),
     ]),
-    PaperDialog.group('页边距（毫米）', paper, [
+    PaperDialog.group('页边距（毫米）', [
       for (var row = 0; row < 2; row++)
         Row(
           spacing: 10,

@@ -151,3 +151,4 @@
 - Checkbox.table 只服务表格的受控选择列，标记为包内构造，不作为业务表单的第四种绑定方式。普通独立复选继续用 Checkbox.toggle，表格仍由控制器裁决写入、支持 Enter 和空格，不改变半选和读屏行为。
 - AndroidToast.show 移除与 Tokens.toastAlignment 重复的 alignment，单次位置写在 style.vars，正文对齐与浮层位置仍分开。已同步两个调用点和说明，底栏与消息高度监听不变。
 - iOS 的两个自定义弹层 show 不再重复转交 barrierColor、maxWidth、requestFocus，IosSheet.show 不再重复转交 topGap。底层路由构造仍支持这些设置，文档写明直接 push 与 show 的环境捕获差异。原有的版本宽度、停靠位置、标签、过渡曲线和取消结果不改。
+- GroupBox 去掉 titleStyle、contentStyle 两个重复的 Widget 参数。标题、正文与分隔线统一读 Tokens.groupBox 的 GroupBoxThemeData，公共 State 先合并祖先与实例，Windows 不再重新合并一次。分组外框仍用 style；Android 标题颜色、Windows 嵌在边线中的标题和输入焦点布局保留。内部 DialogUnits 统一配置查找、字体、页面设置与打印对话框的分组标题底色，去掉四个窗口中跨布局传色。窄屏编辑、字体草稿、查找替换、打印校验和取消等 10 项操作通过。

@@ -1,5 +1,6 @@
 import 'package:core_widgets/extensions.dart' show ColorExt;
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption, Select, GroupBox, Tokens;
+import 'package:core_widgets/base_widgets.dart'
+    show Checkbox, Button, SelectOption, Select, GroupBox, Tokens, GroupBoxThemeData;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -163,7 +164,6 @@ class _FontState extends State<_FontDialog> {
     final skin = ControlSkin.of(context);
     final d = DialogUnits.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
-    final paper = skin.contrast ? skin.paper : Color(skin.dark ? 0xff202020 : 0xfff0f0f0);
     final format = _format;
     final regular = skin.classic && scale <= 1.01;
     final ok = Button(
@@ -191,13 +191,13 @@ class _FontState extends State<_FontDialog> {
         title: widget.title,
         padding: .zero,
         child: Div(
-          style: .new(bgColor: paper, fontSize: skin.controlFontSize, color: skin.controlInk),
+          style: d.surface(skin),
           child: LayoutBuilder(
             builder: (context, box) {
               final compact = regular && box.maxWidth + .1 >= d.x(287);
               final fields = [for (var i = 0; i < 3; i++) _field(i, compact ? d : null)];
-              final effects = _effects(skin, paper, compact ? d : null);
-              final sample = _preview(skin, paper, format, compact ? d : null);
+              final effects = _effects(skin, compact ? d : null);
+              final sample = _preview(skin, format, compact ? d : null);
               final script = Select<String>(
                 value: _script,
                 options: [for (final name in _examples.keys) .new(value: name)],
@@ -315,7 +315,7 @@ class _FontState extends State<_FontDialog> {
     );
   }
 
-  Widget _effects(ControlSkin skin, Color paper, DialogUnits? d) {
+  Widget _effects(ControlSkin skin, DialogUnits? d) {
     final color = _ink?.toARGB32();
     final swatch = d?.x(17) ?? 24.0;
     final left = d == null ? 10.0 : d.x(13) - d.x(7);
@@ -328,8 +328,13 @@ class _FontState extends State<_FontDialog> {
       height: d?.y(72),
       child: GroupBox(
         title: '效果',
-        titleStyle: .new(bgColor: paper),
-        contentStyle: .new(padding: .fromLTRB(left, d == null ? 6 : d.y(110) - d.y(97) - 16, d?.x(10) ?? 10, 4)),
+        style: .new(
+          vars: {
+            Tokens.groupBox: GroupBoxThemeData(
+              contentStyle: .new(padding: .fromLTRB(left, d == null ? 6 : d.y(110) - d.y(97) - 16, d?.x(10) ?? 10, 4)),
+            ),
+          },
+        ),
         child: Column(
           crossAxisAlignment: .start,
           mainAxisSize: .min,
@@ -376,10 +381,11 @@ class _FontState extends State<_FontDialog> {
     );
   }
 
-  Widget _preview(ControlSkin skin, Color paper, WinTextFormat? format, DialogUnits? d) => GroupBox(
+  Widget _preview(ControlSkin skin, WinTextFormat? format, DialogUnits? d) => GroupBox(
     title: '示例',
-    titleStyle: .new(bgColor: paper),
-    contentStyle: .new(padding: const .fromLTRB(8, 4, 8, 4)),
+    style: const .new(
+      vars: {Tokens.groupBox: GroupBoxThemeData(contentStyle: .new(padding: .fromLTRB(8, 4, 8, 4)))},
+    ),
     child: SizedBox(
       height: d == null ? 78 : d.y(43) - 24,
       child: Center(

@@ -42,14 +42,8 @@ class const GroupBox({
   /// 标题支持文字、图标或自定义组件；为空时不占标题空间。
   final Object? title,
 
-  /// 分组外观，不参与正文的交互与焦点管理。
+  /// 分组外观。标题和正文的局部样式用 [Tokens.groupBox] 上的 [GroupBoxThemeData] 配置。
   final Style? style,
-
-  /// 标题槽外观，整份替换默认标题样式，可通过 padding 设置标题与正文的间距。
-  final Style? titleStyle,
-
-  /// 正文槽外观，不裁剪或禁用内部控件。
-  final Style? contentStyle,
 
   /// 分组正文，切换标题有无不会重建正文状态。
   required final Widget child,
@@ -61,7 +55,7 @@ class const GroupBox({
 
 /// 分组的标题和正文独立，保留内容身份和各自的语义。
 class GroupBoxState extends State<GroupBox> {
-  /// 先合并祖先和实例的主题，再应用各槽显式样式。
+  /// 祖先提供分组主题，实例只需覆盖不同的字段。
   @protected
   GroupBoxThemeData get themeData {
     final local = widget.style?.vars?[Tokens.groupBox] as GroupBoxThemeData?;
@@ -72,7 +66,7 @@ class GroupBoxState extends State<GroupBox> {
   Widget build(BuildContext context) {
     final theme = themeData;
     final group = Div(
-      style: widget.style ?? theme.style,
+      style: theme.style?.merge(widget.style) ?? widget.style,
       semantics: const .new(container: true, explicitChildNodes: true),
       child: buildGroup(theme),
     );
@@ -90,11 +84,11 @@ class GroupBoxState extends State<GroupBox> {
         if (widget.title != null)
           Div(
             key: const ValueKey(#groupTitle),
-            style: widget.titleStyle ?? theme.titleStyle ?? _defaultTitleStyle,
+            style: theme.titleStyle ?? _defaultTitleStyle,
             semantics: .new(header: true, container: true),
             child: widget.title,
           ),
-        Div(key: const ValueKey(#groupContent), style: widget.contentStyle ?? theme.contentStyle, child: widget.child),
+        Div(key: const ValueKey(#groupContent), style: theme.contentStyle, child: widget.child),
       ],
     ),
   );

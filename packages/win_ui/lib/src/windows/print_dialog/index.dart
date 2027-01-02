@@ -229,10 +229,10 @@ class _PrintState extends State<_PrintSheet> {
   ];
 
   /// PrintDlgW 的标准对话框为 345 × 188 个单位。份数框保留原生双向步进键。
-  List<Widget> _classic(DialogUnits d, Color paper) {
+  List<Widget> _classic(DialogUnits d) {
     final slot = d.slot, values = _info;
     return [
-      slot(8, 4, 330, PaperDialog.frame('打印机', paper), h: 84),
+      slot(8, 4, 330, PaperDialog.frame('打印机'), h: 84),
       slot(16, 20, 36, const Text('名称(N):')),
       slot(52, 18, 186, _printers(d)),
       slot(266, 17, 60, _propertiesButton(d)),
@@ -240,14 +240,14 @@ class _PrintState extends State<_PrintSheet> {
         slot(16, 36 + 12 * i, 30, Text(_details[i])),
         slot(52, 36 + 12 * i, 262, Text(values[i], style: const .new(maxLines: 1, textOverflow: .ellipsis))),
       ],
-      slot(9, 92, 179, PaperDialog.frame('打印范围', paper), h: 64),
+      slot(9, 92, 179, PaperDialog.frame('打印范围'), h: 64),
       for (final mode in _Pages.values)
         slot(14, 106 + 16 * mode.index, mode == .selected ? 64 : 57, _radio(mode), h: 12),
       slot(73, 124, 24, const Text('从(F):', style: .new(textAlign: .right))),
       slot(100, 122, 26, _field(0, d)),
       slot(130, 124, 24, const Text('到(T):', style: .new(textAlign: .right))),
       slot(157, 122, 26, _field(1, d)),
-      slot(193, 92, 145, PaperDialog.frame('份数', paper), h: 64),
+      slot(193, 92, 145, PaperDialog.frame('份数'), h: 64),
       slot(201, 108, 75, const Text('份数(C):')),
       slot(d.dpi < 1.5 ? 289 : 296, 106, d.dpi < 1.5 ? 27 : 21, _quantity(d)),
       slot(202, 123, 76, CustomPaint(painter: _Sheets(_group && _collatable, d.dpi)), h: 24),
@@ -255,16 +255,16 @@ class _PrintState extends State<_PrintSheet> {
     ];
   }
 
-  List<Widget> _flow(Color paper) {
+  List<Widget> _flow() {
     final values = _info;
     return [
-      PaperDialog.group('打印机', paper, [
+      PaperDialog.group('打印机', [
         _printers(null),
         for (var i = 0; i < 4; i++)
           if (values[i].isNotEmpty) Text('${_details[i]}  ${values[i]}'),
         _propertiesButton(null),
       ]),
-      PaperDialog.group('打印范围', paper, [
+      PaperDialog.group('打印范围', [
         _radio(.all),
         _radio(.span),
         Row(
@@ -282,7 +282,7 @@ class _PrintState extends State<_PrintSheet> {
         ),
         _radio(.selected),
       ]),
-      PaperDialog.group('份数', paper, [const Text('份数(C):'), _quantity(null), _collate]),
+      PaperDialog.group('份数', [const Text('份数(C):'), _quantity(null), _collate]),
     ];
   }
 

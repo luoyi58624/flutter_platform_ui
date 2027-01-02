@@ -13,7 +13,7 @@ class WinGroupBoxState extends GroupBoxState {
   Widget buildGroup(GroupBoxThemeData theme) {
     final skin = ControlSkin.of(context);
     final caption = widget.title;
-    final custom = theme.titleStyle?.merge(widget.titleStyle) ?? widget.titleStyle;
+    final custom = theme.titleStyle;
     final font = custom?.fontSize ?? (skin.classic ? skin.controlFontSize : 13.0);
     final height = caption == null ? 0.0 : math.max(16.0, MediaQuery.textScalerOf(context).scale(font) * 1.32);
     final pixel = skin.classic ? 1 / MediaQuery.devicePixelRatioOf(context) : 1.0;
@@ -66,9 +66,7 @@ class WinGroupBoxState extends GroupBoxState {
                 ),
               Div(
                 key: const ValueKey(#groupContent),
-                style: const Style(padding: .fromLTRB(12, 8, 12, 12))
-                    .merge(theme.contentStyle)
-                    .merge(widget.contentStyle),
+                style: const Style(padding: .fromLTRB(12, 8, 12, 12)).merge(theme.contentStyle),
                 child: widget.child,
               ),
             ],

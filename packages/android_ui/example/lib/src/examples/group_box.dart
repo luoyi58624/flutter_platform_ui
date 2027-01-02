@@ -13,7 +13,9 @@ class GroupBoxExample extends StatelessWidget {
       children: [
         GroupBox(
           title: '账户资料',
-          contentStyle: Style(padding: .fromLTRB(16, 0, 16, 16)),
+          style: .new(
+            vars: {Tokens.groupBox: GroupBoxThemeData(contentStyle: Style(padding: .fromLTRB(16, 0, 16, 16)))},
+          ),
           child: Input(value: 'luoyi', placeholder: '昵称', themeData: AndroidInputThemeData(clearable: true)),
         ),
         GroupBox(
