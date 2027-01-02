@@ -225,6 +225,9 @@ void main() {
     await tester.pumpWidget(host(false));
     group.modelValue = 'A';
     expect(model.value, isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    group.modelValue = 'B';
+    expect(model.value, isNull);
   });
 
   testWidgets('分组读写表单字段，重置不触发 onChanged', (tester) async {
@@ -290,6 +293,9 @@ void main() {
     await tester.pumpWidget(group(true));
     final before = all;
     built.clear();
+    await tester.pumpWidget(group(true));
+    expect(built, isEmpty);
+    expect(all, before);
     model.value = 63;
     await tester.pump();
     expect(built, unorderedEquals([17, 63]));

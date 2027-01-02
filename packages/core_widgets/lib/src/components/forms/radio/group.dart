@@ -21,9 +21,11 @@ class const RadioGroup<T>({
 class RadioGroupScope<T>._()
     extends State<RadioGroup<T>>
     with ModelValueMixin<RadioGroup<T>, T?>, FormModelValueMixin<RadioGroup<T>, T?> {
-  final _traversal = RadioTraversalPolicy();
+  final _traversal = _RadioTraversalPolicy();
   T? get modelValue => value;
-  set modelValue(T? next) => setValue(!widget.required && next == value ? null : next);
+  set modelValue(T? next) {
+    if (mounted) setValue(!widget.required && next == value ? null : next);
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -36,14 +38,14 @@ class const _RadioGroupInherited(final RadioGroupScope scope, final Object? valu
   this : super(child: child);
 
   @override
-  bool updateShouldNotify(_RadioGroupInherited old) => true;
+  bool updateShouldNotify(_RadioGroupInherited old) => value != old.value || required != old.required;
   @override
   bool updateShouldNotifyDependent(_RadioGroupInherited old, Set<Object> keys) =>
-      required != old.required || value != old.value && (keys.contains(old.value) || keys.contains(value));
+      required != old.required || keys.contains(old.value) || keys.contains(value);
 }
 
 /// Tab 只停一次；方向键按当前阅读顺序循环，不改写调用方的焦点节点。
-class RadioTraversalPolicy extends ReadingOrderTraversalPolicy {
+class _RadioTraversalPolicy extends ReadingOrderTraversalPolicy {
   RadioState? _item(FocusNode node) {
     final target = node.context;
     if (target is! DivElement || FocusTraversalGroup.maybeOfNode(node) != this) return null;
