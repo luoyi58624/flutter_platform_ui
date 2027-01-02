@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show Button, FormModelValueMixin, TokenExt;
 import 'package:core_widgets/cores.dart';
@@ -69,9 +70,19 @@ class _StepperState extends State<IosStepper>
     final current = value.clamp(widget.min, widget.max);
     if (widget.wraps && direction < 0 && current <= widget.min) return widget.max;
     if (widget.wraps && direction > 0 && current >= widget.max) return widget.min;
-    // 连续十进制小步长不应在上限前额外出现一次 0.9999999999999999。
+    // 按当前值和步长的小数位消除累加尾差；限定有效数字会把大整数的个位一起抹掉。
+    int decimals(double n) {
+      final parts = n.toString().split('e');
+      final fraction = parts.first.split('.').elementAtOrNull(1)?.length ?? 0;
+      return fraction - (parts.length == 1 ? 0 : int.parse(parts.last));
+    }
+
     final raw = current + direction * widget.step;
-    final next = double.parse(raw.toStringAsPrecision(14)).clamp(widget.min, widget.max);
+    final digits = math.max(decimals(current), decimals(widget.step));
+    final next = (digits > 0 && digits <= 20 ? double.parse(raw.toStringAsFixed(digits)) : raw).clamp(
+      widget.min,
+      widget.max,
+    );
     return next == value ? null : next;
   }
 
@@ -136,10 +147,11 @@ class _StepperState extends State<IosStepper>
     final vars = Div.of(context);
     final appearance = skin.liquid ? _ios26(vars, glass: skin.canUseGlass(context)) : _ios18(vars);
     final ink = vars.textColor;
+    final source = widget;
     Widget action(int direction) {
       final enabled = _next(direction) != null;
       void step() {
-        if (_consumeTap || !mounted || formBound && !hasCurrentFormValue) return;
+        if (_consumeTap || !mounted || !identical(widget, source) || formBound && !hasCurrentFormValue) return;
         if (_next(direction) case final next?) setValue(next);
       }
 

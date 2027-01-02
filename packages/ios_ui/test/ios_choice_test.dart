@@ -108,6 +108,32 @@ void main() {
     expect(selected.value, isNull);
   });
 
+  testWidgets('步进器大整数也只走一档，旧读屏动作不写入新模型', (tester) async {
+    final a = ValueNotifier(123456789123456.0);
+    final b = ValueNotifier(.125);
+    addTearDown(a.dispose);
+    addTearDown(b.dispose);
+    Widget field(ValueNotifier<double> model, double step) => app(IosStepper(modelValue: model, step: step, max: 1e16));
+    VoidCallback increase() => tester
+        .widgetList<Div>(find.byType(Div))
+        .singleWhere((w) => w.semantics?.properties.label == '增加')
+        .semantics!
+        .properties
+        .onTap!;
+
+    await tester.pumpWidget(field(a, 1));
+    final old = increase();
+    old();
+    expect(a.value, 123456789123457);
+    await tester.pumpWidget(field(b, .1));
+    old();
+    expect(b.value, .125);
+    final add = increase();
+    add();
+    add();
+    expect(b.value, .325);
+  });
+
   testWidgets('步进器按住连发，松开不多提交，十进制到达上限后停止', (tester) async {
     final value = ValueNotifier(0.0);
     addTearDown(value.dispose);
