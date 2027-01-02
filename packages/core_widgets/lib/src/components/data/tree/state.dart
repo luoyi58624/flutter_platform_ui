@@ -51,7 +51,7 @@ class TreeState extends State<Tree> {
   void initState() {
     super.initState();
     _controller
-      ..attachView(_scroll)
+      .._views.add(_scroll)
       ..addListener(_changed);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _scroll.currentState?.offset2DListenable.addListener(_dismissPreview);
@@ -95,10 +95,10 @@ class TreeState extends State<Tree> {
     }
     if (oldWidget.controller != _controller) {
       oldWidget.controller
-        ..detachView(_scroll)
+        .._views.remove(_scroll)
         ..removeListener(_changed);
       _controller
-        ..attachView(_scroll)
+        .._views.add(_scroll)
         ..addListener(_changed);
       _rows = null;
       _items = null;
@@ -156,7 +156,6 @@ class TreeState extends State<Tree> {
 
   /// 一棵树共用一次等待。复用标签本身的排版结果，不重测文字，不在虚拟行中预挂弹层。
   void _previewAfterPause(TreeItem node, {bool hover = false}) {
-    if (hover && _hovered == node.value) return;
     _dismissPreview();
     if (labelTooltip == null || node.label is! String || !_fits(_style)) return;
     if (hover) _hovered = node.value;
@@ -213,7 +212,7 @@ class TreeState extends State<Tree> {
   void dispose() {
     _resetPreview();
     _controller
-      ..detachView(_scroll)
+      .._views.remove(_scroll)
       ..removeListener(_changed);
     _scroll.currentState?.offset2DListenable.removeListener(_dismissPreview);
     _focus.dispose();
@@ -355,7 +354,11 @@ class TreeState extends State<Tree> {
       _rows = rows;
       _viewport = null;
       if (previous != null) {
-        _widths.remap((i) => _controller.visibleIndexOf(previous[i].node.value), shift: rows.shiftFrom(previous));
+        // 只有连续的两版投影才可按增量平移，跳过中间版本时按业务键迁移。
+        final shift = rows is _Projection && previous is _Projection && identical(rows.previous, previous.stamp)
+            ? (start: rows.start, delta: rows.length - previous.length)
+            : null;
+        _widths.remap((i) => _controller.visibleIndexOf(previous[i].node.value), shift: shift);
       }
       _scheduleClamp();
     }
@@ -468,11 +471,21 @@ class TreeState extends State<Tree> {
     final doubleTap = branch && !expandOnTap;
     final immediate = doubleTap && immediateTap;
     final tapConfig = immediate ? const EventConfig(ignoreDoubleTapDelay: true) : null;
+    final entry = _controller._nodes[key];
     final expanded = _controller.isExpanded(key);
     final selected = InheritedModel.inheritFrom<_TreeSelection>(context, aspect: key)!.selected == key;
     final hint = labelFit != null && labelTooltip != null && node.label is String;
     final direction = Directionality.of(context);
-    void toggle() => _expand(node, !_controller.isExpanded(key));
+    // 行可能已经折叠、移除或移交给另一个控制器。旧事件不能选中新树的同键节点。
+    bool live() => mounted && identical(entry, _controller._nodes[key]) && _controller.visibleIndexOf(key) != null;
+    void activate() {
+      if (live()) _activate(node);
+    }
+
+    void toggle([bool? next]) {
+      if (live()) _expand(node, next ?? !_controller.isExpanded(key));
+    }
+
     return Div(
       key: ValueKey<Object>(key),
       selected: selected,
@@ -480,22 +493,27 @@ class TreeState extends State<Tree> {
       style: style,
       event: .new(
         config: tapConfig,
-        onPointerHover: hint ? (_) => _previewAfterPause(node, hover: true) : null,
+        onPointerHover: hint
+            ? (_) {
+                if (_hovered != key && live()) _previewAfterPause(node, hover: true);
+              }
+            : null,
         onPointerExit: hint
             ? (_) {
                 if (_hovered == key) _dismissPreview();
               }
             : null,
         onTap: (e) {
-          if (!immediate || e.tapCount <= 1) _activate(node);
+          if (!e.defaultPrevented && (!immediate || e.tapCount <= 1)) activate();
         },
         onDoubleTapDown: immediate ? (_) => toggle() : null,
         onDoubleTap: doubleTap && !immediate ? (_) => toggle() : null,
         onSecondaryTap: widget.event.onNodeSecondaryTap == null
             ? null
             : (event) {
+                if (!live() || node.disabled || event.defaultPrevented) return;
                 _select(node);
-                widget.event.onNodeSecondaryTap!(node, event.globalPosition);
+                widget.event.onNodeSecondaryTap?.call(node, event.globalPosition);
               },
       ),
       semantics: .new(
@@ -506,16 +524,15 @@ class TreeState extends State<Tree> {
           label:
               node.semanticLabel ??
               switch (node.label) {
-                String label => label,
-                num label => '$label',
+                String() || num() => '${node.label}',
                 _ => null,
               },
           enabled: !node.disabled,
           selected: selected,
           expanded: branch ? expanded : null,
-          onTap: node.disabled ? null : () => _activate(node),
-          onExpand: !node.disabled && branch && !expanded ? () => _expand(node, true) : null,
-          onCollapse: !node.disabled && expanded ? () => _expand(node, false) : null,
+          onTap: node.disabled ? null : activate,
+          onExpand: !node.disabled && branch && !expanded ? () => toggle(true) : null,
+          onCollapse: !node.disabled && expanded ? () => toggle(false) : null,
         ),
       ),
       child: TreeRow(

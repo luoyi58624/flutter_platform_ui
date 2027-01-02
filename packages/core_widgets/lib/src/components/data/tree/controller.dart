@@ -1,10 +1,4 @@
-import 'dart:collection';
-
-import 'package:core_widgets/cores.dart' show ScrollState;
-import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter/foundation.dart';
-
-import 'item.dart';
+part of 'tree.dart';
 
 /// 树的数据、展开和单选状态。每个节点的 [TreeItem.value] 必须在整棵树中唯一。
 class TreeController extends ChangeNotifier {
@@ -225,13 +219,6 @@ class TreeController extends ChangeNotifier {
   }
 }
 
-/// 仅供本包的树视图登记真实视口。复用数据时，各棵树仍独立滚动和处理键盘。
-extension TreeViewAttachment on TreeController {
-  void attachView(GlobalKey<ScrollState> key) => _views.add(key);
-
-  void detachView(GlobalKey<ScrollState> key) => _views.remove(key);
-}
-
 /// 行内容通过常数时间的下标读取。旧快照只投影不变的行，绝不暴露入口的可变下标。
 class _Projection(final List<_TreeEntry> entries, {final Object? previous, final int start = 0})
     extends UnmodifiableListView<({TreeItem node, int depth})> {
@@ -239,15 +226,6 @@ class _Projection(final List<_TreeEntry> entries, {final Object? previous, final
 
   // 仅记身份，不持有上一版列表或形成快照链。
   final Object stamp = .new();
-}
-
-/// 仅供同包树视图同步测量槽位；若视图跳过了一版投影则必须按业务键迁移。
-extension TreeProjectionChange on List<({TreeItem node, int depth})> {
-  ({int start, int delta})? shiftFrom(List<({TreeItem node, int depth})> before) {
-    final current = this;
-    if (current is! _Projection || before is! _Projection || !identical(current.previous, before.stamp)) return null;
-    return (start: current.start, delta: current.length - before.length);
-  }
 }
 
 /// 同一份数据的父子关系和深度不随展开改变。重排时只刷新可见下标，

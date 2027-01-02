@@ -60,6 +60,51 @@ void main() {
     expect(controller.currentRowKey, 1);
   });
 
+  testWidgets('旧树行的右键和读屏动作不能跨数据或控制器', (t) async {
+    const items = [
+      TreeItem(
+        value: 1,
+        label: '目录',
+        children: [.new(value: 2, label: '文件')],
+      ),
+    ];
+    final first = TreeController(items: items);
+    final second = TreeController(items: items);
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    final log = <String>[];
+    Widget host(TreeController data) => ElTestApp(
+      home: Tree(
+        controller: data,
+        event: .new(
+          onNodeSecondaryTap: (_, _) => log.add('menu'),
+          onNodeTap: (_) => log.add('tap'),
+          onExpansionChanged: (_, _) => log.add('expand'),
+        ),
+      ),
+    );
+    await t.pumpWidget(host(first));
+    await t.pumpAndSettle();
+    final row = t.widget<Div>(find.byKey(const ValueKey<Object>(1)));
+    final actions = row.semantics!.properties;
+    void delayed() {
+      actions.onTap!();
+      actions.onExpand!();
+      row.event!.onSecondaryTap!(.new(globalPosition: .zero, localPosition: .zero, tapCount: 1));
+    }
+
+    first.items = const [];
+    delayed();
+    await t.pumpWidget(host(second));
+    await t.pumpAndSettle();
+    delayed();
+    expect(log, isEmpty);
+    expect(second.selectedKey, isNull);
+    expect(second.expandedKeys, isEmpty);
+    t.widget<Div>(find.byKey(const ValueKey<Object>(1))).semantics!.properties.onTap!();
+    expect(log, ['tap']);
+  });
+
   for (final immediate in [false, true]) {
     testWidgets('表格首击即时模式 $immediate：双击只激活一次，单击保持原有时序', (tester) async {
       final controller = TableController(

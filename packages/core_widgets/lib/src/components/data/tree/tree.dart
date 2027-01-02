@@ -1,4 +1,5 @@
 import 'dart:async' show Timer;
+import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
@@ -6,13 +7,14 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
+import 'package:flutter/foundation.dart' show internal, setEquals;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
-import 'controller.dart';
 import 'item.dart';
 import 'width.dart';
 import '../../app/index.dart' show Components, Tokens;
 
+part 'controller.dart';
 part 'style.dart';
 part 'state.dart';
 
