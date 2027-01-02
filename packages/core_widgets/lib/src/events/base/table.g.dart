@@ -23,7 +23,9 @@ mixin _$TableEvent implements ElMergeModel<TableEvent> {
   }) {
     final $self = this as TableEvent;
     return TableEvent(
-      onSort: identical(onSort, $absent) ? $self.onSort : onSort as void Function(TableSort)?,
+      onSort: identical(onSort, $absent)
+          ? $self.onSort
+          : onSort as void Function(({bool ascending, Object columnKey}))?,
       onClearSort: identical(onClearSort, $absent) ? $self.onClearSort : onClearSort as void Function()?,
       onSelectionChanged: identical(onSelectionChanged, $absent)
           ? $self.onSelectionChanged

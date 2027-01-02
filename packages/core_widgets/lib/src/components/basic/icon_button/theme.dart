@@ -3,15 +3,13 @@ part of 'icon_button.dart';
 /// [Tokens.iconButton] 的独立预设。按钮热区和图标大小可以分别调整。
 @ElModelGenerator.copy()
 @immutable
-class IconButtonThemeData with _$IconButtonThemeData {
-  const IconButtonThemeData({this.size, this.iconSize, this.rounded});
-
+class const IconButtonThemeData({
   /// 正方形点击区域的边长。
-  final double? size;
+  final double? size,
 
   /// 图标和加载指示器的大小。
-  final double? iconSize;
+  final double? iconSize,
 
   /// 按钮圆角半径，0 表示直角。
-  final double? rounded;
-}
+  final double? rounded,
+}) with _$IconButtonThemeData;
