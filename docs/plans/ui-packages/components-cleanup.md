@@ -176,3 +176,4 @@
 - Slider 的单值和双端点都从 value 取已提交结果，删除重复的 values；previewValues 只供端内绘制，业务预览读 previewValue。步长和显式刻度共用中点选择：0.15 在 0.1 与 0.2 之间选 0.2，低于中点仍向下。旧读屏动作不能跨模型或卸载后提交。新增两项先复现再修复，四端共 22 项交互通过。
 - IosStepper 步长不再截断到固定 14 位有效数字。实测 123456789123456 增一曾跳到 123456789123460，修复后只前进一档，连续小数步进仍在上限停止；换绑后旧读屏动作不写新模型。连发、移出取消、跨侧和环绕等 4 项通过。
 - 表单紧凑度仅 Android 使用。移除 FormItemThemeData.compact，表单标签、错误留白和输入框统一读 AndroidInputThemeData.compact，不再让示例为三个输入框重复设置同一个值。FormItemState 的主题只在 buildDefaultStyle 读取，去掉中转字段和 getter。同步表单 README 中已失效的标签及错误样式写法。
+- Tag.toggle 构造函数不变。仅修改选中状态写 state.selected = next，不再另设 TagState.toggle()；需要执行主体回调用 press()。已卸载标签忽略迟到的赋值。局部 Tokens.tag 的主体和关闭配置不再被承载它的 style 遮住。

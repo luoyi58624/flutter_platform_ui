@@ -49,12 +49,13 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   /// 指针、键盘和辅助技术共用同一激活入口。
   void press() {
     if (!_canPress) return;
-    if (selectable) toggle();
+    if (selectable) selected = !selected;
     widget.onPressed?.call();
   }
 
+  /// 只更新选择，不执行主体的按下回调。
   set selected(bool next) {
-    if (!selectable || disabled || next == selected) return;
+    if (!mounted || !selectable || disabled || next == selected) return;
     if (widget.isToggle) {
       setValue(next);
     } else if (next) {
@@ -63,9 +64,6 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
       _group!.removeElement(value);
     }
   }
-
-  /// 仅切换选择，不执行主体的按下回调。
-  void toggle() => selected = !selected;
 
   /// 关闭组内标签会更新列表。独立标签仅发出关闭通知。
   void close() {
@@ -151,9 +149,12 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   Widget buildTag() {
     final local = widget.style?.vars?[Tokens.tag] as TagThemeData?;
     final theme = StyleContext(context).getVar<TagThemeData>(Tokens.tag)?.merge(local) ?? local;
+    final base = theme?.style ?? (interactive ? _action : _plain);
+    // 单独传 style 仍替换外观。局部 token 只作用于本项，不能吞掉主题或传给嵌套标签。
+    final style = widget.style;
     final label = Div(child: widget.label ?? (widget.isToggle ? null : widget.value));
     return buildItem(
-      style: widget.style ?? theme?.style ?? (interactive ? _action : _plain),
+      style: local == null ? style ?? base : base.merge(style!.copyWith(vars: {...?style.vars}..remove(Tokens.tag))),
       child: closable
           ? Row(
               mainAxisSize: .min,

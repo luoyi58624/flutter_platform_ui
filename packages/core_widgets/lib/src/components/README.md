@@ -32,12 +32,11 @@ class SaveButton extends StatelessWidget {
 
 | 目录 | 职责 |
 | --- | --- |
-| `basic` | [Button](basic/button/button.dart)、[IconButton](basic/icon_button/icon_button.dart)、[Card](basic/card/card.dart)、Divider、Tag、Badge、Skeleton 等 |
+| `basic` | [Button](basic/button/button.dart)、[IconButton](basic/icon_button/icon_button.dart)、ButtonGroup、Option、[Card](basic/card/card.dart)、Divider、Tag、Badge、Skeleton 等 |
 | `forms` | [Form](forms/form/README.md)、Input、Select、Picker、Slider、开关和选择组 |
 | `overlays` | PopupBubble、OverlayTransition、MenuBar、ContextMenu、Dropdown、弹窗和通知 |
 | `navigation` | Scaffold、AppBar、BottomTabBar、Tabs |
 | `data` | ListTile、[Preview](data/preview.md)、[Table](data/table/README.md)、[Tree](data/tree/README.md) |
-| `foundation` | 选项和标签 |
 
 `Radio.toggle(label: '快递')`、`Checkbox.toggle(label: '礼品包装')` 和 `Tag.toggle(label: '加急')` 可以直接使用。独立复选框可用 `indeterminate: true` 显示半选。分组内用 `Radio(value: 1, label: '快递')`、`Checkbox(value: 'gift', label: '礼品包装')`，两者都必须传 `value`，`label` 只负责显示。分组的 `onChanged` 通知选择结果。未设置 `max` 的复选组可用 `Checkbox.indeterminate(items, label: '全选')` 按全部可选值自动切换全选和清空。
 

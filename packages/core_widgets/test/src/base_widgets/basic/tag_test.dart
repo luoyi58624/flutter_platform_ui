@@ -199,7 +199,7 @@ void main() {
     expect(find.bySemanticsLabel('删除'), findsOneWidget);
   });
 
-  testWidgets('独立切换可取消默认动作，键盘激活先选中再通知', (tester) async {
+  testWidgets('独立切换可取消默认动作，键盘激活先选中再通知，卸载后不再写入', (tester) async {
     final focus = FocusNode();
     final model = ValueNotifier(false);
     addTearDown(focus.dispose);
@@ -229,6 +229,14 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(presses, [true, false]);
+
+    final state = tester.state<TagState>(tags);
+    state.selected = true;
+    expect(model.value, isTrue);
+    expect(presses, [true, false]);
+    await tester.pumpWidget(const SizedBox.shrink());
+    state.selected = false;
+    expect(model.value, isTrue);
   });
 
   testWidgets('筛选组按业务值写回并限制数量，独立标签不参与分组', (tester) async {

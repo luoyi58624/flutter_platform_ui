@@ -77,7 +77,7 @@ class Tag extends ModelValue<Object> {
   /// 可替换的关闭标记。
   final Object? closeIcon;
 
-  /// 替换基础标签外观，支持 [Style.onSelected] 和 [Style.onDisabled]。
+  /// 单独传入时替换基础外观。通过 [Tokens.tag] 配置局部主题时，显式字段覆盖主题。
   final Style? style;
 
   /// 是否禁用主体和关闭按钮。
