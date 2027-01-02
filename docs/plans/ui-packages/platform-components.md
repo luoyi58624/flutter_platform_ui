@@ -204,7 +204,7 @@ void main() {
 |---|---|---|
 | [Tag 关闭](../../../packages/core_widgets/lib/src/base_widgets/basic/tag/tag.dart) | `Widget Function(Button item)` 改为接收已绑定的 Div。关闭与主体两个目标，关闭区域用已有激活和语义工具 | 点击关闭不会同时选中。禁用、键盘和读屏仍能区分主体与关闭 |
 | [Table 单元格](../../../packages/core_widgets/lib/src/base_widgets/data/table/cells.dart) | `expandButtonBuilder` 改收 Div，语义与事件在 Table 中绑定。平台装饰只读最终 Div，停止转读 `button.semanticLabel` 并重建成品按钮。排序保留表头路径 | 展开不触发行点击。`expanded`、标签、禁用、图标旋转、焦点、排序冒泡分别断言 |
-| Table 选择框 | 继续使用受控 Checkbox，`grouped: true` 的请求由表格处理。已有自定义标记与端波纹只各执行一次，删除二次构造 Checkbox 的代码 | 表头全选、半选、行内选择不会重复提交。保留 `StopPropagation` 在装饰外侧 |
+| Table 选择框 | 直接使用 `Checkbox.toggle`，由表格控制器决定选中值。单元格负责 Enter 和读屏名称，复用平台标记与波纹 | 表头全选、半选、行内选择不重复提交。同帧撤销后还原选中值，在装饰外侧截断行点击 |
 | ButtonGroup、Tab、BottomTabBar、MenuBar、Select 触发器、PickerField 触发器 | 既有 Div 继续拥有点击、键盘与专用语义。保留 `Button.wrapEvent` 与 `wrapSemantics` 中真正共用的逻辑 | 单个选择项不是一颗默认成品按钮，不多出焦点与可见 padding |
 | AppBar 返回、清除、时钟分段、树箭头、工具栏图标、菜单命令、窗口标题栏 | 已定制形状和反馈的用 Div。只在确实希望得到完整平台按钮时构造 Button | 不能同时响应父级点击，不能阻断原有滚动、拖动或快捷键 |
 | Picker 确认/取消、对话框操作、命令链接 | 普通确认/取消可用最终 Button。iOS ActionSheet、Alert 行及 Windows 命令链接等具有独立行语义的保留自身交互 | 同一动作不会关闭两次。异步失败后可重试，返回焦点正确 |

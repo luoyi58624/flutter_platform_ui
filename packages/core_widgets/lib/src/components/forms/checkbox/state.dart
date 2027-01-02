@@ -4,15 +4,14 @@ part of 'checkbox.dart';
 abstract class CheckboxState<T> extends State<Checkbox<T>>
     with ModelValueMixin<Checkbox<T>, bool>, FormModelValueMixin<Checkbox<T>, bool> {
   static const _keyboard = EventConfig(keyboardActivation: .space);
-  static const _tableKeyboard = EventConfig(keyboardActivation: .button);
 
   @override
   bool get defaultValue => false;
 
   CheckboxGroupState? _group;
 
-  /// 表格的选择列没有可见标签。
-  Object? get label => widget._table ? null : widget.label;
+  /// 供平台与标记一起排版的标签。
+  Object? get label => widget.label;
 
   @override
   void didUpdateWidget(Checkbox<T> oldWidget) {
@@ -42,13 +41,12 @@ abstract class CheckboxState<T> extends State<Checkbox<T>>
     return values.isEmpty || group.widget.max != null || (group.widget.min ?? 0) > 0 && checkState == true;
   }
 
-  /// 普通选项只切换自身，全选项一次写入整组，表格只通知控制器。
+  /// 普通选项只切换自身，全选项一次写入整组。
   void toggle([TapEventDetails? event]) {
-    if (widget._table) event?.stopPropagation();
     if (!mounted || disabled || event?.defaultPrevented == true) return;
     final group = _group;
     if (group == null) {
-      if (widget._table || widget.indeterminate && value) return notifyChanged(checkState != true);
+      if (widget.indeterminate && value) return notifyChanged(true);
       return setValue(!value);
     }
     final values = widget._values;
@@ -86,12 +84,10 @@ abstract class CheckboxState<T> extends State<Checkbox<T>>
       style: buildDefaultStyle().merge(widget.style),
       disabled: inactive,
       selected: state == true,
-      event: inactive ? null : .new(config: widget._table ? _tableKeyboard : _keyboard, onTap: toggle),
+      event: inactive ? null : .new(config: _keyboard, onTap: toggle),
       semantics: .new(
-        container: widget._table,
         mergeDescendants: true,
         properties: .new(
-          label: widget._table ? widget.label as String? : null,
           enabled: !inactive,
           checked: state == true,
           mixed: state == null,

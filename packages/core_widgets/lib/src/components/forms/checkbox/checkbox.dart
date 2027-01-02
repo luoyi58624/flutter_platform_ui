@@ -3,7 +3,6 @@ import 'package:core_widgets/event.dart' show EventConfig;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
-import 'package:flutter/foundation.dart' show internal;
 
 import '../../app/index.dart' show Components, Tokens;
 import '../form/index.dart' show FormModelValueMixin;
@@ -29,7 +28,6 @@ class Checkbox<T> extends ModelValue<bool> {
        _option = value,
        _values = null,
        indeterminate = false,
-       _table = false,
        super(value: false);
 
   /// 传入整组可选业务值。未选或半选时点击全选，已全选时点击清空。
@@ -45,7 +43,6 @@ class Checkbox<T> extends ModelValue<bool> {
   }) : _option = null,
        _values = values,
        indeterminate = false,
-       _table = false,
        super(value: false);
 
   /// 独立布尔值，不读取祖先分组。未指定值时可由 FormItem 接管。
@@ -61,37 +58,19 @@ class Checkbox<T> extends ModelValue<bool> {
     this.style,
     this.builder,
   }) : _option = null,
-       _values = null,
-       _table = false;
-
-  /// 只供表格内部的受控选择列使用。表格决定是否接受操作，标签仅供读屏，支持 Enter 和空格。
-  @internal
-  const Checkbox.table({
-    super.key,
-    required bool super.value,
-    required String? this.label,
-    required this.indeterminate,
-    required this.disabled,
-    required this.style,
-    this.builder,
-    super.onChanged,
-  }) : _option = null,
-       _values = null,
-       _table = true,
-       focusNode = null;
+       _values = null;
 
   // 分组业务值不参与独立复选框的布尔绑定。
   final T? _option;
   final Iterable<T>? _values;
-  final bool _table;
 
   /// 禁止交互和聚焦。
   final bool disabled;
 
-  /// 独立控件由外部指定半选，例如表格表头。点击半选项总是请求选中。
+  /// 独立控件由外部指定半选。点击半选项总是请求选中。
   final bool indeterminate;
 
-  /// 普通选项与标记共用热区的文字或组件，表格中仅作读屏名称。
+  /// 与标记共用热区的文字或组件。
   final Object? label;
 
   /// 交互区域样式。

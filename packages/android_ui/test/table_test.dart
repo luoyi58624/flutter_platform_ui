@@ -1,3 +1,5 @@
+import 'dart:ui' show CheckedState;
+
 import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show TableState;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -161,7 +163,9 @@ void main() {
     expect(tester.getSize(arrow), const Size.square(40));
     expect(tester.getSemantics(arrow).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isFalse);
     expect(tester.renderObject<RenderDiv>(control('行详情 3')).semantics!.properties.onTap, isNull);
-    expect(tester.widget<Div>(control('选择行 3')).semantics!.properties.enabled, isFalse);
+    final disabled = tester.getSemantics(control('选择行 3')).getSemanticsData();
+    expect(disabled.flagsCollection.isEnabled.toBoolOrNull(), isFalse);
+    expect(disabled.hasAction(.tap), isFalse);
     expect(mark(Icons.chevron_right), findsNWidgets(3));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer();
@@ -170,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     final marker = find.descendant(of: first, matching: mark(Icons.check_box_outline_blank));
     final hover = find.descendant(
-      of: find.ancestor(of: first, matching: find.byType(Stack)).first,
+      of: find.ancestor(of: marker, matching: find.byType(Stack)).first,
       matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor?.a == .08),
     );
     expect(tester.getCenter(hover), tester.getCenter(marker));
@@ -184,7 +188,9 @@ void main() {
     expect(tester.getSize(mixed), const Size.square(40));
     expect(tester.getCenter(checked), tester.getCenter(first));
     expect(tester.getCenter(mixed), tester.getCenter(all));
-    expect(tester.widget<Div>(all).semantics!.properties.mixed, isTrue);
+    final header = tester.getSemantics(all).getSemanticsData();
+    expect(header.label, '选择所有可选行');
+    expect(header.flagsCollection.isChecked, CheckedState.mixed);
     expect(tester.widget<Div>(checked).style!.iconSize, 24);
     await tester.tapAt(tester.getCenter(arrow));
     await tester.pumpAndSettle();
@@ -194,7 +200,7 @@ void main() {
     expect(data.selectedRowKeys, {1});
     await tester.tapAt(tester.getCenter(all));
     await tester.pumpAndSettle();
-    expect(tester.widget<Div>(all).semantics!.properties.checked, isTrue);
+    expect(tester.getSemantics(all).getSemanticsData().flagsCollection.isChecked, CheckedState.isTrue);
     expect(data.selectedRowKeys, {1, 2});
     expect(checked, findsNWidgets(3));
     expect(mixed, findsNothing);
@@ -239,13 +245,16 @@ void main() {
     await tester.tapAt(tester.getCenter(row), kind: .mouse);
     await tester.pumpAndSettle();
     expect(data.selectedRowKeys, isEmpty);
-    expect(tester.widget<Div>(row).semantics!.properties.checked, isFalse);
+    final rowData = tester.getSemantics(row).getSemanticsData();
+    expect(rowData.label, '选择行 1');
+    expect(rowData.flagsCollection.isChecked, CheckedState.isFalse);
     expect(mark(Icons.check), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(data.selectedRowKeys, {1});
     expect(tester.getSize(mark(Icons.check).first), const Size.square(16));
-    tester.widget<Div>(all).semantics!.properties.onTap!();
+    final header = tester.getSemantics(all);
+    header.owner!.performAction(header.id, .tap);
     await tester.pumpAndSettle();
     expect(data.selectedRowKeys, isEmpty);
     expect(requests, 3);

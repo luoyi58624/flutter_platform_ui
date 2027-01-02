@@ -134,7 +134,7 @@
 - RadioGroup 和 CheckboxGroup 的构造参数 value / modelValue / onChanged 不变。去掉 State 上额外的 modelValue 读写别名：读取 group.value，单选及整组写入 group.setValue(next)，复选单项明确调用 group.toggleElement(item)，即便 item 本身是列表也不会被解释成一批选项。单选的 required: false 再次选择同一项仍清空。全选在组内按实际 T 去重并转换，复选框和分组像单选一样共享组件库，不再单独转发 index.dart。
 - CheckboxGroup 和 RadioGroup 一样直接交出持有模型的 State，删除 CheckboxGroupScope 和 state.scope 两层转交。CheckboxGroup.of / maybeOf 仍按成员订阅，显式声明旧类型的调用改用 CheckboxGroupState。标签、复选、Select 读取同一套上下限和成员索引，已卸载分组拒绝旧回调。29 项分组、表单、同帧限制、列表快照和标签焦点检查通过。
 - CheckboxGroup.of(context).setValue([…]) 可直接传列表字面量。未标注泛型时按组内实际的 T 转换，错误元素在写入前拒绝，不污染原模型、不触发回调；原本就是 List<T> 时直接使用。
-- Checkbox.table 只服务表格的受控选择列，标记为包内构造，不作为业务表单的第四种绑定方式。普通独立复选继续用 Checkbox.toggle，表格仍由控制器裁决写入、支持 Enter 和空格，不改变半选和读屏行为。
+- 表格选择列直接使用 Checkbox.toggle，选择结果以 TableController 为准。表格为选择框补充 Enter、读屏名称和点击隔离，Checkbox 不区分调用方。
 - Windows 多列单选与横向选择栏直接共用一层状态，去掉转发用的 Widget 和每行额外的分组订阅。仍由公共 RadioGroup 负责表单、互斥、键盘和增量刷新。
 - SwitchState 已确认值直接读 value，不再绕经 checked。Switch 的局部 themeData 归入 style.vars 的 Tokens.switchControl；去掉仅为包裹交互节点而暴露的 itemBuilder，平台反馈仍用原有 buildFeedback。默认、iOS、Windows 与 Fluent 分别指定轨道和滑块，绘制和拖动使用同一份尺寸。Android 保留 M2、M3 各自的行程与波纹。Checkbox 和 Switch 传 style 不再隐式移除内置标记；完全自绘使用 builder。
 - 单选组与开关均用现有 mounted 检查拦住卸载后的调用。用原有操作测试先复现了分组卸载后 setState、未变值重建、独立开关残留的读屏回调多调一次 onChanged，再验证修复；单选组仍仅让新旧两项和完整订阅者响应改选。

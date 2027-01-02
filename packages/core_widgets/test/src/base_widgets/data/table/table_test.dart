@@ -4,7 +4,6 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/rendering.dart' show Layer, OffsetLayer;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -1248,29 +1247,46 @@ void main() {
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));
 
-  testWidgets('表格选择框通过 Enter 首按和空格松开切换，长按不重复切换', (tester) async {
+  testWidgets('表格选择框只在 Enter 首按和空格松开时切换，不重复提交或触发行点击', (tester) async {
+    final changes = <bool?>[];
     final controller = TableController(
       rowKey: 'id',
       data: const [
         {'id': 1},
       ],
-      columns: const [TableColumn(type: TableColumnType.checkbox)],
+      columns: const [.new(type: .checkbox)],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller)));
-    await tester.tapAt(_checkboxCenters(tester).last, kind: PointerDeviceKind.mouse);
+    await tester.pumpWidget(
+      _host(
+        Table(
+          controller: controller,
+          event: .new(
+            onSelectionChanged: (change) => changes.add(change.selected),
+            onCellTap: (_) => fail('选择框不能触发单元格点击'),
+            onRowTap: (_) => fail('选择框不能触发行点击'),
+          ),
+        ),
+      ),
+    );
+    await tester.tapAt(_checkboxCenters(tester).last, kind: .mouse);
     await tester.pump();
     expect(controller.selectedRowKeys, {1});
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyDownEvent(.enter);
     expect(controller.selectedRowKeys, isEmpty);
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const .new(milliseconds: 200));
+    await tester.sendKeyRepeatEvent(.enter);
+    await tester.sendKeyUpEvent(.enter);
     expect(controller.selectedRowKeys, isEmpty);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    await tester.sendKeyDownEvent(.space);
     expect(controller.selectedRowKeys, isEmpty);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+    await tester.sendKeyUpEvent(.space);
     expect(controller.selectedRowKeys, {1});
+    await tester.sendKeyEvent(.numpadEnter);
+    expect(controller.selectedRowKeys, isEmpty);
+    await tester.pump();
+    expect(changes, [true, false, true, false]);
+    expect(controller.currentRowKey, isNull);
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));
 

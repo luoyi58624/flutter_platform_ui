@@ -19,17 +19,31 @@ extension on TableState {
     required bool disabled,
     required VoidCallback onPressed,
   }) {
-    final checkbox = Checkbox<bool>.table(
-      value: checked,
-      indeterminate: indeterminate,
-      disabled: disabled,
-      label: label,
-      onChanged: disabled ? null : (_) => onPressed(),
-      style: _checkboxStyle ??= checkboxStyle,
-      builder: checkboxBuilder,
+    return Div(
+      // 在平台装饰之外截断行点击。空格由复选框处理，选择列只补充 Enter 首按。
+      event: .new(
+        behavior: .deferToChild,
+        onTapDown: (event) => event.stopPropagation(),
+        onKeyDown: (event) {
+          if (disabled || event.defaultPrevented) return;
+          if (event.logicalKey != .enter && event.logicalKey != .numpadEnter) return;
+          event
+            ..preventDefault()
+            ..stopPropagation();
+          onPressed();
+        },
+      ),
+      semantics: .new(container: true, mergeDescendants: true, label: label),
+      child: Checkbox<bool>.toggle(
+        // 控制器每次重建都提供最新快照。同帧撤销时布尔值未变，也要覆盖控件的本地切换。
+        modelValue: .new(checked),
+        indeterminate: indeterminate,
+        disabled: disabled,
+        onChanged: disabled ? null : (_) => onPressed(),
+        style: _checkboxStyle ??= checkboxStyle,
+        builder: checkboxBuilder,
+      ),
     );
-    // 在控件及其装饰之外截断按压，防止行也响应。
-    return StopPropagation(child: checkbox);
   }
 
   /// 展开列的箭头按钮。
