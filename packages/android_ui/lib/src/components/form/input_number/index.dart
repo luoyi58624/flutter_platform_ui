@@ -55,10 +55,11 @@ class AndroidInputNumberState extends InputNumberState {
   @override
   Widget buildContent(BuildContext context, Widget editable) {
     if (!_controls) return editable;
-    return ValueListenableBuilder(
-      valueListenable: editingValue,
+    // 组字边界需要刷新步进按钮，但不需要读取整份 TextEditingValue。
+    return ListenableBuilder(
+      listenable: editingValue,
       child: editable,
-      builder: (context, _, editor) => Row(
+      builder: (context, editor) => Row(
         children: [
           _step(false),
           Expanded(child: editor!),

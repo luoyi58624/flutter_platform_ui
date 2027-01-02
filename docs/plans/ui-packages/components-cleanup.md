@@ -146,3 +146,4 @@
 - Divider 去掉重复表达外部布局的 size、indent。预留高度用 SizedBox + Center，缩进用 Padding，带内容时也可直接指定 style.padding。线段和内容的间隔用 Flex.spacing。Divider 的线宽、间隔和 Badge 的背景色、零值开关统一在公共 State 处理显式值，各端只给默认值。
 - TableController 的 data、columns、columnWidths、rowHeights、localSort、sortRequired 批量和单项替换都用 update(...)，去掉六个原样转发的 setter。当前行、勾选、展开按 currentRowKey、selectedRowKeys、expandedRowKeys 写，行对象仍可读，不再另设三个同义行对象 setter。单行命令照旧，列宽行高改一项不复制整张映射。换数据或换控制器时，旧行上延迟到达的单击、双击和右键都不能提交给新记录。
 - TreeState 和 TreeController 直接共用节点索引与视口登记，不再经 TreeViewAttachment、TreeProjectionChange 转发。行上的右键、延迟单击、悬停、读屏选择与展开都对照当前索引项和可见性，避免在节点移除后写入已不存在的 selectedKey，或在换控制器后操作另一棵树的同键节点。
+- InputNumberState 只用 stepBy(1) / stepBy(-1) 做单步调整，删除完全转发的 increase / decrease。按键、外部调用、Android 附件和 Windows 连发按钮在组字、只读、禁用、卸载时统一拒绝步进。原先方向键不会打断候选，但经步进按钮会清掉它；已补同一输入回合的回归检查。

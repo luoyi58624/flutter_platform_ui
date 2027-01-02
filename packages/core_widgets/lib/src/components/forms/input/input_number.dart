@@ -149,20 +149,17 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
   }
 
   /// 是否仍能按步长减少数值。
-  bool get canDecrease => _stepValue(-1) != null;
+  bool get canDecrease => _canStep && _stepValue(-1) != null;
 
   /// 是否仍能按步长增加数值。
-  bool get canIncrease => _stepValue(1) != null;
+  bool get canIncrease => _canStep && _stepValue(1) != null;
 
-  /// 按 step 减少，按用户操作报告。
-  void decrease() => stepBy(-1);
-
-  /// 按 step 增加，按用户操作报告。
-  void increase() => stepBy(1);
+  // 方向键与各端按钮都不能打断输入法候选。卸载后连发按钮仍可能送来最后一次请求。
+  bool get _canStep => mounted && !disabled && !readOnly && !isComposing;
 
   /// 按指定档数步进。附属控件可同时聚焦并选中数值，便于继续输入。
   void stepBy(int steps, {bool selectText = false}) {
-    if (disabled || readOnly || steps == 0) return;
+    if (!_canStep || steps == 0) return;
     if (selectText) requestEditorFocus();
     final next = _stepValue(steps);
     if (next != null) setValue(next);
@@ -179,7 +176,6 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
   }
 
   num? _stepValue(int steps) {
-    if (disabled || readOnly || steps == 0) return null;
     final current = value;
     final base = current ?? widget.min ?? 0;
     final sum = base + steps * widget.step;
@@ -278,21 +274,16 @@ class InputNumberState extends _InputBaseState<InputNumber, num?> {
   @override
   KeyEventResult onKeyEvent(FocusNode node, KeyEvent event) {
     final result = super.onKeyEvent(node, event);
-    if (result != .ignored || event is KeyUpEvent || !focused || isComposing || readOnly || disabled) {
+    if (result != .ignored || event is KeyUpEvent || !focused || !_canStep) {
       return result;
     }
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isShiftPressed || keyboard.isControlPressed || keyboard.isAltPressed || keyboard.isMetaPressed) {
       return .ignored;
     }
-    switch (event.logicalKey) {
-      case .arrowUp:
-        increase();
-      case .arrowDown:
-        decrease();
-      default:
-        return .ignored;
-    }
+    final key = event.logicalKey;
+    if (key != .arrowUp && key != .arrowDown) return .ignored;
+    stepBy(key == .arrowUp ? 1 : -1);
     return .handled;
   }
 }

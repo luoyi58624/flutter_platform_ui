@@ -344,7 +344,7 @@ void main() {
     editor.selectAll();
     editor.insertText('.');
     expect(form.submit(), isFalse);
-    editor.increase();
+    editor.stepBy(1);
     expect(editor.text, '7');
     expect(form.errorMessages, isEmpty);
     expect(changes, isEmpty);

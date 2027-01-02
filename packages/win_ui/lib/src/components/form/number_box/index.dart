@@ -87,9 +87,8 @@ class WinInputNumberState extends InputNumberState {
   /// 编辑缓冲区的选区变化不影响按钮。跨过上下限、进入组字、换肤或调整尺寸时才更新。
   /// 按压计时仍由同一个 WinRepeatButton 的 State 管理，不在这里截获鼠标或键盘事件。
   Widget _buttons(ControlSkin skin, bool vertical, double width, double height, double ratio) {
-    final enabled = !disabled && !readOnly && !isComposing;
-    final more = enabled && canIncrease;
-    final less = enabled && canDecrease;
+    final more = canIncrease;
+    final less = canDecrease;
     final face = (skin, vertical, width, height, ratio, more, less, _input.increaseLabel, _input.decreaseLabel);
     if (_lastSteps == face) return _steps;
     _lastSteps = face;

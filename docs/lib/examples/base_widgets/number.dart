@@ -27,7 +27,7 @@ class const BaseNumberExample({super.key}) extends HookWidget {
       children: [
         StepButton(
           label: '-',
-          onPressed: () => amount.currentState!.decrease(),
+          onPressed: () => amount.currentState?.stepBy(-1),
         ),
         SizedBox(
           width: 104,
@@ -43,10 +43,7 @@ class const BaseNumberExample({super.key}) extends HookWidget {
             style: const .new(padding: .all(8), textAlign: .center),
           ),
         ),
-        StepButton(
-          label: '+',
-          onPressed: () => amount.currentState!.increase(),
-        ),
+        StepButton(label: '+', onPressed: () => amount.currentState?.stepBy(1)),
       ],
     );
     // #endregion usage

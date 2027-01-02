@@ -414,7 +414,7 @@ void main() {
     amount.value = .1;
     await show(tester, InputNumber(modelValue: amount, precision: 20, step: .1));
     expect(state.text, '0.10000000000000000000');
-    state.increase();
+    state.stepBy(1);
     expect(state.text, '0.20000000000000000000');
   });
 
@@ -422,7 +422,7 @@ void main() {
     await show(tester, const InputNumber(value: 1e-7, step: 1e-7));
     final state = tester.state<InputNumberState>(number);
     expect(state.text, '0.0000001');
-    state.increase();
+    state.stepBy(1);
     expect(state.text, '0.0000002');
     state.setSelection(TextSelection.collapsed(offset: state.text.length));
     state.insertText('5');
@@ -451,7 +451,7 @@ void main() {
     final state = tester.state<InputNumberState>(number);
     await tester.tap(number);
     await tester.pump();
-    state.increase();
+    state.stepBy(1);
     await tester.pumpAndSettle();
     expect(state.focused, isTrue);
     expect(state.text, '0.2');
@@ -495,9 +495,15 @@ void main() {
     state.debugBuffer.applyInput(0, 1, '7', composing: TextRange(start: 0, end: 1));
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     expect(state.value, 6);
+    state.stepBy(-1, selectText: true);
     expect(state.isComposing, isTrue);
+    expect(state.canIncrease || state.canDecrease, isFalse);
+    expect(state.text, '7');
+    expect(state.value, 6);
     state.debugBuffer.finishImeComposition();
     expect(state.value, 7);
-    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    state.stepBy(1);
+    expect(state.canIncrease || state.canDecrease, isFalse);
   });
 }
