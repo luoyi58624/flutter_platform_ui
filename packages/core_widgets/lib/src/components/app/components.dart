@@ -187,13 +187,13 @@ class Components {
   IconButtonState createIconButtonState() => DefaultIconButtonState();
 
   /// 每个表单独立持有字段注册和校验结果。
-  FormState createFormState() => FormState();
+  FormState createFormState() => .new();
 
   /// 表单项自行布局标签和错误，不在平台外面重复包一层。
   FormItemState createFormItemState() => DefaultFormItemState();
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
-  InputState createInputState() => InputState();
+  InputState createInputState() => .new();
 
   /// 选区宿主负责定位，平台只决定工具条外观与更多面板的操作方式。
   FloatingToolbarState createFloatingToolbarState() => .new();
@@ -275,7 +275,7 @@ class Components {
   PickerState<T> createPickerState<T extends Object>() => .new();
 
   /// 各端共用数值草稿、校验、步进和表单提交。
-  InputNumberState createInputNumberState() => InputNumberState();
+  InputNumberState createInputNumberState() => .new();
 
   /// 选择、过滤、键盘与表单绑定在各端共用。
   SelectState<T> createSelectState<T extends Object>() => .new();

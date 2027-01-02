@@ -212,7 +212,7 @@ void main() {
 
   testWidgets('旧表头命令不能清除其他列排序或改写新控制器', (tester) async {
     final headers = <Object, TableHeaderCellScope>{};
-    TableController controller() => TableController(
+    TableController controller() => .new(
       columns: const [
         .new(prop: 'a', initialSortAscending: true),
         .new(prop: 'b', initialSortAscending: true),

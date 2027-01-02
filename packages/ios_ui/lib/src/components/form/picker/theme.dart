@@ -36,7 +36,7 @@ class const IosPickerThemeData({
       assert(weekdayLabels == null || weekdayLabels.length == 7);
 
   /// 在当前滚轮构建时读取，以便局部覆盖和祖先变更同时生效。
-  static IosPickerThemeData _of(BuildContext context, Style? style) => const IosPickerThemeData()
+  static IosPickerThemeData _of(BuildContext context, Style? style) => const .new()
       .merge(StyleContext(context).getVar<PickerThemeData>(Tokens.picker))
       .merge(style?.vars?[Tokens.picker] as PickerThemeData?);
 

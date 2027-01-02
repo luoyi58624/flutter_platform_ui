@@ -112,7 +112,7 @@ void main() {
   });
 
   testWidgets('切到触屏时取消桌面端尚未到期的悬停展开', (tester) async {
-    Menu menu() => Menu(
+    Menu menu() => .new(
       items: [
         MenuItem(
           title: '更多',
@@ -137,7 +137,7 @@ void main() {
 
   testWidgets('切换交互预设时卸载旧分支，级联与原位展开不会相互继承', (tester) async {
     final key = GlobalKey();
-    Menu menu() => Menu(
+    Menu menu() => .new(
       key: key,
       style: const MenuStyle(style: Style(width: 160), itemStyle: Style(height: 42)),
       items: const [

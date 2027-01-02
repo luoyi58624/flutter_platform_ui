@@ -64,7 +64,7 @@ class const _Reveal({required final bool panelDrawsShadow}) extends PopupTransit
 
 class const _SurfaceClipper(final Rect? rect) extends CustomClipper<Path> {
   @override
-  Path getClip(Size size) => Path()..addRRect(.fromRectAndRadius(rect ?? (Offset.zero & size), const .circular(4)));
+  Path getClip(Size size) => .new()..addRRect(.fromRectAndRadius(rect ?? (Offset.zero & size), const .circular(4)));
 
   @override
   bool shouldReclip(_SurfaceClipper oldClipper) => rect != oldClipper.rect;

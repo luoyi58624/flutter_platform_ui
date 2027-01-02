@@ -490,7 +490,7 @@ void main() {
     final editor = FocusNode();
     addTearDown(editor.dispose);
     final actions = <String>[];
-    MenuBar command(String value, {bool local = false, bool disabled = false}) => MenuBar(
+    MenuBar command(String value, {bool local = false, bool disabled = false}) => .new(
       style: .new(
         vars: {Tokens.menuBarItem: WinMenuBarThemeData(globalShortcuts: !local, accessKey: (_) => 'x')},
       ),

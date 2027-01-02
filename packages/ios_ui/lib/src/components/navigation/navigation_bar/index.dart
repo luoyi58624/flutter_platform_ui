@@ -36,7 +36,7 @@ class const IosAppBarThemeData({
 /// 标题回退到当前路由。iOS 26 在正文滚入下方后才铺开材质。
 class IosAppBarState extends AppBarState {
   @override
-  IosAppBarThemeData get themeData => const IosAppBarThemeData().merge(super.themeData);
+  IosAppBarThemeData get themeData => const .new().merge(super.themeData);
 
   @override
   Widget buildToolbar(covariant IosAppBarThemeData theme, Style? style) {
