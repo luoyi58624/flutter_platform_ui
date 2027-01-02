@@ -31,7 +31,7 @@ enum ModelValueType {
 ///
 ///   @override
 ///   Widget build(BuildContext context) => Div(
-///     event: Event(onTap: (_) => setValue(!value)),
+///     event: .new(onTap: (_) => setValue(!value)),
 ///     child: value ? '开启' : '关闭',
 ///   );
 /// }
@@ -89,9 +89,9 @@ mixin ModelValueMixin<T extends ModelValue<D>, D> on State<T> {
   @protected
   void notifyChanged(D next) => widget.onChanged?.call(next);
 
-  /// 用户改值：更新组件，写回 [ModelValue.modelValue]，调用 [ModelValue.onChanged]。
+  /// 用户改值：更新组件，写回 [ModelValue.modelValue]，调用 [ModelValue.onChanged]。卸载后忽略迟到的写入。
   void setValue(D next) {
-    if (next == _value) return;
+    if (!mounted || next == _value) return;
     commitValue(next);
     notifyChanged(next);
   }
@@ -138,17 +138,14 @@ mixin ModelValueMixin<T extends ModelValue<D>, D> on State<T> {
   void didUpdateWidget(covariant T oldWidget) {
     super.didUpdateWidget(oldWidget);
     final model = widget.modelValue;
-    if (!identical(model, oldWidget.modelValue)) {
+    if (identical(model, oldWidget.modelValue)) {
+      if (model != null || widget.value == oldWidget.value) return;
+    } else {
       oldWidget.modelValue?.removeListener(_handleModel);
       model?.addListener(_handleModel);
-      if (model != null) {
-        receiveValue(model.value);
-      } else if (widget.value case final value?) {
-        receiveValue(value);
-      }
-    } else if (model == null && widget.value != oldWidget.value) {
-      if (widget.value case final value?) receiveValue(value);
     }
+    if (model != null) return receiveValue(model.value);
+    if (widget.value case final value?) receiveValue(value);
   }
 
   @override

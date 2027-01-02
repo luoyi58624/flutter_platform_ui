@@ -193,14 +193,17 @@ void main() {
     expect(changes, [4]);
   });
 
-  testWidgets('卸载后不再监听模型', (tester) async {
+  testWidgets('卸载后不再监听模型，保留的写入回调也不能提交', (tester) async {
     final model = _Model(0);
     addTearDown(model.dispose);
     final changes = <int>[];
     await tester.pumpWidget(_app(_Counter(modelValue: model, onChanged: changes.add)));
     expect(model.listening, isTrue);
+    final write = tester.state<_CounterState>(find.byType(_Counter)).setValue;
     await tester.pumpWidget(_app(Div()));
     expect(model.listening, isFalse);
+    write(7);
+    expect(model.value, 0);
     model.value = 1;
     await tester.pump();
     expect(changes, isEmpty);
