@@ -94,9 +94,14 @@ class BottomTabBarState extends State<BottomTabBar> {
     final selected = index == widget.selectedIndex;
     final icon = selected ? item.selectedIcon ?? item.icon : item.icon;
     final style = itemStyle.resolveEnvironment(context, selected: selected, disabled: !item.enabled);
-    void activate() {
-      if (mounted && index < widget.children.length && widget.children[index].enabled) widget.onChanged(index);
-    }
+    final event = Button.wrapEvent(
+      onTap: !item.enabled
+          ? null
+          : (e) {
+              if (!mounted || e.defaultPrevented || index >= widget.children.length) return;
+              if (widget.children[index].enabled) widget.onChanged(index);
+            },
+    );
 
     return .new(
       style: style.copyWith(
@@ -107,21 +112,8 @@ class BottomTabBarState extends State<BottomTabBar> {
       ),
       selected: selected,
       disabled: !item.enabled,
-      event: item.enabled
-          ? Button.wrapEvent(
-              onTap: (event) {
-                if (!event.defaultPrevented) activate();
-              },
-            )
-          : null,
-      semantics: .new(
-        container: true,
-        mergeDescendants: true,
-        button: true,
-        selected: selected,
-        enabled: item.enabled,
-        onTap: item.enabled ? activate : null,
-      ),
+      event: event,
+      semantics: Button.wrapSemantics(disabled: !item.enabled, selected: selected, onTap: event?.onTap),
       child: Column(
         mainAxisSize: .min,
         spacing: spacing,
