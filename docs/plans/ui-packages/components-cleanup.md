@@ -150,3 +150,4 @@
 - WinSelectionItem 与 WinListBox 一样在回调前核对当前项目，失效的读屏、单双击或右键动作不再选择或打开旧文件。保留首击立即确认、第二次按下打开与右键菜单坐标。
 - Checkbox.table 只服务表格的受控选择列，标记为包内构造，不作为业务表单的第四种绑定方式。普通独立复选继续用 Checkbox.toggle，表格仍由控制器裁决写入、支持 Enter 和空格，不改变半选和读屏行为。
 - AndroidToast.show 移除与 Tokens.toastAlignment 重复的 alignment，单次位置写在 style.vars，正文对齐与浮层位置仍分开。已同步两个调用点和说明，底栏与消息高度监听不变。
+- iOS 的两个自定义弹层 show 不再重复转交 barrierColor、maxWidth、requestFocus，IosSheet.show 不再重复转交 topGap。底层路由构造仍支持这些设置，文档写明直接 push 与 show 的环境捕获差异。原有的版本宽度、停靠位置、标签、过渡曲线和取消结果不改。

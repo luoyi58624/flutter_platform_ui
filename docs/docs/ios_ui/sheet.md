@@ -23,6 +23,7 @@
 ## 高度与手势
 
 - 默认只有 `.large`。提供 `detents: const {.medium, .large}` 后，从半高打开。可用 `initialDetent` 覆盖起点，通过 `onDetentChanged` 观察档位变化。
+- 调整顶部留白比例时，直接用 `Navigator.push` 推入带 `topGap` 的 `IosSheetRoute`。直接推入时继承导航器的环境。
 - 点抓手切换档位，也可在面板内部调用 `IosSheet.of(context).snapTo(.large)`。抓手支持键盘和读屏。可滚动正文使用 `core_widgets` 的 `Scroll` 参与连续手势交接；日期滚轮独立消费纵向手势。
 - `enableDrag: false` 关闭拖动。`dismissible: false` 禁止背景点击、下拉和系统返回，仍可以主动保存或取消。可用 `PopScope` 拦截尚未保存的更改。
 - 默认使用最近的 Navigator。要盖住所有标签栏，传 `useRootNavigator: true`。后页联动依赖路由支持 Flutter 的 `delegatedTransition`，不需要截图，也不会重建一份页面。

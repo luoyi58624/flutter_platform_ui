@@ -27,6 +27,8 @@
 | 仅从底部选择一个命令 | [IosActionSheet.show](./action_sheet) | 保持原大小 |
 | 连续拖动高度、承载另一页 | [IosSheet.show](./sheet) | 随拖动退到后方 |
 
-两个路由都能直接通过 `Navigator.push` 使用。`show` 还会捕获入口的主题、阅读方向和减少动态效果偏好。用 `useRootNavigator: true` 盖住整个标签容器。
+`show` 捕获入口的主题、阅读方向和减少动态效果偏好。用 `useRootNavigator: true` 盖住整个标签容器。对话框宽度由当前 iOS 预设决定。
+
+自定义遮罩颜色、宽度上限或初始焦点时，直接通过 `Navigator.push` 推入 `IosDialogRoute` 或 `IosModalPopupRoute`，在路由上设置 `barrierColor`、`maxWidth` 或 `requestFocus`。直接推入时继承导航器而不是按钮处的环境。
 
 对话框默认要求明确选择；底部弹层默认允许点击遮罩或系统返回。两者都尊重 `PopScope`。自定义操作由回调决定何时调用 `Navigator.pop`。面板外层已处理键盘和安全区，长内容请像示例一样在面板内部滚动。

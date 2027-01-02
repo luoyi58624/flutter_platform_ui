@@ -35,14 +35,13 @@ abstract final class IosSheet {
   /// 展示页面，显式 pop 的结果原样返回，下拉、点遮罩或系统返回得到 null。
   ///
   /// 默认推入最近的导航器。跨越局部导航器时可以用 useRootNavigator；
-  /// 无论在哪层打开，都会保留触发处的预设和排版方向。
+  /// 无论在哪层打开，都会保留触发处的预设和排版方向。自定义顶部留白时直接推入 [IosSheetRoute]。
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
     Set<IosSheetDetent> detents = const {.large},
     IosSheetDetent? initialDetent,
     ValueChanged<IosSheetDetent>? onDetentChanged,
-    double topGap = .08,
     bool enableDrag = true,
     bool dismissible = true,
     bool showDragHandle = true,
@@ -60,7 +59,6 @@ abstract final class IosSheet {
           detents: detents,
           initialDetent: initialDetent,
           onDetentChanged: onDetentChanged,
-          topGap: topGap,
           enableDrag: enableDrag,
           dismissible: dismissible,
           showDragHandle: showDragHandle,

@@ -20,26 +20,21 @@ class IosDialogRoute<T>({
 }) extends _PopupRoute<T> {
   this : super(bottom: false);
 
-  /// 通过 Navigator.pop 返回任意类型的值。用户取消时返回 null。
+  /// 使用当前预设的对话框宽度，取消时返回 null。自定宽度、遮罩或初始焦点时直接 push 路由。
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
     bool dismissible = false,
     bool useRootNavigator = false,
     String barrierLabel = '关闭对话框',
-    Color barrierColor = const .new(0x66000000),
     EdgeInsetsGeometry insetPadding = const .all(16),
-    double? maxWidth,
-    bool? requestFocus,
     RouteSettings? settings,
   }) => IosDialogRoute<T>(
     builder: builder,
     barrierDismissible: dismissible,
     barrierLabel: barrierLabel,
-    barrierColor: barrierColor,
     insetPadding: insetPadding,
-    maxWidth: maxWidth ?? ControlSkin.of(context).dialogWidth,
-    requestFocus: requestFocus,
+    maxWidth: ControlSkin.of(context).dialogWidth,
     settings: settings,
   )._push(context, useRootNavigator);
 }
@@ -58,26 +53,20 @@ class IosModalPopupRoute<T>({
 }) extends _PopupRoute<T> {
   this : super(bottom: true);
 
-  /// 适合临时操作、选择面板或媒体控制。默认点击背景或系统返回时以 null 退出。
+  /// 默认点击背景或系统返回时以 null 退出。自定宽度、遮罩或初始焦点时直接 push 路由。
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
     bool dismissible = true,
     bool useRootNavigator = false,
     String barrierLabel = '关闭面板',
-    Color barrierColor = const .new(0x66000000),
     EdgeInsetsGeometry insetPadding = .zero,
-    double maxWidth = 540,
-    bool? requestFocus,
     RouteSettings? settings,
   }) => IosModalPopupRoute<T>(
     builder: builder,
     barrierDismissible: dismissible,
     barrierLabel: barrierLabel,
-    barrierColor: barrierColor,
     insetPadding: insetPadding,
-    maxWidth: maxWidth,
-    requestFocus: requestFocus,
     settings: settings,
   )._push(context, useRootNavigator);
 }
