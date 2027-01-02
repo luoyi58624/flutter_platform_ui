@@ -40,7 +40,7 @@ class WinZoomViewState extends State<WinZoomView> {
 
   /// 把指定位置下的内容留在原地，只有触及边界时才重新居中。
   void zoomTo(double value, {Offset? focalPoint}) {
-    if (!value.isFinite || _view.isEmpty) return;
+    if (!mounted || !value.isFinite || _view.isEmpty) return;
     final point = focalPoint ?? _view.center(.zero);
     _transform(value, point, point);
   }
@@ -75,9 +75,7 @@ class WinZoomViewState extends State<WinZoomView> {
   }
 
   void _layout(Size view) {
-    final original = widget.contentSize;
-    final scale = math.min(1.0, math.min(view.width / original.width, view.height / original.height));
-    final fit = original * scale;
+    final fit = applyBoxFit(.scaleDown, widget.contentSize, view).destination;
     // 拖动边框时保持中心所指向的归一化位置，不把旧窗口的偏移量直接套到新窗口。
     if (!_fit.isEmpty) {
       _offset = .new(_offset.dx * fit.width / _fit.width, _offset.dy * fit.height / _fit.height);
@@ -121,9 +119,7 @@ class WinZoomViewState extends State<WinZoomView> {
                 : actualZoom,
             focalPoint: e.localPosition,
           ),
-          onScaleStart: (_) {
-            _gestureScale = 1;
-          },
+          onScaleStart: (_) => _gestureScale = 1,
           onScaleUpdate: (e) {
             if (e.scale <= 0 || !e.scale.isFinite) return;
             // 换指会重设中心，但不是平移。使用事件层已经换基的增量，而非上一帧的双指中点。
@@ -132,16 +128,15 @@ class WinZoomViewState extends State<WinZoomView> {
             _gestureScale = e.scale;
           },
         ),
-        style: .new(cursor: _zoom <= 1 ? SystemMouseCursors.basic : SystemMouseCursors.grab, clipBehavior: .hardEdge),
-        child: Center(
-          child: Div(
-            style: .new(transform: .translate(_offset.dx, _offset.dy)),
-            child: Div(
-              style: .new(transform: .scale(_zoom)),
-              child: RepaintBoundary(
-                child: SizedBox.fromSize(size: _fit, child: widget.child),
-              ),
-            ),
+        style: .new(
+          alignment: .center,
+          cursor: _zoom <= 1 ? SystemMouseCursors.basic : SystemMouseCursors.grab,
+          clipBehavior: .hardEdge,
+        ),
+        child: Div(
+          style: .new(transform: .matrix(_zoom, 0, 0, _zoom, _offset.dx, _offset.dy)),
+          child: RepaintBoundary(
+            child: SizedBox.fromSize(size: _fit, child: widget.child),
           ),
         ),
       );

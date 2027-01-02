@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Transform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
@@ -236,7 +237,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
                 key: ValueKey(index),
                 listenable: _changed,
                 builder: (_, child) => Div(
-                  style: .new(transform: .matrix4(_matrixFor(index), origin: .topLeft)),
+                  style: .new(transform: _transformFor(index)),
                   child: child,
                 ),
                 child: widget.itemBuilder(context, index),
@@ -351,15 +352,14 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
 
   // ───────────────────────── 变换几何 ─────────────────────────
 
-  Matrix4 _matrixFor(int index) {
+  /// Div 以视口中心为原点，旋转缩放和平移合为一次二维变换。
+  Transform _transformFor(int index) {
     final shift = _shiftOf(index);
     final item = _items[index];
-    if (item == null) return .translationValues(shift, 0, 0);
-    final c = _center;
-    return Matrix4.translationValues(shift + c.dx + item.offset.dx, c.dy + item.offset.dy, 0)
-      ..rotateZ(item.rotation)
-      ..scaleByDouble(item.scale, item.scale, 1, 1)
-      ..translateByDouble(-c.dx, -c.dy, 0, 1);
+    if (item == null) return .translate(shift);
+    final x = math.cos(item.rotation) * item.scale;
+    final y = math.sin(item.rotation) * item.scale;
+    return .matrix(x, y, -y, x, shift + item.offset.dx, item.offset.dy);
   }
 
   void _setTransform(double scale, double rotation, Offset offset) {

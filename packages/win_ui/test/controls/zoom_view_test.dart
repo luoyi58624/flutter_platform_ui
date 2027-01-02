@@ -53,6 +53,15 @@ void main() {
     expect(t.getCenter(image), const Offset(400, 300));
   });
 
+  testWidgets('小图不放大填满视口，换走旧视口后的工具栏操作失效', (t) async {
+    await t.pumpWidget(host(content: const .new(80, 60)));
+    expect(t.getSize(find.byKey(picture)), const Size(80, 60));
+    final old = key.currentState!;
+    await t.pumpWidget(const SizedBox.shrink());
+    old.zoomTo(3);
+    expect(changes, isEmpty);
+  });
+
   testWidgets('放大后按住画布平移，取消在原处恢复抓取光标', (t) async {
     await t.pumpWidget(host());
     key.currentState!.zoomTo(2);
