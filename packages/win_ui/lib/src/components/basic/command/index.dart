@@ -62,24 +62,11 @@ class const WinCommandButton({
       onDisabled: const .new(opacity: .42),
       onFocusVisible: .new(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
     ).merge(style);
-    // 语义系统可能保留旧命令；触发时只读这个挂载位置的最新声明。
-    final event = base.Button.wrapEvent(
-      onTap: onPressed == null
-          ? null
-          : (_) {
-              if (context.mounted) (context.widget as WinCommandButton).onPressed?.call();
-            },
-    );
-    final button = Div(
-      selected: selected,
+    final button = base.Button.raw(
+      selected: selected ? true : null,
       disabled: onPressed == null,
-      event: event,
-      semantics: base.Button.wrapSemantics(
-        disabled: onPressed == null,
-        label: semanticLabel ?? (child is! String ? tooltip : null),
-        selected: selected ? true : null,
-        onTap: event?.onTap,
-      ),
+      onTap: onPressed == null ? null : (_) => onPressed!(),
+      semanticLabel: semanticLabel ?? (child is! String ? tooltip : null),
       focusNode: focusNode,
       style: appearance,
       child: child,
@@ -111,24 +98,13 @@ class const WinCommandLink({
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final event = base.Button.wrapEvent(
-      onTap: onPressed == null
-          ? null
-          : (_) {
-              if (context.mounted) (context.widget as WinCommandLink).onPressed?.call();
-            },
-    );
     final (style, content) = _layout(context, skin);
-    return Div(
+    return base.Button.raw(
       autofocus: autofocus,
       focusNode: focusNode,
       disabled: onPressed == null,
-      event: event,
-      semantics: base.Button.wrapSemantics(
-        disabled: onPressed == null,
-        label: _note == null ? title : '$title，$_note',
-        onTap: event?.onTap,
-      ),
+      onTap: onPressed == null ? null : (_) => onPressed!(),
+      semanticLabel: _note == null ? title : '$title，$_note',
       style: style,
       child: ExcludeSemantics(child: content),
     );

@@ -181,3 +181,4 @@
 - TimePicker 省略 secondStep 显示时分，原 showSeconds: true 改为 secondStep: 1；已经指定秒步长时只保留步长。60 是有效步长，显示仅含 00 的秒列，不等同于隐藏。内嵌 IosTimePicker 对应 secondInterval，IosTimerPicker 的 hm / ms / hms 模式仍决定计时单位。
 - TableColumn 用 initialSortAscending 一处声明表头排序：不传关闭，true 首次升序，false 首次降序；删除 sort 开关。TableHeaderCellScope 只检查 toggleSort != null 和 ascending != null，分别取代 sortable 和 sorted。保留程序排序、清除、服务端回调和自定义比较器，TableStyle.sort 的图标样式不变。
 - RadioGroup 和 CheckboxGroup 的构造参数 value / modelValue / onChanged 不变。去掉 State 上额外的 modelValue 读写别名：读取 group.value，单选及整组写入 group.setValue(next)，复选单项明确调用 group.toggleElement(item)，即便 item 本身是列表也不会被解释成一批选项。单选的 required: false 再次选择同一项仍清空。全选在组内按实际 T 去重并转换，复选框和分组像单选一样共享组件库，不再单独转发 index.dart。
+- 利用并行提交 33e02bdf 已有的 Button.raw：Windows 命令按钮和命令链接、基础工具栏返回键、Windows 与 iOS 输入框的清除操作复用它提供的事件、焦点与读屏激活。删除手工回查 context.widget 的类型转换。显式装饰 Div 的波纹和分组项仍沿用原节点，不改动波纹或手势的挂载位置。

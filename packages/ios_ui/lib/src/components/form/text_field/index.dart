@@ -146,20 +146,17 @@ class IosInputState extends InputState with GlassSurface {
 
   /// 与正文共用点击区域，拦截冒泡，避免清除后正文再次按点击位置定位。
   Widget _clearButton(double width) {
-    final activation = Button.wrapEvent(
-      onTap: (_) {
-        if (!mounted || !_showClear) return;
-        clear();
-        requestEditorFocus();
-      },
-    );
     return TapRegion(
       groupId: tapRegionGroup,
       child: Div(
         event: .new(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
-        child: Div(
-          event: activation,
-          semantics: Button.wrapSemantics(label: _input.clearButtonLabel ?? '清除', onTap: activation?.onTap),
+        child: Button.raw(
+          semanticLabel: _input.clearButtonLabel ?? '清除',
+          onTap: (_) {
+            if (!mounted || !_showClear) return;
+            clear();
+            requestEditorFocus();
+          },
           style: .new(
             alignment: .center,
             width: width,

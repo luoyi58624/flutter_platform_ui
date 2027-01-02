@@ -156,9 +156,8 @@ class AppBarState extends State<AppBar> {
 
   /// 未定制返回按钮时只提供图标和点击区域，不依赖上层组件库。
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
-    return Div(
-      event: Button.wrapEvent(onTap: onTap),
-      semantics: Button.wrapSemantics(onTap: onTap),
+    return Button.raw(
+      onTap: onTap,
       style: _appBarBackStyle,
       child: close
           ? '×'
