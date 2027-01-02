@@ -7,16 +7,16 @@ import '../../../app/index.dart';
 /// iOS 未读数默认隐藏零值，计数和圆点使用动态系统红。
 class IosBadgeState extends BadgeState {
   @override
-  bool get showZero => widget.showZero ?? false;
+  bool get showZero => false;
 
   @override
-  Color get bgColor => widget.bgColor ?? IosColors.systemRed.resolveFrom(context);
+  Color get bgColor => IosColors.systemRed.resolveFrom(context);
 }
 
 /// 高对比度只改变默认线色，不覆写调用方的线宽与颜色。
 class IosDividerState extends DividerState {
   @override
-  double get thickness => widget.thickness ?? .5;
+  double get thickness => .5;
 
   @override
   Color get color => Div.of(context).textColor.withValues(alpha: MediaQuery.highContrastOf(context) ? .5 : .18);

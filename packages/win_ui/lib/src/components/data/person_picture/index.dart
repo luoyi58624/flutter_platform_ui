@@ -8,12 +8,12 @@ import '../../basic/symbol/index.dart';
 /// Windows 使用可衬托白字的强调色，默认不显示零值。
 class WinBadgeState extends BadgeState {
   @override
-  bool get showZero => widget.showZero ?? false;
+  bool get showZero => false;
 
   @override
   Color get bgColor {
     final accent = ControlSkin.of(context).accent;
-    return widget.bgColor ?? (accent.computeLuminance() < .3 ? accent : const .new(0xff0067b8));
+    return accent.computeLuminance() < .3 ? accent : const .new(0xff0067b8);
   }
 }
 

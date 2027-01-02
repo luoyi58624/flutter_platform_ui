@@ -308,10 +308,14 @@ class const _ExampleGroup(final List<_Item> items, {required final bool wide})
       ),
       child: ListGroup(
         spacing: 12,
-        divider: Divider(
-          indent: 16,
-          thickness: .5,
-          color: theme.isDark ? const .new(0xff47474a) : const .new(0xffe0e0e0),
+        divider: Padding(
+          padding: const .symmetric(horizontal: 16),
+          child: Divider(
+            thickness: .5,
+            color: theme.isDark
+                ? const .new(0xff47474a)
+                : const .new(0xffe0e0e0),
+          ),
         ),
         itemStyle: .new(
           padding: const .all(16),

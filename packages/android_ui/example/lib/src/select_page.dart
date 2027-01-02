@@ -79,7 +79,7 @@ class _SelectExampleState extends State<SelectExample> {
             searchable: true,
             clearable: true,
           ),
-          const Divider(size: 16),
+          const SizedBox(height: 16, child: Center(child: Divider())),
           Row(
             children: [
               const Expanded(child: Text('协作团队')),

@@ -51,7 +51,7 @@
 - Select 取代 AndroidSelect 与 WinComboBox。单选、多选都走同一个 SelectState，平台负责默认触发器、候选外观和快捷键。Android 的局部紧凑和错误状态用 Tokens.input，Windows 单选的前导图形用原有 style.iconSize，不再单独传 selectedLeadingWidth。
 - Picker 取代 AndroidPicker、IosMultiPicker，保留独立列和级联两种数据源。标题统一传 columnLabels，滚轮的局部主题用 Tokens.picker，不再重复传 Picker.themeData。iOS 仍使用停稳提交的滚轮；多列选中带由 IosPickerThemeData.selectionOverlay 控制。
 - DatePicker、TimePicker 统一确认式字段；保留内嵌的 IosDatePicker、IosTimePicker 及倒计时滚轮。iOS 面板使用 IosPickerThemeData，Windows 的 today、firstWeekday 使用 WinPickerThemeData。原 minuteInterval、secondInterval 改用现有 minuteStep、secondStep。确认、取消文字由实例优先，未传时使用各端默认值。
-- Badge 统一用 value、hidden、isDot、bgColor。零值显隐和颜色沿用各平台习惯。Divider 只负责线段和对称留白，单边留白使用 Padding，避免把 iOS 的 endIndent 搬到公共参数里。
+- Badge 统一用 value、hidden、isDot、bgColor。零值显隐和颜色沿用各平台习惯。Divider 只负责线段、内容与间隔，两端或单边留白均使用 Padding，避免把 iOS 的 endIndent 搬到公共参数里。
 - GroupBox 去掉重复的 themeData 参数，分区主题仍可用 Tokens.groupBox 覆盖。Windows 的 background、padding 使用标题的 bgColor 和正文的 padding 表达。
 - ListTile、ListGroup 统一所有平台。组间距未指定时由平台决定。原 itemBuilder 仅在平台内部挂载波纹，Windows compact 用行样式，iOS 的文字尾注用 trailing，复合内容直接组合标题与尾件。
 - Card 统一卡面焦点、禁用、选中和区域语义，取消 inheritTheme。原 AndroidCard 的点击使用 event.onTap，variant 和 loading 收到 Tokens.card 的 AndroidCardThemeData，普通 Style 覆盖仍然有效。顶栏和底栏不再借用卡片绘制。
@@ -143,3 +143,4 @@
 - TableColumn.headerAlign 合回 headerStyle.textAlign，分组表头和可排序表头共用这个方向。TableStyle 直接用 table.border、圆角和阴影，不再传 border 开关及 frame；currentRow: null 替代 highlightCurrentRow: false。移除表格本身从不读取的 loading、loadError，异步状态由 emptyBuilder 返回的内容自行决定。已迁移示例、生成 copyWith；基础、Android 和 Windows 共 23 项表格行为检查通过。
 - 标题与行内修饰类、按钮和单选的已有主题、树与表格的事件声明改用 Dart 主构造。已通过项目生成器复核字段合并，Radio 的 style 仍按字段合并；构造参数及必填性不变。混排选择、软换行复制与点击保留检查通过。
 - 密码查看状态属于当前编辑文档，不属于输入框的 key。Android 点击显示、Windows 按住查看仍是两种行为；两端在原有 replaceDocument 入口先结束查看。两个回归用例均先复现了同值 FormState.reset 后仍显示的错误，修复后连同组字、焦点、模型更新和键盘交互共 9 项通过。
+- Divider 去掉重复表达外部布局的 size、indent。预留高度用 SizedBox + Center，缩进用 Padding，带内容时也可直接指定 style.padding。线段和内容的间隔用 Flex.spacing。Divider 的线宽、间隔和 Badge 的背景色、零值开关统一在公共 State 处理显式值，各端只给默认值。

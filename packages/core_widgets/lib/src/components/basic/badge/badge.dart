@@ -45,23 +45,26 @@ class const Badge({
 class BadgeState extends State<Badge> {
   /// 未指定是否显示零值时使用当前平台习惯。
   @protected
-  bool get showZero => widget.showZero ?? true;
+  bool get showZero => true;
 
   /// 当前平台的默认徽章底色，实例颜色优先。
   @protected
-  Color get bgColor => widget.bgColor ?? _defaultColor;
+  Color get bgColor => _defaultColor;
 
   String? get _displayValue {
     if (widget.isDot) return null;
     final raw = widget.value;
     if (raw is num) {
-      if (!showZero && raw == 0) return null;
+      if (raw == 0 && !(widget.showZero ?? showZero)) return null;
       if (raw > widget.max) return '${widget.max}+';
     }
     return raw?.toString();
   }
 
-  Widget _buildMark(String? content) => Div(style: _markStyle, child: content);
+  Widget _buildMark(String? content) => Div(
+    style: (widget.isDot ? _dot : _count).copyWith(bgColor: widget.bgColor ?? bgColor),
+    child: content,
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -18,7 +18,7 @@ class IconButtonExample extends StatelessWidget {
           crossAxisAlignment: .stretch,
           children: [
             _Album('海岸漫步', Icons.beach_access_outlined, 12),
-            Divider(size: 24),
+            SizedBox(height: 24, child: Center(child: Divider())),
             _Album('山间露营', Icons.landscape_outlined, 26, saved: true, uploaded: true),
           ],
         ),

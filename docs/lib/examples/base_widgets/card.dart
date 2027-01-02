@@ -62,7 +62,10 @@ class const SettingsCard({
       titleStyle: const .new(fontWeight: .w700, fontSize: 17),
       contentStyle: const .new(padding: .only(top: 10)),
       child: ListGroup(
-        divider: const Divider(color: .new(0xffd8e2ef), indent: 8),
+        divider: const Padding(
+          padding: .symmetric(horizontal: 8),
+          child: Divider(color: .new(0xffd8e2ef)),
+        ),
         itemStyle: .new(
           minHeight: 46,
           padding: const .symmetric(horizontal: 10),

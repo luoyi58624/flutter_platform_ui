@@ -27,22 +27,29 @@ void main() {
     expect(tester.renderObject<RenderDiv>(line).committedResolvedStyle.box.bgColor, isNull);
   });
 
-  testWidgets('只在显式设置 size 时预留空间，缩进不改变线条粗细', (tester) async {
+  testWidgets('外层约束预留空间，缩进不改变线条粗细', (tester) async {
     for (final size in <double?>[null, 24]) {
       await tester.pumpWidget(
         Center(
-          child: SizedBox(width: 120, child: Divider(size: size, thickness: 2, indent: 10)),
+          child: SizedBox(
+            width: 120,
+            height: size,
+            child: const Padding(
+              padding: .symmetric(horizontal: 10),
+              child: Center(heightFactor: 1, child: Divider(thickness: 2)),
+            ),
+          ),
         ),
       );
-      final divider = find.byType(Divider);
-      final line = find.byType(Div).last;
+      final divider = find.byType(Padding);
+      final line = find.byType(Divider);
       expect(tester.getSize(divider), Size(120, size ?? 2));
       expect(tester.getSize(line), Size(100, 2));
       expect(tester.getCenter(line), tester.getCenter(divider));
     }
   });
 
-  testWidgets('不指定 size 时按内容撑开，横竖方向的内容均居中', (tester) async {
+  testWidgets('无外部约束时按内容撑开，横竖方向的内容均居中', (tester) async {
     final slot = SizedBox(width: 12, height: 8);
     for (final vertical in [false, true]) {
       await tester.pumpWidget(
@@ -52,7 +59,7 @@ void main() {
             child: SizedBox(
               width: vertical ? null : 120,
               height: vertical ? 120 : null,
-              child: Divider(vertical: vertical, indent: null, gap: null, child: slot),
+              child: Divider(vertical: vertical, child: slot),
             ),
           ),
         ),
@@ -81,9 +88,11 @@ void main() {
               style: Style(width: 120, height: 120, vars: {Tokens.dividerColor: Color(0xff112233)}),
               child: Divider(
                 vertical: vertical,
-                size: 120,
+                style: .new(
+                  padding: vertical ? .symmetric(vertical: 10) : .symmetric(horizontal: 10),
+                  alignment: .center,
+                ),
                 thickness: 2,
-                indent: 10,
                 gap: 6,
                 color: color,
                 child: slot,
