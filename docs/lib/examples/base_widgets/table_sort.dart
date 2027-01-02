@@ -42,7 +42,6 @@ class _Sort extends HookWidget {
             prop: 'rank',
             title: 'Priority',
             width: 126,
-            sort: true,
             initialSortAscending: false,
             key: 'priority_id',
             sorter: compare,

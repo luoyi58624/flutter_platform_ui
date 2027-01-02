@@ -115,7 +115,6 @@ class _ResourceTableState extends State<_ResourceTable> {
     key: i,
     prop: '$i',
     title: field.label,
-    sort: true,
     initialSortAscending: !field.number || field.label == 'PID',
     minWidth: field.flex
         ? field.width

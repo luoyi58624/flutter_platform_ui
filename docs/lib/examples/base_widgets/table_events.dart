@@ -32,7 +32,12 @@ class _Events extends HookWidget {
             type: .expanded,
             slotBuilder: (_, cell) => 'ID ${cell.rowKey}',
           ),
-          const .new(prop: 'name', title: 'Item', width: 116, sort: true),
+          const .new(
+            prop: 'name',
+            title: 'Item',
+            width: 116,
+            initialSortAscending: true,
+          ),
           const .new(prop: 'qty', title: 'Qty', flex: 1),
         ],
         data: [

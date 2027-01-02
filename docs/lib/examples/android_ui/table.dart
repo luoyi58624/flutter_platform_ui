@@ -23,7 +23,13 @@ class AndroidTableExample extends HookWidget {
         columns: const [
           .new(type: .checkbox),
           .new(prop: 'name', title: 'File', minWidth: 80, flex: 1),
-          .new(prop: 'size', title: 'KB', sort: true, width: 80, align: .end),
+          .new(
+            prop: 'size',
+            title: 'KB',
+            initialSortAscending: true,
+            width: 80,
+            align: .end,
+          ),
         ],
         data: const [
           {'id': 1, 'name': 'Poster', 'size': 240},

@@ -36,7 +36,7 @@ class _Headers extends HookWidget {
               .new(
                 prop: 'high',
                 width: 182,
-                sort: true,
+                initialSortAscending: true,
                 align: .right,
                 title: 'High °C',
                 headerStyle: const .new(color: .new(0xff125d92)),
@@ -88,7 +88,7 @@ class const _Header({required final TableHeaderCellScope scope})
         child: Div(child: '${scope.header.column.title} (${scope.columnSpan})'),
       );
     }
-    if (!scope.sortable) return scope.defaultCell;
+    if (scope.toggleSort == null) return scope.defaultCell;
     return Row(
       mainAxisAlignment: .spaceEvenly,
       children: [
@@ -103,9 +103,7 @@ class const _Header({required final TableHeaderCellScope scope})
             event: .new(onTap: (_) => scope.sort!(up)),
             style: .new(
               padding: const .all(5),
-              color: .new(
-                scope.sorted && scope.ascending == up ? 0xff087565 : 0xff708399,
-              ),
+              color: .new(scope.ascending == up ? 0xff087565 : 0xff708399),
               fontWeight: .w700,
             ),
             child: up ? '↑' : '↓',

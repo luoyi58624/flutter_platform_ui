@@ -53,7 +53,7 @@ class const _Session({
             title: 'Weight',
             flex: 1,
             minWidth: 122,
-            sort: true,
+            initialSortAscending: true,
           ),
         ],
         data: [

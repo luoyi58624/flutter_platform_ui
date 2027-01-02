@@ -149,13 +149,13 @@ class const WinDetailsHeader({
             child: body,
           ),
         ),
-        if (scope.sorted)
+        if (scope.ascending case final up?)
           Positioned.fill(
             left: 6,
             right: 6,
             child: Div(
               style: .new(alignment: indicatorAlignment),
-              child: WinIcon(scope.ascending == true ? .up : .down, size: 9, color: secondary),
+              child: WinIcon(up ? .up : .down, size: 9, color: secondary),
             ),
           ),
       ],
@@ -163,11 +163,11 @@ class const WinDetailsHeader({
     return Div(
       semantics: .new(
         header: true,
-        value: scope.sorted
-            ? scope.ascending == true
-                  ? '升序'
-                  : '降序'
-            : null,
+        value: switch (scope.ascending) {
+          true => '升序',
+          false => '降序',
+          null => null,
+        },
       ),
       child: scope.toggleSort == null
           ? Div(style: frame, child: content)

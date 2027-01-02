@@ -27,7 +27,7 @@ class const BasicTableExample({super.key}) extends HookWidget {
           .new(
             prop: 'km',
             title: 'Distance',
-            sort: true,
+            initialSortAscending: true,
             slotBuilder: (_, cell) => '${cell.value} km',
           ),
         ],

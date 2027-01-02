@@ -33,7 +33,12 @@ class const OrderTableExample({super.key}) extends HookWidget {
             type: .expanded,
             slotBuilder: (_, cell) => NoteEditor(cell: cell),
           ),
-          const .new(prop: 'id', title: 'ID', sort: true, width: 64),
+          const .new(
+            prop: 'id',
+            title: 'ID',
+            initialSortAscending: true,
+            width: 64,
+          ),
           const .new(prop: 'note', title: 'Note'),
         ],
       ),

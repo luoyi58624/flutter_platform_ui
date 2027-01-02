@@ -169,7 +169,7 @@ void main() {
       focusNode: tableFocus,
       data: rows,
       columns: [
-        TableColumn(prop: 'id', title: '编号', width: 80, sort: true),
+        TableColumn(prop: 'id', title: '编号', width: 80, initialSortAscending: true),
         TableColumn(
           prop: 'name',
           title: '姓名',
@@ -252,7 +252,7 @@ void main() {
       ],
       columns: [
         TableColumn(type: .expanded, slotBuilder: (_, _) => SizedBox(height: 20)),
-        TableColumn(prop: 'id', title: 'ID', width: 60, sort: true),
+        TableColumn(prop: 'id', title: 'ID', width: 60, initialSortAscending: true),
         TableColumn(
           prop: 'name',
           title: 'Name',

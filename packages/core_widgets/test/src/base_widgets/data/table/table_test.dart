@@ -144,7 +144,7 @@ void main() {
             data: const [
               {'id': 0},
             ],
-            columns: const [.new(prop: 'id', sort: true)],
+            columns: const [.new(prop: 'id', initialSortAscending: true)],
           )
           ..sort('id')
           ..currentRowKey = 0;
@@ -214,8 +214,8 @@ void main() {
     final headers = <Object, TableHeaderCellScope>{};
     TableController controller() => TableController(
       columns: const [
-        .new(prop: 'a', sort: true),
-        .new(prop: 'b', sort: true),
+        .new(prop: 'a', initialSortAscending: true),
+        .new(prop: 'b', initialSortAscending: true),
       ],
       headerCellBuilder: (_, cell) {
         headers[cell.header.columnKey] = cell;
@@ -239,9 +239,25 @@ void main() {
     final current = headers['a']!;
     current.toggleSort!();
     expect(second.sortState, (columnKey: 'a', ascending: true));
-    second.update(columns: const [.new(prop: 'b', sort: true)]);
+    second.update(
+      columns: const [
+        .new(prop: 'b', initialSortAscending: false),
+        .new(prop: 'c'),
+      ],
+    );
     current.sort!(false);
     expect(second.sortState, (columnKey: 'a', ascending: true));
+
+    await tester.pump();
+    expect(headers['c']!.toggleSort, isNull);
+    expect(headers['c']!.sort, isNull);
+    final descending = headers['b']!;
+    descending.toggleSort!();
+    expect(second.sortState, (columnKey: 'b', ascending: false));
+    descending.toggleSort!();
+    expect(second.sortState, (columnKey: 'b', ascending: true));
+    descending.toggleSort!();
+    expect(second.sortState, isNull);
   });
 
   testWidgets('鼠标在固定表头上滚动正文，表头悬停不中断', (tester) async {
@@ -1186,7 +1202,7 @@ void main() {
       ],
       columns: const [
         TableColumn(type: TableColumnType.expanded),
-        TableColumn(title: 'Name', prop: 'name', sort: true),
+        TableColumn(title: 'Name', prop: 'name', initialSortAscending: true),
       ],
     );
     addTearDown(controller.dispose);
@@ -1210,7 +1226,7 @@ void main() {
       ],
       columns: const [
         TableColumn(type: TableColumnType.index),
-        TableColumn(title: 'Name', prop: 'name', sort: true),
+        TableColumn(title: 'Name', prop: 'name', initialSortAscending: true),
       ],
     );
     addTearDown(controller.dispose);

@@ -22,8 +22,20 @@ class WinDetailsExample extends HookWidget {
         rowKey: 'id',
         headerCellBuilder: WinDetailsHeader.buildCell,
         columns: const [
-          .new(prop: 'name', title: 'Name', flex: 1, minWidth: 96, sort: true),
-          .new(prop: 'size', title: 'KB', width: 94, sort: true, align: .end),
+          .new(
+            prop: 'name',
+            title: 'Name',
+            flex: 1,
+            minWidth: 96,
+            initialSortAscending: true,
+          ),
+          .new(
+            prop: 'size',
+            title: 'KB',
+            width: 94,
+            initialSortAscending: true,
+            align: .end,
+          ),
         ],
         data: const [
           {'id': 1, 'name': 'Cover.png', 'size': 128},

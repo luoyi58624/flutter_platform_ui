@@ -189,7 +189,7 @@ class _ProcessesState extends State<_Processes> {
       scope: scope,
       alignEnd: right,
       indicatorAlignment: right ? .topLeft : .topCenter,
-      background: scope.sorted ? .new(owner.dark ? 0xff384754 : 0xffe5f3ff) : null,
+      background: scope.ascending != null ? .new(owner.dark ? 0xff384754 : 0xffe5f3ff) : null,
       child: Column(
         crossAxisAlignment: right ? .end : .start,
         mainAxisAlignment: total ? .spaceBetween : .end,
@@ -233,7 +233,6 @@ class _ProcessesState extends State<_Processes> {
     return .new(
       key: field,
       title: field.label,
-      sort: true,
       initialSortAscending: field == .name || field == .pid,
       width: field == .name
           ? math.max(field.width * widget.scale, widget.width - other - 18)

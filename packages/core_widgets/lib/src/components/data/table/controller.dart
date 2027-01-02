@@ -953,7 +953,6 @@ class TableController({
     flex: column.flex,
     fixed: fixed,
     visible: visible ?? column.visible,
-    sort: column.sort,
     initialSortAscending: column.initialSortAscending,
     showOverflow: column.showOverflow,
     align: column.align,

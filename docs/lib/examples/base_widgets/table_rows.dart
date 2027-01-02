@@ -36,7 +36,12 @@ class _Rows extends HookWidget {
             slotBuilder: (_, cell) =>
                 'Seat ${cell.rowKey} · ${cell.row["fare"]}',
           ),
-          const .new(prop: 'name', title: 'Seat', flex: 1, sort: true),
+          const .new(
+            prop: 'name',
+            title: 'Seat',
+            flex: 1,
+            initialSortAscending: true,
+          ),
         ],
         data: [
           {'id': 1, 'name': 'Window', 'fare': '12 USD'},

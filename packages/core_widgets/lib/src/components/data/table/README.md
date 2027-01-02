@@ -28,7 +28,7 @@ final controller = TableController(
     .new(type: .index, title: '序号'),
     .new(prop: 'name', title: '姓名', width: 140, fixed: .left),
     .new(
-      prop: 'score', title: '得分', sort: true,
+      prop: 'score', title: '得分', initialSortAscending: true,
       slotBuilder: (_, cell) => '${cell.value} 分',
       cellStyleBuilder: (cell) => const .new(color: .new(0xff2196f3)),
     ),
@@ -105,7 +105,7 @@ checkbox 列的 selectable、expanded 列的 expandable 控制每行是否允许
 final controller = TableController(
   rowKey: 'id', localSort: false,
   data: [{'id': 1, 'name': 'Alice'}],
-  columns: [.new(key: 'user_name', prop: 'name', title: '姓名', sort: true)],
+  columns: [.new(key: 'user_name', prop: 'name', title: '姓名', initialSortAscending: true)],
 );
 Table(
   controller: controller,
@@ -119,7 +119,7 @@ Table(
 );
 ```
 
-默认 localSort 为 true；列的 sorter 可自定义本地比较器，initialSortAscending 控制首次排序方向，sortRequired 禁止清空排序。外部分页先对完整数据调用 `controller.sortedRows(rows)` 再截页，避免只排序当前页。
+默认 localSort 为 true；列的 sorter 可自定义本地比较器，省略 initialSortAscending 时表头不可点击排序，true 表示首次升序，false 表示首次降序，sortRequired 禁止清空排序。外部分页先对完整数据调用 `controller.sortedRows(rows)` 再截页，避免只排序当前页。
 
 ## 配置更新与尺寸持久化
 

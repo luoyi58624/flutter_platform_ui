@@ -23,7 +23,7 @@ void main() {
         for (var id = 30; id > 0; id--) {'id': id, 'name': 'Row $id'},
       ],
       columns: const [
-        TableColumn(title: 'ID', prop: 'id', width: 200, sort: true),
+        TableColumn(title: 'ID', prop: 'id', width: 200, initialSortAscending: true),
         TableColumn(title: 'Name', prop: 'name', width: 400),
       ],
     );

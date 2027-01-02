@@ -115,11 +115,9 @@ final class const TableColumn({
   /// 是否参与表格可见列解析。
   final bool visible = true,
 
-  /// 是否允许用户对该列发起排序。
-  final bool sort = false,
-
-  /// 首次点击可排序表头时使用的方向；数值资源列通常设为 false。
-  final bool initialSortAscending = true,
+  /// 首次点击表头时的排序方向。null 不可点击排序，true 升序，false 降序。
+  /// 只决定用户操作，不会在挂载时重排数据。
+  final bool? initialSortAscending,
 
   /// 设为 true 时正文不换行，溢出以省略号表示。
   final bool? showOverflow,
@@ -173,7 +171,6 @@ final class const TableColumn({
           other.flex == flex &&
           other.fixed == fixed &&
           other.visible == visible &&
-          other.sort == sort &&
           other.initialSortAscending == initialSortAscending &&
           other.showOverflow == showOverflow &&
           other.align == align &&
@@ -189,7 +186,7 @@ final class const TableColumn({
 
   @override
   // 用列身份和布局属性分桶，不递归遍历子列或访问业务回调。
-  int get hashCode => Object.hash(key, type, prop, title, width, minWidth, flex, fixed, visible, sort);
+  int get hashCode => Object.hash(key, type, prop, title, width, minWidth, flex, fixed, visible, initialSortAscending);
 }
 
 /// 表头单元格上下文，列类型通过它拿到 controller、列、位置和列身份。
@@ -235,12 +232,6 @@ class const TableHeaderCellScope({
   /// 当前表头横跨的叶子列数量，普通叶子表头固定为 1。
   final int columnSpan = 1,
 }) {
-  /// 可排序的列才有切换动作。
-  bool get sortable => toggleSort != null;
-
-  /// 未排序时没有方向。
-  bool get sorted => ascending != null;
-
   /// 分组表头不占用叶子列序号。
   bool get isGroup => header.columnIndex < 0;
 }

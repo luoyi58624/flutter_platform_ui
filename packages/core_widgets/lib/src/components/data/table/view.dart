@@ -421,7 +421,7 @@ class TableState extends State<Table> {
         // 48px 固定控件列本身已经包含留白，不能再用文本列的 padding 挤窄热区。
         final control = plan.type == .checkbox || plan.type == .expanded;
         final base = Style(
-          userSelect: header && plan.column.sort ? .none : null,
+          userSelect: header && plan.column.initialSortAscending != null ? .none : null,
           padding: control ? EdgeInsets.zero : style.cellPadding,
           alignment: _alignmentOf(align),
           textAlign: align,
@@ -518,14 +518,14 @@ class TableState extends State<Table> {
     final sort = controller.sortState;
     final sorted = leaf && sort?.columnKey == plan.key;
     final ascending = sorted ? sort!.ascending : null;
-    final sortable = leaf && column.sort;
+    final first = leaf ? column.initialSortAscending : null;
+    final sortable = first != null;
     final reorderEvent = leaf && controller.columnReorderable ? _reorderEvent(plan) : null;
     if (sortable) cellStyle = style._sortableHeaderStyle(cellStyle, draggable: reorderEvent != null);
     if (_reorder?.source.topLevel == plan.root) cellStyle = style.draggingHeaderCell.merge(cellStyle);
     final child = content ?? const Div(style: .new(width: 0, height: 0));
     void toggleSort() {
       final current = controller.sortState;
-      final first = column.initialSortAscending;
       // 未排序 → 初始方向 → 反向 → 清除；必须排序时跳过清除。
       if (current == null || current.columnKey != plan.key) return _sort(plan, first);
       _sort(plan, current.ascending == first || controller.sortRequired ? !current.ascending : null);

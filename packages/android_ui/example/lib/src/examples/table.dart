@@ -59,14 +59,7 @@ class _TableExampleState extends State<TableExample> {
     ),
     TableColumn(prop: 'name', title: '成员', minWidth: compact ? 68 : 124, flex: 1.2),
     if (!compact) const TableColumn(prop: 'role', title: '项目角色', minWidth: 124),
-    TableColumn(
-      prop: 'pending',
-      title: '待办',
-      align: .end,
-      width: pendingWidth,
-      sort: true,
-      initialSortAscending: false,
-    ),
+    TableColumn(prop: 'pending', title: '待办', align: .end, width: pendingWidth, initialSortAscending: false),
     if (inlineEdit)
       TableColumn(
         key: 'actions',

@@ -123,7 +123,7 @@ class _GridState extends State<_TaskGrid> {
     final end = totals && field.meter;
     final label = owner._fieldName(field);
     final number = end ? owner._total(field) : null;
-    final sorted = scope.sorted;
+    final sorted = scope.ascending != null;
     final face = Color(owner.dark ? 0xfff0f0f0 : 0xff111111);
     Widget text(String label, double size, Color color) => Text(
       label,
@@ -183,7 +183,6 @@ class _GridState extends State<_TaskGrid> {
         : field.number
         ? 56
         : 42,
-    sort: true,
     initialSortAscending: !field.number || field == .pid,
     align: field.number ? TextAlign.right : TextAlign.left,
     slotBuilder: (context, cell) => _cell(cell.row['line']! as _Line, field),

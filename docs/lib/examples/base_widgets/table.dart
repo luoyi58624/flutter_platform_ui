@@ -30,7 +30,7 @@ class const BaseTableExample({super.key}) extends HookWidget {
             prop: 'size',
             title: 'KB',
             width: 92,
-            sort: true,
+            initialSortAscending: true,
             slotBuilder: (_, cell) {
               final size = cell.row['size'] as int;
               return SizeCell(kilobytes: size);

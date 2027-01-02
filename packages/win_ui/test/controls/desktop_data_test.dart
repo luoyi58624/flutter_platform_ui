@@ -175,8 +175,15 @@ void main() {
         for (var i = 0; i < 500; i++) {'id': i, 'title': '项目$i', 'size': 500 - i},
       ],
       columns: const [
-        TableColumn(key: 'name', prop: 'title', title: '名称', sort: true, width: 210),
-        TableColumn(key: 'size', prop: 'size', title: '大小', sort: true, width: 140, align: TextAlign.right),
+        TableColumn(key: 'name', prop: 'title', title: '名称', initialSortAscending: true, width: 210),
+        TableColumn(
+          key: 'size',
+          prop: 'size',
+          title: '大小',
+          initialSortAscending: true,
+          width: 140,
+          align: TextAlign.right,
+        ),
       ],
     );
     addTearDown(focus.dispose);

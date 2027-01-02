@@ -42,9 +42,9 @@ class _Data extends State<DataSample> {
     headerCellBuilder: WinDetailsHeader.buildCell,
     data: _rows,
     columns: const [
-      .new(key: 'name', prop: 'title', title: '名称', width: 208, sort: true),
-      .new(key: 'kind', prop: 'kind', title: '类型', width: 90, sort: true),
-      .new(key: 'size', prop: 'size', title: '大小 (KB)', width: 112, sort: true, align: .right),
+      .new(key: 'name', prop: 'title', title: '名称', width: 208, initialSortAscending: true),
+      .new(key: 'kind', prop: 'kind', title: '类型', width: 90, initialSortAscending: true),
+      .new(key: 'size', prop: 'size', title: '大小 (KB)', width: 112, initialSortAscending: true, align: .right),
     ],
   );
   int _folder = -1;

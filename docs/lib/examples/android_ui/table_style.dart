@@ -25,7 +25,12 @@ class _Density extends HookWidget {
         rowKey: 'item',
         columns: const [
           .new(type: .checkbox),
-          .new(prop: 'item', title: 'Item', flex: 1, sort: true),
+          .new(
+            prop: 'item',
+            title: 'Item',
+            flex: 1,
+            initialSortAscending: true,
+          ),
         ],
         data: const [
           {'item': 'Coffee'},

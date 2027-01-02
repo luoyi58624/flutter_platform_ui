@@ -20,7 +20,7 @@ void main() {
       {'id': 1, 'name': 'Bob'},
       {'id': 2, 'name': 'Alice'},
     ],
-    columns: [TableColumn(prop: 'name', title: 'Name', sort: true)],
+    columns: [TableColumn(prop: 'name', title: 'Name', initialSortAscending: true)],
   );
 
   testWidgets('表格控件短按后仍有波纹，勾选、展开和排序重建不截断反馈', (tester) async {
@@ -31,7 +31,7 @@ void main() {
       columns: [
         TableColumn(type: .checkbox),
         TableColumn(type: .expanded, slotBuilder: (_, _) => '详情'),
-        TableColumn(prop: 'id', title: 'ID', sort: true),
+        TableColumn(prop: 'id', title: 'ID', initialSortAscending: true),
         TableColumn(
           key: 'edit',
           width: 88,
@@ -259,7 +259,7 @@ void main() {
       ],
       columns: const [
         TableColumn(type: .checkbox),
-        TableColumn(title: '待办', prop: 'n', sort: true, align: .end, initialSortAscending: false),
+        TableColumn(title: '待办', prop: 'n', align: .end, initialSortAscending: false),
       ],
     );
     addTearDown(() async {
@@ -427,7 +427,7 @@ void main() {
       ],
       columns: [
         TableColumn(type: .checkbox),
-        TableColumn(prop: 'name', title: 'Name', sort: true),
+        TableColumn(prop: 'name', title: 'Name', initialSortAscending: true),
       ],
     );
     addTearDown(() async {
@@ -483,7 +483,7 @@ void main() {
       rowKey: 'id',
       data: rows,
       columns: [
-        const TableColumn(prop: 'id', title: '编号', sort: true, width: 80),
+        const TableColumn(prop: 'id', title: '编号', initialSortAscending: true, width: 80),
         TableColumn(
           prop: 'name',
           title: '姓名',

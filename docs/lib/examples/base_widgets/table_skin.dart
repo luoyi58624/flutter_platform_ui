@@ -30,7 +30,12 @@ class _Skin extends HookWidget {
         columns: [
           const .new(type: .checkbox),
           .new(type: .expanded, slotBuilder: (_, cell) => cell.row['limit']),
-          const .new(prop: 'plan', title: 'Plan', flex: 1, sort: true),
+          const .new(
+            prop: 'plan',
+            title: 'Plan',
+            flex: 1,
+            initialSortAscending: true,
+          ),
         ],
         data: [
           {'plan': 'Free', 'limit': '1 project'},

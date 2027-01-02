@@ -73,7 +73,7 @@ class _DetailsState extends State<_Details> {
   TableColumn _column(FileColumn col) => TableColumn(
     key: col,
     title: col.label,
-    sort: true,
+    initialSortAscending: true,
     width: switch (col) {
       .name => 273,
       .size => 96,

@@ -179,3 +179,4 @@
 - Tag.toggle 构造函数不变。仅修改选中状态写 state.selected = next，不再另设 TagState.toggle()；需要执行主体回调用 press()。已卸载标签忽略迟到的赋值。局部 Tokens.tag 的主体和关闭配置不再被承载它的 style 遮住。
 - ModelValueMixin.setValue 统一拦截卸载后的迟到写入，不写旧模型，也不触发 onChanged。保持 value 重建静默、外部 modelValue 同步和换绑时的订阅转移。
 - TimePicker 省略 secondStep 显示时分，原 showSeconds: true 改为 secondStep: 1；已经指定秒步长时只保留步长。60 是有效步长，显示仅含 00 的秒列，不等同于隐藏。内嵌 IosTimePicker 对应 secondInterval，IosTimerPicker 的 hm / ms / hms 模式仍决定计时单位。
+- TableColumn 用 initialSortAscending 一处声明表头排序：不传关闭，true 首次升序，false 首次降序；删除 sort 开关。TableHeaderCellScope 只检查 toggleSort != null 和 ascending != null，分别取代 sortable 和 sorted。保留程序排序、清除、服务端回调和自定义比较器，TableStyle.sort 的图标样式不变。

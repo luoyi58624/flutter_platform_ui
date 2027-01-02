@@ -59,7 +59,7 @@ table.emptyBuilder = null;
 | `showOverflow`、`cellStyleBuilder` | true 让正文单行省略；动态样式按格叠加。需要长文字增高时配合 `autoRowHeight` |
 | `slotBuilder` | 返回格式化文本或自定义组件；展开列的插槽是详情区，保留箭头。格式化不修改原值 |
 | `selectable`、`expandable` | `TableRowPredicate`，只限制对应行内控件，不替程序命令做鉴权 |
-| `sort`、`initialSortAscending` | 默认 false、true。开启表头排序及指定首次点击方向；初始方向不会主动执行一次排序 |
+| `initialSortAscending` | 省略时表头不可点击排序。true 首次升序，false 首次降序；声明初始方向不会主动执行一次排序 |
 | `sorter` | `Comparator<TableRow>` 比较整行，优先于默认原值比较。远程字段可直接用列键 |
 
 ### 列信息、排列与尺寸
@@ -100,7 +100,7 @@ table.emptyBuilder = null;
 | --- | --- |
 | `TableRowPredicate` | `(TableRow) → bool`，供可选、可展开和批量条件使用 |
 | `TableHeaderCell` | 表头的列身份。上下文有 `controller`、`column`、`columnKey`、`columnIndex`；组头下标为 -1 |
-| `TableHeaderCellBuilder` | `(context, TableHeaderCellScope) → Widget`。读 `header`、`content`、`defaultCell`、`isGroup`、`columnSpan`；`sortable`、`sorted`、`ascending` 与 `toggleSort`、`sort`、`clearSort` 描述可用操作，不能执行的回调为 null |
+| `TableHeaderCellBuilder` | `(context, TableHeaderCellScope) → Widget`。读 `header`、`content`、`defaultCell`、`isGroup`、`columnSpan`；`ascending` 为 null 时当前列未排序，`toggleSort`、`sort`、`clearSort` 为 null 表示对应操作不可用 |
 | `TableCellBuilder`、`TableCellStyleBuilder` | 分别为 `(context, cell) → Object?`、`(cell) → Style?`。`TableCell` 包含控制器、列和行、对应的键和下标、原值 `value` |
 | `TableRowStyleBuilder` | `(TableRowContext) → Style?`。行上下文有 `controller`、`row`、`rowKey`、`rowIndex`，展示下标从 0 开始，不是排序前的位置 |
 | `TableSummaryCellBuilder` | `(context, TableSummaryCell) → Object?`。有 `controller`、`column`、`columnKey`、`columnIndex` 和原数据 `data`，不是已勾选或仅可见的行 |

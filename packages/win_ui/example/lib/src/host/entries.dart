@@ -205,7 +205,7 @@ class _EntriesState extends State<_Entries> {
     return .new(
       key: field,
       title: label,
-      sort: true,
+      initialSortAscending: true,
       width: width,
       minWidth: field == .name ? 98 : 60,
       align: field == .size ? .right : .left,

@@ -18,7 +18,7 @@ void main() {
         data: const [],
         headerCellBuilder: WinDetailsHeader.buildCell,
         columns: const [
-          .new(key: 'name', prop: 'name', title: '名称', width: 147.5, sort: true),
+          .new(key: 'name', prop: 'name', title: '名称', width: 147.5, initialSortAscending: true),
           .new(key: 'size', prop: 'size', title: '大小', width: 117.25),
         ],
       );
