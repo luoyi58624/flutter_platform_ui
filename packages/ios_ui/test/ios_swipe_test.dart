@@ -92,6 +92,29 @@ void main() {
     expect(calls, ['flag']);
   });
 
+  testWidgets('移除或禁用命令后保留的读屏动作不执行，卸载后也不回调', (tester) async {
+    await tester.pumpWidget(host(row()));
+    await tester.pumpAndSettle();
+    final actions = tester
+        .widgetList<Div>(find.byType(Div))
+        .map((d) => d.semantics?.properties.customSemanticsActions)
+        .nonNulls
+        .single;
+    final remove = actions.entries.singleWhere((item) => item.key.label == 'Delete').value;
+    remove();
+    expect(calls, ['delete']);
+    calls.clear();
+    await tester.pumpWidget(host(row(blockDelete: true)));
+    remove();
+    expect(calls, isEmpty);
+    await tester.pumpWidget(host(row()));
+    remove();
+    expect(calls, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+    remove();
+    expect(calls, isEmpty);
+  });
+
   testWidgets('默认全滑也只展开；点正文先收起，点击行外和控制器都能关闭', (tester) async {
     final control = IosSwipeActionsController();
     expect(control.open(.leading), isFalse);

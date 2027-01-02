@@ -132,7 +132,7 @@ class WinSelectState<T extends Object> extends SelectState<T> {
       );
     }
 
-    Widget action(String label, Widget icon, VoidCallback run) => Div(
+    Widget action(String label, Widget icon, VoidCallback run) => Button.raw(
       style: const .new(
         width: 24,
         height: 24,
@@ -140,14 +140,12 @@ class WinSelectState<T extends Object> extends SelectState<T> {
         onHover: .new(bgColor: .new(0x187f7f7f)),
         onTap: .new(bgColor: .new(0x357f7f7f)),
       ),
-      semantics: .new(label: label, button: true, onTap: run),
-      event: Button.wrapEvent(
-        event: .new(onTapDown: (e) => e.stopPropagation()),
-        onTap: (e) {
-          e.stopPropagation();
-          run();
-        },
-      ),
+      semanticLabel: label,
+      event: .new(onTapDown: (e) => e.stopPropagation()),
+      onTap: (e) {
+        e.stopPropagation();
+        run();
+      },
       child: icon,
     );
     final drop = actionArrow

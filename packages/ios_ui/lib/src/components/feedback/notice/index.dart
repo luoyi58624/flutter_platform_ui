@@ -165,13 +165,10 @@ class const IosBanner({
             ),
           ),
           if (onDismiss != null)
-            Div(
-              semantics: .new(container: true, label: dismissLabel, button: true, onTap: onDismiss),
-              event: .new(
-                behavior: .opaque,
-                config: const .new(keyboardActivation: .button),
-                onTap: (_) => onDismiss!(),
-              ),
+            Button.raw(
+              semanticLabel: dismissLabel,
+              event: const .new(behavior: .opaque),
+              onTap: (_) => onDismiss!(),
               style: .new(
                 width: 44,
                 height: 44,

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/base_widgets.dart' show Button, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -179,7 +179,9 @@ class _SwipeState extends State<IosSwipeActions> with SingleTickerProviderStateM
   }
 
   void _activate(IosSwipeAction action) {
-    if (widget.disabled || action.onPressed == null) return;
+    // 读屏操作可能晚于列表复用。只允许当前行仍声明的那条操作，不能按索引误删另一条。
+    if (!mounted || widget.disabled || action.onPressed == null) return;
+    if (!widget.leading.contains(action) && !widget.trailing.contains(action)) return;
     _settle(null);
     action.onPressed!();
   }
@@ -367,26 +369,15 @@ class _SwipeState extends State<IosSwipeActions> with SingleTickerProviderStateM
     final color = item.color ?? (item.isDestructive ? IosColors.systemRed.resolveFrom(context) : vars.primary);
     final appearance = skin.liquid ? _ios26(vars, glass: skin.canUseGlass(context)) : _ios18;
     final foreground = color.computeLuminance() > .48 ? const Color(0xff111111) : const Color(0xffffffff);
-    void press() => _activate(item);
     return TouchAction(
       enabled: enabled,
-      child: Div(
+      child: Button.raw(
+        key: ValueKey(item.label),
         disabled: !enabled,
         autofocus: autofocus,
-        semantics: .new(
-          container: true,
-          button: true,
-          label: item.label,
-          enabled: enabled,
-          onTap: enabled ? press : null,
-        ),
-        event: !enabled
-            ? null
-            : .new(
-                behavior: .opaque,
-                config: const .new(keyboardActivation: .button),
-                onTap: (_) => press(),
-              ),
+        semanticLabel: item.label,
+        event: enabled ? const .new(behavior: .opaque) : null,
+        onTap: enabled ? (_) => _activate(item) : null,
         style: .new(
           margin: appearance.margin,
           borderRadius: appearance.radius,
