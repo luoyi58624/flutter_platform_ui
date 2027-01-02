@@ -26,6 +26,32 @@ const _style = Style(width: 120, height: 64, padding: EdgeInsets.all(20), bgColo
 const _buttonKey = ValueKey('ripple-target');
 
 void main() {
+  testWidgets('Button.raw 在 M2 和 M3 下直接使用声明的内容与按压样式，不叠加波纹', (tester) async {
+    const pressed = Color(0xff234567);
+    const style = Style(width: 36, height: 28, onTap: .new(bgColor: pressed));
+    var taps = 0;
+    for (final version in AndroidVersion.values) {
+      await tester.pumpWidget(
+        _host(
+          Button.raw(style: style, child: '自绘', onTap: (_) => taps++),
+          version: version,
+        ),
+      );
+      final surface = tester.widget<Div>(_button);
+      expect(surface.style, same(style));
+      expect(surface.child, '自绘');
+      expect(tester.getSize(_button), const Size(36, 28));
+      final press = await tester.startGesture(tester.getCenter(_button));
+      await tester.pump();
+      expect(tester.renderObject<RenderDiv>(_button).committedResolvedStyle.box.bgColor, pressed);
+      expect(find.descendant(of: find.byType(Button), matching: find.byType(Div)), findsOneWidget);
+      await press.up();
+      await tester.pump();
+      expect(_waves, findsNothing);
+    }
+    expect(taps, AndroidVersion.values.length);
+  });
+
   testWidgets('有 key 的视图重排后，正在播放的波纹仍属于原视图', (tester) async {
     const a = ValueKey('a'), b = ValueKey('b');
     Widget item(Key key) => Div(

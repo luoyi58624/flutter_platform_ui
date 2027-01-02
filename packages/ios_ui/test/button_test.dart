@@ -50,6 +50,30 @@ void main() {
     expect(tester.state(find.byWidget(button)), isA<IosButtonState>());
   });
 
+  testWidgets('同一按钮切到 Button.raw 时跳过玻璃透镜和光源跟踪，切回后恢复预设', (tester) async {
+    const content = SizedBox.square(dimension: 16);
+    const normal = Button(child: content);
+    const raw = Button.raw(child: content);
+    await tester.pumpWidget(host(normal, version: .ios26));
+    final state = tester.state<IosButtonState>(find.byType(Button));
+    expect(state.needsLens, isTrue);
+    expect(state.style.backdropFilter, isNotNull);
+
+    await tester.pumpWidget(host(raw, version: .ios26));
+    expect(tester.state(find.byType(Button)), same(state));
+    expect(state.needsLens, isFalse);
+    expect(state.themeData, const ButtonThemeData());
+    expect(state.style.backdropFilter, isNull);
+    expect(tester.widget<Div>(buttons).event, isNull);
+    expect(tester.getSize(buttons), const Size.square(16));
+
+    await tester.pumpWidget(host(normal, version: .ios26));
+    expect(tester.state(find.byType(Button)), same(state));
+    expect(state.needsLens, isTrue);
+    expect(state.style.backdropFilter, isNotNull);
+    expect(tester.getSize(buttons).height, 44);
+  });
+
   testWidgets('图标按钮共用 44 点热区，经典按压淡化，玻璃反馈跟随对比度和动态效果设置', (tester) async {
     var calls = 0;
     final icon = IconButton(icon: const IconData(0xe001), tooltip: '添加', onTap: (_) => calls++);

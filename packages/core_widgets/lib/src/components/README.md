@@ -25,7 +25,8 @@ class SaveButton extends StatelessWidget {
 
 普通按钮和图标按钮分目录管理：
 
-- [Button](basic/button/button.dart) 通过 `Components.instance.createButtonState()` 创建状态，读取 `Tokens.button` 对应的 [ButtonThemeData](basic/button/theme.dart)。
+- [Button](basic/button/button.dart) 通过 `Components.instance.createButtonState()` 创建状态，默认构造读取 `Tokens.button` 对应的 [ButtonThemeData](basic/button/theme.dart)。
+- `Button.raw` 复用同一套点击、键盘、焦点和读屏逻辑，但不读取按钮预设，也不添加平台反馈或外层居中布局。它将 `style` 和 `child` 直接交给 `Div`，仍继承祖先的文字样式。点击范围和焦点提示由调用方决定，例如 `Button.raw(style: const .new(width: '100%', padding: .all(12)), onTap: (_) {}, child: '保存')`。需要内置加载指示器时用普通构造。
 - [IconButton](basic/icon_button/icon_button.dart) 通过 `Components.instance.createIconButtonState()` 创建状态，使用 `Tokens.iconButton` 对应的 `IconButtonThemeData`，独立处理图标、热区和提示。
 
 只负责行为且没有默认外观的组件无需空样式文件。上层仍统一从 `package:core_widgets/base_widgets.dart` 导入组件。

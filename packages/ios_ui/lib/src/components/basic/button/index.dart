@@ -21,7 +21,7 @@ class IosButtonState extends ButtonState with GlassSurface {
 
   @override
   bool get needsLens =>
-      !_plain && !disabled && widget.style?.backdropFilter == null && widget.style?.borderRadius == null;
+      !isRaw && !_plain && !disabled && widget.style?.backdropFilter == null && widget.style?.borderRadius == null;
 
   /// 记录局部光源，按下、取消和滚动竞争仍由 Button 的按压态控制。
   void _trackLight(PointerEventDetails details) {
