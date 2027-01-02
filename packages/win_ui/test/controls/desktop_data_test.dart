@@ -609,6 +609,33 @@ void main() {
     expect(t.binding.transientCallbackCount, 0);
   });
 
+  testWidgets('旧选择面的读屏动作不能重新打开已被回收或替换的项目', (t) async {
+    final log = <String>[];
+    Widget item(String name, {bool open = true}) => host(
+      WinSelectionItem(
+        onSelect: () => log.add(name),
+        onOpen: open ? () => log.add('打开$name') : null,
+        child: core.Text(name),
+      ),
+    );
+    VoidCallback action() => t
+        .widget<core.Div>(find.descendant(of: find.byType(WinSelectionItem), matching: find.byType(core.Div)).first)
+        .semantics!
+        .properties
+        .onTap!;
+
+    await t.pumpWidget(item('甲'));
+    final open = action();
+    open();
+    await t.pumpWidget(item('乙', open: false));
+    open();
+    final select = action();
+    select();
+    await t.pumpWidget(const SizedBox());
+    select();
+    expect(log, ['打开甲', '乙']);
+  });
+
   testWidgets('图标选择面首击立即选中，双击才打开，右键只发菜单位置', (t) async {
     final log = <String>[];
     Offset? menu;

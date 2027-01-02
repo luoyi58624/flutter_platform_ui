@@ -54,6 +54,9 @@ class const WinSelectionItem({
     final variants = _styles[skin] ??= {};
     final outlined = current && active && !selected;
     final defaults = variants[(active: active, outlined: outlined)] ??= _defaults(skin, outlined);
+    // 视口会在同一位置换入新项目；旧回调既不能打开旧文件，也不能落到新项目上。
+    bool valid() => context.mounted && identical(context.widget, this);
+
     return Div(
       selected: selected,
       style: defaults.merge(style),
@@ -61,23 +64,30 @@ class const WinSelectionItem({
         config: onOpen != null ? const .new(ignoreDoubleTapDelay: true) : null,
         onTap: (e) {
           e.stopPropagation();
-          onSelect();
+          if (valid() && !e.defaultPrevented) onSelect();
         },
         onDoubleTapDown: onOpen == null
             ? null
             : (e) {
                 e.stopPropagation();
                 // 打开后视口可能已切换目录，不能再从旧项目起拖或补发单击。
-                if (e.eagerGesture(cancelSelfTap: true)) onOpen!();
+                if (valid() && !e.defaultPrevented && e.eagerGesture(cancelSelfTap: true)) onOpen!();
               },
         onSecondaryTap: onContextMenu == null
             ? null
             : (e) {
                 e.stopPropagation();
-                onContextMenu!(e.globalPosition);
+                if (valid() && !e.defaultPrevented) onContextMenu!(e.globalPosition);
               },
       ),
-      semantics: .new(container: true, selected: selected, label: semanticLabel, onTap: onOpen ?? onSelect),
+      semantics: .new(
+        container: true,
+        selected: selected,
+        label: semanticLabel,
+        onTap: () {
+          if (valid()) (onOpen ?? onSelect)();
+        },
+      ),
       child: semanticLabel == null ? child : ExcludeSemantics(child: child),
     );
   }
