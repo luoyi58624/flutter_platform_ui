@@ -60,7 +60,7 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                       Text(
                         _m2
                             ? '当前使用 android_ui 的真实 M2 波纹（对比模式）。'
-                            : '当前使用通用 Ripple；颜色读取 DefaultTextStyle，形状和裁剪交给祖先 ClipRRect。',
+                            : '通用 Ripple：支持控制器和 LayerLink 跟随；颜色读 DefaultTextStyle，形状交给 ClipRRect。',
                         style: TextStyle(color: palette.subtle),
                       ),
                       const SizedBox(height: 20),
@@ -142,50 +142,13 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                               ],
                             ),
                           ),
-                          _DemoCard(
-                            title: '键盘',
-                            description: 'Tab 聚焦，Enter / Space 从中心触发。',
-                            palette: palette,
-                            child: _Rippled(
-                              color: palette.text,
-                              borderRadius: BorderRadius.circular(14),
-                              autofocus: true,
-                              onTap: () => _activate('键盘'),
-                              child: Container(
-                                height: 56,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: palette.surfaceAlt,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: palette.border),
-                                ),
-                                child: const Text('聚焦后按 Enter', style: TextStyle(fontWeight: FontWeight.w600)),
-                              ),
+                          if (!_m2)
+                            _DemoCard(
+                              title: '控制器 + 跟随',
+                              description: '外部 RippleController 驱动，LayerLink 跟随滑块。',
+                              palette: palette,
+                              child: _FollowDemo(palette: palette),
                             ),
-                          ),
-                          _DemoCard(
-                            title: '多指',
-                            description: '多根手指同时按下，各自扩散、各自取消。',
-                            palette: palette,
-                            child: _Rippled(
-                              color: const Color(0xfffbbf24),
-                              borderRadius: BorderRadius.circular(16),
-                              child: Container(
-                                height: 96,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: palette.surfaceAlt,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xfffbbf24).withValues(alpha: 0.45)),
-                                ),
-                                child: Text(
-                                  '用两根手指同时按住',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(color: palette.text),
-                                ),
-                              ),
-                            ),
-                          ),
                           _DemoCard(
                             title: '样式颜色',
                             description: '改 DefaultTextStyle 的颜色即可改变波纹颜色。',
@@ -211,7 +174,7 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                           ),
                           _DemoCard(
                             title: '禁用',
-                            description: 'enabled: false 时没有波纹、hover、焦点或点击。',
+                            description: 'enabled: false 时没有波纹和点击。',
                             palette: palette,
                             child: _Rippled(
                               color: palette.muted,
@@ -233,10 +196,7 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      Text(
-                        '提示：点击、长按、拖动、Tab / Enter / Space 都可以试。',
-                        style: TextStyle(color: palette.subtle, fontSize: 13),
-                      ),
+                      Text('提示：点击按钮、拖动滑块都可以试。', style: TextStyle(color: palette.subtle, fontSize: 13)),
                     ],
                   ),
                 ),
@@ -271,7 +231,6 @@ class _Rippled extends StatelessWidget {
     required this.child,
     this.onTap,
     this.enabled = true,
-    this.autofocus = false,
   });
 
   final Color color;
@@ -279,7 +238,6 @@ class _Rippled extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
   final bool enabled;
-  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -288,16 +246,96 @@ class _Rippled extends StatelessWidget {
       child: ClipRRect(borderRadius: borderRadius, child: child),
     );
     if (_RippleMode.of(context)) {
-      return M2Ripple(
-        color: color,
-        borderRadius: borderRadius,
-        onTap: onTap,
-        enabled: enabled,
-        autofocus: autofocus,
-        child: content,
-      );
+      return M2Ripple(color: color, borderRadius: borderRadius, onTap: onTap, enabled: enabled, child: content);
     }
-    return Ripple(onTap: onTap, enabled: enabled, autofocus: autofocus, child: content);
+    return Ripple(onTap: onTap, enabled: enabled, child: content);
+  }
+}
+
+class _FollowDemo extends StatefulWidget {
+  const _FollowDemo({required this.palette});
+
+  final _DemoPalette palette;
+
+  @override
+  State<_FollowDemo> createState() => _FollowDemoState();
+}
+
+class _FollowDemoState extends State<_FollowDemo> {
+  final LayerLink _link = LayerLink();
+  final RippleController _controller = RippleController();
+  double _value = 0.5;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _setValue(double x, double max) {
+    if (max <= 0) return;
+    setState(() => _value = (x / max).clamp(0.0, 1.0).toDouble());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = widget.palette;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const thumb = 24.0;
+        final maxX = constraints.maxWidth - thumb;
+        return Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: (event) {
+            _setValue(event.localPosition.dx - thumb / 2, maxX);
+            _controller.down(event.localPosition);
+          },
+          onPointerMove: (event) => _setValue(event.localPosition.dx - thumb / 2, maxX),
+          onPointerUp: (_) => _controller.up(),
+          onPointerCancel: (_) => _controller.cancel(),
+          child: SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(color: palette.surfaceAlt, borderRadius: BorderRadius.circular(3)),
+                  ),
+                ),
+                Positioned(
+                  left: _value * maxX,
+                  child: CompositedTransformTarget(
+                    link: _link,
+                    child: Container(
+                      width: thumb,
+                      height: thumb,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: palette.accent,
+                        border: Border.all(color: palette.surface, width: 2),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DefaultTextStyle(
+                      style: DefaultTextStyle.of(context).style.copyWith(color: palette.accent),
+                      child: Ripple(follow: _link, controller: _controller, child: const SizedBox.expand()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 

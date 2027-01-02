@@ -1,18 +1,17 @@
 import 'package:example/ripple_demo/page.dart';
 import 'package:example/ripple_demo/ripple.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget host(Widget child, {bool reduceMotion = false}) {
+  Widget host(Widget child) {
     return WidgetsApp(
       color: const Color(0xffffffff),
       debugShowCheckedModeBanner: false,
       pageRouteBuilder: <T>(settings, builder) =>
           PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
       home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduceMotion),
+        data: const MediaQueryData(),
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: DefaultTextStyle(
@@ -49,21 +48,16 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('键盘 Enter 从中心激活一次', (tester) async {
-    var taps = 0;
-    await tester.pumpWidget(
-      host(
-        Ripple(
-          autofocus: true,
-          onTap: () => taps++,
-          child: const SizedBox(width: 160, height: 48, child: ColoredBox(color: Color(0xff123456))),
-        ),
-      ),
-    );
+  testWidgets('RippleController 可以驱动外部热区', (tester) async {
+    final controller = RippleController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(host(Ripple(controller: controller, child: const SizedBox(width: 160, height: 48))));
+    controller.down(const Offset(80, 24));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    controller.up();
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(taps, 1);
   });
 
   testWidgets('禁用时不触发点击', (tester) async {
@@ -156,26 +150,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('M2'), findsOneWidget);
     expect(find.text('当前使用 android_ui 的真实 M2 波纹（对比模式）。'), findsOneWidget);
+    expect(find.text('控制器 + 跟随'), findsNothing);
     await tester.tap(find.text('点击我'));
     await tester.pumpAndSettle();
     expect(find.text('激活 1 次'), findsOneWidget);
   });
 
-  testWidgets('减少动画时仍然可以点击', (tester) async {
-    var taps = 0;
+  testWidgets('通用模式的控制器跟随可以工作', (tester) async {
     await tester.pumpWidget(
-      host(
-        Ripple(
-          onTap: () => taps++,
-          child: const SizedBox(width: 160, height: 48, child: ColoredBox(color: Color(0xff123456))),
-        ),
-        reduceMotion: true,
+      WidgetsApp(
+        color: const Color(0xffffffff),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        home: const RippleDemoPage(),
       ),
     );
-    final gesture = await tester.startGesture(tester.getCenter(find.byType(ColoredBox)));
+    await tester.pumpAndSettle();
+    final thumb = find.byType(CompositedTransformTarget);
+    await tester.ensureVisible(thumb);
+    await tester.pumpAndSettle();
+    final before = tester.getTopLeft(thumb);
+    final gesture = await tester.startGesture(tester.getCenter(thumb));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await gesture.moveBy(const Offset(40, 0));
     await tester.pump();
     await gesture.up();
-    await tester.pump();
-    expect(taps, 1);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(thumb).dx, greaterThan(before.dx));
   });
 }
