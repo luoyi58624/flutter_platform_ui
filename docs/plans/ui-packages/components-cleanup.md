@@ -9,6 +9,25 @@
 - 单纯样式差异走既有 Style 和 token。继承默认布局，实例覆盖在最后。避免在一端写死另一端的尺寸、颜色、手势或动效。保留真正的端专属控件。
 - 删除已经由公共声明代替的品牌 Widget、typedef、转发构造器和只传递参数的壳。仓库内使用点、示例、说明和已有测试一起改。不能通过删除行为、弱化断言、生成源码、合行或换目录达成指标。
 
+## 从业务组件追到具体实现
+
+先查 `core_widgets/lib/src/components/app/components.dart` 中的 `createXxxState()`，再看对应平台 `lib/src/app/index.dart` 中的覆写。34 个工厂按实际覆写分组如下。**共用**表示沿用公共工厂，并不表示组件不可用或不能读取平台主题。`Android`、`Ios`、`Win` 表示返回以该前缀命名的 State，例如 `AndroidButtonState`。
+
+| 公共组件 | Android | iOS | Windows |
+|---|---|---|---|
+| `Button`、`ButtonGroup`、`Checkbox`、`ContextMenu`、`DatePicker`、`IconButton`、`Input`、`ListTile`、`Menu`、`PopupMenu`、`Progress`、`Radio`、`Slider`、`Switch`、`Tabs`、`TimePicker`、`Tooltip` | Android | Ios | Win |
+| `AppBar`、`BottomTabBar`、`Divider`、`FloatingToolbar`、`FormItem`、`Picker` | Android | Ios | 共用 |
+| `GroupBox`、`InputNumber`、`MenuBar`、`Select`、`Table`、`Tree` | Android | 共用 | Win |
+| `Card`、`Dialog`、`Tag` | Android | 共用 | 共用 |
+| `Badge` | 共用 | Ios | Win |
+| `Form` | 共用 | Ios | 共用 |
+
+以 `Button` 为例，默认工厂返回 `DefaultButtonState`，三端分别从 `ButtonState` 继承。不是每个组件都需要空的默认子类：`ListTileState` 自身已有完整实现，默认工厂直接返回它。只有交互、结构或绘制真的不同才覆写工厂。
+
+- 改公共行为时，检查基类是否已经统一处理绑定、键盘、指针和读屏动作。平台覆写不应绕过禁用、取消事件或卸载后的检查。
+- 改默认值时，检查当前端自己的预设。比如 `IconButtonThemeData` 的 `size` 是热区尺寸，`iconSize` 是图标尺寸。Android 的波纹参数留在 `AndroidIconButtonThemeData`，局部只指定公共字段时保留当前端其余配置。
+- 表单分组、排版、纯布局组件等没有必要为了对齐目录再创建工厂。像 `RadioGroup` 只管理选中值，真正绘制圆点的是 `Radio`。
+
 ## 核算
 
 只统计 core_widgets、android_ui、ios_ui、win_ui 的 lib/src/components 下手写 Dart。按 Git 树读取每个文件，以 splitlines() 计算物理行。生成文件、测试、示例和文档单列。配套改动在 lib 其他目录的净增长计回；也对照忽略空行、整行注释后的实现行。

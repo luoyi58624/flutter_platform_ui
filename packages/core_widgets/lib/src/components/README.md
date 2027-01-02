@@ -41,7 +41,7 @@ class SaveButton extends StatelessWidget {
 
 `Radio.toggle(label: '快递')`、`Checkbox.toggle(label: '礼品包装')` 和 `Tag.toggle(label: '加急')` 可以直接使用。独立复选框可用 `indeterminate: true` 显示半选。分组内用 `Radio(value: 1, label: '快递')`、`Checkbox(value: 'gift', label: '礼品包装')`，两者都必须传 `value`，`label` 只负责显示。分组的 `onChanged` 通知选择结果。未设置 `max` 的复选组可用 `Checkbox.indeterminate(items, label: '全选')` 按全部可选值自动切换全选和清空。
 
-`Radio`、`Checkbox`、`Switch` 通过 `style` 设置整项的热区和文字，不会隐藏圆点、勾选框或开关。需要替换标记时使用 `builder`。`Slider` 默认绘制轨道和端点，若只需保留交互，可传 `builder: (_, _) => const .new()`。
+`Radio`、`Checkbox`、`Switch` 通过 `style` 设置整项的热区和文字，不会隐藏圆点、勾选框或开关。需要替换标记时使用 `builder`。`Slider` 默认绘制轨道和端点。要只保留交互，在 `style.vars` 中设置 `Tokens.slider: SliderThemeData(builder: (_, _) => const .new())`，由构建器返回空的 `SliderStyle`。
 
 `Button` 和 `IconButton` 分别在自己的 State 内构建 `Div`，指针、键盘和读屏共用同一个激活动作。`CardState` 在内部构建 `Div`，整卡点击由 `event.onTap` 处理。用 `semanticLabel` 命名区域，正文和内部控件保留各自的语义。省略 `selected` 表示普通区域，显式传入布尔值才声明选中状态。`disabled` 禁用交互但保留可读内容；`autofocus`、`focusNode` 和 `event` 沿用 Div 的行为，不自动添加按钮语义。
 
