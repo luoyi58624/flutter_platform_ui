@@ -171,6 +171,21 @@ void main() {
     expect(calls, [2.5, 3, 2.5, 0]);
   });
 
+  testWidgets('旧读屏动作跟随新分数和步长，卸载后失效', (t) async {
+    final calls = <double>[];
+    Widget frame(double value) =>
+        WinStage.build(WinRatingControl(value: value, allowHalf: value == 4, onChanged: calls.add));
+    await t.pumpWidget(frame(1));
+    final item = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '评分');
+    final increase = t.widget<Div>(item).semantics!.properties.onIncrease!;
+    await t.pumpWidget(frame(4));
+    increase();
+    expect(calls, [4.5]);
+    await t.pumpWidget(const SizedBox.shrink());
+    increase();
+    expect(calls, [4.5]);
+  });
+
   testWidgets('压缩和镜像时末端命中按阅读方向，禁用后不提交', (t) async {
     final calls = <double>[];
     Widget frame(bool enabled) => WinStage.build(

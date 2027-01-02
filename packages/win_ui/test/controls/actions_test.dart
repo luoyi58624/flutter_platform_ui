@@ -252,6 +252,27 @@ void main() {
     expect(item.onPressed, same(command.onPressed));
   });
 
+  testWidgets('宽命令按声明整项收纳，保留空间后仍能点按末项', (t) async {
+    final calls = <int>[];
+    final bar = WinCommandBar(
+      commands: [
+        .new(child: '复制名称', style: const .new(width: 88), onPressed: () => calls.add(1)),
+        .new(child: 'A', onPressed: () => calls.add(2)),
+        .new(child: 'B', onPressed: () => calls.add(3)),
+      ],
+    );
+    Widget frame(double width) => WinStage.build(SizedBox(height: 28, child: bar), width: width);
+    await t.pumpWidget(frame(116));
+    expect(t.getSize(find.byWidget(bar.commands.first)), const Size(88, 28));
+    final entries = t.widget<WinMenuButton>(find.byType(WinMenuButton)).getItems!();
+    expect(entries.map((e) => e.title), ['A', 'B']);
+    entries.last.onPressed!();
+    await t.pumpWidget(frame(144));
+    expect(find.byType(WinMenuButton), findsNothing);
+    await t.tap(find.byWidget(bar.commands.last));
+    expect(calls, [3, 3]);
+  });
+
   testWidgets('命令栏键盘跳过不可用项，Home、End 和 RTL 左右方向不越栏', (t) async {
     for (final rtl in [false, true]) {
       final calls = <int>[];

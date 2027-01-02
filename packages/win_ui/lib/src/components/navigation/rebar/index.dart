@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Div, KeyEventDetails;
+import 'package:core_widgets/cores.dart' show Div, KeyEventDetails, Positioned, Stack;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../layout/draggable/index.dart';
@@ -20,21 +20,18 @@ class const WinRebarBand<T extends Object>({
 /// Windows 可拖动工具带。按分区整体换行，每行最后一个分区填满剩余空间。
 ///
 /// [onReorder] 返回被移动的分区值和移动后的目标索引；调用方负责保存新顺序。
-/// 不提供该回调时隐藏手柄并锁定布局。手柄支持鼠标拖放、方向键和 Home / End。
+/// 不提供该回调时隐藏手柄并锁定布局。手柄与分区等高，支持鼠标拖放、方向键和 Home / End。
 class const WinRebar<T extends Object>({
   super.key,
   required final List<WinRebarBand<T>> bands,
   final void Function(T value, int index)? onReorder,
-  final double gripHeight = 32,
 }) extends StatefulWidget {
-  this : assert(gripHeight > 0 && gripHeight < double.infinity);
-
   @override
   State<WinRebar<T>> createState() => _RebarState<T>();
 }
 
 /// 同一桌面可以同时拖动多个窗口里的同名分区，不接受其他工具带发来的标识。
-class const _DragBand<T extends Object>(final _RebarState<T> owner, final T value);
+typedef _DragBand<T extends Object> = ({_RebarState<T> owner, T value});
 
 class _RebarState<T extends Object> extends State<WinRebar<T>> {
   bool get _movable => widget.onReorder != null && widget.bands.length > 1;
@@ -82,7 +79,7 @@ class _RebarState<T extends Object> extends State<WinRebar<T>> {
     }
 
     return WinDraggable<_DragBand<T>>(
-      data: .new(this, band.value),
+      data: (owner: this, value: band.value),
       hitTestBehavior: .opaque,
       feedback: Div(
         style: .new(
@@ -108,15 +105,12 @@ class _RebarState<T extends Object> extends State<WinRebar<T>> {
           ),
         ),
         style: .new(
-          width: 11,
-          height: widget.gripHeight,
-          alignment: .center,
           cursor: SystemMouseCursors.move,
           onHover: .new(bgColor: s.hotFill),
           onFocusVisible: s.innerFocus,
         ),
         event: .new(behavior: .opaque, onKeyDown: key, onKeyRepeat: key),
-        child: CustomPaint(size: .new(6, widget.gripHeight), painter: _Grip(s, MediaQuery.devicePixelRatioOf(context))),
+        child: CustomPaint(painter: _Grip(s, MediaQuery.devicePixelRatioOf(context))),
       ),
     );
   }
@@ -131,10 +125,15 @@ class _RebarState<T extends Object> extends State<WinRebar<T>> {
         final widths = _widths(box.maxWidth);
         Widget strip(WinRebarBand<T> band, int index) {
           final grip = _movable && widths[index] >= 16;
-          final row = Row(
+          // 先由内容决定分区高度，手柄占满起边。锁定时不换内容的父节点。
+          final row = Stack(
+            fit: .passthrough,
             children: [
-              if (grip) _grip(band, index, skin, rtl),
-              Expanded(child: band.child),
+              if (grip) Positioned(top: 0, bottom: 0, width: 11, child: _grip(band, index, skin, rtl)),
+              Padding(
+                padding: .directional(start: grip ? 11 : 0),
+                child: band.child,
+              ),
             ],
           );
           return SizedBox(

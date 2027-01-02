@@ -6,20 +6,19 @@ import 'package:core_widgets/flutter_widgets.dart';
 import '../../skin/index.dart';
 
 /// 星级评分。允许半星时整个输入、预览和辅助操作使用相同步长。
-/// 再次点击同一分数可以清除；只读展示传空 [onChanged]。
+/// 默认高度 24，可在外层约束宽高。再次点击同一分数可以清除；只读展示传空 [onChanged]。
 class const WinRatingControl({
   super.key,
   required final double value,
   required final ValueChanged<double>? onChanged,
   final int count = 5,
-  final double size = 24,
   final bool allowHalf = false,
   final bool clearable = true,
   final String semanticLabel = '评分',
   final FocusNode? focusNode,
   final bool autofocus = false,
 }) extends StatefulWidget {
-  this : assert(count > 0), assert(value >= 0 && value <= count), assert(size > 0 && size < double.infinity);
+  this : assert(count > 0), assert(value >= 0 && value <= count);
 
   @override
   State<WinRatingControl> createState() => _RatingState();
@@ -52,6 +51,11 @@ class _RatingState extends State<WinRatingControl> {
     if (next != widget.value) widget.onChanged?.call(next);
   }
 
+  // 辅助操作可能来自前一帧，读本次绑定的分数、步长和回调。
+  void _adjust(int direction) {
+    if (mounted) _commit(widget.value + direction * _step);
+  }
+
   void _key(KeyEventDetails e) {
     final rtl = Directionality.of(context) == .rtl;
     final next = switch (e.logicalKey) {
@@ -79,7 +83,8 @@ class _RatingState extends State<WinRatingControl> {
     final enabled = widget.onChanged != null;
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.constrainWidth(widget.size * widget.count);
+        final height = box.constrainHeight(24);
+        final width = box.constrainWidth(height * widget.count);
         final step = width / widget.count;
         double at(double x) {
           if (step == 0) return value;
@@ -94,7 +99,7 @@ class _RatingState extends State<WinRatingControl> {
           disabled: !enabled,
           style: .new(
             width: width,
-            height: widget.size,
+            height: height,
             alignment: .centerLeft,
             cursor: SystemMouseCursors.basic,
             onFocusVisible: s.innerFocus,
@@ -122,11 +127,11 @@ class _RatingState extends State<WinRatingControl> {
               slider: enabled,
               increasedValue: enabled && up > value ? _label(up) : null,
               decreasedValue: enabled && down < value ? _label(down) : null,
-              onIncrease: enabled && up > value ? () => _commit(up) : null,
-              onDecrease: enabled && down < value ? () => _commit(down) : null,
+              onIncrease: enabled && up > value ? () => _adjust(1) : null,
+              onDecrease: enabled && down < value ? () => _adjust(-1) : null,
             ),
           ),
-          child: CustomPaint(size: .new(width, widget.size), painter: _Stars(_preview, value, widget.count, rtl, s)),
+          child: CustomPaint(size: .new(width, height), painter: _Stars(_preview, value, widget.count, rtl, s)),
         );
       },
     );
@@ -134,29 +139,20 @@ class _RatingState extends State<WinRatingControl> {
 }
 
 /// 单个归一化轮廓在所有评分行复用；只有非整数值才需要裁剪中间一颗星。
-class _Stars extends CustomPainter {
-  _Stars(this.preview, this.value, this.count, this.rtl, this.skin) : super(repaint: preview);
-  final ValueNotifier<double?> preview;
-  final double value;
-  final int count;
-  final bool rtl;
-  final ControlSkin skin;
+class _Stars(
+  final ValueNotifier<double?> preview,
+  final double value,
+  final int count,
+  final bool rtl,
+  final ControlSkin skin,
+) extends CustomPainter {
+  this : super(repaint: preview);
 
-  static final _star = _path();
-  static Path _path() {
-    final path = Path();
-    for (var i = 0; i < 10; i++) {
-      final angle = i * math.pi / 5;
-      final radius = i.isEven ? .45 : .21;
-      final x = .5 + math.sin(angle) * radius, y = .52 - math.cos(angle) * radius;
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    return path..close();
-  }
+  static final _star = Path()
+    ..addPolygon([
+      for (var i = 0; i < 10; i++)
+        const Offset(.5, .52) + .fromDirection(i * math.pi / 5 - math.pi / 2, i.isEven ? .45 : .21),
+    ], true);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -164,10 +160,12 @@ class _Stars extends CustomPainter {
     final step = size.width / count;
     final side = math.min(step, size.height);
     final active = preview.value ?? value;
-    final paint = Paint()
+    final outline = Paint()
+      ..style = .stroke
+      ..color = skin.muted
       ..strokeWidth = 1.2 / side
       ..strokeJoin = .round;
-    final ink = preview.value == null ? skin.stroke : skin.link;
+    final fill = Paint()..color = preview.value == null ? skin.stroke : skin.link;
     canvas.save();
     if (rtl) {
       canvas.translate(size.width, 0);
@@ -177,26 +175,14 @@ class _Stars extends CustomPainter {
     canvas.scale(side);
     for (var i = 0; i < count; i++) {
       final fraction = active - i;
-      if (fraction < 1) {
-        canvas.drawPath(
-          _star,
-          paint
-            ..style = .stroke
-            ..color = skin.muted,
-        );
-      }
-      if (fraction > 0) {
-        if (fraction < 1) {
-          canvas.save();
-          canvas.clipRect(.fromLTWH(0, 0, fraction, 1));
-        }
-        canvas.drawPath(
-          _star,
-          paint
-            ..style = .fill
-            ..color = ink,
-        );
-        if (fraction < 1) canvas.restore();
+      if (fraction < 1) canvas.drawPath(_star, outline);
+      if (fraction >= 1) {
+        canvas.drawPath(_star, fill);
+      } else if (fraction > 0) {
+        canvas.save();
+        canvas.clipRect(.fromLTWH(0, 0, fraction, 1));
+        canvas.drawPath(_star, fill);
+        canvas.restore();
       }
       canvas.translate(step / side, 0);
     }

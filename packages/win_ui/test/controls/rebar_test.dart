@@ -40,6 +40,31 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('手柄跟随分区真实高度，在高分区的下缘也能拖放', (t) async {
+    final moved = <int>[];
+    await t.pumpWidget(
+      WinStage.build(
+        WinRebar<int>(
+          bands: [
+            const .new(value: 1, label: '工具1', width: 100, child: SizedBox(height: 60)),
+            strip(2),
+          ],
+          onReorder: (value, _) => moved.add(value),
+        ),
+      ),
+    );
+    final edge = t.getRect(band(1)).bottomLeft + const Offset(5, -3);
+    expect(t.getRect(grip(1)).contains(edge), isTrue);
+    final pointer = await t.startGesture(edge, kind: .mouse);
+    await pointer.moveBy(const .new(7, 0));
+    await t.pump();
+    await pointer.moveTo(t.getCenter(band(2)));
+    await t.pump();
+    await pointer.up();
+    await t.pumpAndSettle();
+    expect(moved, [1]);
+  });
+
   testWidgets('拖动手柄跨行交换；小幅晃动、异栏同名分区和锁定不提交', (t) async {
     final changes = <(int, int)>[];
     var locked = false;
