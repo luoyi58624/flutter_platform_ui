@@ -148,3 +148,4 @@
 - TreeState 和 TreeController 直接共用节点索引与视口登记，不再经 TreeViewAttachment、TreeProjectionChange 转发。行上的右键、延迟单击、悬停、读屏选择与展开都对照当前索引项和可见性，避免在节点移除后写入已不存在的 selectedKey，或在换控制器后操作另一棵树的同键节点。
 - InputNumberState 只用 stepBy(1) / stepBy(-1) 做单步调整，删除完全转发的 increase / decrease。按键、外部调用、Android 附件和 Windows 连发按钮在组字、只读、禁用、卸载时统一拒绝步进。原先方向键不会打断候选，但经步进按钮会清掉它；已补同一输入回合的回归检查。
 - WinSelectionItem 与 WinListBox 一样在回调前核对当前项目，失效的读屏、单双击或右键动作不再选择或打开旧文件。保留首击立即确认、第二次按下打开与右键菜单坐标。
+- Checkbox.table 只服务表格的受控选择列，标记为包内构造，不作为业务表单的第四种绑定方式。普通独立复选继续用 Checkbox.toggle，表格仍由控制器裁决写入、支持 Enter 和空格，不改变半选和读屏行为。

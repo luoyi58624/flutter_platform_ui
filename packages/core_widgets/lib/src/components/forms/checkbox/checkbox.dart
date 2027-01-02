@@ -3,6 +3,7 @@ import 'package:core_widgets/event.dart' show EventConfig;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:flutter/foundation.dart' show internal;
 
 import '../../app/index.dart' show Components, Tokens;
 import '../form/index.dart' show FormModelValueMixin;
@@ -63,10 +64,11 @@ class Checkbox<T> extends ModelValue<bool> {
        _values = null,
        _table = false;
 
-  /// 表格选择列由表格决定是否接受操作。标签只用于读屏，支持 Enter 和空格。
+  /// 只供表格内部的受控选择列使用。表格决定是否接受操作，标签仅供读屏，支持 Enter 和空格。
+  @internal
   const Checkbox.table({
     super.key,
-    required bool value,
+    required bool super.value,
     required String? this.label,
     required this.indeterminate,
     required this.disabled,
@@ -76,8 +78,7 @@ class Checkbox<T> extends ModelValue<bool> {
   }) : _option = null,
        _values = null,
        _table = true,
-       focusNode = null,
-       super(value: value);
+       focusNode = null;
 
   // 分组业务值不参与独立复选框的布尔绑定。
   final T? _option;
