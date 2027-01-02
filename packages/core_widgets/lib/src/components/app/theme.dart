@@ -45,22 +45,6 @@ enum ThemeType implements ElSerialize<ThemeType> {
   String? serialize(ThemeType? obj) => obj?.name;
 }
 
-enum LevelType implements ElSerialize<LevelType> {
-  xs,
-  sm,
-  md,
-  lg,
-  xl;
-
-  static const List<LevelType> types = [xs, sm, md, lg, xl];
-
-  @override
-  LevelType? deserialize(String? str) => str == null ? null : values.asNameMap()[str];
-
-  @override
-  String? serialize(LevelType? obj) => obj?.name;
-}
-
 /// 组件预设和局部 Style.vars 共用的变量键。语义色直接以 [ThemeType] 为键。
 class Tokens {
   Tokens._();

@@ -8,7 +8,6 @@ export 'package:core_widgets/base_widgets.dart'
         Components,
         ComponentVariant,
         ThemeType,
-        LevelType,
         Tokens,
         TokenExt,
         white,
