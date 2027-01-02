@@ -246,7 +246,7 @@ void main() {
   testWidgets('外部错误优先，紧凑主题和局部字号覆盖，不在 Form 内也能独立显示', (tester) async {
     Widget page(String? error) => AndroidTestHost.build(
       Div(
-        style: .new(vars: {Tokens.formItem: FormItemThemeData(compact: true)}),
+        style: .new(vars: {Tokens.input: AndroidInputThemeData(compact: true)}),
         child: SizedBox(
           width: 240,
           child: FormItem(

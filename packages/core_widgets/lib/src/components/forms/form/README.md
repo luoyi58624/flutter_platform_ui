@@ -1,6 +1,6 @@
 # Form
 
-从 `package:core_widgets/base_widgets.dart` 导入表单和校验规则，从 `package:core_widgets/widgets.dart` 导入模型值类型，示例中的 `Event` 从 `package:core_widgets/event.dart` 导入。`Form` 用一个就地读写的 Map 管理字段值，`FormItem` 按 `prop` 接入字段并布局标签、控件与校验信息。
+从 `package:core_widgets/base_widgets.dart` 导入表单和校验规则，从 `package:core_widgets/widgets.dart` 导入模型值类型，样式和编辑容器分别从 `package:core_widgets/style.dart`、`package:core_widgets/cores.dart` 导入。`Form` 用一个就地读写的 Map 管理字段值，`FormItem` 按 `prop` 接入字段并布局标签、控件与校验信息。
 
 ## 最小用法
 
@@ -20,7 +20,7 @@ Form(
       children: [
         FormItem(prop: 'count', label: '数量', child: CounterField()),
         Div(
-          event: Event(onTap: (_) {
+          event: .new(onTap: (_) {
             final form = Form.of(context);
             if (form.submit()) debugPrint('${form.formData}');
           }),
@@ -101,13 +101,13 @@ RangeFormRule(min: 2, max: 20, message: '长度为 2～20');
 | labelWidth / labelPosition / labelSuffix | 统一标签布局；位置 left / right / top，Item 可覆盖宽度和位置 |
 | Item.required | 只控制必填星号；null 时根据 `Form.rules` 中是否含 `RequiredFormRule` 自动推导 |
 | Item.error | 外部错误文本，非 null 时优先显示 |
-| Item.style / labelStyle / errorStyle | 覆盖字段、标签和错误文案样式 |
+| FormItem.style / Tokens.formItem | 覆盖字段、标签和错误文案样式 |
 
 规则校验是同步的，不包含异步 validator。`FormItem` 不提供独立的 `rules` 参数。
 
 ## 表单项样式
 
-直接在 `FormItem` 上用 `style`、`labelStyle` 和 `errorStyle` 分别替换整行、标签和错误提示的样式。错误提示默认显示在控件下方，不占布局高度；默认整行样式留有 20 的下边距，自定义整行样式时请按需预留。必填标记只复用错误提示的颜色。
+基础实现中，`FormItem.style` 控制整行，标签和错误提示由 `Tokens.formItem` 中的 `FormItemThemeData.labelStyle` 与 `errorStyle` 分别控制。错误提示默认显示在控件下方，不占布局高度；默认整行样式留有 20 的下边距，自定义整行样式时请按需预留。必填标记只复用错误提示的颜色。
 
 ```dart
 Form(
@@ -115,9 +115,15 @@ Form(
   child: const FormItem(
     prop: 'count',
     label: '数量',
-    style: Style(margin: EdgeInsets.only(bottom: 20)),
-    labelStyle: Style(fontSize: 14),
-    errorStyle: Style(fontSize: 12, color: Color(0xffc62828)),
+    style: .new(
+      margin: .only(bottom: 20),
+      vars: {
+        Tokens.formItem: FormItemThemeData(
+          labelStyle: .new(fontSize: 14),
+          errorStyle: .new(fontSize: 12, color: .new(0xffc62828)),
+        ),
+      },
+    ),
     child: CounterField(),
   ),
 );
@@ -128,13 +134,10 @@ Form(
 ```dart
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart';
 
-class CounterField extends ModelValue<int> {
-  const CounterField({super.key, super.value, super.modelValue, super.onChanged});
-
+class const CounterField({super.key, super.value, super.modelValue, super.onChanged}) extends ModelValue<int> {
   @override
   State<CounterField> createState() => _CounterFieldState();
 }
@@ -146,7 +149,7 @@ class _CounterFieldState extends State<CounterField>
 
   @override
   Widget build(BuildContext context) => Div(
-    event: Event(onTap: (_) => setValue(value + 1)),
+    event: .new(onTap: (_) => setValue(value + 1)),
     child: '数量：$value',
   );
 }

@@ -1,6 +1,6 @@
 part of 'form.dart';
 
-/// [Tokens.formItem]：表单项的标签、错误提示与布局密度。
+/// [Tokens.formItem]：表单项、标签和错误提示的样式。
 @immutable
 class const FormItemThemeData({
   /// 整体样式，底部外边距可用于预留错误槽。
@@ -11,9 +11,6 @@ class const FormItemThemeData({
 
   /// 错误样式，颜色同时用于必填标记。
   final Style? errorStyle,
-
-  /// 使用紧凑布局。
-  final bool? compact,
 }) implements ElMergeModel<FormItemThemeData> {
   @override
   FormItemThemeData merge(FormItemThemeData? other) => other == null
@@ -22,7 +19,6 @@ class const FormItemThemeData({
           style: style?.merge(other.style) ?? other.style,
           labelStyle: labelStyle?.merge(other.labelStyle) ?? other.labelStyle,
           errorStyle: errorStyle?.merge(other.errorStyle) ?? other.errorStyle,
-          compact: other.compact ?? compact,
         );
 }
 
@@ -71,15 +67,15 @@ class FormItemState extends State<FormItem> {
   // 退场期间保留上一条消息，动画中途出现新错误时直接切换。
   String? _lastError;
 
-  /// 当前表单项的主题。只在构建时解析一次。
-  @protected
-  FormItemThemeData get themeData => _themeData;
-  late FormItemThemeData _themeData;
-
   /// 平台在实例和主题未指定的字段上补默认值。
   @protected
   @mustCallSuper
-  FormItemThemeData buildDefaultStyle(FormLabelPosition position) => themeData.merge(.new(style: widget.style));
+  FormItemThemeData buildDefaultStyle(FormLabelPosition position) {
+    final inherited = StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem);
+    final local = widget._local;
+    final theme = inherited?.merge(local) ?? local ?? const FormItemThemeData();
+    return widget.style == null ? theme : theme.merge(.new(style: widget.style));
+  }
 
   @override
   Widget build(BuildContext context) => buildFormItem(context);
@@ -95,9 +91,6 @@ class FormItemState extends State<FormItem> {
     final form = Form.configurationOf(context)?.widget;
     position ??= widget.labelPosition ?? form?.labelPosition ?? .right;
     final grow = widget.growForError ?? growForError;
-    _themeData = (StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem) ?? const FormItemThemeData()).merge(
-      widget._local,
-    );
     final appearance = buildDefaultStyle(position);
     final style = appearance.style;
     final errorStyle = appearance.errorStyle!;

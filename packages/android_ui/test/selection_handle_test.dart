@@ -57,17 +57,14 @@ void main() {
               'name': [RangeFormRule(min: 20, message: message)],
             },
             child: Div(
-              style: .new(vars: {Tokens.formItem: FormItemThemeData(compact: compact)}),
+              style: .new(vars: {Tokens.input: AndroidInputThemeData(compact: compact)}),
               child: Column(
                 crossAxisAlignment: .stretch,
                 children: [
                   FormItem(
                     prop: 'name',
                     error: error,
-                    child: Input(
-                      focusNode: focus,
-                      themeData: AndroidInputThemeData(compact: compact),
-                    ),
+                    child: Input(focusNode: focus),
                   ),
                 ],
               ),

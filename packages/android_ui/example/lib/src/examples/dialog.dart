@@ -47,7 +47,7 @@ class _DialogExampleState extends State<DialogExample> {
           'name': [RequiredFormRule(message: '相册名称不能为空')],
         },
         child: Div(
-          style: const .new(vars: {Tokens.formItem: FormItemThemeData(compact: true)}),
+          style: const .new(vars: {Tokens.input: AndroidInputThemeData(compact: true)}),
           child: FormItem(
             prop: 'name',
             child: Builder(

@@ -315,9 +315,11 @@ class AndroidSelectionStyle extends SelectionStyle {
     var scale = 1.0;
     if (error?.isNotEmpty == true) {
       // 常规与紧凑错误槽顶部各有 4 / 2px 间距，水滴相应限制为 14 / 12px。
-      final theme = StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem);
-      final padding = theme?.errorStyle?.padding;
-      final gap = padding?.resolve(Directionality.of(context)).top ?? (theme?.compact == true ? 2.0 : 4.0);
+      final vars = StyleContext(context);
+      final padding = vars.getVar<FormItemThemeData>(Tokens.formItem)?.errorStyle?.padding;
+      final gap =
+          padding?.resolve(Directionality.of(context)).top ??
+          (vars.getVar<AndroidInputThemeData>(Tokens.input)?.compact == true ? 2.0 : 4.0);
       final limit = 10.0 + gap.clamp(0.0, 4.0);
       if (handle.size.height > limit) scale = limit / handle.size.height;
     }

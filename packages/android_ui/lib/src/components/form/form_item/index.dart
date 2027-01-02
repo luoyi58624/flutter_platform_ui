@@ -9,7 +9,9 @@ class AndroidFormItemState extends FormItemState {
   FormItemThemeData buildDefaultStyle(FormLabelPosition position) {
     final base = super.buildDefaultStyle(position);
     final m3 = context.useM3;
-    final dense = base.compact ?? false;
+    // 同一处 AndroidInputThemeData.compact 控制标签、错误预留和后代输入框。
+    final local = base.style?.vars?[Tokens.input] as InputThemeData?;
+    final dense = InputAppearance.of(context, local).compact ?? false;
     final top = position == .top;
     final gap = dense ? 2.0 : 4.0;
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
