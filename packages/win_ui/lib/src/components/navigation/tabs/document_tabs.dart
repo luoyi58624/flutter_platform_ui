@@ -25,7 +25,15 @@ class const WinDocumentTabs<T extends Object>({
 typedef _TabMove<T extends Object> = ({_DocumentTabs<T> owner, T value});
 
 class _DocumentTabs<T extends Object> extends base.TabsState<T> {
-  WinDocumentTabs<T> get _document => widget as WinDocumentTabs<T>;
+  @override
+  WinDocumentTabs<T> get widget => super.widget as WinDocumentTabs<T>;
+
+  // 浮层、拖放和读屏回调都可能迟于列表更新，按业务值复核，不复用旧下标。
+  int _enabledIndex(T id) => mounted ? widget.tabs.indexWhere((t) => t.value == id && !t.disabled) : -1;
+
+  void _close(T id) {
+    if (_enabledIndex(id) >= 0) widget.onClose?.call(id);
+  }
 
   static const _maximum = 235.0;
   static const _addWidth = 38.0;
@@ -40,7 +48,7 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
     skin = .of(context);
     height = math.max(34.0, MediaQuery.textScalerOf(context).scale(13) * 1.3 + 10);
     final rtl = Directionality.of(context) == .rtl;
-    final closing = _document.onClose != null;
+    final closing = widget.onClose != null;
     return .new(
       minWidth: 112,
       maxWidth: _maximum,
@@ -69,17 +77,17 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
 
   @override
   Widget buildTab(BuildContext context, base.TabItemState<T> tab, Div row) {
-    final closing = _document.onClose != null;
     final item = tab.item;
+    final closing = widget.onClose != null && !item.disabled;
+    void close() => _close(item.value);
     final label = _label(item, tab.index);
-    final movable = !item.disabled && _document.onReorder != null;
     Widget button = base.Tooltip(message: label, child: row);
-    if (movable) button = _drag(item.value, label, button);
-    if (closing && !item.disabled) {
+    if (!item.disabled && widget.onReorder != null) button = _drag(item.value, label, button);
+    if (closing) {
       button = Div(
         event: .new(
           onPointerDown: (e) {
-            if (e.buttons == kMiddleMouseButton) _document.onClose?.call(item.value);
+            if (e.buttons == kMiddleMouseButton) close();
           },
         ),
         child: Stack(
@@ -93,7 +101,7 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
                 style: const .new(width: 22, height: 22),
                 tooltip: '关闭标签页',
                 semanticLabel: '关闭 $label',
-                onPressed: () => _document.onClose?.call(item.value),
+                onPressed: close,
                 child: WinIcon(.close, size: 11, color: skin.ink),
               ),
             ),
@@ -112,10 +120,8 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
           selected: tab.selected,
           label: label,
           focused: item.disabled ? null : row.focusNode?.hasFocus,
-          onTap: item.disabled ? null : row.semantics?.properties.onTap,
-          customSemanticsActions: closing && !item.disabled
-              ? {const .new(label: '关闭标签页'): () => _document.onClose?.call(item.value)}
-              : null,
+          onTap: row.semantics?.properties.onTap,
+          customSemanticsActions: closing ? {const .new(label: '关闭标签页'): close} : null,
         ),
       ),
       child: ExcludeSemantics(child: button),
@@ -128,7 +134,7 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
     // 仅显示栏时保留可拖动的标题空白，有正文则与窗口同宽。
     if (widget.tabs.any((t) => t.child != null)) return tabs;
     return Div(
-      style: .new(maxWidth: widget.tabs.length * _maximum + (_document.onAdd == null ? 0 : _addWidth)),
+      style: .new(maxWidth: widget.tabs.length * _maximum + (widget.onAdd == null ? 0 : _addWidth)),
       child: tabs,
     );
   }
@@ -138,7 +144,7 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
     style: .new(bgColor: face),
     child: LayoutBuilder(
       builder: (context, box) {
-        final add = _document.onAdd == null || box.maxWidth < 100 && widget.tabs.isNotEmpty
+        final add = widget.onAdd == null || box.maxWidth < 100 && widget.tabs.isNotEmpty
             ? 0.0
             : math.min(_addWidth, box.maxWidth);
         final width = math.min(box.maxWidth - add, widget.tabs.length * _maximum);
@@ -157,8 +163,8 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
             if (add > 0)
               WinCommandButton(
                 style: .new(width: add, height: height),
-                tooltip: _document.addLabel,
-                onPressed: _document.onAdd,
+                tooltip: widget.addLabel,
+                onPressed: widget.onAdd,
                 child: WinIcon(.add, size: 15, color: skin.ink),
               ),
           ],
@@ -191,15 +197,17 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
             selected: index == i,
             disabled: item.disabled,
             onPressed: () {
-              if (mounted) setValue(item.value);
+              if (_enabledIndex(item.value) >= 0) setValue(item.value);
             },
           ),
-        if (includeAdd && _document.onAdd != null) MenuItem(title: _document.addLabel, onPressed: _document.onAdd),
-        if (current != null && _document.onClose != null)
+        if (includeAdd && widget.onAdd != null) MenuItem(title: widget.addLabel, onPressed: widget.onAdd),
+        if (current != null && widget.onClose != null)
           MenuItem(
             title: '关闭当前标签页',
             disabled: current.disabled,
-            onPressed: () => _document.onClose?.call(current.value),
+            onPressed: () {
+              if (mounted && effectiveValue == current.value) _close(current.value);
+            },
           ),
       ],
       child: width < 65
@@ -215,9 +223,9 @@ class _DocumentTabs<T extends Object> extends base.TabsState<T> {
   Widget _drag(T value, String label, Widget row) => DragTarget<_TabMove<T>>(
     onWillAcceptWithDetails: (event) => event.data.owner == this && event.data.value != value,
     onAcceptWithDetails: (event) {
-      final index = widget.tabs.indexWhere((item) => item.value == value);
-      if (index < 0 || !widget.tabs.any((item) => item.value == event.data.value && !item.disabled)) return;
-      _document.onReorder?.call(event.data.value, index);
+      final index = _enabledIndex(value);
+      if (index < 0 || _enabledIndex(event.data.value) < 0) return;
+      widget.onReorder?.call(event.data.value, index);
     },
     builder: (context, moves, _) => Div(
       style: .new(

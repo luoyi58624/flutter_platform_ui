@@ -111,6 +111,12 @@ void main() {
     t.widget<WinMenuButton>(picker).items.last.onPressed!();
     await t.pumpAndSettle();
     expect(order, [1, 2, 4]);
+    // 旧菜单不能重新选中已删除的文档，也不能在切换后关闭先前的“当前页”。
+    items[2].onPressed!();
+    items.last.onPressed!();
+    await t.pumpAndSettle();
+    expect(current, 1);
+    expect(order, [1, 2, 4]);
     update(() => current = 2);
     await t.pumpWidget(host());
     await t.pumpAndSettle();
