@@ -1,3 +1,4 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
@@ -53,7 +54,7 @@ class WinColorExample extends HookWidget {
           onChanged: (v) => color.value = v,
         ),
         Div(style: .new(bgColor: color.value, width: 152, height: 30)),
-        Text(WinColorPalette.hex(color.value)),
+        Text(color.value.toHex().toUpperCase()),
         WinHyperlink('Custom...', onPressed: customize),
       ],
     );

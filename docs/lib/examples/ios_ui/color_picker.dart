@@ -1,3 +1,4 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/base_widgets.dart' show TokenExt;
 import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -66,7 +67,7 @@ class _Ink extends HookWidget {
                         fit: .scaleDown,
                         child: Div(
                           style: const .new(fontWeight: .w600, fontSize: 16),
-                          child: '#${IosColorPicker.hex(ink)}',
+                          child: ink.toHex().toUpperCase(),
                         ),
                       ),
                     ),

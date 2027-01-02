@@ -1,3 +1,4 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -64,7 +65,7 @@ void main() {
     var prefix = '颜色';
     String label(Color color) {
       calls++;
-      return '$prefix ${WinColorPalette.hex(color)}';
+      return '$prefix ${color.toHex().toUpperCase()}';
     }
 
     Widget page() => WinStage.build(

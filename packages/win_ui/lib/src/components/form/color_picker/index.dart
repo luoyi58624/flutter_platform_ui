@@ -1,3 +1,4 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/base_widgets.dart'
     show Button, Components, Slider, Input, InputNumber, SliderThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div, Text;
@@ -5,7 +6,6 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../app/index.dart';
 import '../../../windows/dialog/index.dart';
-import '../color_palette/index.dart';
 import '../color_spectrum/index.dart';
 import '../input/index.dart';
 import '../../skin/index.dart';
@@ -65,12 +65,11 @@ class const WinColorPicker({
 class _ColorState extends State<WinColorPicker> {
   late HSVColor _hsv;
   final _hex = ValueNotifier('');
-  static final _hexDigits = RegExp(r'^[a-fA-F0-9]+$');
   final _channels = List.generate(3, (_) => ValueNotifier<num?>(null));
   bool _updating = false;
   bool _valid = true;
   Color get color => _hsv.toColor();
-  String get _code => WinColorPalette.hex(color, alpha: widget.alpha);
+  String get _code => color.toHex(hasAlpha: widget.alpha).toUpperCase();
   @override
   void initState() {
     super.initState();
@@ -139,12 +138,9 @@ class _ColorState extends State<WinColorPicker> {
     if (_updating) return;
     final trimmed = text.trim();
     final raw = trimmed.startsWith('#') ? trimmed.substring(1) : trimmed;
-    if (raw.length != (widget.alpha ? 8 : 6) || !_hexDigits.hasMatch(raw)) {
-      _validation(false);
-      return;
-    }
-    final argb = int.parse(raw, radix: 16) | (widget.alpha ? 0 : 0xff000000);
-    _select(.fromColor(.new(argb)), fromHex: true);
+    final parsed = raw.length == (widget.alpha ? 8 : 6) ? ColorExt.tryParseHex(raw) : null;
+    if (parsed == null) return _validation(false);
+    _select(.fromColor(parsed), fromHex: true);
   }
 
   void _channel(int index, num? value) {

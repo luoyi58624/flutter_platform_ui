@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/base_widgets.dart' show Tooltip;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/services.dart';
@@ -74,12 +75,6 @@ class const WinColorPalette({
     .new(0xff847545),
     .new(0xff7e735f),
   ];
-
-  /// sRGB 十六进制字符，可选包含最前面的透明度字节。
-  static String hex(Color color, {bool alpha = false}) {
-    final digits = color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
-    return '#${digits.substring(alpha ? 0 : 2)}';
-  }
 
   @override
   State<WinColorPalette> createState() => _PaletteState();
@@ -162,7 +157,7 @@ class _PaletteState extends State<WinColorPalette> {
 
   Widget _swatch(ControlSkin theme, int index, double size) {
     final color = widget.colors[index];
-    final label = widget.label?.call(color) ?? WinColorPalette.hex(color, alpha: color.a < 1);
+    final label = widget.label?.call(color) ?? color.toHex(hasAlpha: color.a < 1).toUpperCase();
     final selected = widget.value == color;
     final active = _keyboard && _index == index;
     final contrast = color.computeLuminance() > .32 ? const Color(0xff101010) : const Color(0xffffffff);

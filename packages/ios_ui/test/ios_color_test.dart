@@ -1,3 +1,4 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -73,7 +74,7 @@ void main() {
     final next = spectrum.evaluate().single.decreasedValue;
     tester.semantics.decrease(spectrum);
     await tester.pumpAndSettle();
-    expect(next, '#${IosColorPicker.hex(model.value)}');
+    expect(next, model.value.toHex().toUpperCase());
     await tap(tester, field);
     tester.testTextInput.enterText('#c01e74');
     await tester.pump();
@@ -91,7 +92,7 @@ void main() {
     final red = tester.getRect(find.byType(Slider<double>).first);
     await tester.tapAt(red.centerRight.translate(-2, 0));
     await tester.pumpAndSettle();
-    expect(IosColorPicker.hex(model.value), 'FF99BB');
+    expect(model.value.toHex(hasLeading: false).toUpperCase(), 'FF99BB');
   });
 
   testWidgets('色板焦点和读屏命令共用色表；透明度与禁用中的触摸互不干扰', (tester) async {
@@ -118,7 +119,7 @@ void main() {
     tester.semantics.increase(palette);
     await tester.pumpAndSettle();
     expect(model.value.g, greaterThan(swatch.g));
-    expect(announced, '#${IosColorPicker.hex(model.value)}');
+    expect(announced, model.value.toHex().toUpperCase());
     tester.semantics.decrease(palette);
     await tester.pumpAndSettle();
     expect(model.value, swatch);
@@ -126,7 +127,7 @@ void main() {
     await tester.tapAt(opacity.centerLeft.translate(2, 0));
     await tester.pumpAndSettle();
     expect(model.value.a, 0);
-    expect(IosColorPicker.hex(model.value), IosColorPicker.hex(swatch));
+    expect(model.value.toHex(hasLeading: false).toUpperCase(), swatch.toHex(hasLeading: false).toUpperCase());
     final prev = model.value;
     final drag = await tester.startGesture(tester.getCenter(grid));
     await drag.moveBy(const .new(44, 22));

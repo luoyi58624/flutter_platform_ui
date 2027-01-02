@@ -1,3 +1,4 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
@@ -46,7 +47,7 @@ class const WinSpectrumExample({super.key}) extends HookWidget {
           // #endregion usage
           // #region color
           Text(
-            WinColorPalette.hex(color.value.toColor()),
+            color.value.toColor().toHex().toUpperCase(),
             style: .new(
               color: color.value.toColor(),
               fontSize: 18,

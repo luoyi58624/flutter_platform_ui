@@ -142,7 +142,7 @@ class _PlaneState extends State<_ColorPlane> {
     final vars = Div.of(context);
     final next = _step(1, 0), previous = _step(-1, 0);
     String? label(Offset? at) =>
-        at == null ? null : '#${IosColorPicker.hex(widget.grid ? _Swatches.at(at) : _hsv(at).toColor())}';
+        at == null ? null : (widget.grid ? _Swatches.at(at) : _hsv(at).toColor()).toHex().toUpperCase();
     return TouchActionScope(
       followAxis: .horizontal,
       allowMouseDrag: true,
@@ -159,7 +159,7 @@ class _PlaneState extends State<_ColorPlane> {
               slider: true,
               label: widget.label,
               enabled: !widget.disabled,
-              value: '#${IosColorPicker.hex(widget.color)}',
+              value: widget.color.toHex().toUpperCase(),
               increasedValue: label(next),
               decreasedValue: label(previous),
               onIncrease: next == null ? null : () => _apply(next),

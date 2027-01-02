@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui show Gradient;
 
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/base_widgets.dart' show ButtonGroup, Slider, TokenExt, Input, SliderThemeData, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -79,16 +80,13 @@ class const IosColorPicker({
   /// 网格或光谱的键盘焦点。切到 RGB 模式后改由各滑块管理焦点。
   final FocusNode? planeFocusNode,
 }) extends ModelValue<Color> {
-  /// 六位 sRGB 十六进制色值，不含井号与透明度。
-  static String hex(Color color) => (color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase();
-
   @override
   State<IosColorPicker> createState() => _ColorPickerState();
 }
 
 class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosColorPicker, Color> {
   late IosColorPickerMode _mode = widget.initialMode;
-  late final _code = ValueNotifier(IosColorPicker.hex(value));
+  late final _code = ValueNotifier(value.toHex(hasLeading: false).toUpperCase());
   late double _hue = HSVColor.fromColor(value).hue;
   late double _saturation = HSVColor.fromColor(value).saturation;
   bool _syncing = false;
@@ -110,7 +108,7 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
   }
 
   void _syncText() {
-    final code = IosColorPicker.hex(value);
+    final code = value.toHex(hasLeading: false).toUpperCase();
     if (_code.value == code) return;
     _syncing = true;
     try {
@@ -122,8 +120,8 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
 
   void _edit(String raw) {
     if (_syncing || widget.disabled || raw.length != 6) return;
-    final rgb = int.tryParse(raw, radix: 16);
-    if (rgb != null) setValue(Color(0xff000000 | rgb).withValues(alpha: _color.a));
+    final rgb = ColorExt.tryParseHex(raw);
+    if (rgb != null) setValue(rgb.withValues(alpha: _color.a));
   }
 
   void _setHsv(HSVColor next) {

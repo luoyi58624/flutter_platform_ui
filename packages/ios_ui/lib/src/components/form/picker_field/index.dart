@@ -1,3 +1,4 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/base_widgets.dart'
     show DatePickerState, PickerField, PickerFieldState, PickerOption, PickerSession, Tokens, TokenExt;
 import 'package:core_widgets/cores.dart';
@@ -129,7 +130,7 @@ class const IosColorWell({
   Object get pickerConfiguration => (supportsOpacity, _preview);
 
   @override
-  String format(Color value) => '#${IosColorPicker.hex(value)}${value.a < 1 ? ' ${(value.a * 100).round()}%' : ''}';
+  String format(Color value) => '${value.toHex().toUpperCase()}${value.a < 1 ? ' ${(value.a * 100).round()}%' : ''}';
 
   @override
   PickerFieldState<Color> createState() => _ColorWellState();

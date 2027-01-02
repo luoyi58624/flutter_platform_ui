@@ -1,3 +1,4 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:win_example/src/ui.dart';
 
 import 'layout.dart';
@@ -64,7 +65,7 @@ class _Colors extends State<SpectrumSample> {
                   color: ink,
                   fontSize: 16,
                 ),
-                child: DemoLine(WinColorPalette.hex(swatch)),
+                child: DemoLine(swatch.toHex().toUpperCase()),
               ),
               _channel('色相', _color.hue, 360, '°', (v) => _change(_color.withHue(v))),
               _channel('饱和度', _color.saturation * 100, 100, '%', (v) => _change(_color.withSaturation(v / 100))),

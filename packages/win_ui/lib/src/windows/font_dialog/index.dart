@@ -1,8 +1,8 @@
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption, Select, GroupBox, Tokens;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../components/form/color_palette/index.dart';
 import '../../components/data/list_box/index.dart';
 import '../../components/form/input/index.dart' show WinInputThemeData;
 import '../../components/skin/index.dart';
@@ -322,7 +322,7 @@ class _FontState extends State<_FontDialog> {
     final entries = <int, String>{
       -1: '自动',
       ..._colors,
-      if (color != null && !_colors.containsKey(color)) color: WinColorPalette.hex(_ink!),
+      if (color != null && !_colors.containsKey(color)) color: _ink!.toHex().toUpperCase(),
     };
     return SizedBox(
       height: d?.y(72),

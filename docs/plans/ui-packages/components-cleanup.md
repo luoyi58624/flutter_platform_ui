@@ -132,3 +132,4 @@
 - iOS 放大镜由 IosSelectionStyle.magnifierBuilder 直接绘制 RawMagnifier，移除 IosMagnifier Widget 与转发参数。选区宿主仍负责命中穿透、采样位置和松手退场；独立定制镜面内容或放大倍率可直接用 RawMagnifier。iOS 18/26 真实长按拖选、行尾采样、复制、受限输入等 6 项操作通过。
 - Windows 工具带的手柄与整行同高，移除 gripHeight；命令栏从外层高度和各按钮已有的 style.width 计算整项收纳，移除 extent；评分由父级约束尺寸，不再设 size。评分读屏操作取当前分数和步长，卸载后不提交。12 项跨行拖放、键盘、锁定、命令收纳和评分检查通过。
 - IosScrollView 直接继承 Scroll，把 scrollKey 换成已有 key，折叠栏仍由视口 builder 绘制，滚动、刷新和恢复都使用原 ScrollState。Scroll 每次构造视口只取一次子项，避免大标题重复拼装。Sliver 下拉刷新由停靠动画状态决定任务进度，不再额外 setState；指示器统一在构建时同步时钟。19 项滚动、刷新、分栏和示例交互检查通过。
+- 颜色编码统一使用现有 ColorExt，移除 IosColorPicker.hex、WinColorPalette.hex。输入或显示不带井号的 RGB 用 color.toHex(hasLeading: false)，透明色用 color.toHex(hasAlpha: true)，原界面的大写字母保持不变。底部导航点击与辅助操作共用 Button 事件和语义。
