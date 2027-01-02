@@ -260,6 +260,30 @@ void main() {
     expect(find.elText('2'), findsOneWidget);
   });
 
+  testWidgets('写回触发同步校正时，只报告已经同步的值，不能在最后重报旧请求', (tester) async {
+    final model = ValueNotifier(0);
+    addTearDown(model.dispose);
+    final changes = <int>[];
+    await tester.pumpWidget(_app(_Counter(modelValue: model, onChanged: changes.add)));
+
+    // 第一次改为 1 被校正为 2；第二次先改为 4 再回到请求值 3。
+    void correct() {
+      if (model.value == 1) model.value = 2;
+      if (model.value != 3) return;
+      model.removeListener(correct);
+      model.value = 4;
+      model.value = 3;
+    }
+
+    model.addListener(correct);
+    await tester.tap(find.byType(_Counter));
+    expect(model.value, 2);
+    expect(changes, [2]);
+    await tester.tap(find.byType(_Counter));
+    expect(model.value, 3);
+    expect(changes, [2, 4, 3]);
+  });
+
   testWidgets('receiveValue：更新组件，不写回模型，不触发 onChanged', (tester) async {
     final model = ValueNotifier(0);
     addTearDown(model.dispose);

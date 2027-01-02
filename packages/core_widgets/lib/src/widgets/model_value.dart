@@ -57,6 +57,7 @@ abstract class ModelValue<D> extends StatefulWidget {
 /// 用 [value] 读取当前值，用 [setValue] 报告用户操作。
 mixin ModelValueMixin<T extends ModelValue<D>, D> on State<T> {
   late D _value;
+  int _revision = 0;
 
   /// 当前值。
   D get value => _value;
@@ -92,8 +93,10 @@ mixin ModelValueMixin<T extends ModelValue<D>, D> on State<T> {
   /// 用户改值：更新组件，写回 [ModelValue.modelValue]，调用 [ModelValue.onChanged]。卸载后忽略迟到的写入。
   void setValue(D next) {
     if (!mounted || next == _value) return;
+    // 监听器可在写回期间同步校正模型，内层已经报告了新值，外层不能再报告旧请求。
+    final revision = _revision + 1;
     commitValue(next);
-    notifyChanged(next);
+    if (_revision == revision) notifyChanged(next);
   }
 
   /// 写入已确认的值并同步模型，不再触发变化回调。
@@ -101,29 +104,26 @@ mixin ModelValueMixin<T extends ModelValue<D>, D> on State<T> {
   /// 异步宿主可以先等待回调成功，再经此方法提交；表单通过覆写接入同一写入路径。
   @protected
   void commitValue(D next) {
-    if (next == _value) return;
-    _update(next);
-    // 模型通知自己的监听时值已相同，直接返回。
-    widget.modelValue?.value = next;
+    if (_update(next)) widget.modelValue?.value = next;
   }
 
   /// 外部数据源写入（例如表单重置）：更新组件，不写回模型，不调用 [ModelValue.onChanged]。
   @protected
-  void receiveValue(D next) {
-    if (next != _value) _update(next);
-  }
+  void receiveValue(D next) => _update(next);
 
-  void _update(D next) {
+  /// 只有本次确实改值，且同步内部状态时没有被下一次更新取代，才继续写回或通知。
+  bool _update(D next) {
+    if (next == _value) return false;
+    final revision = ++_revision;
     final previous = _value;
     setState(() => _value = next);
     didChangeValue(previous);
+    return _revision == revision;
   }
 
   void _handleModel() {
     final next = widget.modelValue!.value;
-    if (next == _value) return;
-    _update(next);
-    notifyChanged(next);
+    if (_update(next)) notifyChanged(next);
   }
 
   @override
