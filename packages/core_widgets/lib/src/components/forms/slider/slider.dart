@@ -27,8 +27,8 @@ class const SliderMark({required final double value, final Object? label});
 
 /// 单值用 `Slider<double>`，区间用 `Slider<List<double>>.range`。
 ///
-/// 默认绘制轨道、填充和端点。[SliderThemeData.builder] 可完整替换外观，
-/// 返回空的 [SliderStyle] 时只保留布局、焦点、读屏和手势。
+/// 普通构造沿用平台预设，可通过 [SliderThemeData.builder] 替换绘制层。
+/// [Slider.raw] 和 [Slider.rawRange] 不读取预设，由调用方提供 [SliderStyle]。
 class Slider<D> extends ModelValue<D> {
   /// 单值模型为 double；省略值时从 min 开始。
   const Slider({
@@ -55,6 +55,44 @@ class Slider<D> extends ModelValue<D> {
        assert(min > double.negativeInfinity && max < double.infinity && min <= max),
        assert(step == null || step > 0 && step < double.infinity),
        assert(marks is bool || marks is List<SliderMark>),
+       _rawStyle = null,
+       disableSwap = false,
+       isRange = false,
+       super(value: value == null ? null : value as D);
+
+  /// 自绘单值滑块。保留数值绑定、吸附、手势、焦点和读屏，不读取 [Tokens.slider] 或添加定位动效。
+  ///
+  /// [builder] 只需返回想绘制的层，返回空的 [SliderStyle] 时只保留交互。
+  /// [trackHeight] 是轨道厚度，[SliderStyle.thumbSize] 是端点占位边长（默认 20）。
+  /// 更大的热区可通过 [style] 指定。刻度文字由 [SliderStyle.markBuilder] 自行绘制。
+  const Slider.raw({
+    super.key,
+    required SliderBuilder builder,
+    double trackHeight = 4,
+    double? value,
+    super.modelValue,
+    super.onChanged,
+    this.min = 0,
+    this.max = 100,
+    this.step,
+    this.buffer,
+    this.disabled = false,
+    this.focusNode,
+    this.style,
+    this.onChangeStart,
+    this.onChangeEnd,
+    this.marks = false,
+    this.valueLabelDisplay = .auto,
+    this.valueLabelFormat,
+    this.orientation = .horizontal,
+    this.relativeDrag = false,
+    this.commitOnEnd = false,
+  }) : assert(0.0 is D),
+       assert(min > double.negativeInfinity && max < double.infinity && min <= max),
+       assert(step == null || step > 0 && step < double.infinity),
+       assert(marks is bool || marks is List<SliderMark>),
+       assert(trackHeight >= 0 && trackHeight < double.infinity),
+       _rawStyle = (builder: builder, trackHeight: trackHeight),
        disableSwap = false,
        isRange = false,
        super(value: value == null ? null : value as D);
@@ -85,10 +123,49 @@ class Slider<D> extends ModelValue<D> {
        assert(min > double.negativeInfinity && max < double.infinity && min <= max),
        assert(step == null || step > 0 && step < double.infinity),
        assert(marks is bool || marks is List<SliderMark>),
+       _rawStyle = null,
        isRange = true,
        super(value: value == null ? null : value as D);
 
-  /// 交互区的样式。使用 [Style.vars] 中的 [Tokens.slider] 覆盖轨道和端点预设。
+  /// 自绘区间滑块。外观与尺寸规则见 [Slider.raw]，两端分别保留键盘焦点和读屏调节。
+  /// 默认允许端点交叉，设置 [disableSwap] 后只允许移动到另一端。
+  const Slider.rawRange({
+    super.key,
+    required SliderBuilder builder,
+    double trackHeight = 4,
+    List<double>? value,
+    super.modelValue,
+    super.onChanged,
+    this.min = 0,
+    this.max = 100,
+    this.step,
+    this.buffer,
+    this.disabled = false,
+    this.focusNode,
+    this.style,
+    this.onChangeStart,
+    this.onChangeEnd,
+    this.marks = false,
+    this.valueLabelDisplay = .auto,
+    this.valueLabelFormat,
+    this.orientation = .horizontal,
+    this.relativeDrag = false,
+    this.disableSwap = false,
+    this.commitOnEnd = false,
+  }) : assert(const <double>[] is D),
+       assert(min > double.negativeInfinity && max < double.infinity && min <= max),
+       assert(step == null || step > 0 && step < double.infinity),
+       assert(marks is bool || marks is List<SliderMark>),
+       assert(trackHeight >= 0 && trackHeight < double.infinity),
+       _rawStyle = (builder: builder, trackHeight: trackHeight),
+       isRange = true,
+       super(value: value == null ? null : value as D);
+
+  // 只有自绘构造指定轨道尺寸和构建器，二者始终成对出现。
+  final ({SliderBuilder builder, double trackHeight})? _rawStyle;
+  bool get _isRaw => _rawStyle != null;
+
+  /// 交互区的样式。普通构造还可使用 [Style.vars] 中的 [Tokens.slider] 覆盖轨道和端点预设。
   final Style? style;
 
   /// 有限值区间；两端相等时禁止交互。
@@ -97,7 +174,7 @@ class Slider<D> extends ModelValue<D> {
   /// 步长。null 为连续模式；显式 marks 列表且 step 为 null 时只选择刻度。
   final double? step;
 
-  /// 与值使用相同单位的缓冲量。
+  /// 与值使用相同单位的缓冲量。自绘时只定位 [SliderStyle.buffer]，不附加默认缓冲段。
   final double? buffer;
 
   /// 是否禁止交互和焦点请求。
@@ -112,7 +189,7 @@ class Slider<D> extends ModelValue<D> {
   /// false 不显示刻度，true 按步长生成，列表指定刻度。
   final Object marks;
 
-  /// 数值浮层的显示时机，默认在悬停、按压或键盘聚焦时显示。
+  /// [SliderStyle.valueLabelBuilder] 的显示时机，默认在悬停、按压或键盘聚焦时显示。
   final SliderValueLabelDisplay valueLabelDisplay;
 
   /// 浮层和读屏共用的数值文本，index 是端点编号。

@@ -41,7 +41,9 @@ class SaveButton extends StatelessWidget {
 
 `Radio.toggle(label: '快递')`、`Checkbox.toggle(label: '礼品包装')` 和 `Tag.toggle(label: '加急')` 可以直接使用。独立复选框可用 `indeterminate: true` 显示半选。分组内用 `Radio(value: 1, label: '快递')`、`Checkbox(value: 'gift', label: '礼品包装')`，两者都必须传 `value`，`label` 只负责显示。分组的 `onChanged` 通知选择结果。未设置 `max` 的复选组可用 `Checkbox.indeterminate(items, label: '全选')` 按全部可选值自动切换全选和清空。
 
-`Radio`、`Checkbox`、`Switch` 通过 `style` 设置整项的热区和文字，不会隐藏圆点、勾选框或开关。需要替换标记时使用 `builder`。`Slider` 默认绘制轨道和端点。要只保留交互，在 `style.vars` 中设置 `Tokens.slider: SliderThemeData(builder: (_, _) => const .new())`，由构建器返回空的 `SliderStyle`。
+`Radio`、`Checkbox`、`Switch` 通过 `style` 设置整项的热区和文字，普通构造的 `builder` 只替换标记。若整项由调用方自绘，[Checkbox](forms/checkbox/checkbox.dart) 的组选项、独立布尔值、分组全选分别用 `Checkbox.raw`、`Checkbox.rawToggle` 和 `Checkbox.rawIndeterminate`。三者都要求提供 `builder`（半选时收到 null），保留标签热区、焦点与读屏，不附加平台间距或反馈。
+
+[Slider](forms/slider/slider.dart) 默认绘制轨道和端点。自绘用 `Slider<double>.raw` 或 `Slider<List<double>>.rawRange`，直接传入返回 `SliderStyle` 的 `builder`。它们不读取 `Tokens.slider` 或自动展示刻度文字，仍处理吸附、方向、键盘和读屏。只需要交互时使用 `builder: (_, _) => const .new()`；要保留主题尺寸和动效时，在普通构造中使用 `SliderThemeData.builder`。
 
 `Button` 和 `IconButton` 分别在自己的 State 内构建 `Div`，指针、键盘和读屏共用同一个激活动作。`CardState` 在内部构建 `Div`，整卡点击由 `event.onTap` 处理。用 `semanticLabel` 命名区域，正文和内部控件保留各自的语义。省略 `selected` 表示普通区域，显式传入布尔值才声明选中状态。`disabled` 禁用交互但保留可读内容；`autofocus`、`focusNode` 和 `event` 沿用 Div 的行为，不自动添加按钮语义。
 

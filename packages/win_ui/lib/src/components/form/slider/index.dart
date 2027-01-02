@@ -15,8 +15,9 @@ class WinSliderState<D> extends SliderState<D> {
   @override
   Widget build(BuildContext context) {
     final child = super.build(context);
+    if (theme.builder != null) return child;
     final skin = ControlSkin.of(context);
-    if (!skin.classic || theme.builder != null) return child;
+    if (!skin.classic) return child;
     // 凹槽比端点行程多出半个游标，必须相对整块控件绘制。
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     return CustomPaint(painter: _TrackBar(dpr, widget.orientation == .vertical, skin.dark), child: child);

@@ -1,5 +1,4 @@
-import 'package:core_widgets/base_widgets.dart'
-    show Slider, SliderThemeData, Tokens;
+import 'package:core_widgets/base_widgets.dart' show Slider;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
@@ -55,24 +54,18 @@ class const ChannelFader({
       Div(child: '${level.round()}'),
       SizedBox(
         height: 140,
-        child: Slider<double>(
+        child: Slider<double>.raw(
           orientation: .vertical,
           value: level,
           step: 5,
           onChanged: onChanged,
-          style: .new(
-            vars: {
-              Tokens.slider: SliderThemeData(
-                trackHeight: 18,
-                builder: (_, _) => .new(
-                  rail: const Div(style: .new(bgColor: .new(0xffece7fb))),
-                  fill: const Div(style: .new(bgColor: .new(0xff7864d9))),
-                  thumbBuilder: (_, _) => const Div(
-                    style: .new(height: 8, bgColor: .new(0xff302c63)),
-                  ),
-                ),
-              ),
-            },
+          style: const .new(width: 44),
+          trackHeight: 18,
+          builder: (_, _) => .new(
+            rail: const Div(style: .new(bgColor: .new(0xffece7fb))),
+            fill: const Div(style: .new(bgColor: .new(0xff7864d9))),
+            thumbBuilder: (_, _) =>
+                const Div(style: .new(height: 8, bgColor: .new(0xff302c63))),
           ),
         ),
       ),

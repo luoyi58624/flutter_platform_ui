@@ -74,7 +74,7 @@ class const CheckboxChips({
       spacing: 8,
       children: [
         for (final name in options)
-          Checkbox(
+          Checkbox.raw(
             value: name,
             builder: (_, checked) =>
                 ChoiceChip(label: name, selected: checked == true),

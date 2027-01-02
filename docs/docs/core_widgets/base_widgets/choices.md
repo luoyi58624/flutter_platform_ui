@@ -26,7 +26,9 @@
 
 从旧写法迁移时，组内选项的 `onChanged` 移到 `CheckboxGroup`，回调接收完整列表。不再用 `grouped` 手动同步全选。外部数据决定半选状态时仍可用 `Checkbox.toggle(indeterminate: true)`。
 
-自定义标记的尺寸或半选图标用 `builder: (context, checked) => ...`，其中 `checked == null` 表示半选。单独设置文字样式时给 `label` 传组件，整项的外边距或装饰直接包在 `Checkbox` 外面。
+只换标记、保留平台热区和反馈时，给普通构造传 `builder`。下面的多选标签自行绘制整项，因此用 `Checkbox.raw(value: name, builder: ...)`。独立布尔值和分组全选分别用 `Checkbox.rawToggle` 和 `Checkbox.rawIndeterminate`。
+
+三个自绘构造都要求提供 `builder: (context, checked) => ...`，其中 `checked == null` 表示半选。可选的 `label` 紧跟标记，二者共用点击、空格键和读屏入口。组件不预设间距、最小尺寸或波纹，热区和焦点提示可通过 `style` 设置。
 
 <flutter-preview name="baseGroups">
 

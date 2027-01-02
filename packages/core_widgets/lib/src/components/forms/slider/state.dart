@@ -6,6 +6,7 @@ class SliderState<D> extends State<Slider<D>>
   late int _digits = widget._precision;
   late List<SliderMark> _marks = .unmodifiable(widget._createMarks(_digits));
   late bool _hasMarkLabels = marks.any((mark) => mark.label != null);
+  bool get _showMarkLabels => !widget._isRaw && _hasMarkLabels;
 
   /// 按数值升序排列的有效刻度。
   List<SliderMark> get marks => _marks;
@@ -230,6 +231,7 @@ class SliderState<D> extends State<Slider<D>>
     );
   }
 
+  // 自动刻度留白和平台外层绘制可能随构造切换，焦点和事件始终跟随同一个交互节点。
   final _control = GlobalKey();
   VoidCallback? _stopObserving;
   int? _pointer;
@@ -276,8 +278,8 @@ class SliderState<D> extends State<Slider<D>>
   }
 
   double _coordinate(GestureDetails event) {
-    final box = _control.currentContext!.findRenderObject() as RenderBox;
-    return _axisPoint(box.globalToLocal(event.globalPosition));
+    final box = _control.currentContext!.findRenderObject() as RenderDiv;
+    return _axisPoint(box.globalToContent(event.globalPosition));
   }
 
   int _nearest(double x) {
@@ -414,6 +416,7 @@ class SliderState<D> extends State<Slider<D>>
   Offset? _target;
 
   void _startMotion() {
+    if (_motion.duration == .zero) return;
     _from = _display;
     _motion.forward(from: 0);
   }
@@ -448,7 +451,6 @@ class SliderState<D> extends State<Slider<D>>
         final low = widget.isRange ? _display.dx : widget.min;
         final high = _display.dy;
         return SizedBox(
-          key: _control,
           width: size.width,
           height: size.height,
           child: Stack(
@@ -457,7 +459,7 @@ class SliderState<D> extends State<Slider<D>>
             children: [
               if (_skin.rail != null || _skin.fill != null || _skin.buffer != null && widget.buffer != null)
                 _buildRail(low, high),
-              if (_skin.markBuilder != null || _hasMarkLabels)
+              if (_skin.markBuilder != null || _showMarkLabels)
                 for (final mark in marks) ...[
                   if (_skin.markBuilder case final build?)
                     _anchor(
@@ -465,7 +467,8 @@ class SliderState<D> extends State<Slider<D>>
                       cross / 2,
                       build(context, mark, mark.value >= low && mark.value <= high),
                     ),
-                  if (mark.label case final label?) _anchor(_position(mark.value), cross + 10, Div(child: label)),
+                  if (_showMarkLabels && mark.label != null)
+                    _anchor(_position(mark.value), cross + 10, Div(child: mark.label)),
                 ],
               if (widget.isRange) _positionThumb(context, 1 - _activeIndex, cross),
               _positionThumb(context, _activeIndex, cross),
@@ -587,6 +590,7 @@ class SliderState<D> extends State<Slider<D>>
     if (disabled ||
         scaleChanged ||
         modeChanged ||
+        widget._isRaw != oldWidget._isRaw ||
         widget.orientation != oldWidget.orientation ||
         widget.relativeDrag != oldWidget.relativeDrag ||
         widget.commitOnEnd != oldWidget.commitOnEnd ||
@@ -630,7 +634,7 @@ class SliderState<D> extends State<Slider<D>>
   late SliderStyle _skin;
   double get _thumbSize => _skin.thumbSize ?? theme.thumbSize?.shortestSide ?? 20;
 
-  /// 祖先预设和实例配置合并后的滑块主题。
+  /// 普通构造合并祖先预设和实例配置；自绘时仅包含本次声明的构建器和布局参数。
   SliderThemeData get theme => _theme;
   late SliderThemeData _theme;
 
@@ -665,8 +669,15 @@ class SliderState<D> extends State<Slider<D>>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// 先确定绘制层和尺寸，再由同一个交互节点负责两种外观的定位、事件和读屏。
+  Style? _resolveStyle(BuildContext context) {
+    final raw = widget._rawStyle;
+    if (raw != null) {
+      _theme = .new(builder: raw.builder, height: 0, trackHeight: raw.trackHeight, settleDuration: .zero);
+      _motion.duration = .zero;
+      _skin = raw.builder(context, this);
+      return _skin.style?.merge(widget.style) ?? widget.style;
+    }
     final shared = StyleContext(context).getVar<SliderThemeData>(Tokens.slider);
     final local = widget.style?.vars?[Tokens.slider] as SliderThemeData?;
     _theme = shared?.merge(local) ?? local ?? const .new();
@@ -677,19 +688,26 @@ class SliderState<D> extends State<Slider<D>>
         : theme.settleDuration ?? const .new(milliseconds: 120);
     _skin = theme.builder?.call(context, this) ?? buildDefaultStyle();
     final style = _skin.style?.merge(widget.style) ?? widget.style ?? const Style();
+    return style.copyWith(
+      width: style.width ?? (_vertical ? null : '100%'),
+      userSelect: style.userSelect ?? UserSelect.none,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = _resolveStyle(context);
     final single = !widget.isRange;
     final slider = Div(
+      key: _control,
       disabled: disabled,
       focusNode: single ? _focusFor(0) : null,
-      style: style.copyWith(
-        width: style.width ?? (_vertical ? null : '100%'),
-        userSelect: style.userSelect ?? UserSelect.none,
-      ),
+      style: style,
       event: _events(single),
       semantics: single ? .new(container: true, properties: _semantics(0)) : null,
       child: LayoutBuilder(builder: _layout),
     );
-    if (!_hasMarkLabels) return slider;
+    if (!_showMarkLabels) return slider;
     return Padding(padding: _vertical ? const .only(right: 24) : const .only(bottom: 24), child: slider);
   }
 }

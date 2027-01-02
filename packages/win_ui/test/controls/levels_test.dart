@@ -44,6 +44,17 @@ void main() {
     await t.pump();
   }
 
+  testWidgets('自绘滑块不叠加 Windows 经典凹槽或端点，切回普通构造恢复绘制', (t) async {
+    await mount(t, Slider<double>.raw(value: 50, builder: (_, _) => const .new()));
+    final blank = await Pixels.read(t, key);
+    blank.check(30, 9, 0xf0f0f0);
+    blank.check(80, 5, 0xf0f0f0);
+    await mount(t, const Slider<double>(value: 50));
+    final native = await Pixels.read(t, key);
+    native.check(30, 9, 0xe7eaea);
+    native.check(80, 5, 0x0078d7);
+  }, variant: windows);
+
   for (final (dpr, left, width, bottom, railY, railH) in const [(1.0, 8, 11, 20, 8, 4), (1.75, 12, 15, 29, 12, 7)]) {
     testWidgets('经典滑块 ${dpr}x 使用尖角端点、凹槽和对称热区，不以强调色填满已走过的轨道', (t) async {
       await mount(
