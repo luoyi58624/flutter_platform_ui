@@ -174,7 +174,12 @@ void main() {
     final toast = find.byType(AndroidToast);
     await tester.pumpAndSettle();
     expect(tester.getBottomLeft(toast).dy, tester.getSize(find.byType(Overlay).first).height);
-    final top = AndroidToast.show(context, '左上角', duration: Duration.zero, alignment: AlignmentDirectional.topEnd);
+    final top = AndroidToast.show(
+      context,
+      '左上角',
+      duration: Duration.zero,
+      style: const .new(vars: {Tokens.toastAlignment: AlignmentDirectional.topEnd}),
+    );
     await tester.pumpAndSettle();
     expect(hint.isClosed, isTrue);
     final before = tester.getRect(toast);

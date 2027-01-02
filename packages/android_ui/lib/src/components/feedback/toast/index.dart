@@ -8,13 +8,13 @@ class const AndroidToast({super.key, required final Object message, final Style?
   /// 默认展示 2 秒并原位淡入淡出，完全穿透指针且不抢焦点。
   ///
   /// 新 Toast 替换旧 Toast，不关闭 Message；duration 为 0 时保留到主动关闭。
+  /// 位置由 [Tokens.toastAlignment] 决定，单次覆盖放进 [style] 的 vars，不改变正文对齐。
   /// 底部提示同时避开底栏、可操作消息、键盘和安全区；正文可多行但不承载操作按钮。
   static NoticeController show(
     BuildContext context,
     Object message, {
     Duration duration = const .new(seconds: 2),
     Style? style,
-    AlignmentGeometry? alignment,
     bool rootOverlay = true,
   }) => Notice.show(
     context,
@@ -26,6 +26,7 @@ class const AndroidToast({super.key, required final Object message, final Style?
       final media = MediaQuery.of(context);
       final padding = media.padding;
       final keyboard = media.viewInsets;
+      final alignment = style?.vars?[Tokens.toastAlignment] as AlignmentGeometry?;
       final placement =
           (alignment ?? Div.of(context).getVar<AlignmentGeometry>(Tokens.toastAlignment) ?? Alignment.bottomCenter)
               .resolve(Directionality.of(context));

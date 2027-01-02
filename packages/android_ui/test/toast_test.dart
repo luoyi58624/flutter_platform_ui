@@ -103,8 +103,7 @@ void main() {
       context,
       '定制',
       duration: Duration.zero,
-      alignment: AlignmentDirectional.topStart,
-      style: .new(fontSize: 16, color: .new(0xffabcdef)),
+      style: .new(fontSize: 16, color: .new(0xffabcdef), vars: {Tokens.toastAlignment: AlignmentDirectional.topStart}),
     );
     await tester.pumpAndSettle();
     expect(tester.getTopRight(toast), Offset(336, 0));
