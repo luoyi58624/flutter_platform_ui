@@ -9,7 +9,7 @@ import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import '../../app/index.dart' show Components, Tokens;
-import '../../forms/checkbox/index.dart' show CheckboxGroup, CheckboxGroupState;
+import '../../forms/checkbox/checkbox.dart' show CheckboxGroup, CheckboxGroupState;
 import '../../forms/form/index.dart' show FormModelValueMixin;
 import '../button/button.dart' show Button;
 import 'tag_group.dart' show TagGroup;

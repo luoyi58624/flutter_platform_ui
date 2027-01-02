@@ -25,7 +25,7 @@ class const CheckboxExample({super.key}) extends StatelessWidget {
                 ),
                 Builder(
                   builder: (context) {
-                    final values = CheckboxGroup.of(context).modelValue;
+                    final values = CheckboxGroup.of(context).value;
                     final total = values.fold<int>(0, (sum, name) => sum + _files[name]!);
                     return Text(
                       '${values.length} 项 · $total MB',

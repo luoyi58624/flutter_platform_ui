@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart' show internal;
 
 import '../../app/index.dart' show Components, Tokens;
 import '../form/index.dart' show FormModelValueMixin;
-import 'checkbox_group.dart' show CheckboxGroup, CheckboxGroupState;
 
+part 'group.dart';
 part 'state.dart';
 
 /// 构建复选标记。checked 为 null 表示半选。

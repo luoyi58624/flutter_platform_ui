@@ -1,7 +1,4 @@
-import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/widgets.dart';
-
-import '../form/index.dart' show FormModelValueMixin;
+part of 'checkbox.dart';
 
 /// 绑定多选值并限制选中数量，子项的布局由调用方组合。
 class const CheckboxGroup<T>({
@@ -74,18 +71,8 @@ class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
     super.didUpdateWidget(oldWidget);
   }
 
-  /// 当前选中值列表。
-  List<T> get modelValue => value;
-
-  /// 传集合时直接替换选择；传单值时按 min / max 限制切换。
-  set modelValue(Object? value) {
-    if (!mounted) return;
-    if (value is Iterable) {
-      setValue(.from(value));
-    } else {
-      toggleElement(value);
-    }
-  }
+  /// 全选项可能来自动态数据，在组内按真实的 T 去重、建立可写回的列表。
+  void _selectAll(Iterable values) => setValue(Set<T>.from(values).toList());
 
   /// 按最新模型处理一次交互，而不是信任上一帧的布尔值。返回确认后的状态，受限时返回 null。
   bool? toggleElement(Object? value) => _change(value, null);
@@ -103,20 +90,19 @@ class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
   void removeElement(Object? value) => _change(value, false);
 
   /// 添加、移除和切换共用限制检查；一次请求只查询一次成员关系。
-  bool? _change(Object? value, bool? requested) {
+  bool? _change(Object? option, bool? requested) {
     if (!mounted) return null;
-    final current = modelValue;
-    final selected = hasElement(value);
+    final selected = hasElement(option);
     final next = requested ?? !selected;
     if (next == selected) return selected;
     if (next ? disabledAdd : disabledRemove) return null;
-    setValue(next ? [...current, value as T] : current.where((item) => item != value).toList());
+    setValue(next ? [...value, option as T] : value.where((item) => item != option).toList());
     return next;
   }
 
   /// 直接清空所有选择，不受交互下限约束。
   void clear() {
-    if (mounted && value.isNotEmpty) setValue([]);
+    if (value.isNotEmpty) setValue([]);
   }
 
   /// 已达到下限，交互选项应禁止继续取消。

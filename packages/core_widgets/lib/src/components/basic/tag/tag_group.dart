@@ -1,6 +1,6 @@
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../forms/checkbox/index.dart' show CheckboxGroup, CheckboxGroupState;
+import '../../forms/checkbox/checkbox.dart' show CheckboxGroup, CheckboxGroupState;
 import 'tag.dart';
 
 /// 默认按复选框组筛选，选中值由分组统一管理。

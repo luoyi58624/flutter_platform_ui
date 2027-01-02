@@ -27,7 +27,7 @@ abstract class CheckboxState<T> extends State<Checkbox<T>>
     if (group == null) return widget.indeterminate ? null : value;
     final values = widget._values;
     if (values == null) return group.hasElement(widget._option);
-    if (values.isEmpty || group.modelValue.isEmpty) return false;
+    if (values.isEmpty || group.value.isEmpty) return false;
     if (values.every(group.hasElement)) return true;
     return values.any(group.hasElement) ? null : false;
   }
@@ -57,7 +57,7 @@ abstract class CheckboxState<T> extends State<Checkbox<T>>
     } else if (checkState == true) {
       group.clear();
     } else {
-      group.modelValue = values.toSet();
+      group._selectAll(values);
     }
   }
 

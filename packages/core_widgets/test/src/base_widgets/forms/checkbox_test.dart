@@ -126,9 +126,9 @@ void main() {
     expect(group.disabledRemove, isTrue);
     expect(group.isLimited('A'), isTrue);
     expect(group.isLimited('B'), isFalse);
-    group.modelValue = 'A';
+    group.toggleElement('A');
     expect(changes, isEmpty);
-    group.modelValue = 'B';
+    group.toggleElement('B');
     expect(group.disabledAdd, isTrue);
     expect(group.isLimited('A'), isFalse);
     expect(group.isLimited('C'), isTrue);
@@ -136,7 +136,7 @@ void main() {
     group.addElement('B');
     expect(model.value, ['A', 'B']);
     group.removeElement('A');
-    group.modelValue = ['C'];
+    group.setValue(<String>['C']);
     expect(changes, [
       ['A', 'B'],
       ['B'],
@@ -147,7 +147,7 @@ void main() {
     expect(group.hasElement('A'), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(group.toggleElement('B'), isNull);
-    group.modelValue = ['C'];
+    group.setValue(<String>['C']);
     group.clear();
     expect(model.value, ['A']);
     expect(changes.length, 4);
@@ -164,7 +164,7 @@ void main() {
           child: FormItem(
             prop: 'items',
             child: CheckboxGroup<int>(
-              child: Builder(builder: (context) => Text(CheckboxGroup.of(context).modelValue.length)),
+              child: Builder(builder: (context) => Text(CheckboxGroup.of(context).value.length)),
             ),
           ),
         ),
@@ -172,14 +172,14 @@ void main() {
     );
     final label = find.byType(Text);
     final group = CheckboxGroup.of(tester.element(label), listen: false);
-    expect(group.modelValue, isA<List<int>>());
+    expect(group.value, isA<List<int>>());
     group.addElement(2);
     await tester.pump();
     expect(data['items'], [1, 2]);
     expect(tester.widget<Text>(label).data, 2);
     tester.state<FormState>(find.byType(Form)).reset();
     await tester.pump();
-    expect(group.modelValue, [1]);
+    expect(group.value, [1]);
     expect(tester.widget<Text>(label).data, 1);
   });
 
@@ -273,6 +273,28 @@ void main() {
       <int>[],
       [2],
     ]);
+  });
+
+  testWidgets('列表可以作为单项，动态全选仍按组的 T 写回', (tester) async {
+    const item = [1, 2];
+    final model = ValueNotifier<List<List<int>>>([]);
+    addTearDown(model.dispose);
+    await tester.pumpWidget(
+      ElTestApp(
+        home: CheckboxGroup<List<int>>(
+          modelValue: model,
+          child: const Checkbox.indeterminate(<dynamic>[item, item], label: '全选'),
+        ),
+      ),
+    );
+    final all = find.byType(Checkbox<dynamic>);
+    final group = CheckboxGroup.of(tester.element(all), listen: false);
+    expect(group.toggleElement(item), isTrue);
+    expect(model.value.single, same(item));
+    expect(group.toggleElement(item), isFalse);
+    expect(model.value, isEmpty);
+    await tester.tap(all);
+    expect(model.value.single, same(item));
   });
 
   testWidgets('全选不能清空有下限的分组，空选项列表不响应', (tester) async {

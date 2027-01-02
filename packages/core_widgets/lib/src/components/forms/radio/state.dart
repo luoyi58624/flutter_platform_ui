@@ -14,13 +14,13 @@ abstract class RadioState<T> extends State<Radio<T>>
   bool get defaultValue => false;
 
   /// 分组选项不复制组内的选中态。
-  bool get checked => _group == null ? value : _group!.modelValue == widget._option;
+  bool get checked => _group == null ? value : _group!.value == widget._option;
 
   /// 点击、空格、读屏和方向键共用同一条写入路径。
   void toggle([TapEventDetails? event]) {
     if (!mounted || widget.disabled || event?.defaultPrevented == true) return;
     if (_group == null) return setValue(widget.toggleable ? !value : true);
-    _group!.modelValue = widget._option;
+    _group!.setValue(widget._option);
   }
 
   /// 平台补充默认反馈，实例样式最后合并。

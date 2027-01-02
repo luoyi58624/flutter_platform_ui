@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 
 import '../../app/index.dart' show Components, Tokens;
 import '../../basic/button/button.dart' show Button;
-import '../checkbox/index.dart';
+import '../checkbox/checkbox.dart' show CheckboxGroup, CheckboxGroupState;
 import '../form/index.dart';
 import '../input/index.dart';
 import '../radio/radio.dart' show RadioGroup, RadioGroupScope;

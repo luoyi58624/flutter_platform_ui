@@ -41,14 +41,14 @@ class SelectState<T extends Object> extends State<Select<T>> {
   bool get canClear => enabled && widget.clearable && value != null;
 
   // 内部只读当前分组，不能把上一帧的快照用于同帧连续选择。仅对外或跨帧保存时复制。
-  List<T> get _selection => _multi?.modelValue ?? [?_single?.modelValue];
-  bool _isSelected(T item) => _multi?.hasElement(item) ?? _single?.modelValue == item;
+  List<T> get _selection => _multi?.value ?? [?_single?.value];
+  bool _isSelected(T item) => _multi?.hasElement(item) ?? _single?.value == item;
 
   /// 按模型顺序返回当前选择的不可变快照。
   List<T> get values => .unmodifiable(_selection);
 
   /// 单选值，多选时为第一个值。
-  T? get value => _multi?.modelValue.firstOrNull ?? _single?.modelValue;
+  T? get value => _multi?.value.firstOrNull ?? _single?.value;
 
   /// 当前单选项。外部值可能先于异步候选到达，此时返回 null。
   SelectOption<T>? get selectedOption => _optionFor(value);
@@ -292,7 +292,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 单选显式写值，允许自定义输入场景写入尚不在候选中的业务值。
   void setValue(T? next) {
-    if (mounted && enabled && !widget.multiple) _single?.modelValue = next;
+    if (mounted && enabled && !widget.multiple) _single?.setValue(next);
   }
 
   /// 只有用户确认选项或主动清空才放弃组字。回到最后一次确认的查询，
@@ -315,7 +315,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
         _reveal();
       }
     } else {
-      _single?.modelValue = next;
+      _single?.setValue(next);
     }
     triggerFocusNode.requestFocus();
     if (!widget.multiple) close();
@@ -335,7 +335,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     if (widget.multiple) {
       _multi?.clear();
     } else {
-      _single?.modelValue = null;
+      _single?.setValue(null);
     }
     _search('');
     triggerFocusNode.requestFocus();

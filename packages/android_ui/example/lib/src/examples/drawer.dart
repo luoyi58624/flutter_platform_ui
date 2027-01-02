@@ -77,7 +77,7 @@ class _DrawerExampleState extends State<DrawerExample> {
                               title: type,
                               selected: group.hasElement(type),
                               trailing: Checkbox<String>(value: type),
-                              onTap: (_) => group.modelValue = type,
+                              onTap: (_) => group.toggleElement(type),
                             ),
                         ],
                       );

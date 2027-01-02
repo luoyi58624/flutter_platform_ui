@@ -6,7 +6,8 @@ export 'src/components/basic/button/button.dart' show Button, ButtonState, Butto
 export 'src/components/basic/button_group/button_group.dart' show ButtonGroup, ButtonGroupState, Option;
 export 'src/components/basic/icon_button/icon_button.dart' show IconButton, IconButtonState, IconButtonThemeData;
 export 'src/components/basic/card/card.dart' show Card, CardState;
-export 'src/components/forms/checkbox/index.dart';
+export 'src/components/forms/checkbox/checkbox.dart'
+    show Checkbox, CheckboxState, CheckboxBuilder, CheckboxGroup, CheckboxGroupState;
 export 'src/components/overlays/dialog/actions.dart'
     show DialogActions, DialogActionsState, DialogActionsBuilder, DialogActionCallback;
 export 'src/components/overlays/dialog/dialog.dart' show Dialog, DialogState;

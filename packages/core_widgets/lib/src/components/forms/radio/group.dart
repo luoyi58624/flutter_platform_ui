@@ -22,9 +22,11 @@ class RadioGroupScope<T>._()
     extends State<RadioGroup<T>>
     with ModelValueMixin<RadioGroup<T>, T?>, FormModelValueMixin<RadioGroup<T>, T?> {
   final _traversal = _RadioTraversalPolicy();
-  T? get modelValue => value;
-  set modelValue(T? next) {
-    if (mounted) setValue(!widget.required && next == value ? null : next);
+
+  /// 可取消的组再次选择同一项时清空。外部模型同步和表单重置不走交互入口。
+  @override
+  void setValue(T? next) {
+    if (mounted) super.setValue(!widget.required && next == value ? null : next);
   }
 
   @override

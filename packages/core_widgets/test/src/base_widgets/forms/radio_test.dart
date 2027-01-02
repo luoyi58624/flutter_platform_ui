@@ -219,14 +219,14 @@ void main() {
     await tester.tap(radio);
     await tester.pump();
     expect(tester.renderObject<RenderDiv>(radio).semantics!.properties.toggled, isTrue);
-    expect(group.modelValue, 'A');
-    group.modelValue = 'A';
+    expect(group.value, 'A');
+    group.setValue('A');
     expect(model.value, 'A');
     await tester.pumpWidget(host(false));
-    group.modelValue = 'A';
+    group.setValue('A');
     expect(model.value, isNull);
     await tester.pumpWidget(const SizedBox.shrink());
-    group.modelValue = 'B';
+    group.setValue('B');
     expect(model.value, isNull);
   });
 
@@ -242,7 +242,7 @@ void main() {
               prop: 'size',
               child: RadioGroup<int>(
                 onChanged: changes.add,
-                child: Builder(builder: (context) => Text(RadioGroup.of(context).modelValue)),
+                child: Builder(builder: (context) => Text(RadioGroup.of(context).value)),
               ),
             ),
           ),
@@ -251,7 +251,7 @@ void main() {
     );
     final label = find.byType(Text);
     expect(tester.widget<Text>(label).data, 1);
-    RadioGroup.of(tester.element(label)).modelValue = 2;
+    RadioGroup.of(tester.element(label)).setValue(2);
     await tester.pump();
     expect(data['size'], 2);
     expect(tester.widget<Text>(label).data, 2);
