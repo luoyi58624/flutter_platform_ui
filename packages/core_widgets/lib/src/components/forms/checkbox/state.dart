@@ -11,9 +11,6 @@ abstract class CheckboxState<T> extends State<Checkbox<T>>
 
   CheckboxGroupState? _group;
 
-  // 平台反馈可能包在交互节点之外。切换自绘时移动原节点，避免旧节点卸载时撤销焦点。
-  late final _surface = GlobalKey();
-
   /// 表格的选择列没有可见标签。
   Object? get label => widget._table ? null : widget.label;
 
@@ -77,30 +74,16 @@ abstract class CheckboxState<T> extends State<Checkbox<T>>
   @protected
   Widget buildFeedback(Div item) => item;
 
-  /// 自绘标记与读屏使用同一次计算的三态值，标签不引入平台间距。
-  Widget _rawContent(BuildContext context, bool? state) {
-    final marker = widget.builder!(context, state);
-    if (label == null) return marker;
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        marker,
-        Flexible(child: Div(child: label)),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final option = widget._option;
     _group = option == null && widget._values == null ? null : CheckboxGroup.of(context, option: option);
-    assert(widget._values == null || _group!.widget.max == null, '设置了 max 的 CheckboxGroup 不支持全选项。');
+    assert(widget._values == null || _group!.widget.max == null, 'Checkbox.indeterminate 不支持设置 max 的复选框组。');
     final state = checkState;
     final inactive = disabled;
     final item = Div(
-      key: widget._table ? null : _surface,
       focusNode: widget.focusNode,
-      style: widget._raw ? widget.style : buildDefaultStyle().merge(widget.style),
+      style: buildDefaultStyle().merge(widget.style),
       disabled: inactive,
       selected: state == true,
       event: inactive ? null : .new(config: widget._table ? _tableKeyboard : _keyboard, onTap: toggle),
@@ -115,8 +98,8 @@ abstract class CheckboxState<T> extends State<Checkbox<T>>
           onTap: inactive ? null : toggle,
         ),
       ),
-      child: Builder(builder: widget._raw ? (context) => _rawContent(context, state) : buildContent),
+      child: Builder(builder: buildContent),
     );
-    return widget._raw ? item : buildFeedback(item);
+    return buildFeedback(item);
   }
 }

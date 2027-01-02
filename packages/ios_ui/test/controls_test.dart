@@ -93,20 +93,13 @@ void main() {
     expect(model.value, isTrue);
   });
 
-  testWidgets('自绘复选框和区间滑块不继承 iOS 标记尺寸或玻璃端点', (tester) async {
+  testWidgets('自绘区间滑块不继承 iOS 端点尺寸或玻璃外观', (tester) async {
     for (final version in IosVersion.values) {
-      final box = Checkbox.rawToggle(builder: (_, _) => const SizedBox.square(dimension: 15));
       final range = Slider<List<double>>.rawRange(
         style: const .new(width: 180),
         builder: (_, _) => const .new(thumbSize: 16),
       );
-      await tester.pumpWidget(
-        host(
-          Column(mainAxisSize: .min, children: [box, range]),
-          version: version,
-        ),
-      );
-      expect(tester.getSize(find.byWidget(box)), const Size.square(15));
+      await tester.pumpWidget(host(range, version: version));
       expect(tester.getSize(find.byWidget(range)), const Size(180, 16));
       expect(thumb, findsNothing);
     }

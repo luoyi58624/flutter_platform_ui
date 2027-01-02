@@ -12,39 +12,6 @@ void main() {
   );
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
-  testWidgets('M2 和 M3 切到自绘复选框保留焦点，不套标记热区或波纹', (tester) async {
-    for (final version in AndroidVersion.values) {
-      final focus = FocusNode();
-      addTearDown(focus.dispose);
-      final changes = <bool>[];
-      final key = ValueKey(version);
-      Widget host(Checkbox child) => AndroidTestHost.build(child, components: .new(version: version));
-      await tester.pumpWidget(host(.toggle(key: key, focusNode: focus)));
-      focus.requestFocus();
-      await tester.pump();
-      final box = Checkbox.rawToggle(
-        key: key,
-        focusNode: focus,
-        onChanged: changes.add,
-        builder: (_, _) => const SizedBox(width: 17, height: 13),
-      );
-      await tester.pumpWidget(host(box));
-      await tester.pump();
-      expect(focus.hasPrimaryFocus, isTrue);
-      expect(tester.getSize(controls), const Size(17, 13));
-      final press = await tester.startGesture(tester.getCenter(controls));
-      await tester.pump();
-      expect(find.descendant(of: find.byWidget(box), matching: find.byType(Div)), findsOneWidget);
-      await press.up();
-      await tester.pump();
-      expect(changes, [true]);
-      await tester.pumpWidget(host(.toggle(key: key, focusNode: focus)));
-      await tester.pump();
-      expect(focus.hasPrimaryFocus, isTrue);
-      expect(tester.widget<Div>(controls).semantics!.properties.checked, isTrue);
-    }
-  });
-
   testWidgets('两倍字号与 RTL：标记和文字通常并排，32 宽时文字另起一行且可独立命中', (tester) async {
     for (final width in [32.0, 200.0]) {
       for (final radio in [false, true]) {

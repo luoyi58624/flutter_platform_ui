@@ -41,7 +41,7 @@ class SaveButton extends StatelessWidget {
 
 `Radio.toggle(label: '快递')`、`Checkbox.toggle(label: '礼品包装')` 和 `Tag.toggle(label: '加急')` 可以直接使用。独立复选框可用 `indeterminate: true` 显示半选。分组内用 `Radio(value: 1, label: '快递')`、`Checkbox(value: 'gift', label: '礼品包装')`，两者都必须传 `value`，`label` 只负责显示。分组的 `onChanged` 通知选择结果。未设置 `max` 的复选组可用 `Checkbox.indeterminate(items, label: '全选')` 按全部可选值自动切换全选和清空。
 
-`Radio`、`Checkbox`、`Switch` 通过 `style` 设置整项的热区和文字，普通构造的 `builder` 只替换标记。若整项由调用方自绘，[Checkbox](forms/checkbox/checkbox.dart) 的组选项、独立布尔值、分组全选分别用 `Checkbox.raw`、`Checkbox.rawToggle` 和 `Checkbox.rawIndeterminate`。三者都要求提供 `builder`（半选时收到 null），保留标签热区、焦点与读屏，不附加平台间距或反馈。
+`Radio`、[Checkbox](forms/checkbox/checkbox.dart)、`Switch` 通过 `style` 设置整项的热区和文字。需要替换标记时使用 `builder`，复选框半选时传入的 `checked` 为 null。
 
 [Slider](forms/slider/slider.dart) 默认绘制轨道和端点。自绘用 `Slider<double>.raw` 或 `Slider<List<double>>.rawRange`，直接传入返回 `SliderStyle` 的 `builder`。它们不读取 `Tokens.slider` 或自动展示刻度文字，仍处理吸附、方向、键盘和读屏。只需要交互时使用 `builder: (_, _) => const .new()`；要保留主题尺寸和动效时，在普通构造中使用 `SliderThemeData.builder`。
 
