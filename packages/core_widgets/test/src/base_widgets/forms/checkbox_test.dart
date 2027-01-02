@@ -136,7 +136,9 @@ void main() {
     group.addElement('B');
     expect(model.value, ['A', 'B']);
     group.removeElement('A');
-    group.setValue(<String>['C']);
+    group.setValue(['C']);
+    expect(() => group.setValue([42]), throwsA(isA<TypeError>()));
+    expect(model.value, ['C']);
     expect(changes, [
       ['A', 'B'],
       ['B'],
@@ -147,7 +149,7 @@ void main() {
     expect(group.hasElement('A'), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(group.toggleElement('B'), isNull);
-    group.setValue(<String>['C']);
+    group.setValue(['C']);
     group.clear();
     expect(model.value, ['A']);
     expect(changes.length, 4);

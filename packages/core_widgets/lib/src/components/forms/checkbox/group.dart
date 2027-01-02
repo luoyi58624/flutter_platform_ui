@@ -55,6 +55,12 @@ class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
     return raw is Iterable ? .from(raw) : null;
   }
 
+  /// [CheckboxGroup.of] 返回的分组没有显式类型，列表字面量需按实际的 T 写回。
+  @override
+  void setValue(List<Object?> next) {
+    if (mounted) super.setValue(coerceFormValue(next)!);
+  }
+
   // 每批选择只建立一次按值索引，分组订阅、数量限制及批量构建时的成员查询共用。
   Set<T>? _index;
   Set<T> get _members => _index ??= value.toSet();
@@ -96,13 +102,13 @@ class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
     final next = requested ?? !selected;
     if (next == selected) return selected;
     if (next ? disabledAdd : disabledRemove) return null;
-    setValue(next ? [...value, option as T] : value.where((item) => item != option).toList());
+    setValue(next ? <T>[...value, option as T] : value.where((item) => item != option).toList());
     return next;
   }
 
   /// 直接清空所有选择，不受交互下限约束。
   void clear() {
-    if (value.isNotEmpty) setValue([]);
+    if (value.isNotEmpty) setValue(<T>[]);
   }
 
   /// 已达到下限，交互选项应禁止继续取消。
