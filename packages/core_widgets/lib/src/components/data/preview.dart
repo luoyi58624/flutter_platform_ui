@@ -169,6 +169,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
       _attach();
     } else if (_count < oldWidget.itemCount) {
       _stopMotion();
+      if (_anchor >= _count) _cancelInput();
       _items.removeWhere((index, _) => index >= _count);
       _restorePage();
     }
@@ -196,12 +197,19 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   /// 换控制器和离树都必须停止原会话；只释放自己创建的控制器。
   void _detach(Preview previous) {
     _stopMotion();
-    _doubleTapTimer?.cancel();
-    _points.clear();
+    _cancelInput();
     _items.clear();
-    _panZoomPointer = null;
     _controller._state = null;
     if (previous.controller == null) _controller.dispose();
+  }
+
+  /// 操作项被移除后，待判定的单击和未抬起的指针不能交给新内容。
+  void _cancelInput() {
+    _doubleTapTimer?.cancel();
+    _points.clear();
+    _panZoomPointer = null;
+    _sharedPointer = null;
+    _tracker = null;
   }
 
   @override
@@ -219,7 +227,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
       _mountedKey = _visible;
       return Div(
         style: .new(clipBehavior: widget.clipBehavior),
-        event: _event,
+        event: _count == 0 ? null : _event,
         child: Stack(
           fit: .expand,
           children: [
@@ -267,15 +275,13 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   VelocityTracker? _tracker;
 
   // 多指基准：每次手指数量变化或模式判定时重设，保证跟手不跳变；焦点均换算到当前项坐标。
-  Offset _f0 = .zero;
+  Offset _localAnchor = .zero;
   double _span0 = 0;
   // 手指连线相对基准累计转过的角度，逐次累加增量，超过半圈也保持连续。
   double _lastAngle = 0;
   double _turn = 0;
   double _rawScale0 = 1;
-  double _s0 = 1;
-  double _r0 = 0;
-  Offset _o0 = .zero;
+  double _initialRotation = 0;
 
   // 点击与双击。
   Timer? _doubleTapTimer;
@@ -305,11 +311,8 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   List<int> get _visible {
     if (_count <= 0) return const [];
     final page = _page;
-    final indices = {_anchor - 1, _anchor, _anchor + 1, page.floor(), page.ceil()}.toList()..sort();
-    return [
-      for (final index in indices)
-        if (index >= 0 && index < _count) index,
-    ];
+    final indices = {_anchor - 1, _anchor, _anchor + 1, page.floor(), page.ceil()};
+    return indices.where((i) => i >= 0 && i < _count).toList()..sort();
   }
 
   void _setPage(double value) {
@@ -354,9 +357,9 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     if (item == null) return .translationValues(shift, 0, 0);
     final c = _center;
     return Matrix4.translationValues(shift + c.dx + item.offset.dx, c.dy + item.offset.dy, 0)
-      ..multiply(.rotationZ(item.rotation))
-      ..multiply(.diagonal3Values(item.scale, item.scale, 1))
-      ..multiply(.translationValues(-c.dx, -c.dy, 0));
+      ..rotateZ(item.rotation)
+      ..scaleByDouble(item.scale, item.scale, 1, 1)
+      ..translateByDouble(-c.dx, -c.dy, 0, 1);
   }
 
   void _setTransform(double scale, double rotation, Offset offset) {
@@ -415,9 +418,8 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   void _scaleAround(Offset focal, double scale) {
     final item = _active;
     if (item.scale <= 0) return;
-    final c = _center;
-    final local = _toActive(focal);
-    final next = (local - c) - (local - c - item.offset) * (scale / item.scale);
+    final local = _toActive(focal) - _center;
+    final next = local - (local - item.offset) * (scale / item.scale);
     _setTransform(scale, item.rotation, _clampOffset(next, scale, item.rotation));
   }
 
@@ -462,36 +464,23 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     if (displacement.abs() <= 1e-4 || _count <= 0) return;
     final target = _page.round().clamp(0, _count - 1);
     _setAnchor(target);
-    final simulation = _pageSpring(target, 0);
-    _startMotion((t) {
-      if (simulation.isDone(t)) {
-        _settleAt(target);
-        // 手指已全部抬起时，接着执行松手复位（旋转吸附直角、缩放与平移收回范围）。
-        if (_points.isEmpty) _settle(.zero);
-        return false;
-      }
-      _setPage(simulation.x(t));
-      return true;
-    });
+    _springTo(target, 0, pinching: true);
   }
 
   void _rebase() {
     _tracker = .withKind(_kind);
-    if (_points.isEmpty) return;
     _lastFocal = _focal;
     if (_points.length >= 2) _rebaseMulti(_lastFocal, _span(_lastFocal), _angle);
   }
 
   void _rebaseMulti(Offset focal, double span, double angle) {
     final item = _active;
-    _f0 = _toActive(focal);
+    _localAnchor = _rotate(_toActive(focal) - _center - item.offset, -item.rotation) / item.scale;
     _span0 = span;
     _lastAngle = angle;
     _turn = 0;
     _rawScale0 = _resist(item.scale, inverse: true);
-    _s0 = item.scale;
-    _r0 = item.rotation;
-    _o0 = item.offset;
+    _initialRotation = item.rotation;
   }
 
   void _move(PointerEventDetails event) {
@@ -554,10 +543,8 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   void _updateMulti(Offset focal) {
     final span = _span(focal);
     final angle = _angle;
-    if (_span0 <= 1) {
-      _rebaseMulti(focal, span, angle);
-      return;
-    }
+    // 指尖重合时连线方向无意义，也不能把缩放归零。
+    if (span <= 1 || _span0 <= 1) return _rebaseMulti(focal, span, angle);
     _turn += _angleDelta(angle, _lastAngle);
     _lastAngle = angle;
     if (_rotating == null) {
@@ -572,10 +559,8 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
       }
     }
     final scale = _resist(_rawScale0 * span / _span0);
-    final rotation = _rotating == true ? _r0 + _turn : _r0;
-    final c = _center;
-    final local = _rotate(_f0 - c - _o0, -_r0) / _s0;
-    _setTransform(scale, rotation, _toActive(focal) - c - _rotate(local, rotation) * scale);
+    final rotation = _initialRotation + (_rotating == true ? _turn : 0);
+    _setTransform(scale, rotation, _toActive(focal) - _center - _rotate(_localAnchor, rotation) * scale);
   }
 
   // 单指位移分配：翻页偏离时先收回，其次平移当前项，到边缘后的余量进入翻页。
@@ -763,8 +748,24 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   static const _pageFlingVelocity = 300.0;
   static const _transformSeconds = 0.22;
 
-  SpringSimulation _pageSpring(int page, double velocity) =>
-      .new(_spring, _page, page.toDouble(), velocity, tolerance: .new(distance: 1e-3, velocity: 1e-2));
+  /// 翻页和变换同时吸附；捏合先结束时，再把当前项收回到合法范围。
+  void _springTo(int target, double velocity, {bool pinching = false, bool Function(double)? transform}) {
+    final simulation = SpringSimulation(
+      _spring,
+      _page,
+      target.toDouble(),
+      velocity,
+      tolerance: .new(distance: 1e-3, velocity: 1e-2),
+    );
+    _startMotion((t) {
+      final done = simulation.isDone(t);
+      if (!done) _setPage(simulation.x(t));
+      if ((transform?.call(t) ?? false) || !done) return true;
+      _settleAt(target);
+      if (pinching && _points.isEmpty) _settle(.zero);
+      return false;
+    });
+  }
 
   // 松手：旋转吸附到最近直角、缩放与平移收回范围；翻页未归位时按速度或过半决定目标并弹簧吸附；否则按速度做惯性平移。
   void _settle(Offset velocity) {
@@ -780,28 +781,13 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
     final displacement = _page - _anchor;
     if (displacement.abs() > 1e-4) {
       final pageVelocity = -velocity.dx / _stride;
-      var target = _anchor;
-      if (velocity.dx.abs() > _pageFlingVelocity && (pageVelocity > 0) == (displacement > 0)) {
-        target += pageVelocity > 0 ? 1 : -1;
-      } else if (displacement.abs() >= 0.5) {
-        target += displacement > 0 ? 1 : -1;
-      }
-      target = target.clamp(0, _count - 1);
-      final simulation = _pageSpring(target, pageVelocity);
+      final advance =
+          displacement.abs() >= 0.5 || velocity.dx.abs() > _pageFlingVelocity && pageVelocity.sign == displacement.sign;
+      final target = (_anchor + (advance ? displacement.sign.toInt() : 0)).clamp(0, _count - 1);
       final transform = needTransform && target == _anchor
           ? _transformFrame(targetScale, targetRotation, targetOffset)
           : null;
-      _startMotion((t) {
-        final pageDone = simulation.isDone(t);
-        if (!pageDone) _setPage(simulation.x(t));
-        final transformRunning = transform?.call(t) ?? false;
-        if (pageDone && !transformRunning) {
-          _settleAt(target);
-          return false;
-        }
-        return true;
-      });
-      return;
+      return _springTo(target, pageVelocity, transform: transform);
     }
     if (needTransform) {
       _applyTransform(targetScale, targetRotation, targetOffset);
@@ -862,6 +848,7 @@ class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
   }
 
   void _applyTransform(double scale, double rotation, Offset offset, {bool animate = true}) {
+    if (_count == 0) return;
     if (animate) {
       _startMotion(_transformFrame(scale, rotation, offset));
     } else {

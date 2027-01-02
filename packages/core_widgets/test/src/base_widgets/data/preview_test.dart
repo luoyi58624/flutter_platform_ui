@@ -131,6 +131,31 @@ void main() {
     expect(controller.scale, 1);
   });
 
+  testWidgets('清空列表取消旧项目的单击，空列表缩放不传给新内容', (tester) async {
+    final h = await _pump(tester, count: 1);
+    await tester.tapAt(_center(tester));
+    await tester.pumpWidget(h.build(count: 0));
+    h.controller.zoomTo(2, animate: false);
+    await tester.pumpWidget(h.build(count: 1));
+    await tester.pump(const .new(seconds: 1));
+    expect(h.taps, 0);
+    expect(h.controller.scale, 1);
+  });
+
+  testWidgets('两指捏合到同一点后松开不产生零缩放或无效坐标', (tester) async {
+    final h = await _pump(tester);
+    final center = _center(tester);
+    final a = await tester.startGesture(center, pointer: 1);
+    final b = await tester.startGesture(center + const Offset(100, 0), pointer: 2);
+    await b.moveTo(center);
+    expect(h.controller.scale, greaterThan(0));
+    await a.up();
+    await b.up();
+    await tester.pumpAndSettle();
+    expect(h.controller.scale, 1);
+    expect(h.controller.translation.isFinite, isTrue);
+  });
+
   testWidgets('翻页途中缩减项目数量不会落在已删除的页', (tester) async {
     final h = await _pump(tester);
     h.controller.jumpToPage(1);
