@@ -29,7 +29,6 @@ void main() {
     await tester.pumpWidget(
       host(
         Ripple(
-          color: const Color(0xffffffff),
           onTap: () => taps++,
           child: const ColoredBox(color: Color(0xff123456), child: SizedBox(width: 160, height: 48)),
         ),

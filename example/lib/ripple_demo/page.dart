@@ -52,7 +52,7 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                     Text('一个只依赖 Flutter 官方 widget 的通用波纹。', style: TextStyle(fontSize: 18, color: palette.muted)),
                     const SizedBox(height: 6),
                     Text(
-                      '不依赖 Material、material_ui、core_widgets 或 android_ui。波纹画在内容上方，不透明的 ColoredBox 也盖不住它。',
+                      '波纹 API 只接收交互参数；颜色读取 DefaultTextStyle，形状和裁剪交给祖先 ClipRRect。',
                       style: TextStyle(color: palette.subtle),
                     ),
                     const SizedBox(height: 20),
@@ -64,7 +64,7 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                       children: [
                         _DemoCard(
                           title: '普通按钮',
-                          description: 'onTap、圆角和 hover。',
+                          description: '波纹颜色来自 DefaultTextStyle，圆角来自 ClipRRect。',
                           palette: palette,
                           child: _Button(label: '点击我', color: palette.accent, onTap: () => _activate('普通按钮')),
                         ),
@@ -72,19 +72,16 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                           title: '不透明 ColoredBox',
                           description: '宿主内部直接放 ColoredBox，波纹仍然可见。',
                           palette: palette,
-                          child: Ripple(
-                            onTap: () => _activate('ColoredBox'),
+                          child: _Rippled(
                             color: palette.coloredBoxText,
                             borderRadius: BorderRadius.circular(14),
+                            onTap: () => _activate('ColoredBox'),
                             child: ColoredBox(
                               color: palette.coloredBox,
-                              child: SizedBox(
+                              child: const SizedBox(
                                 height: 56,
                                 child: Center(
-                                  child: Text(
-                                    'ColoredBox 上的波纹',
-                                    style: TextStyle(color: palette.coloredBoxText, fontWeight: FontWeight.w600),
-                                  ),
+                                  child: Text('ColoredBox 上的波纹', style: TextStyle(fontWeight: FontWeight.w600)),
                                 ),
                               ),
                             ),
@@ -92,15 +89,15 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                         ),
                         _DemoCard(
                           title: '圆形',
-                          description: 'ShapeBorder 裁剪 + 触点扩散。',
+                          description: 'ClipRRect 负责圆角，波纹本身不接收 radius/shape 参数。',
                           palette: palette,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Ripple(
-                                onTap: () => _activate('圆形 +'),
-                                shape: const CircleBorder(),
+                              _Rippled(
                                 color: const Color(0xffffffff),
+                                borderRadius: BorderRadius.circular(999),
+                                onTap: () => _activate('圆形 +'),
                                 child: Container(
                                   width: 56,
                                   height: 56,
@@ -121,11 +118,10 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              Ripple(
-                                onTap: () => _activate('圆形 ×'),
-                                shape: const CircleBorder(),
+                              _Rippled(
                                 color: const Color(0xfffda4af),
-                                opacity: 0.4,
+                                borderRadius: BorderRadius.circular(999),
+                                onTap: () => _activate('圆形 ×'),
                                 child: Container(
                                   width: 56,
                                   height: 56,
@@ -142,10 +138,11 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                           title: '键盘',
                           description: 'Tab 聚焦，Enter / Space 从中心触发。',
                           palette: palette,
-                          child: Ripple(
+                          child: _Rippled(
+                            color: palette.text,
+                            borderRadius: BorderRadius.circular(14),
                             autofocus: true,
                             onTap: () => _activate('键盘'),
-                            borderRadius: BorderRadius.circular(14),
                             child: Container(
                               height: 56,
                               alignment: Alignment.center,
@@ -154,7 +151,7 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(color: palette.border),
                               ),
-                              child: Text('聚焦后按 Enter', style: TextStyle(fontWeight: FontWeight.w600)),
+                              child: const Text('聚焦后按 Enter', style: TextStyle(fontWeight: FontWeight.w600)),
                             ),
                           ),
                         ),
@@ -162,10 +159,8 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                           title: '多指',
                           description: '多根手指同时按下，各自扩散、各自取消。',
                           palette: palette,
-                          child: Ripple(
+                          child: _Rippled(
                             color: const Color(0xfffbbf24),
-                            opacity: 0.35,
-                            hoverOpacity: 0.08,
                             borderRadius: BorderRadius.circular(16),
                             child: Container(
                               height: 96,
@@ -184,16 +179,13 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                           ),
                         ),
                         _DemoCard(
-                          title: '自定义颜色/强度',
-                          description: 'color、hoverColor、opacity 都可以调。',
+                          title: '样式颜色',
+                          description: '改 DefaultTextStyle 的颜色即可改变波纹颜色。',
                           palette: palette,
-                          child: Ripple(
-                            onTap: () => _activate('自定义'),
+                          child: _Rippled(
                             color: const Color(0xffff8a65),
-                            hoverColor: const Color(0xffffd180),
-                            opacity: 0.4,
-                            hoverOpacity: 0.1,
                             borderRadius: BorderRadius.circular(14),
+                            onTap: () => _activate('样式颜色'),
                             child: Container(
                               height: 56,
                               alignment: Alignment.center,
@@ -202,7 +194,10 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(color: const Color(0xffff8a65).withValues(alpha: 0.7)),
                               ),
-                              child: const Text('橙色波纹', style: TextStyle(fontWeight: FontWeight.w600)),
+                              child: Text(
+                                '橙色波纹',
+                                style: TextStyle(fontWeight: FontWeight.w600, color: palette.text),
+                              ),
                             ),
                           ),
                         ),
@@ -210,10 +205,11 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
                           title: '禁用',
                           description: 'enabled: false 时没有波纹、hover、焦点或点击。',
                           palette: palette,
-                          child: Ripple(
+                          child: _Rippled(
+                            color: palette.muted,
+                            borderRadius: BorderRadius.circular(14),
                             enabled: false,
                             onTap: () => _activate('不应该发生'),
-                            borderRadius: BorderRadius.circular(14),
                             child: Container(
                               height: 56,
                               alignment: Alignment.center,
@@ -239,6 +235,39 @@ class _RippleDemoPageState extends State<RippleDemoPage> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 演示页自己的样式包装：用官方 `DefaultTextStyle` 提供波纹颜色，
+/// 用官方 `ClipRRect` 提供形状裁剪，再交给 [Ripple]。
+///
+/// 它不是波纹 API 的一部分；[Ripple] 本身不接收这些视觉参数。
+class _Rippled extends StatelessWidget {
+  const _Rippled({
+    required this.color,
+    required this.borderRadius,
+    required this.child,
+    this.onTap,
+    this.enabled = true,
+    this.autofocus = false,
+  });
+
+  final Color color;
+  final BorderRadius borderRadius;
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTextStyle(
+      style: DefaultTextStyle.of(context).style.copyWith(color: color),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Ripple(onTap: onTap, enabled: enabled, autofocus: autofocus, child: child),
       ),
     );
   }
@@ -319,10 +348,10 @@ class _Header extends StatelessWidget {
       children: [
         Row(
           children: [
-            Ripple(
-              onTap: onBack,
+            _Rippled(
               color: palette.muted,
               borderRadius: BorderRadius.circular(10),
+              onTap: onBack,
               child: Container(
                 height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -332,7 +361,7 @@ class _Header extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: palette.border),
                 ),
-                child: Text('← 返回', style: TextStyle(fontSize: 13, color: palette.muted)),
+                child: const Text('← 返回', style: TextStyle(fontSize: 13)),
               ),
             ),
             const Spacer(),
@@ -372,11 +401,10 @@ class _ThemeSwitch extends StatelessWidget {
         children: [
           Text(dark ? '深色' : '浅色', style: TextStyle(fontSize: 13, color: palette.muted)),
           const SizedBox(width: 8),
-          Ripple(
-            onTap: () => onChanged(!dark),
+          _Rippled(
             color: palette.switchThumb,
-            hoverOpacity: 0.08,
             borderRadius: BorderRadius.circular(999),
+            onTap: () => onChanged(!dark),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
               curve: Curves.easeOut,
@@ -486,18 +514,15 @@ class _Button extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Ripple(
-      onTap: onTap,
+    return _Rippled(
       color: const Color(0xffffffff),
       borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
       child: Container(
         height: 56,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
-        child: Text(
-          label,
-          style: TextStyle(color: const Color(0xffffffff), fontWeight: FontWeight.w600),
-        ),
+        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
     );
   }

@@ -5,85 +5,40 @@ import 'package:flutter/gestures.dart'
 import 'package:flutter/services.dart' show LogicalKeyboardKey, MouseCursor, SystemMouseCursors;
 import 'package:flutter/widgets.dart';
 
-/// 一个可以包住任意 [child] 的通用波纹。
+/// 一个包住任意 [child] 的通用波纹。
 ///
-/// 波纹画在 [child] 上方，因此不透明内容（例如 [ColoredBox]）不会把它盖住。
-/// 实现只使用 Flutter 自带的 widget 层，不依赖 Material、`material_ui`
-/// 或当前项目里的任何组件体系。
+/// 波纹只负责交互，不暴露颜色、圆角、透明度、形状等视觉参数：
+/// - 颜色读取当前 [DefaultTextStyle] 的前景色；
+/// - 形状和裁剪交给祖先的 `ClipRRect` / `ClipPath`；
+/// - hover / 按下的透明度、焦点环颜色由实现内置。
+///
+/// 因此它不依赖 `Div`、`material_ui`、`core_widgets` 或 `android_ui`。
 class Ripple extends StatefulWidget {
   const Ripple({
     super.key,
     required this.child,
     this.onTap,
     this.enabled = true,
-    this.autofocus = false,
     this.focusNode,
-    this.mouseCursor,
-    this.color,
-    this.hoverColor,
-    this.focusColor = const Color(0xff6ea8ff),
-    this.opacity = 0.25,
-    this.hoverOpacity = 0.04,
-    this.borderRadius = BorderRadius.zero,
-    this.shape,
-    this.clipBehavior = Clip.antiAlias,
-    this.center = false,
-    this.hitTestBehavior = HitTestBehavior.opaque,
-  }) : assert(opacity >= 0 && opacity <= 1),
-       assert(hoverOpacity >= 0 && hoverOpacity <= 1);
+    this.autofocus = false,
+  });
 
   /// 画在波纹下方的内容。
   final Widget child;
 
-  /// 指针点击、键盘激活或读屏点击后调用。
+  /// 点击、键盘激活或读屏点击后调用。
   ///
   /// 为 null 时只负责显示指针反馈，不额外添加点击、焦点或读屏行为。
   final VoidCallback? onTap;
 
-  /// 是否启用指针、键盘和读屏激活。
+  /// 是否启用交互。
   final bool enabled;
-
-  /// 首次构建时是否请求焦点。
-  final bool autofocus;
 
   /// 键盘激活使用的焦点节点。
   final FocusNode? focusNode;
 
-  /// 鼠标悬停时的指针样式。设置 [onTap] 时默认为点击手势，
-  /// 否则为 [MouseCursor.defer]。
-  final MouseCursor? mouseCursor;
-
-  /// 波纹颜色。默认使用当前文字颜色。
-  final Color? color;
-
-  /// 悬停底色。默认与 [color] 相同。
-  final Color? hoverColor;
-
-  /// 键盘焦点环颜色。
-  final Color focusColor;
-
-  /// 按压波纹的透明度。
-  final double opacity;
-
-  /// 悬停底色的透明度。
-  final double hoverOpacity;
-
-  /// 波纹和悬停底色的圆角矩形裁剪范围；提供 [shape] 时忽略。
-  final BorderRadius borderRadius;
-
-  /// 可选的形状裁剪。可以是 [CircleBorder]、[StadiumBorder] 或任意
-  /// [ShapeBorder]；[child] 自己负责绘制对应形状的背景。
-  final ShapeBorder? shape;
-
-  /// 波纹和悬停底色如何裁剪到 [shape] / [borderRadius]。
-  final Clip clipBehavior;
-
-  /// 指针波纹是否总是从控件中心扩散。
-  final bool center;
-
-  /// 控件如何参与命中测试。默认 [HitTestBehavior.opaque]，整个区域都能响应；
-  /// 如果只希望子控件作为命中目标，可以传 [HitTestBehavior.translucent]。
-  final HitTestBehavior hitTestBehavior;
+  /// 首次构建时是否请求焦点。
+  final bool autofocus;
 
   @override
   State<Ripple> createState() => _RippleState();
@@ -96,6 +51,8 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
   static const _cancelDuration = Duration(milliseconds: 75);
   static const _hoverDuration = Duration(milliseconds: 150);
   static const _curve = Cubic(0, 0, 0.2, 1);
+  static const _pressOpacity = 0.25;
+  static const _hoverOpacity = 0.04;
 
   static const _shortcuts = <ShortcutActivator, Intent>{
     SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false): ActivateIntent(),
@@ -105,11 +62,14 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
 
   final List<_RippleWave> _waves = <_RippleWave>[];
   final Map<int, _RippleWave> _wavesByPointer = <int, _RippleWave>{};
+  final Set<int> _pressedPointers = <int>{};
   final _RippleRepaint _repaint = _RippleRepaint();
   late final AnimationController _hover;
   bool _hovered = false;
   bool _focused = false;
   bool _reduceMotion = false;
+
+  bool get _enabled => widget.enabled;
 
   Map<Type, Action<Intent>> get _actions => <Type, Action<Intent>>{
     ActivateIntent: CallbackAction<ActivateIntent>(
@@ -147,16 +107,19 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
   void didUpdateWidget(Ripple oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.enabled && !widget.enabled) {
+      _pressedPointers.clear();
       for (final wave in List<_RippleWave>.of(_waves)) {
         wave.released = true;
         _startFadeOut(wave, cancel: true);
       }
-      _setHover(false);
+      _hovered = false;
       _focused = false;
+      _hover.reverse();
     }
     if ((oldWidget.onTap == null) != (widget.onTap == null)) {
-      _setHover(false);
+      _hovered = false;
       _focused = false;
+      _hover.reverse();
     }
     _repaint.ping();
   }
@@ -170,16 +133,19 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
     }
     _waves.clear();
     _wavesByPointer.clear();
+    _pressedPointers.clear();
     _hover.dispose();
     _repaint.dispose();
     super.dispose();
   }
 
+  Color _rippleColor(BuildContext context) => DefaultTextStyle.of(context).style.color ?? const Color(0xff000000);
+
   void _setHover(bool value) {
     if (!mounted) return;
-    if (!widget.enabled) value = false;
+    if (!_enabled) value = false;
     if (_hovered == value) return;
-    _hovered = value;
+    setState(() => _hovered = value);
     if (value) {
       _hover.forward();
     } else {
@@ -190,14 +156,15 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
 
   void _setFocus(bool value) {
     if (_focused == value) return;
-    _focused = value;
+    setState(() => _focused = value);
     _repaint.ping();
   }
 
   void _handlePointerDown(PointerDownEvent event) {
-    if (!widget.enabled) return;
+    if (!_enabled) return;
     if ((event.buttons & kPrimaryButton) == 0) return;
-    _createWave(pointer: event.pointer, origin: widget.center ? null : event.localPosition, start: event.localPosition);
+    if (_pressedPointers.add(event.pointer)) setState(() {});
+    _createWave(pointer: event.pointer, origin: event.localPosition, start: event.localPosition);
   }
 
   void _handlePointerMove(PointerMoveEvent event) {
@@ -207,10 +174,12 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
     if ((event.localPosition - start).distance > kTouchSlop) {
       wave.released = true;
       _startFadeOut(wave, cancel: true);
+      if (_pressedPointers.remove(event.pointer)) setState(() {});
     }
   }
 
   void _handlePointerUp(PointerUpEvent event) {
+    if (_pressedPointers.remove(event.pointer)) setState(() {});
     final wave = _wavesByPointer[event.pointer];
     if (wave == null) return;
     wave.released = true;
@@ -218,6 +187,7 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
   }
 
   void _handlePointerCancel(PointerCancelEvent event) {
+    if (_pressedPointers.remove(event.pointer)) setState(() {});
     final wave = _wavesByPointer[event.pointer];
     if (wave == null) return;
     wave.released = true;
@@ -225,11 +195,11 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
   }
 
   void _handlePointerTap() {
-    if (widget.enabled) widget.onTap?.call();
+    if (_enabled) widget.onTap?.call();
   }
 
   void _activateFromCenter() {
-    if (!widget.enabled || widget.onTap == null) return;
+    if (!_enabled || widget.onTap == null) return;
     _createWave(released: true);
     widget.onTap?.call();
   }
@@ -241,7 +211,7 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
       pointer: pointer,
       origin: origin,
       start: start,
-      color: widget.color ?? DefaultTextStyle.of(context).style.color ?? const Color(0xff000000),
+      color: _rippleColor(context),
       expand: expand,
       fade: fade,
       released: released,
@@ -295,24 +265,25 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
     _repaint.ping();
   }
 
+  MouseCursor _cursor() {
+    if (!_enabled) return SystemMouseCursors.forbidden;
+    return widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer;
+  }
+
   @override
   Widget build(BuildContext context) {
     final textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
-    final defaultColor = DefaultTextStyle.of(context).style.color ?? const Color(0xff000000);
-    final rippleColor = widget.color ?? defaultColor;
+    final color = _rippleColor(context);
     final painter = _RipplePainter(
       repaint: _repaint,
       waves: _waves,
       hover: _hover,
-      hoverColor: widget.hoverColor ?? rippleColor,
-      focusColor: widget.focusColor,
-      opacity: widget.opacity,
-      hoverOpacity: widget.hoverOpacity,
-      borderRadius: widget.borderRadius,
-      shape: widget.shape,
-      clipBehavior: widget.clipBehavior,
+      color: color,
+      opacity: _pressOpacity,
+      hoverOpacity: _hoverOpacity,
       focusVisible: _focused,
       textDirection: textDirection,
+      showHover: _hovered && _enabled,
     );
 
     Widget content = Stack(
@@ -332,14 +303,14 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
       content = GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
-        onTap: widget.enabled ? _handlePointerTap : null,
+        onTap: _enabled ? _handlePointerTap : null,
         child: content,
       );
       content = FocusableActionDetector(
-        enabled: widget.enabled,
+        enabled: _enabled,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
-        mouseCursor: widget.mouseCursor ?? (widget.enabled ? SystemMouseCursors.click : MouseCursor.defer),
+        mouseCursor: _cursor(),
         onShowHoverHighlight: _setHover,
         onShowFocusHighlight: _setFocus,
         shortcuts: _shortcuts,
@@ -348,13 +319,13 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
       );
       content = Semantics(
         button: true,
-        enabled: widget.enabled,
-        onTap: widget.enabled ? _activateFromCenter : null,
+        enabled: _enabled,
+        onTap: _enabled ? _activateFromCenter : null,
         child: content,
       );
     } else {
       content = MouseRegion(
-        cursor: widget.mouseCursor ?? MouseCursor.defer,
+        cursor: _cursor(),
         onEnter: (_) => _setHover(true),
         onExit: (_) => _setHover(false),
         child: content,
@@ -362,7 +333,7 @@ class _RippleState extends State<Ripple> with TickerProviderStateMixin {
     }
 
     return Listener(
-      behavior: widget.hitTestBehavior,
+      behavior: widget.onTap != null ? HitTestBehavior.opaque : HitTestBehavior.translucent,
       onPointerDown: _handlePointerDown,
       onPointerMove: _handlePointerMove,
       onPointerUp: _handlePointerUp,
@@ -404,51 +375,43 @@ class _RipplePainter extends CustomPainter {
     required Listenable repaint,
     required this.waves,
     required this.hover,
-    required this.hoverColor,
-    required this.focusColor,
+    required this.color,
     required this.opacity,
     required this.hoverOpacity,
-    required this.borderRadius,
-    required this.shape,
-    required this.clipBehavior,
     required this.focusVisible,
     required this.textDirection,
+    required this.showHover,
   }) : super(repaint: repaint);
 
   final List<_RippleWave> waves;
   final Animation<double> hover;
-  final Color hoverColor;
-  final Color focusColor;
+  final Color color;
   final double opacity;
   final double hoverOpacity;
-  final BorderRadius borderRadius;
-  final ShapeBorder? shape;
-  final Clip clipBehavior;
   final bool focusVisible;
   final TextDirection textDirection;
+  final bool showHover;
 
   @override
   void paint(ui.Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final path = _pathFor(size);
+    final bounds = Offset.zero & size;
     final hoverValue = hover.value;
-    final hasHover = hoverValue > 0 && hoverOpacity > 0;
+    final hasHover = showHover && hoverValue > 0 && hoverOpacity > 0;
     final hasWaves = waves.isNotEmpty;
-    final hasFocus = focusVisible && focusColor.a > 0;
+    final hasFocus = focusVisible && color.a > 0;
     if (!hasHover && !hasWaves && !hasFocus) return;
 
     if (hasHover || hasWaves) {
       canvas.save();
-      if (clipBehavior != Clip.none) {
-        canvas.clipPath(path, doAntiAlias: clipBehavior != Clip.hardEdge);
-      }
+      canvas.clipRect(bounds);
       if (hasHover) {
-        final color = hoverColor.withValues(alpha: hoverColor.a * hoverOpacity * hoverValue);
-        canvas.drawPath(path, ui.Paint()..color = color);
+        final hoverColor = color.withValues(alpha: color.a * hoverOpacity * hoverValue);
+        canvas.drawRect(bounds, ui.Paint()..color = hoverColor);
       }
 
-      final targetRadius = size.bottomRight(Offset.zero).distance / 2;
-      final targetCenter = size.center(Offset.zero);
+      final targetRadius = bounds.bottomRight.distance / 2;
+      final targetCenter = bounds.center;
       for (final wave in waves) {
         final progress = wave.expand.value;
         final t = _RippleState._curve.transform(progress);
@@ -457,43 +420,30 @@ class _RipplePainter extends CustomPainter {
         final radius = ui.lerpDouble(targetRadius * 0.3, targetRadius, t)!;
         final fade = wave.fade.value;
         if (radius <= 0 || fade <= 0) continue;
-        final color = wave.color.withValues(alpha: wave.color.a * opacity * fade);
-        canvas.drawCircle(center, radius, ui.Paint()..color = color);
+        final waveColor = wave.color.withValues(alpha: wave.color.a * opacity * fade);
+        canvas.drawCircle(center, radius, ui.Paint()..color = waveColor);
       }
       canvas.restore();
     }
 
     if (hasFocus) {
-      final focusPath = _pathFor(size, inset: 1);
-      canvas.drawPath(
-        focusPath,
+      canvas.drawRect(
+        bounds.deflate(1),
         ui.Paint()
           ..style = ui.PaintingStyle.stroke
           ..strokeWidth = 2
           ..strokeJoin = ui.StrokeJoin.round
-          ..color = focusColor,
+          ..color = color,
       );
     }
   }
 
-  Path _pathFor(Size size, {double inset = 0}) {
-    final rect = (Offset.zero & size).deflate(inset);
-    final currentShape = shape;
-    if (currentShape != null) {
-      return currentShape.getOuterPath(rect, textDirection: textDirection);
-    }
-    return Path()..addRRect(borderRadius.toRRect(rect));
-  }
-
   @override
   bool shouldRepaint(covariant _RipplePainter oldDelegate) =>
-      oldDelegate.hoverColor != hoverColor ||
-      oldDelegate.focusColor != focusColor ||
+      oldDelegate.color != color ||
       oldDelegate.opacity != opacity ||
       oldDelegate.hoverOpacity != hoverOpacity ||
-      oldDelegate.borderRadius != borderRadius ||
-      oldDelegate.shape != shape ||
-      oldDelegate.clipBehavior != clipBehavior ||
       oldDelegate.focusVisible != focusVisible ||
-      oldDelegate.textDirection != textDirection;
+      oldDelegate.textDirection != textDirection ||
+      oldDelegate.showHover != showHover;
 }
