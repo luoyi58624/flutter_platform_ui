@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/base_widgets.dart' show App, Button;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -6,10 +6,12 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final surface = find.byType(Div);
-  Widget host(Button button) => Directionality(
-    textDirection: .ltr,
-    child: Center(child: button),
+  final surface = find.descendant(of: find.byType(Button), matching: find.byType(Div));
+  Widget host(Button button) => App(
+    child: Directionality(
+      textDirection: .ltr,
+      child: Center(child: button),
+    ),
   );
 
   testWidgets('显式空样式不引入预设外观，指针、回车、空格和读屏共用点击回调', (tester) async {
