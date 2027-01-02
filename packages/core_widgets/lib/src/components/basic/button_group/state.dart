@@ -44,7 +44,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
 
   /// 数量限制按当前模型判断，不依赖上一帧画出的选中状态。
   bool isDisabled(int index) {
-    if (index < 0 || index >= widget.children.length || widget.disabled || widget.children[index].disabled == true) {
+    if (index < 0 || index >= widget.children.length || widget.disabled || widget.children[index].disabled) {
       return true;
     }
     final min = widget.min, max = widget.max;

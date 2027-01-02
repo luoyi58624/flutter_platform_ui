@@ -100,7 +100,7 @@ void main() {
                           crossAxisAlignment: .stretch,
                           children: [
                             for (final item in items)
-                              Radio(value: item.value, label: item.label, disabled: item.disabled ?? false),
+                              Radio(value: item.value, label: item.label, disabled: item.disabled),
                           ],
                         ),
                       ),
@@ -113,7 +113,7 @@ void main() {
                           crossAxisAlignment: .stretch,
                           children: [
                             for (final item in items)
-                              Checkbox(value: item.value, label: item.label, disabled: item.disabled ?? false),
+                              Checkbox(value: item.value, label: item.label, disabled: item.disabled),
                           ],
                         ),
                       ),

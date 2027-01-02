@@ -2,15 +2,33 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin, ModelValueType;
+import 'package:equatable/equatable.dart' show Equatable;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart' show FlexParentData, PaintingContext, RenderFlex;
 
 import '../../app/index.dart' show Components, Tokens;
 import '../../forms/form/index.dart' show FormModelValueMixin;
-import '../../foundation/models/option.dart' show Option;
 import '../button/button.dart' show Button, ButtonThemeData;
 
 part 'state.dart';
+
+/// 按钮组选项。省略业务值时按下标标识，未指定禁用时可交互。
+class const Option({
+  /// 文字或自定义内容。
+  final Object? label,
+
+  /// 组内唯一的业务值。
+  final Object? value,
+
+  /// 单项禁用不影响其他选项，整组禁用优先。
+  final bool disabled = false,
+}) with Equatable {
+  @override
+  bool? get stringify => true;
+
+  @override
+  List<Object?> get props => [label, value, disabled];
+}
 
 /// 连续排列的按钮。泛型 D 是整组的绑定值类型，不是单个选项的类型。
 ///

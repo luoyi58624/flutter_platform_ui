@@ -3,7 +3,7 @@ library;
 
 export 'src/components/app/index.dart';
 export 'src/components/basic/button/button.dart' show Button, ButtonState, ButtonThemeData;
-export 'src/components/basic/button_group/button_group.dart' show ButtonGroup, ButtonGroupState;
+export 'src/components/basic/button_group/button_group.dart' show ButtonGroup, ButtonGroupState, Option;
 export 'src/components/basic/icon_button/icon_button.dart' show IconButton, IconButtonState, IconButtonThemeData;
 export 'src/components/basic/card/card.dart' show Card, CardState;
 export 'src/components/forms/checkbox/index.dart';
@@ -37,8 +37,6 @@ export 'src/components/basic/tag/index.dart';
 export 'src/components/overlays/tooltip/tooltip.dart' show Tooltip, TooltipState, TooltipThemeData;
 export 'src/components/data/tree/index.dart';
 
-export 'src/components/foundation/models/label.dart' show LabelModel;
-export 'src/components/foundation/models/option.dart' show Option;
 export 'src/components/forms/form/index.dart';
 export 'src/components/data/preview.dart' show Preview, PreviewController;
 export 'src/components/navigation/scaffold.dart' show Scaffold, ScaffoldScope, ScaffoldState;

@@ -58,8 +58,7 @@ void main() {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              for (final item in options)
-                Checkbox(value: item.value, label: item.label, disabled: item.disabled ?? false),
+              for (final item in options) Checkbox(value: item.value, label: item.label, disabled: item.disabled),
             ],
           ),
         ),
@@ -87,7 +86,7 @@ void main() {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              for (final item in options) Radio(value: item.value, label: item.label, disabled: item.disabled ?? false),
+              for (final item in options) Radio(value: item.value, label: item.label, disabled: item.disabled),
             ],
           ),
         ),
