@@ -61,6 +61,7 @@ class HomePage extends StatelessWidget {
                 tile('Style 过渡', '/starting', 'starting · transition · Overlay'),
                 tile('下拉刷新', '/refresh', 'Scroll · Refresher'),
                 tile('富文本', '/rich-text', 'Text'),
+                tile('通用波纹', '/ripple-demo', 'Ripple · 官方 widget'),
               ]),
               MobileSettingGroup([
                 tile('编辑器', '/editor', 'Editable'),

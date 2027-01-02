@@ -1,0 +1,140 @@
+import 'package:example/ripple_demo/page.dart';
+import 'package:example/ripple_demo/ripple.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Widget host(Widget child, {bool reduceMotion = false}) {
+    return WidgetsApp(
+      color: const Color(0xffffffff),
+      debugShowCheckedModeBanner: false,
+      pageRouteBuilder: <T>(settings, builder) =>
+          PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduceMotion),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: DefaultTextStyle(
+            style: const TextStyle(color: Color(0xff000000)),
+            child: Center(child: SizedBox(width: 200, child: child)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('opaque child 之上仍然会绘制波纹并触发点击', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      host(
+        Ripple(
+          color: const Color(0xffffffff),
+          onTap: () => taps++,
+          child: const ColoredBox(color: Color(0xff123456), child: SizedBox(width: 160, height: 48)),
+        ),
+      ),
+    );
+
+    final stack = tester.widget<Stack>(find.descendant(of: find.byType(Ripple), matching: find.byType(Stack)).first);
+    expect(stack.children.first, isA<ColoredBox>());
+    expect(stack.children.last, isA<Positioned>());
+    expect(find.descendant(of: find.byType(Ripple), matching: find.byType(CustomPaint)), findsOneWidget);
+
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(ColoredBox)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
+
+  testWidgets('键盘 Enter 从中心激活一次', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      host(
+        Ripple(
+          autofocus: true,
+          onTap: () => taps++,
+          child: const SizedBox(width: 160, height: 48, child: ColoredBox(color: Color(0xff123456))),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
+
+  testWidgets('禁用时不触发点击', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      host(
+        Ripple(
+          enabled: false,
+          onTap: () => taps++,
+          child: const SizedBox(width: 160, height: 48, child: ColoredBox(color: Color(0xff123456))),
+        ),
+      ),
+    );
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(ColoredBox)));
+    await tester.pump(const Duration(milliseconds: 300));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(taps, 0);
+  });
+
+  testWidgets('拖动超过阈值取消点击', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      host(
+        Ripple(
+          onTap: () => taps++,
+          child: const SizedBox(width: 160, height: 48, child: ColoredBox(color: Color(0xff123456))),
+        ),
+      ),
+    );
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(ColoredBox)));
+    await tester.pump();
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(taps, 0);
+  });
+
+  testWidgets('演示页可以在现有 Navigator 中打开', (tester) async {
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xffffffff),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        home: const RippleDemoPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ripple'), findsOneWidget);
+    expect(find.text('普通按钮'), findsOneWidget);
+    expect(find.text('不透明 ColoredBox'), findsOneWidget);
+  });
+
+  testWidgets('减少动画时仍然可以点击', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      host(
+        Ripple(
+          onTap: () => taps++,
+          child: const SizedBox(width: 160, height: 48, child: ColoredBox(color: Color(0xff123456))),
+        ),
+        reduceMotion: true,
+      ),
+    );
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(ColoredBox)));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+    expect(taps, 1);
+  });
+}

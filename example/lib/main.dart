@@ -1,9 +1,10 @@
-import 'package:core_widgets/base_widgets.dart' show App, Components;
+import 'package:core_widgets/base_widgets.dart' show App;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 
 import 'main_event.dart' show RenderBoxEventDemo;
+import 'ripple_demo/page.dart';
 import 'src/commons/shortcuts/index.dart';
 import 'src/examples/ide/index.dart';
 import 'src/pages/button.dart';
@@ -32,7 +33,6 @@ import 'src/pages/tag.dart';
 import 'src/pages/text.dart';
 
 void main() {
-  Components.instance = const .new();
   runApp(const MainApp());
 }
 
@@ -92,6 +92,7 @@ class _MainAppState extends State<MainApp> {
           '/radio': (_) => const RadioPage(),
           '/refresh': (_) => const RefreshPage(),
           '/rich-text': (_) => const RichTextPage(),
+          '/ripple-demo': (_) => const RippleDemoPage(),
           '/scroll-performance': (_) => const ScrollPerformancePage(),
           '/selection': (_) => const SelectionPage(),
           '/slider': (_) => const SliderPage(),
