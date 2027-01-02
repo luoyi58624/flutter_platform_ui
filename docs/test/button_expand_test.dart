@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/base_widgets.dart' show App, Button;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:docs/examples/base_widgets/button_expand.dart';
 import 'package:docs/examples/cores/manual.dart';
@@ -9,7 +9,7 @@ void main() {
       find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   testWidgets('详情行自行切换外观和读屏状态，不选中按钮', (tester) async {
-    await tester.pumpWidget(baseButtonExpand());
+    await tester.pumpWidget(App(child: baseButtonExpand()));
     final button = find.byType(Button);
     final initial = tester.widget<Button>(button).style!.bgColor;
     for (final open in [true, false]) {
@@ -30,7 +30,7 @@ void main() {
   });
 
   testWidgets('弹层开关的读屏状态跟随实际开关，而不是点击次数', (tester) async {
-    await tester.pumpWidget(popupManual());
+    await tester.pumpWidget(App(child: popupManual()));
     for (final ready in [false, true]) {
       if (ready) {
         await tester.tap(label('Select ticket'));
