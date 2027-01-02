@@ -5,10 +5,11 @@
 | 文档 | 回答的问题 |
 | --- | --- |
 | 本页 | 三个层次如何协作、谁拥有公开 API、哪些依赖不允许出现？ |
+| [组件精简与迁移对照](components-cleanup.md) | 哪些组件改由 Components 创建 State？各端覆写什么？旧构造参数如何迁移，源码实际减少多少？ |
 | [模块目录与逐项归属](modules.md) | 现有每组源码移到哪里？哪些文件不能整目录搬走？ |
 | [选区全局协议与交互边界](selection.md) | 如何只用 `(context, state)` 构建菜单，保留文档和编辑器行为？ |
 | [Button 跨平台重构方案与交接](platform-button.md) | 示例验证了什么？如何让应用选择按钮 State，三端迁移还需要确认哪些兼容问题？ |
-| [现有组件逐组对照](button/02-families.md) · [Button 改动边界](button/00-scope.md) | 286 个公开 Widget 类之间有哪些差异？哪些只共用部分行为，哪些调用真的依赖 Button 是 Div？ |
+| [重构前的组件逐组对照](button/02-families.md) · [Button 改动边界](button/00-scope.md) | 当时统计的 286 个公开 Widget 类之间有哪些差异？哪些只共用部分行为，哪些调用真的依赖 Button 是 Div？ |
 | [迁移顺序与验收清单](migration.md) | 先做什么、如何切换同名包、每一步如何验证和停止？ |
 
 ## 1. 要得到的结果
