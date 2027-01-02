@@ -142,3 +142,4 @@
 - Picker 的按键选择跳过禁用项，不再复制所有可用值。TimePicker 按时、分、秒的可用刻度块直接换算边界，保持微秒精度和非整除步长；基础、iOS、Android 的 26 项交互和解析检查通过。Android 表盘加减键直接使用公共 IconButton，热区、键盘、读屏、禁用和波纹都取当前平台的实现，未改波纹扩展。
 - TableColumn.headerAlign 合回 headerStyle.textAlign，分组表头和可排序表头共用这个方向。TableStyle 直接用 table.border、圆角和阴影，不再传 border 开关及 frame；currentRow: null 替代 highlightCurrentRow: false。移除表格本身从不读取的 loading、loadError，异步状态由 emptyBuilder 返回的内容自行决定。已迁移示例、生成 copyWith；基础、Android 和 Windows 共 23 项表格行为检查通过。
 - 标题与行内修饰类、按钮和单选的已有主题、树与表格的事件声明改用 Dart 主构造。已通过项目生成器复核字段合并，Radio 的 style 仍按字段合并；构造参数及必填性不变。混排选择、软换行复制与点击保留检查通过。
+- 密码查看状态属于当前编辑文档，不属于输入框的 key。Android 点击显示、Windows 按住查看仍是两种行为；两端在原有 replaceDocument 入口先结束查看。两个回归用例均先复现了同值 FormState.reset 后仍显示的错误，修复后连同组字、焦点、模型更新和键盘交互共 9 项通过。

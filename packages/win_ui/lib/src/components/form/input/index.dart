@@ -167,6 +167,13 @@ class WinInputState extends InputState {
     super.didChangeValue(previous);
   }
 
+  // 即使新旧正文相同，重置表单或换字段也会换文档。先结束查看，再让输入法接入新文档。
+  @override
+  void replaceDocument(EditableDocument document) {
+    _clearReveal();
+    super.replaceDocument(document);
+  }
+
   @override
   void didUpdateWidget(Input oldWidget) {
     super.didUpdateWidget(oldWidget);

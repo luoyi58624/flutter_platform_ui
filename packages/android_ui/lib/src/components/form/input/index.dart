@@ -18,6 +18,13 @@ class AndroidInputState extends InputState {
   double _width = 0;
   bool _passwordVisible = false;
 
+  // 即使新旧正文相同，重置表单或换字段也会换文档。先结束查看，再让输入法接入新文档。
+  @override
+  void replaceDocument(EditableDocument document) {
+    _passwordVisible = false;
+    super.replaceDocument(document);
+  }
+
   @override
   void didUpdateWidget(covariant Input oldWidget) {
     // 普通重建保留用户选择；字段切换或禁用时不能把明文状态带给下一份密码。

@@ -182,6 +182,30 @@ void main() {
     expect(keyDowns, [LogicalKeyboardKey.enter]);
   }, variant: TargetPlatformVariant.only(.windows));
 
+  testWidgets('同值重置表单后，上一份密码的显示状态不能带到新文档', (t) async {
+    final form = GlobalKey<FormState>();
+    await t.pumpWidget(
+      host(
+        Form(
+          key: form,
+          model: {'password': 'fish'},
+          child: const FormItem(
+            prop: 'password',
+            child: Input(autofocus: true, obscureText: true, themeData: AndroidInputThemeData(showPassword: true)),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(action('显示密码'));
+    await t.pumpAndSettle();
+    expect(action('隐藏密码'), findsOneWidget);
+    form.currentState!.reset();
+    await t.pumpAndSettle();
+    expect(action('显示密码'), findsOneWidget);
+    expect(t.testTextInput.setClientArgs!['obscureText'], isTrue);
+  });
+
   testWidgets('密码显示切换保留正文、选区和模型，按钮操作不冒泡为正文点击', (tester) async {
     final model = ValueNotifier('12345678');
     final focus = FocusNode();

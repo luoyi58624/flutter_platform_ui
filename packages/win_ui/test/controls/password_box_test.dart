@@ -42,6 +42,38 @@ void main() {
     }
   }
 
+  testWidgets('同值重置表单后，未松开的查看按钮不再显示新文档', (t) async {
+    tester = t;
+    final form = GlobalKey<FormState>();
+    await t.pumpWidget(
+      WinStage.build(
+        Form(
+          key: form,
+          model: {'password': 'fish'},
+          child: const FormItem(
+            prop: 'password',
+            child: Input(
+              autofocus: true,
+              obscureText: true,
+              obscuringCharacter: '\u200b',
+              themeData: WinInputThemeData(allowReveal: true),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    field = t.state<InputState>(find.byType(Input));
+    masked = field.rectAtOffset(4)!.left;
+    final pointer = await t.startGesture(t.getCenter(eye));
+    await t.pumpAndSettle();
+    check(true);
+    form.currentState!.reset();
+    await t.pumpAndSettle();
+    check(false);
+    await pointer.up();
+  });
+
   testWidgets('按住眼睛才显示，保留选区和输入连接；松开、取消或移出立即藏起', (t) async {
     await mount(t);
     field.selectAll();
