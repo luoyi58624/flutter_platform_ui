@@ -3,9 +3,11 @@
 这个目录包含一个独立的波纹实现和演示页：
 
 - `ripple.dart`：通用的 `Ripple` widget。
-- `page.dart`：只用 Flutter 官方 widget 搭的演示页，已接入 example 的 `/ripple-demo` 路由和首页「通用波纹」入口。
+- `m2_adapter.dart`：M2 对比模式适配器，直接调用 `android_ui` 的真实 M2 波纹。
+- `page.dart`：演示页，已接入 example 的 `/ripple-demo` 路由和首页「通用波纹」入口。
 
-实现只依赖 Flutter SDK 的 `widgets`、`gestures`、`services` 等官方库，**不使用** `package:flutter/material.dart`、`material_ui`、`core_widgets`、`android_ui` 或本仓库的任何样式/事件体系。
+**通用模式**只依赖 Flutter SDK 的 `widgets`、`gestures`、`services` 等官方库，不使用 `package:flutter/material.dart`、`material_ui`、`core_widgets`、`android_ui` 或本仓库的任何样式/事件体系。
+**M2 对比模式**通过 `m2_adapter.dart` 使用 `android_ui` 的 `Div.withRipple(version: .m2)`，只用于在同一页面上观察真实 M2 波纹。
 
 ## 运行
 
@@ -65,7 +67,8 @@ DefaultTextStyle(
 - 读屏点击（`Semantics.onTap`）同样有波纹。
 - `enabled: false` 时不响应波纹、hover、焦点和点击。
 - 跟随 `MediaQuery.disableAnimations`：减少动画时改为即时显示/消失，不播放扩散动画。
-- 演示页右上角有深色 / 浅色背景开关；开关用官方 `AnimatedContainer`、`AnimatedAlign` 和本目录的 `Ripple` 实现，不依赖 Material `Switch`。
+- 演示页右上角有深色 / 浅色背景开关，以及 **通用 / M2** 波纹开关；开关用官方 `AnimatedContainer`、`AnimatedAlign` 和本目录的 `Ripple` 实现，不依赖 Material `Switch`。
+- 打开 **M2** 后，所有演示控件都会切到 `android_ui` 的真实 M2 波纹；切回 **通用** 则使用本目录的独立实现。
 
 ## 实现要点
 

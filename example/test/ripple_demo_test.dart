@@ -132,12 +132,33 @@ void main() {
     await tester.pumpAndSettle();
     final background = find.byKey(const ValueKey('ripple-demo-background'));
     expect(tester.widget<ColoredBox>(background).color, const Color(0xff0d1117));
-    await tester.tap(find.byType(AnimatedContainer));
+    await tester.tap(find.byKey(const ValueKey('ripple-theme-switch')));
     await tester.pumpAndSettle();
     expect(tester.widget<ColoredBox>(background).color, const Color(0xfff4f6fb));
-    await tester.tap(find.byType(AnimatedContainer));
+    await tester.tap(find.byKey(const ValueKey('ripple-theme-switch')));
     await tester.pumpAndSettle();
     expect(tester.widget<ColoredBox>(background).color, const Color(0xff0d1117));
+  });
+
+  testWidgets('可以切换到 M2 波纹对比模式', (tester) async {
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xffffffff),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        home: const RippleDemoPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('通用'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('ripple-mode-switch')));
+    await tester.pumpAndSettle();
+    expect(find.text('M2'), findsOneWidget);
+    expect(find.text('当前使用 android_ui 的真实 M2 波纹（对比模式）。'), findsOneWidget);
+    await tester.tap(find.text('点击我'));
+    await tester.pumpAndSettle();
+    expect(find.text('激活 1 次'), findsOneWidget);
   });
 
   testWidgets('减少动画时仍然可以点击', (tester) async {
