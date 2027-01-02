@@ -197,7 +197,7 @@ class _ClockState extends State<_Clock> {
               }
 
               // 先按完整表盘判定命中，再校验范围；不能把禁用的 21 点吸附到外圈 9 点。
-              final step = part == 1 ? widget.picker.minuteStep : widget.picker.secondStep;
+              final step = part == 2 ? widget.picker.secondStep! : widget.picker.minuteStep;
               final stops = hour ? [for (var n = 0; n < 24; n++) n] : [for (var n = 0; n < 60; n += step) n];
               int? nearest(Offset position) {
                 final delta = position - center;

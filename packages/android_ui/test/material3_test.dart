@@ -122,7 +122,7 @@ void main() {
       final dot = find.descendant(of: thumb, matching: find.byType(Div));
       expect(tester.getSize(dot), const Size.square(16));
       final gesture = await tester.startGesture(start);
-      await tester.pump(const Duration(milliseconds: 180));
+      await tester.pump(const .new(milliseconds: 180));
       expect(tester.getCenter(thumb), start);
       expect(tester.getSize(dot), const Size.square(28));
       await gesture.moveBy(delta * .8);
@@ -314,7 +314,7 @@ void main() {
     final changes = <Duration?>[];
     await tester.pumpWidget(
       scene(
-        TimePicker(value: const .new(hours: 10, minutes: 35), showSeconds: true, onChanged: changes.add),
+        TimePicker(value: const .new(hours: 10, minutes: 35), secondStep: 1, onChanged: changes.add),
         brightness: .dark,
         direction: .rtl,
       ),

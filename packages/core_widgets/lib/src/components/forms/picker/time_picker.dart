@@ -21,11 +21,12 @@ class TimePicker({
   final Duration? min,
   final Duration? max,
 
-  /// 小时/分钟/秒分别从 0 按此间隔取刻度。
+  /// 小时和分钟分别从 0 按此间隔取刻度。
   final int hourStep = 1,
   final int minuteStep = 1,
-  final int secondStep = 1,
-  final bool showSeconds = false,
+
+  /// 省略时只显示时分。指定 1–60 显示秒列，从 0 开始按步长取值。
+  final int? secondStep,
   super.disabled,
   super.readOnly,
   super.autofocus,
@@ -43,12 +44,14 @@ class TimePicker({
     // 这些步长直接用作循环增量与除数，发布模式也不能接受零或负数。
     RangeError.checkValueInInterval(hourStep, 1, 24, 'hourStep');
     RangeError.checkValueInInterval(minuteStep, 1, 60, 'minuteStep');
-    RangeError.checkValueInInterval(secondStep, 1, 60, 'secondStep');
+    RangeError.checkValueInInterval(_secondStride, 1, 60, 'secondStep');
   }
 
   // 每个合法的小时包含相同数量的分钟刻度，每个合法的分钟包含相同数量的秒刻度。
   // 因此全天的候选按「时 → 分 → 秒」连续编号，min/max 只截去编号区间的两端。
-  int get _perMinute => showSeconds ? 59 ~/ secondStep + 1 : 1;
+  // 无秒列时每分钟只取整分；显式传 60 同样只有一个刻度，但仍显示 00 秒。
+  int get _secondStride => secondStep ?? 60;
+  int get _perMinute => 59 ~/ _secondStride + 1;
   int get _perHour => (59 ~/ minuteStep + 1) * _perMinute;
   int get _count => (23 ~/ hourStep + 1) * _perHour;
   late final int _first = min == null ? 0 : _lowerBound(min!.inMicroseconds);
@@ -57,7 +60,7 @@ class TimePicker({
   int _micros(int index) {
     final hour = index ~/ _perHour * hourStep;
     final minute = index % _perHour ~/ _perMinute * minuteStep;
-    final second = index % _perMinute * secondStep;
+    final second = index % _perMinute * _secondStride;
     return (hour * 3600 + minute * 60 + second) * Duration.microsecondsPerSecond;
   }
 
@@ -72,8 +75,8 @@ class TimePicker({
     if (hour % hourStep != 0) return hourStart + _perHour;
     final minute = seconds ~/ 60 % 60;
     final minuteStart = hourStart + minute ~/ minuteStep * _perMinute;
-    if (minute % minuteStep != 0 || !showSeconds) return minuteStart + _perMinute;
-    return minuteStart + seconds % 60 ~/ secondStep + 1;
+    if (minute % minuteStep != 0) return minuteStart + _perMinute;
+    return minuteStart + seconds % 60 ~/ _secondStride + 1;
   }
 
   int? _nearest(Duration? requested) {
@@ -105,9 +108,9 @@ class TimePicker({
       columns: .unmodifiable([
         column(_count, _perHour, hourStep),
         column(_perHour, _perMinute, minuteStep),
-        if (showSeconds) column(_perMinute, 1, secondStep),
+        if (secondStep case final step?) column(_perMinute, 1, step),
       ]),
-      selected: .unmodifiable([time.inHours, time.inMinutes % 60, if (showSeconds) time.inSeconds % 60]),
+      selected: .unmodifiable([time.inHours, time.inMinutes % 60, if (secondStep != null) time.inSeconds % 60]),
     );
   }
 
@@ -126,13 +129,13 @@ class TimePicker({
   }
 
   @override
-  Object get pickerConfiguration => (min, max, hourStep, minuteStep, secondStep, showSeconds);
+  Object get pickerConfiguration => (min, max, hourStep, minuteStep, secondStep);
 
   @override
   String format(Duration value) => [
     value.inHours,
     value.inMinutes % 60,
-    if (showSeconds) value.inSeconds % 60,
+    if (secondStep != null) value.inSeconds % 60,
   ].map((part) => part.toString().padLeft(2, '0')).join(':');
 
   @override

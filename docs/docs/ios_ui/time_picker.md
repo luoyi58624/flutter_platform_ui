@@ -19,7 +19,7 @@
 | 组件 | 值和适用场景 |
 | --- | --- |
 | `IosDatePicker` | DateTime。默认 `.date`，也可使用 `.time`、`.dateAndTime` 和 `.monthYear` |
-| `IosTimePicker` | 当天零点起算的 Duration，支持 12/24 小时制、秒列和上下界 |
+| `IosTimePicker` | 当天零点起算的 Duration，支持 12/24 小时制和上下界。默认显示时分，传 `secondInterval: 1` 显示秒列 |
 | `IosTimerPicker` | 不足一天的时长，支持 `.hm`、`.ms`、`.hms`，不负责倒计时 |
 
 分钟与秒步长须为 60 的正因数。时间边界向区间内合法刻度对齐，若没有任何可选刻度，独立滚轮会拒绝无效配置。通过 `Tokens.picker` 设置 `IosPickerThemeData`：`labels` 自定义单位、时段和读屏名称，`use24hFormat` 控制时制，不影响计时器。

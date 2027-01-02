@@ -158,7 +158,6 @@ class _AppointmentState extends State<_Appointment> {
                 width: 144,
                 child: TimePicker(
                   key: const ValueKey('event-time'),
-                  showSeconds: false,
                   value: time,
                   onChanged: (v) {
                     if (v != null) setState(() => time = v);

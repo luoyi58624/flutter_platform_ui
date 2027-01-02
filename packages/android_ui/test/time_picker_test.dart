@@ -17,11 +17,10 @@ void main() {
       AndroidTestHost.build(
         TimePicker(
           key: key,
-          min: Duration(hours: 9, minutes: 10, seconds: 5),
-          max: Duration(hours: 10, minutes: 30),
+          min: .new(hours: 9, minutes: 10, seconds: 5),
+          max: .new(hours: 10, minutes: 30),
           minuteStep: 10,
           secondStep: 5,
-          showSeconds: true,
           onChanged: changes.add,
         ),
       ),
@@ -56,7 +55,7 @@ void main() {
     final changes = <Duration?>[];
     await tester.pumpWidget(
       AndroidTestHost.build(
-        TimePicker(key: key, value: Duration(hours: 9), showSeconds: true, minuteStep: 5, onChanged: changes.add),
+        TimePicker(key: key, value: .new(hours: 9), minuteStep: 5, secondStep: 1, onChanged: changes.add),
       ),
     );
     final result = key.currentState!.open();
@@ -95,9 +94,9 @@ void main() {
       AndroidTestHost.build(
         TimePicker(
           key: key,
-          value: const Duration(hours: 9, minutes: 5),
-          min: const Duration(hours: 9),
-          max: const Duration(hours: 9, minutes: 15),
+          value: const .new(hours: 9, minutes: 5),
+          min: const .new(hours: 9),
+          max: const .new(hours: 9, minutes: 15),
           minuteStep: 5,
           onChanged: changes.add,
         ),
@@ -138,9 +137,7 @@ void main() {
 
   testWidgets('非整除步长在 56 与 00 间按真实角距取最近值，空白中心不跳单位', (tester) async {
     final key = GlobalKey<TimePickerState>();
-    await tester.pumpWidget(
-      AndroidTestHost.build(TimePicker(key: key, minuteStep: 7, value: const Duration(hours: 12))),
-    );
+    await tester.pumpWidget(AndroidTestHost.build(TimePicker(key: key, minuteStep: 7, value: const .new(hours: 12))));
     final result = key.currentState!.open();
     await tester.pumpAndSettle();
     final dial = tester.getRect(find.byKey(const ValueKey('time-dial')));

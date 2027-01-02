@@ -23,6 +23,8 @@ void main() {
 
   test('没有合法刻度、倒置范围或步长不能整除时拒绝配置', () {
     expect(() => IosTimerPicker(minuteInterval: 7), throwsArgumentError);
+    expect(() => IosTimePicker(secondInterval: 0), throwsArgumentError);
+    expect(() => IosTimePicker(secondInterval: 7), throwsArgumentError);
     expect(
       () => IosTimePicker(minimumTime: const .new(minutes: 2), maximumTime: const .new(minutes: 4), minuteInterval: 5),
       throwsArgumentError,
@@ -115,6 +117,10 @@ void main() {
     expect(time.value, const Duration(hours: 9, minutes: 10));
     await select(tester, 0, '08');
     expect(time.value, const Duration(hours: 8, minutes: 50));
+
+    await tester.pumpWidget(host(IosTimePicker(modelValue: time, secondInterval: 15)));
+    await select(tester, 2, '30');
+    expect(time.value, const Duration(hours: 8, minutes: 50, seconds: 30));
   });
 
   testWidgets('计时器的三种列组合、异步重设与秒步长', (tester) async {

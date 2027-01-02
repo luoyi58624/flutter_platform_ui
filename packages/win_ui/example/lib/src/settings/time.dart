@@ -88,7 +88,7 @@ extension _Time on _Page {
             block(
               TimePicker(
                 value: time,
-                showSeconds: true,
+                secondStep: 1,
                 onChanged: (v) {
                   if (v != null) time = v;
                 },

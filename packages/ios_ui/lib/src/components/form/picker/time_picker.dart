@@ -46,23 +46,18 @@ class IosTimePickerState extends TimePickerState with IosPickerSheet<Duration> {
 }
 
 /// 时刻和时长只在刻度范围与列组合上有区别，同一套状态负责表单和滚轮同步。
-sealed class _DurationPicker({
+sealed class const _DurationPicker({
   super.key,
   super.value,
   super.modelValue,
   super.onChanged,
 
-  /// 分钟与秒步长，须整除 60。
+  /// 分钟步长，须整除 60。
   final int minuteInterval = 1,
-  final int secondInterval = 1,
   final bool disabled = false,
   final bool autofocus = false,
   final Style? style,
 }) extends ModelValue<Duration> {
-  this {
-    _Clock.validate(minuteInterval, secondInterval);
-  }
-
   TimePicker get _picker;
 
   @override
@@ -78,14 +73,16 @@ class IosTimePicker({
   super.onChanged,
   final Duration? minimumTime,
   final Duration? maximumTime,
-  final bool showSeconds = false,
   super.minuteInterval,
-  super.secondInterval,
+
+  /// 省略时只显示时分。指定步长后显示秒列，步长须整除 60。
+  final int? secondInterval,
   super.disabled,
   super.autofocus,
   super.style,
 }) extends _DurationPicker {
   this {
+    _Clock.validate(minuteInterval, secondInterval ?? 1);
     final first = minimumTime ?? Duration.zero;
     final last = maximumTime ?? const Duration(hours: 23, minutes: 59, seconds: 59);
     if (first < Duration.zero || last >= const Duration(days: 1) || first > last || _picker.resolve(null) == null) {
@@ -94,13 +91,8 @@ class IosTimePicker({
   }
 
   @override
-  TimePicker get _picker => .new(
-    min: minimumTime,
-    max: maximumTime,
-    minuteStep: minuteInterval,
-    secondStep: secondInterval,
-    showSeconds: showSeconds,
-  );
+  TimePicker get _picker =>
+      .new(min: minimumTime, max: maximumTime, minuteStep: minuteInterval, secondStep: secondInterval);
 }
 
 /// 计时器可见的单位。
@@ -130,17 +122,22 @@ class IosTimerPicker({
   /// 数字旁是否显示固定的单位。
   final bool showUnits = true,
   super.minuteInterval,
-  super.secondInterval,
+
+  /// 秒步长，须整除 60。时分模式下不显示秒列。
+  final int secondInterval = 1,
   super.disabled,
   super.autofocus,
   super.style,
 }) extends _DurationPicker {
+  this {
+    _Clock.validate(minuteInterval, secondInterval);
+  }
+
   @override
   TimePicker get _picker => .new(
     max: mode == .ms ? const .new(minutes: 59, seconds: 59) : null,
     minuteStep: minuteInterval,
-    secondStep: secondInterval,
-    showSeconds: mode != .hm,
+    secondStep: mode == .hm ? null : secondInterval,
   );
 }
 

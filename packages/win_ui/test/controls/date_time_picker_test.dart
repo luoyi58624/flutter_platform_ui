@@ -92,17 +92,16 @@ void main() {
   });
 
   testWidgets('时间草稿的第一列可以直接键盘操作，跨列和时分秒范围只在确认后提交', (t) async {
-    final value = ValueNotifier<Duration?>(const Duration(hours: 9, minutes: 45));
+    final value = ValueNotifier<Duration?>(const .new(hours: 9, minutes: 45));
     addTearDown(value.dispose);
     await t.pumpWidget(
       WinStage.build(
         TimePicker(
           modelValue: value,
-          min: const Duration(hours: 9, minutes: 30),
-          max: const Duration(hours: 11, minutes: 12, seconds: 30),
+          min: const .new(hours: 9, minutes: 30),
+          max: const .new(hours: 11, minutes: 12, seconds: 30),
           minuteStep: 15,
           secondStep: 30,
-          showSeconds: true,
         ),
         fluent: true,
       ),
@@ -135,7 +134,7 @@ void main() {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TimePicker(min: const Duration(minutes: 12), max: const Duration(minutes: 14), minuteStep: step),
+                TimePicker(min: const .new(minutes: 12), max: const .new(minutes: 14), minuteStep: step),
                 DatePicker(readOnly: true),
               ],
             );

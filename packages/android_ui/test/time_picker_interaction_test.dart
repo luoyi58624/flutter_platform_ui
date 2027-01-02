@@ -49,8 +49,7 @@ void main() {
               const SizedBox(height: 16),
               TimePicker(
                 key: key,
-                value: const Duration(hours: 9, minutes: 30),
-                showSeconds: true,
+                value: const .new(hours: 9, minutes: 30),
                 minuteStep: 5,
                 secondStep: 5,
                 onChanged: changes.add,
@@ -122,7 +121,7 @@ void main() {
     final key = GlobalKey<TimePickerState>();
     await tester.pumpWidget(
       AndroidTestHost.build(
-        TimePicker(key: key, value: const Duration(hours: 9, minutes: 30), showSeconds: true, minuteStep: 5),
+        TimePicker(key: key, value: const .new(hours: 9, minutes: 30), minuteStep: 5, secondStep: 1),
         direction: .rtl,
         brightness: .dark,
       ),
@@ -139,9 +138,9 @@ void main() {
     Future<TestGesture> toNoon() async {
       final touch = await tester.startGesture(box.center - Offset(radius, 0));
       await touch.moveBy(Offset(0, -box.width * .15));
-      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump(const .new(milliseconds: 20));
       await touch.moveTo(box.center - Offset(0, radius));
-      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump(const .new(milliseconds: 20));
       expect(tester.getRect(dial), box);
       expect(digits(tester, 0), '12');
       return touch;
@@ -187,9 +186,9 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         TimePicker(
-          value: const Duration(hours: 9, minutes: 30),
-          min: const Duration(hours: 9),
-          max: const Duration(hours: 9, minutes: 50),
+          value: const .new(hours: 9, minutes: 30),
+          min: const .new(hours: 9),
+          max: const .new(hours: 9, minutes: 50),
           minuteStep: 5,
         ),
       ),

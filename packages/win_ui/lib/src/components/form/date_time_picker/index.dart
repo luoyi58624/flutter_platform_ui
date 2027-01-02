@@ -68,8 +68,8 @@ class WinTimePickerState extends base.TimePickerState with _WindowsPicker<Durati
     return base.Picker<int>(
       value: data.selected,
       columnLabels: (Components.instance as WinComponents).labels == .english
-          ? ['Hour', 'Min', if (widget.showSeconds) 'Sec']
-          : ['时', '分', if (widget.showSeconds) '秒'],
+          ? ['Hour', 'Min', if (widget.secondStep != null) 'Sec']
+          : ['时', '分', if (widget.secondStep != null) '秒'],
       columns: [
         for (final choices in data.columns)
           [for (final value in choices) base.PickerOption(value: value, label: value.toString().padLeft(2, '0'))],

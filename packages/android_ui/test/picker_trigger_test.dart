@@ -21,7 +21,7 @@ void main() {
                 mainAxisSize: .min,
                 children: [
                   DatePicker(key: date, value: DateTime(2024, 2, 29)),
-                  TimePicker(key: time, value: const Duration(hours: 17, minutes: 35, seconds: 55), showSeconds: true),
+                  TimePicker(key: time, value: const .new(hours: 17, minutes: 35, seconds: 55), secondStep: 1),
                   DatePicker(placeholder: '当前排期还没有选择'),
                 ],
               ),
